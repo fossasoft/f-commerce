@@ -25,12 +25,12 @@ class Ip extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=fraud')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=fraud')
 		];
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_fraud'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=fraud')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=fraud')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -39,7 +39,7 @@ class Ip extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/fraud/ip.save', 'user_token=' . $this->session->data['user_token']);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=fraud');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=fraud');
 
 		// Order Status
 		$this->load->model('localisation/order_status');

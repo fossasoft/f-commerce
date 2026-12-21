@@ -1,0 +1,21 @@
+# f-commerce documentation
+
+f-commerce is free, open source shop software that you install on your own hosting.
+
+## For shop owners
+
+- [Install](install.md): what you need, the browser installer, the command line installer, and what to do after you install
+- [The admin](admin.md): where things are
+- [Languages and flags](languages.md): the shop and admin languages, and how to add one
+- [Theme builder](theme-builder.md): colours, corners, font, dark mode and custom CSS, with a live preview
+- [Extensions](extensions.md): install plugins and themes by hand and keep them up to date
+- [Updates](updates.md): update f-commerce itself from GitHub releases, backups and restore
+- [Security](security.md): what f-commerce does for you, and what you should do
+
+## For developers
+
+- [REST API](rest-api.md): keys, scopes, endpoints, errors, the explorer and the OpenAPI file
+- [Build an extension](extensions.md#build-an-extension): the package format, `install.json` and update sources
+- [Development](development.md): the code layout, the design system, building a release and writing upgrade scripts
+
+f-commerce has no public marketplace. Plugins and themes are installed by hand, from files you trust.

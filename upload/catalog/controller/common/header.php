@@ -43,6 +43,13 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['icons'] = 'catalog/view/stylesheet/fonts/fontawesome/css/all.min.css';
 		$data['stylesheet'] = 'catalog/view/stylesheet/stylesheet.css';
 
+		// Design > Theme Builder: colours, corners, font and custom CSS for this store
+		$theme = $this->config->get('theme_builder_data');
+		$theme = \Fcommerce\System\Library\ThemeBuilder::clean($theme);
+
+		$data['theme_css'] = \Fcommerce\System\Library\ThemeBuilder::isDefault($theme) ? '' : \Fcommerce\System\Library\ThemeBuilder::css($theme);
+		$data['theme_mode'] = $theme['mode'] == 'dark' ? 'dark' : '';
+
 		// Hard coding scripts, so they can be replaced via the event's system.
 		$data['jquery'] = 'catalog/view/javascript/jquery/jquery-3.7.1.min.js';
 

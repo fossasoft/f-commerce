@@ -92,8 +92,6 @@ class Theme extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
-		$data['promotion'] = $this->load->controller('marketplace/promotion');
-
 		return $this->load->view('extension/theme', $data);
 	}
 

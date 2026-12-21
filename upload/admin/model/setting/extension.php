@@ -167,7 +167,7 @@ class Extension extends \Fcommerce\System\Engine\Model {
 	 * $this->model_setting_extension->addInstall($extension_install_data);
 	 */
 	public function addInstall(array $data): int {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "extension_install` SET `extension_id` = '" . (int)$data['extension_id'] . "', `extension_download_id` = '" . (int)$data['extension_download_id'] . "', `name` = '" . $this->db->escape($data['name']) . "', `description` = '" . $this->db->escape($data['description']) . "', `code` = '" . $this->db->escape($data['code']) . "', `version` = '" . $this->db->escape($data['version']) . "', `author` = '" . $this->db->escape($data['author']) . "', `link` = '" . $this->db->escape($data['link']) . "', `status` = '0', `date_added` = NOW()");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "extension_install` SET `extension_id` = '" . (int)$data['extension_id'] . "', `extension_download_id` = '" . (int)$data['extension_download_id'] . "', `name` = '" . $this->db->escape($data['name']) . "', `description` = '" . $this->db->escape($data['description']) . "', `code` = '" . $this->db->escape($data['code']) . "', `version` = '" . $this->db->escape($data['version']) . "', `author` = '" . $this->db->escape($data['author']) . "', `link` = '" . $this->db->escape($data['link']) . "', `source` = '" . $this->db->escape(preg_match('#^(github:[\w.-]+/[\w.-]+|https://\S+)$#', (string)($data['source'] ?? '')) ? (string)$data['source'] : '') . "', `status` = '0', `date_added` = NOW()");
 
 		return $this->db->getLastId();
 	}

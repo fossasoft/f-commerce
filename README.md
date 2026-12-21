@@ -2,7 +2,9 @@
 
 Free, open source online shop software. You install it on your own hosting, in the browser, in a few minutes.
 
-It has a clean design in the style of [shadcn/ui](https://ui.shadcn.com), an installer that works like WordPress, and safe defaults. Made by [Fossasoft](https://fossasoft.com).
+It has a clean design in the style of [shadcn/ui](https://ui.shadcn.com), an installer that works like WordPress, a theme builder, a REST API, one-click updates and safe defaults. Made by [Fossasoft](https://fossasoft.com).
+
+**[Read the documentation](docs/README.md)**
 
 ![Admin](docs/admin.png)
 
@@ -52,11 +54,15 @@ All options are listed at the top of `install/cli_install.php`.
 ## Languages
 
 - **Installer:** English
-- **Shop and admin:** English, Greek and French. Choose the shop language in the installer (`--language el-gr` on the command line). More languages can be added later in the admin.
+- **Shop and admin:** English, Greek and French. Choose the shop language in the installer (`--language el-gr` on the command line). More languages can be added later in the admin. [More](docs/languages.md)
 
-## Extensions
+## Features
 
-Upload an extension (a `.fcmod.zip` file) in Extensions > Installer. A marketplace for extensions is planned.
+- **Theme builder** (Design > Theme Builder): presets, colours for light and dark, corners, font, page width, dark mode and custom CSS, with a live preview. [More](docs/theme-builder.md)
+- **Updates** (System > Maintenance > Updates): f-commerce updates itself from GitHub releases. Each download is checked against its SHA-256, files are backed up first and can be restored. Only the core is updated, never your plugins, themes or settings. [More](docs/updates.md)
+- **Extensions** are installed by hand from a `.fcmod.zip` file. There is no public marketplace. Each plugin or theme can update from its own GitHub releases or a JSON file, or by uploading a newer package. [More](docs/extensions.md)
+- **REST API** (System > REST API): products, categories, manufacturers, customers and orders, with keys, scopes, IP lists, rate limits, a request log, an explorer and an OpenAPI file. [More](docs/rest-api.md)
+- **Flags** are clean SVGs everywhere in the shop and admin.
 
 ## Change the design
 
@@ -67,12 +73,11 @@ node design/build.mjs   # writes shadcn.css for the shop, admin and installer
 ./build.sh              # makes the zip in dist/
 ```
 
-You need Node only to change the design. The shop itself does not use Node or React.
+You need Node only to change the design. The shop itself does not use Node or React. To change the colours of one shop, use the theme builder instead. See [development](docs/development.md).
 
 ## Known limits
 
 - If two people buy the last item at the same moment, both orders are accepted.
-- There is no one-click update yet.
 
 ## Licence
 

@@ -33,6 +33,12 @@ class Permission extends \Fcommerce\System\Engine\Controller {
 				'error/permission'
 			];
 
+			// Users who may change the settings may also open Updates, so an update copied by hand
+			// can be finished before its upgrade script hands out the new permission
+			if ($route == 'tool/update' && $this->user->hasPermission('modify', 'setting/setting')) {
+				return null;
+			}
+
 			if (!in_array($route, $ignore) && !$this->user->hasPermission('access', $route)) {
 				return new \Fcommerce\System\Engine\Action('error/permission');
 			}

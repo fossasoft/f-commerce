@@ -23,6 +23,11 @@ $config->addPath(DIR_CONFIG);
 // Load the default config
 $config->load('default');
 $config->load(strtolower(APPLICATION));
+
+// The REST API (admin/rest.php) runs the admin without a session or login
+if (defined('FC_REST')) {
+	$config->load('rest');
+}
 $registry->set('config', $config);
 
 // Set the default application
@@ -149,11 +154,14 @@ foreach ($config->get('response_header') as $header) {
 	$response->addHeader($header);
 }
 
-$response->addHeader('Access-Control-Allow-Origin: *');
-$response->addHeader('Access-Control-Allow-Credentials: true');
-$response->addHeader('Access-Control-Max-Age: 1000');
-$response->addHeader('Access-Control-Allow-Headers: X-Requested-With, Content-Type, Origin, Cache-Control, Pragma, Authorization, Accept, Accept-Encoding');
-$response->addHeader('Access-Control-Allow-Methods: PUT, POST, GET, OPTIONS, DELETE');
+// The REST API sends its own CORS headers, from the origins allowed in its settings
+if (!defined('FC_REST')) {
+	$response->addHeader('Access-Control-Allow-Origin: *');
+	$response->addHeader('Access-Control-Allow-Credentials: true');
+	$response->addHeader('Access-Control-Max-Age: 1000');
+	$response->addHeader('Access-Control-Allow-Headers: X-Requested-With, Content-Type, Origin, Cache-Control, Pragma, Authorization, Accept, Accept-Encoding');
+	$response->addHeader('Access-Control-Allow-Methods: PUT, POST, GET, OPTIONS, DELETE');
+}
 header('Expires: Thu, 19 Nov 1981 08:52:00 GMT');
 header('Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0');
 header('Pragma: no-cache');

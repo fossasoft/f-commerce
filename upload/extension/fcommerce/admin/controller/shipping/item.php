@@ -25,7 +25,7 @@ class Item extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=shipping')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=shipping')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -34,7 +34,7 @@ class Item extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/shipping/item.save', 'user_token=' . $this->session->data['user_token']);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=shipping');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=shipping');
 
 		$data['shipping_item_cost'] = $this->config->get('shipping_item_cost');
 

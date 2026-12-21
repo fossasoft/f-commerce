@@ -23,9 +23,8 @@
 /upload/system/storage/logs/*
 !/upload/system/storage/logs/index.html
 
-# Marketplace Files
-# /upload/system/storage/marketplace/*
-# !/upload/system/storage/marketplace/index.html
+# Update work folder: downloads, backups, update log
+/upload/system/storage/update/
 
 # Session Files
 /upload/system/storage/session/*

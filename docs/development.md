@@ -1,0 +1,87 @@
+# Development
+
+## Layout
+
+```
+upload/                 what gets installed
+  admin/                the admin (may be renamed on a shop)
+    rest.php            the REST API entry point
+  catalog/              the shop
+  extension/fcommerce/  the built-in extension: payment, shipping, modules, reports
+  install/              the installer (browser and command line)
+  system/
+    config/             default.php, admin.php, catalog.php, rest.php
+    engine/             the framework
+    helper/db_schema.php  every table, and fc_db_sync() that adds missing tables and columns
+    library/            libraries, such as theme_builder.php
+    upgrade/            one script per version, run by updates
+    storage/            cache, logs, sessions, uploads, Composer libraries in vendor/
+design/                 the design system and its build
+docs/                   this documentation
+tools/manifest.py       writes the release manifest
+build.sh                builds the release zip
+```
+
+Class names map to files: `Fcommerce\Admin\Controller\Tool\Rest` is `admin/controller/tool/rest.php`, and `ThemeBuilder` is `theme_builder.php`. Routes are paths: `tool/rest`, and `tool/rest.save` calls the method `save`.
+
+## The design system
+
+The shop, the admin and the installer share one stylesheet, `shadcn.css`, made from:
+
+- `design/tokens.css`: colours, radius, fonts and shadows as CSS variables, for light and dark
+- `design/components.css`: buttons, cards, tables, forms, the admin and the tools pages
+- `design/icons.css`: Lucide icons drawn for the Font Awesome class names the templates use
+
+```sh
+node design/build.mjs                         # writes shadcn.css to the shop, admin and installer
+node design/icons.mjs path/to/lucide-static   # redraws design/icons.css after adding an icon name
+```
+
+Node is needed only for this. The shop does not use Node or React.
+
+## Database changes
+
+1. Add the table or column to `system/helper/db_schema.php`. New shops get it from the installer, and updates add it with `fc_db_sync()`. That function only adds: it never drops or changes a column.
+2. For anything else, such as data or permissions, add `system/upgrade/<version>.php`:
+
+```php
+<?php
+return function (\Fcommerce\System\Engine\Registry $registry): void {
+	$db = $registry->get('db');
+
+	// Must be safe to run twice
+};
+```
+
+An update runs the scripts newer than the old version and up to the new one, in version order. **Update the database** on the Updates page runs them all, so every script must be safe to run more than once.
+
+3. Put new admin pages in the seed permissions of the Administrator group in `install/fcommerce-*.sql`, and give them to existing shops in the upgrade script.
+
+## Build a release
+
+1. Set the version in `upload/index.php` and `upload/admin/index.php` (`define('VERSION', ...)`).
+2. Add the version's upgrade script if it needs one.
+3. Run `./build.sh`. It builds the CSS, packs the built-in extension, writes `system/manifest.json` into the release and makes:
+   - `dist/f-commerce-x.y.z.zip`
+   - `dist/f-commerce-x.y.z.zip.sha256`
+4. Commit, tag `vx.y.z` and publish a GitHub release with both files:
+
+```sh
+gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 \
+  --title "f-commerce X.Y.Z" --notes-file notes.md
+```
+
+Shops find the release through the GitHub API and check the zip's SHA-256.
+
+### The manifest
+
+`system/manifest.json` lists every file of the release with its SHA-256, and every file that earlier releases (the `v*` git tags) had and this one does not, with the hashes they had. Updates use it to:
+
+- tell the shop owner which core files they changed, before replacing them
+- remove files that are no longer part of f-commerce, but only copies nobody changed
+
+Fetch the tags before building (`git fetch --tags`), or the list of removed files is incomplete.
+
+## Test on your machine
+
+Any PHP 8.1+ with Apache and MariaDB works. Install with the command line installer and `--demo 1` for demo products. The REST API explorer in the admin is the fastest way to try the API.

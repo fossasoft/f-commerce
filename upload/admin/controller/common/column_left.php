@@ -212,68 +212,76 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 			}
 
 			// Extension
-			$marketplace = [];
+			$plugins = [];
 
-			if ($this->user->hasPermission('access', 'marketplace/installer')) {
-				$marketplace[] = [
+			if ($this->user->hasPermission('access', 'plugin/installer')) {
+				$plugins[] = [
 					'name'     => $this->language->get('text_installer'),
-					'href'     => $this->url->link('marketplace/installer', 'user_token=' . $this->session->data['user_token']),
+					'href'     => $this->url->link('plugin/installer', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}
 
-			if ($this->user->hasPermission('access', 'marketplace/extension')) {
-				$marketplace[] = [
+			if ($this->user->hasPermission('access', 'plugin/extension')) {
+				$plugins[] = [
 					'name'     => $this->language->get('text_extension'),
-					'href'     => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token']),
+					'href'     => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}
 
-			if ($this->user->hasPermission('access', 'marketplace/modification')) {
-				$marketplace[] = [
+			if ($this->user->hasPermission('access', 'plugin/modification')) {
+				$plugins[] = [
 					'name'     => $this->language->get('text_modification'),
-					'href'     => $this->url->link('marketplace/modification', 'user_token=' . $this->session->data['user_token']),
+					'href'     => $this->url->link('plugin/modification', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}
 
-			if ($this->user->hasPermission('access', 'marketplace/startup')) {
-				$marketplace[] = [
+			if ($this->user->hasPermission('access', 'plugin/startup')) {
+				$plugins[] = [
 					'name'     => $this->language->get('text_startup'),
-					'href'     => $this->url->link('marketplace/startup', 'user_token=' . $this->session->data['user_token']),
+					'href'     => $this->url->link('plugin/startup', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}
 
-			if ($this->user->hasPermission('access', 'marketplace/event')) {
-				$marketplace[] = [
+			if ($this->user->hasPermission('access', 'plugin/event')) {
+				$plugins[] = [
 					'name'     => $this->language->get('text_event'),
-					'href'     => $this->url->link('marketplace/event', 'user_token=' . $this->session->data['user_token']),
+					'href'     => $this->url->link('plugin/event', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}
 
-			if ($this->user->hasPermission('access', 'marketplace/cron')) {
-				$marketplace[] = [
+			if ($this->user->hasPermission('access', 'plugin/cron')) {
+				$plugins[] = [
 					'name'     => $this->language->get('text_cron'),
-					'href'     => $this->url->link('marketplace/cron', 'user_token=' . $this->session->data['user_token']),
+					'href'     => $this->url->link('plugin/cron', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}
 
-			if ($marketplace) {
+			if ($plugins) {
 				$data['menus'][] = [
 					'id'       => 'menu-extension',
 					'icon'     => 'fas fa-puzzle-piece',
 					'name'     => $this->language->get('text_extension'),
 					'href'     => '',
-					'children' => $marketplace
+					'children' => $plugins
 				];
 			}
 
 			// Design
 			$design = [];
+
+			if ($this->user->hasPermission('access', 'design/theme_builder')) {
+				$design[] = [
+					'name'     => $this->language->get('text_theme_builder'),
+					'href'     => $this->url->link('design/theme_builder', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
 
 			if ($this->user->hasPermission('access', 'design/layout')) {
 				$design[] = [
@@ -714,8 +722,24 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'tool/rest')) {
+				$system[] = [
+					'name'     => $this->language->get('text_rest'),
+					'href'     => $this->url->link('tool/rest', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			// Tools
 			$maintenance = [];
+
+			if ($this->user->hasPermission('access', 'tool/update') || $this->user->hasPermission('modify', 'setting/setting')) {
+				$maintenance[] = [
+					'name'     => $this->language->get('text_update'),
+					'href'     => $this->url->link('tool/update', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
 
 			if ($this->user->hasPermission('access', 'tool/backup')) {
 				$maintenance[] = [

@@ -1,0 +1,28 @@
+<div class="table-responsive">
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>{{ column_backup }}</th>
+        <th>{{ column_date }}</th>
+        <th>{{ column_size }}</th>
+        <th class="text-end">{{ column_action }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for backup in backups %}
+        <tr>
+          <td class="fc-mono">{{ backup.name }}</td>
+          <td>{{ backup.date }}</td>
+          <td>{{ backup.size }}</td>
+          <td class="text-end text-nowrap">
+            <button type="button" data-restore="{{ backup.name }}" class="btn btn-light btn-sm"><i class="fa-solid fa-clock-rotate-left"></i> {{ button_restore }}</button>
+            <a href="{{ download }}&name={{ backup.name|url_encode }}" data-bs-toggle="tooltip" title="{{ button_download }}" class="btn btn-light btn-sm"><i class="fa-solid fa-download"></i></a>
+            <button type="button" data-delete="{{ backup.name }}" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger btn-sm"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-3">{{ text_no_backups }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

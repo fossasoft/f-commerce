@@ -28,7 +28,7 @@ class HTML extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module')
 		];
 
 		if (!isset($this->request->get['module_id'])) {
@@ -49,7 +49,7 @@ class HTML extends \Fcommerce\System\Engine\Controller {
 			$data['save'] = $this->url->link('extension/fcommerce/module/html.save', 'user_token=' . $this->session->data['user_token'] . '&module_id=' . $this->request->get['module_id']);
 		}
 
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module');
 
 		// Extension
 		if (isset($this->request->get['module_id']) && ($this->request->server['REQUEST_METHOD'] != 'POST')) {

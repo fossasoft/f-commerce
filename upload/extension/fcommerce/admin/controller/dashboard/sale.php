@@ -25,7 +25,7 @@ class Sale extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=dashboard')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=dashboard')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -34,7 +34,7 @@ class Sale extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/dashboard/sale.save', 'user_token=' . $this->session->data['user_token']);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=dashboard');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=dashboard');
 
 		$data['dashboard_sale_width'] = $this->config->get('dashboard_sale_width');
 

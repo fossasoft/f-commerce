@@ -25,7 +25,7 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=report')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=report')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -34,7 +34,7 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/report/subscription.save', 'user_token=' . $this->session->data['user_token']);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=report');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=report');
 
 		$data['report_subscription_status'] = $this->config->get('report_subscription_status');
 		$data['report_subscription_sort_order'] = $this->config->get('report_subscription_sort_order');

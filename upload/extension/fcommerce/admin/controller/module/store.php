@@ -25,7 +25,7 @@ class Store extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -34,7 +34,7 @@ class Store extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/module/store.save', 'user_token=' . $this->session->data['user_token']);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module');
 
 		$data['module_store_admin'] = $this->config->get('module_store_admin');
 		$data['module_store_status'] = $this->config->get('module_store_status');

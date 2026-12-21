@@ -1,0 +1,340 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex gap-2">
+        <button type="button" id="button-export" data-bs-toggle="tooltip" title="{{ button_export }}" class="btn btn-light"><i class="fa-solid fa-file-export"></i></button>
+        <button type="button" id="button-import" data-bs-toggle="tooltip" title="{{ button_import }}" class="btn btn-light"><i class="fa-solid fa-file-import"></i></button>
+        <button type="button" id="button-reset" data-bs-toggle="tooltip" title="{{ button_reset_theme }}" class="btn btn-light"><i class="fa-solid fa-rotate-left"></i></button>
+        <button type="button" id="button-save" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-xl-4 col-lg-5 mb-3">
+        <div class="card fc-tb-panel">
+          <div class="card-body">
+            {% if stores|length > 1 %}
+              <div class="mb-3">
+                <label for="input-store" class="form-label">{{ entry_store }}</label>
+                <select id="input-store" class="form-select">
+                  {% for store in stores %}
+                    <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endif %}
+            <h6 class="fc-tb-title">{{ text_presets }}</h6>
+            <div id="presets" class="fc-tb-presets mb-4">
+              {% for preset in presets %}
+                <button type="button" data-preset="{{ preset }}" class="fc-tb-preset"><span class="fc-tb-swatch"></span><span>{{ attribute(_context, 'preset_' ~ preset) }}</span></button>
+              {% endfor %}
+            </div>
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h6 class="fc-tb-title mb-0">{{ text_colors }}</h6>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="palette" id="palette-light" value="light" checked/><label class="btn btn-light" for="palette-light"><i class="fa-regular fa-sun"></i> {{ text_light }}</label>
+                <input type="radio" class="btn-check" name="palette" id="palette-dark" value="dark"/><label class="btn btn-light" for="palette-dark"><i class="fa-regular fa-moon"></i> {{ text_dark }}</label>
+              </div>
+            </div>
+            <div id="colors" class="mb-4">
+              {% for color in colors %}
+                <div class="fc-tb-color">
+                  <input type="color" data-color="{{ color }}" id="color-{{ color }}" aria-label="{{ attribute(_context, 'color_' ~ color|replace({'-': '_'})) }}"/>
+                  <label for="color-{{ color }}">{{ attribute(_context, 'color_' ~ color|replace({'-': '_'})) }}</label>
+                  <input type="text" data-hex="{{ color }}" maxlength="7" spellcheck="false" class="form-control form-control-sm fc-mono"/>
+                </div>
+              {% endfor %}
+            </div>
+            <h6 class="fc-tb-title">{{ text_shape }}</h6>
+            <div class="mb-3">
+              <label for="input-radius" class="form-label d-flex justify-content-between">{{ entry_radius }} <span id="value-radius" class="text-muted"></span></label>
+              <input type="range" id="input-radius" min="0" max="2" step="0.125" class="form-range"/>
+            </div>
+            <div class="mb-3">
+              <label for="input-font" class="form-label">{{ entry_font }}</label>
+              <select id="input-font" class="form-select">
+                {% for font in fonts %}
+                  <option value="{{ font }}" style="font-family:{{ font_stacks[font]|e }}">{{ attribute(_context, 'font_' ~ font) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="input-text-size" class="form-label d-flex justify-content-between">{{ entry_text_size }} <span id="value-text-size" class="text-muted"></span></label>
+              <input type="range" id="input-text-size" min="12" max="20" step="1" class="form-range"/>
+            </div>
+            <div class="mb-4">
+              <label for="input-container" class="form-label d-flex justify-content-between">{{ entry_container }} <span id="value-container" class="text-muted"></span></label>
+              <input type="range" id="input-container" min="960" max="1920" step="20" class="form-range"/>
+            </div>
+            <h6 class="fc-tb-title">{{ text_mode }}</h6>
+            <div class="btn-group w-100 mb-1" role="group">
+              {% for mode in modes %}
+                <input type="radio" class="btn-check" name="mode" id="mode-{{ mode }}" value="{{ mode }}"/><label class="btn btn-light" for="mode-{{ mode }}">{{ attribute(_context, 'mode_' ~ mode) }}</label>
+              {% endfor %}
+            </div>
+            <div class="form-text mb-4">{{ help_mode }}</div>
+            <h6 class="fc-tb-title">{{ text_custom_css }}</h6>
+            <textarea id="input-css" rows="6" spellcheck="false" placeholder=".product-thumb { box-shadow: none; }" class="form-control fc-mono"></textarea>
+            <div class="form-text">{{ help_custom_css }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-8 col-lg-7">
+        <div class="card">
+          <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <select id="input-page" class="form-select form-select-sm w-auto">
+              {% for page in pages %}
+                <option value="{{ page.url }}">{{ page.name }}</option>
+              {% endfor %}
+            </select>
+            <div class="btn-group btn-group-sm ms-auto" role="group">
+              <input type="radio" class="btn-check" name="device" id="device-desktop" value="100%" checked/><label class="btn btn-light" for="device-desktop" title="{{ text_desktop }}"><i class="fa-solid fa-display"></i></label>
+              <input type="radio" class="btn-check" name="device" id="device-tablet" value="820px"/><label class="btn btn-light" for="device-tablet" title="{{ text_tablet }}"><i class="fa-solid fa-tablet-screen-button"></i></label>
+              <input type="radio" class="btn-check" name="device" id="device-mobile" value="390px"/><label class="btn btn-light" for="device-mobile" title="{{ text_mobile }}"><i class="fa-solid fa-mobile-screen-button"></i></label>
+            </div>
+            <a id="link-open" href="{{ pages[0].url }}" target="_blank" rel="noopener" class="btn btn-light btn-sm" title="{{ text_open }}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+          <div class="card-body p-0 fc-tb-stage">
+            <iframe id="preview" src="{{ pages[0].url }}" title="{{ text_preview }}"></iframe>
+          </div>
+          <div id="preview-note" class="card-footer small text-muted d-none">{{ text_preview_note }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="input-import" accept="application/json,.json" class="d-none"/>
+<script type="text/javascript"><!--
+$(function() {
+    var theme = {{ theme_json }};
+    var presets = {{ presets_json }};
+    var defaults = {{ defaults_json }};
+    var palette = 'light';
+    var css = '';
+    var timer;
+
+    function url(value) {
+        return value.replaceAll('&amp;', '&');
+    }
+
+    function alertBox(type, message) {
+        var box = $('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>').prependTo('#alert');
+
+        if (type == 'success') {
+            setTimeout(function() { box.fadeOut(200, function() { box.remove(); }); }, 4000);
+        }
+    }
+
+    function hex(value) {
+        value = String(value || '').trim().toLowerCase();
+
+        if (/^#[0-9a-f]{3}$/.test(value)) {
+            value = '#' + value[1] + value[1] + value[2] + value[2] + value[3] + value[3];
+        }
+
+        return /^#[0-9a-f]{6}$/.test(value) ? value : null;
+    }
+
+    // Preset swatches show their own colours
+    $('#presets [data-preset]').each(function() {
+        var preset = presets[$(this).attr('data-preset')];
+
+        $(this).find('.fc-tb-swatch').css('background', 'linear-gradient(135deg,' + preset.light.primary + ' 0 50%,' + preset.light.accent + ' 50% 75%,' + preset.dark.background + ' 75%)');
+    });
+
+    function render() {
+        $('#presets [data-preset]').removeClass('active').filter('[data-preset=' + theme.preset + ']').addClass('active');
+
+        $('#colors [data-color]').each(function() {
+            var name = $(this).attr('data-color');
+
+            this.value = hex(theme[palette][name]) || '#000000';
+            $('#colors [data-hex=' + name + ']').val(theme[palette][name]);
+        });
+
+        $('#input-radius').val(theme.radius);
+        $('#value-radius').text(theme.radius + ' rem');
+        $('#input-font').val(theme.font);
+        $('#input-text-size').val(theme.text_size);
+        $('#value-text-size').text(theme.text_size + ' px');
+        $('#input-container').val(theme.container);
+        $('#value-container').text(theme.container + ' px');
+        $('#mode-' + theme.mode).prop('checked', true);
+        $('#input-css').val(theme.css);
+    }
+
+    function changed(custom) {
+        if (custom) {
+            theme.preset = 'custom';
+        }
+
+        render();
+
+        clearTimeout(timer);
+        timer = setTimeout(preview, 120);
+    }
+
+    function inject() {
+        try {
+            var doc = document.getElementById('preview').contentDocument;
+
+            if (!doc || !doc.head) {
+                return;
+            }
+
+            var style = doc.getElementById('fc-theme');
+
+            if (!style) {
+                style = doc.createElement('style');
+                style.id = 'fc-theme';
+                doc.head.appendChild(style);
+            }
+
+            style.textContent = css;
+
+            if (theme.mode == 'dark') {
+                doc.documentElement.setAttribute('data-bs-theme', 'dark');
+            } else {
+                doc.documentElement.removeAttribute('data-bs-theme');
+            }
+
+            $('#preview-note').addClass('d-none');
+        } catch (e) {
+            // The shop is on another address: the preview shows saved settings only
+            $('#preview-note').removeClass('d-none');
+        }
+    }
+
+    function preview() {
+        $.post(url('{{ preview|e('js') }}'), {theme: JSON.stringify(theme)}, function(json) {
+            css = json['css'] || '';
+            inject();
+        }, 'json');
+    }
+
+    $('#preview').on('load', inject);
+
+    $('#presets').on('click', '[data-preset]', function() {
+        var name = $(this).attr('data-preset');
+        var preset = presets[name];
+
+        theme.preset = name;
+        theme.light = $.extend({}, preset.light);
+        theme.dark = $.extend({}, preset.dark);
+        theme.radius = preset.radius;
+        theme.font = preset.font;
+
+        changed(false);
+    });
+
+    $('input[name=palette]').on('change', function() {
+        palette = this.value;
+        render();
+    });
+
+    $('#colors').on('input', '[data-color]', function() {
+        theme[palette][$(this).attr('data-color')] = this.value;
+        changed(true);
+    });
+
+    $('#colors').on('change', '[data-hex]', function() {
+        var value = hex(this.value);
+
+        if (value) {
+            theme[palette][$(this).attr('data-hex')] = value;
+            changed(true);
+        } else {
+            render();
+        }
+    });
+
+    $('#input-radius').on('input', function() { theme.radius = parseFloat(this.value); changed(false); });
+    $('#input-font').on('change', function() { theme.font = this.value; changed(false); });
+    $('#input-text-size').on('input', function() { theme.text_size = parseInt(this.value, 10); changed(false); });
+    $('#input-container').on('input', function() { theme.container = parseInt(this.value, 10); changed(false); });
+    $('input[name=mode]').on('change', function() { theme.mode = this.value; changed(false); });
+    $('#input-css').on('input', function() { theme.css = this.value; clearTimeout(timer); timer = setTimeout(preview, 400); });
+
+    $('#input-page').on('change', function() {
+        $('#preview').attr('src', this.value);
+        $('#link-open').attr('href', this.value);
+    });
+
+    $('input[name=device]').on('change', function() {
+        $('#preview').css('width', this.value);
+    });
+
+    $('#input-store').on('change', function() {
+        location = url('{{ action|e('js') }}') + '&store_id=' + this.value;
+    });
+
+    $('#button-reset').on('click', function() {
+        if (confirm('{{ text_reset_confirm|e('js') }}')) {
+            theme = JSON.parse(JSON.stringify(defaults));
+            changed(false);
+        }
+    });
+
+    $('#button-save').on('click', function() {
+        var button = $(this).button('loading');
+
+        $.post(url('{{ save|e('js') }}'), {theme: JSON.stringify(theme)}, function(json) {
+            button.button('reset');
+
+            if (json['error']) {
+                alertBox('danger', json['error']);
+            } else {
+                alertBox('success', json['success']);
+            }
+        }, 'json');
+    });
+
+    $('#button-export').on('click', function() {
+        var link = document.createElement('a');
+
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(theme, null, 2)], {type: 'application/json'}));
+        link.download = 'f-commerce-theme-' + theme.preset + '.json';
+        link.click();
+    });
+
+    $('#button-import').on('click', function() {
+        $('#input-import').val('').trigger('click');
+    });
+
+    $('#input-import').on('change', function() {
+        var file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        file.text().then(function(text) {
+            try {
+                var data = JSON.parse(text);
+
+                if (!data || typeof data != 'object' || !data.light || !data.dark) {
+                    throw new Error();
+                }
+
+                theme = $.extend(true, JSON.parse(JSON.stringify(defaults)), data);
+                changed(false);
+                alertBox('success', '{{ text_imported|e('js') }}');
+            } catch (e) {
+                alertBox('danger', '{{ error_import|e('js') }}');
+            }
+        });
+    });
+
+    render();
+    preview();
+});
+//--></script>
+{{ footer }}

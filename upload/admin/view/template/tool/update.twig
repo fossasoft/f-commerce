@@ -1,0 +1,292 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if missing %}
+      <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ error_requirements|format(missing|join(', ')) }}</div>
+    {% endif %}
+    {% if pending %}
+      <div id="pending" class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> {{ text_pending|format(pending) }}</span>
+        <span class="ms-auto">
+          {% if pending == 'install' %}
+            <button type="button" class="btn btn-warning btn-sm" data-run-from="migrate">{{ button_finish }}</button>
+          {% else %}
+            <button type="button" id="button-cancel" class="btn btn-light btn-sm">{{ button_cancel_update }}</button>
+          {% endif %}
+        </span>
+      </div>
+    {% endif %}
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-arrows-rotate"></i> {{ text_core }}</div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <div>
+                <div class="text-muted small">{{ text_installed }}</div>
+                <div class="fs-4 fw-semibold">f-commerce {{ version }}</div>
+              </div>
+              <div class="ms-auto">
+                <button type="button" id="button-check" class="btn btn-light"{% if missing %} disabled{% endif %}><i class="fa-solid fa-magnifying-glass"></i> {{ button_check }}</button>
+              </div>
+            </div>
+            <div id="release" class="d-none">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span id="release-dot" class="fc-dot"></span><strong id="release-text"></strong>
+                <span id="release-verified" class="badge text-bg-success d-none"><i class="fa-solid fa-shield-halved"></i> {{ text_verified }}</span>
+                <span id="release-unverified" class="badge text-bg-danger d-none">{{ text_unverified }}</span>
+              </div>
+              <div class="text-muted small mb-3"><span id="release-meta"></span> · {{ text_checked }} <span id="release-checked"></span></div>
+              <div id="release-notes" class="border rounded p-3 mb-3 d-none" style="max-height:20rem;overflow:auto"></div>
+              <div id="release-actions" class="d-none">
+                <div class="form-check mb-3">
+                  <input type="checkbox" id="input-confirm" class="form-check-input"/>
+                  <label for="input-confirm" class="form-check-label">{{ text_confirm_backup }}</label>
+                </div>
+                <button type="button" id="button-update" class="btn btn-primary" disabled><i class="fa-solid fa-download"></i> <span></span></button>
+              </div>
+            </div>
+            <ol id="steps" class="list-unstyled mt-3 mb-0 d-none">
+              {% for step in ['download', 'extract', 'backup', 'install', 'migrate'] %}
+                <li data-step="{{ step }}" class="d-flex gap-2 align-items-start py-1">
+                  <i class="fa-regular fa-circle text-muted mt-1"></i>
+                  <div><strong>{{ attribute(_context, 'step_' ~ step) }}</strong> <span class="text-muted step-text"></span></div>
+                </li>
+              {% endfor %}
+            </ol>
+            <div id="files" class="d-none mt-2"><pre class="fc-response small mb-0"></pre></div>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-box-archive"></i> {{ text_backups }}</div>
+          <div class="card-body">
+            <p class="text-muted">{{ text_backups_help }}</p>
+            <div id="backups">{{ backup_table }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-circle-info"></i> {{ text_what }}</div>
+          <div class="card-body small">
+            <p>{{ text_what_core }}</p>
+            <p>{{ text_what_kept }}</p>
+            <p class="mb-0">{{ text_what_db }}</p>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-gear"></i> {{ text_settings }}</div>
+          <div class="card-body">
+            <form id="form-update" action="{{ save }}" method="post" data-fc-toggle="ajax">
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input type="hidden" name="update_check" value="0"/><input type="checkbox" name="update_check" value="1" id="input-check" class="form-check-input"{% if update_check %} checked{% endif %}/>
+                  <label for="input-check" class="form-check-label">{{ entry_check }}</label>
+                </div>
+                <div class="form-text">{{ help_check }}</div>
+              </div>
+              <div class="mb-3">
+                <label for="input-repo" class="form-label">{{ entry_repo }}</label>
+                <input type="text" name="update_repo" value="{{ update_repo }}" placeholder="{{ default_repo }}" id="input-repo" class="form-control fc-mono"/>
+                <div class="form-text">{{ help_repo }} <a href="{{ repo_url }}" target="_blank" rel="noopener">{{ repo }}</a></div>
+                <div id="error-repo" class="invalid-feedback"></div>
+              </div>
+              <div class="text-end"><button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-database"></i> {{ text_manual }}</div>
+          <div class="card-body small">
+            <p>{{ text_manual_help }}</p>
+            <button type="button" id="button-database" class="btn btn-light btn-sm"><i class="fa-solid fa-database"></i> {{ button_database }}</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-clock-rotate-left"></i> {{ text_history }}</div>
+          <div class="card-body small">
+            {% for line in log %}
+              <div class="py-1 border-bottom">{{ line|e }}</div>
+            {% else %}
+              <span class="text-muted">{{ text_no_history }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$(function() {
+    var steps = ['download', 'extract', 'backup', 'install', 'migrate'];
+    var text = {
+        update: '{{ button_update|e('js') }}',
+        confirm: '{{ text_confirm|e('js') }}',
+        restoreConfirm: '{{ text_restore_confirm|e('js') }}',
+        reload: '{{ text_reload|e('js') }}'
+    };
+
+    function url(value) {
+        return value.replaceAll('&amp;', '&');
+    }
+
+    function alertBox(type, message) {
+        $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+
+    function check(force) {
+        $('#button-check').button('loading');
+
+        $.getJSON(url('{{ check|e('js') }}') + (force ? '&force=1' : '')).done(function(json) {
+            if (json['error']) {
+                alertBox('danger', json['error']);
+
+                return;
+            }
+
+            $('#release').removeClass('d-none');
+            $('#release-text').html(json['text']);
+            $('#release-dot').toggleClass('fc-dot-on', !json['update']).toggleClass('fc-dot-off', false).css('background', json['update'] ? 'var(--warning)' : '');
+            $('#release-meta').html(json['name'] + (json['date'] ? ' · ' + json['date'] : '') + (json['size'] ? ' · ' + json['size'] : '') + (json['url'] ? ' · <a href="' + json['url'] + '" target="_blank" rel="noopener">GitHub</a>' : ''));
+            $('#release-checked').text(json['checked']);
+            $('#release-verified').toggleClass('d-none', !json['update'] || !json['verified']);
+            $('#release-unverified').toggleClass('d-none', !json['update'] || json['verified']);
+            $('#release-notes').html(json['notes']).toggleClass('d-none', !json['update'] || !json['notes']);
+            $('#release-actions').toggleClass('d-none', !json['update'] || !json['verified']);
+            $('#button-update span').text(text.update.replace('%s', json['version']));
+        }).fail(function(xhr) {
+            alertBox('danger', xhr.status + ' ' + xhr.statusText);
+        }).always(function() {
+            $('#button-check').button('reset');
+        });
+    }
+
+    function mark(step, state, message) {
+        var icon = {run: 'fa-solid fa-spinner fa-spin', done: 'fa-solid fa-circle-check text-success', error: 'fa-solid fa-circle-xmark text-danger', warn: 'fa-solid fa-triangle-exclamation text-warning'}[state];
+        var row = $('#steps [data-step=' + step + ']');
+
+        row.find('i').attr('class', icon + ' mt-1');
+        row.find('.step-text').html(message || '');
+    }
+
+    function run(step) {
+        $('#steps').removeClass('d-none');
+        $('#button-update, #button-check, [data-run-from]').prop('disabled', true);
+        mark(step, 'run');
+
+        $.ajax({url: url('{{ step|e('js') }}'), type: 'post', data: {step: step}, dataType: 'json', timeout: 900000}).done(function(json) {
+            if (json['files']) {
+                $('#files').removeClass('d-none').find('pre').text(json['files'].join('\n'));
+            }
+
+            if (json['error']) {
+                mark(step, 'error', json['error']);
+                alertBox('danger', json['error']);
+                $('#button-check').prop('disabled', false);
+
+                return;
+            }
+
+            mark(step, json['warning'] ? 'warn' : 'done', json['text'] + (json['warning'] ? ' ' + json['warning'] : ''));
+
+            if (json['next']) {
+                // The last step must run on the new code: a fresh request does that
+                run(json['next']);
+            } else if (json['success']) {
+                alertBox('success', json['success'] + ' ' + text.reload);
+                setTimeout(function() { location.reload(); }, 2500);
+            }
+        }).fail(function(xhr) {
+            mark(step, 'error', xhr.status + ' ' + xhr.statusText);
+            alertBox('danger', xhr.status + ' ' + xhr.statusText);
+        });
+    }
+
+    $('#button-check').on('click', function() {
+        check(true);
+    });
+
+    $('#input-confirm').on('change', function() {
+        $('#button-update').prop('disabled', !this.checked);
+    });
+
+    $('#button-update').on('click', function() {
+        $('#steps [data-step] i').attr('class', 'fa-regular fa-circle text-muted mt-1');
+        $('#steps .step-text').text('');
+        run('download');
+    });
+
+    $('[data-run-from]').on('click', function() {
+        run($(this).attr('data-run-from'));
+    });
+
+    $('#button-cancel').on('click', function() {
+        $.post(url('{{ cancel|e('js') }}'), {}, function(json) {
+            if (json['error']) {
+                alertBox('danger', json['error']);
+            } else {
+                $('#pending').remove();
+                alertBox('success', json['success']);
+            }
+        }, 'json');
+    });
+
+    $('#button-database').on('click', function() {
+        var button = $(this).button('loading');
+
+        $.post(url('{{ database|e('js') }}'), {}, function(json) {
+            button.button('reset');
+            alertBox(json['error'] ? 'danger' : 'success', json['error'] || json['success']);
+        }, 'json');
+    });
+
+    $('#backups').on('click', '[data-restore]', function() {
+        if (!confirm(text.restoreConfirm)) {
+            return;
+        }
+
+        var button = $(this).button('loading');
+
+        $.post(url('{{ restore|e('js') }}'), {name: button.attr('data-restore')}, function(json) {
+            button.button('reset');
+
+            if (json['error']) {
+                alertBox('danger', json['error']);
+            } else {
+                alertBox('success', json['success'] + ' ' + text.reload);
+                setTimeout(function() { location.reload(); }, 2500);
+            }
+        }, 'json');
+    });
+
+    $('#backups').on('click', '[data-delete]', function() {
+        if (!confirm(text.confirm)) {
+            return;
+        }
+
+        $.post(url('{{ delete|e('js') }}'), {name: $(this).attr('data-delete')}, function(json) {
+            if (json['error']) {
+                alertBox('danger', json['error']);
+            } else {
+                alertBox('success', json['success']);
+                $('#backups').load(url('{{ backup_list|e('js') }}'));
+            }
+        }, 'json');
+    });
+
+    {% if not missing %}
+    check(false);
+    {% endif %}
+});
+//--></script>
+{{ footer }}

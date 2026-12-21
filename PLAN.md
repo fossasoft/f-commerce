@@ -24,8 +24,16 @@ Updated 21 December 2026, after your answers.
 - [x] Greek for the shop and the admin
 - [x] Choose the shop language in the installer: English, Greek or French
 
+## Version 1.2.0
+
+- [x] No marketplace: removed every link to the old public marketplace. Extensions are installed by hand only.
+- [x] Core updates from GitHub releases, checked with SHA-256, with backups and restore. Plugins and themes are never touched.
+- [x] Update sources for each plugin and theme: GitHub releases or a JSON file, or upload a newer package
+- [x] Theme builder with presets, light and dark colours, live preview, import and export
+- [x] Clean SVG flags across the shop and admin
+- [x] REST API with keys, scopes, IP lists, rate limits, a request log, an explorer and OpenAPI, all set up in the admin
+- [x] Documentation in `docs/`
+
 ## Later
 
-1. **Plugin marketplace**, like WordPress. The admin can already install a plugin from a zip. What is missing is a server that lists plugins, checks who made them, and offers updates.
-2. **Our own shops** (not now) rebuilt on f-commerce: bando, gravanis, aimiliapharmacy and others. What each shop needs becomes a plugin.
-3. **One-click updates.**
+1. **Our own shops** (not now) rebuilt on f-commerce: bando, gravanis, aimiliapharmacy and others. What each shop needs becomes a plugin.

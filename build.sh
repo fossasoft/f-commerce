@@ -8,7 +8,7 @@ test -n "$version"
 node design/build.mjs
 
 # The admin can uninstall and reinstall the built-in extensions from this package, so keep it equal to the code
-package=$PWD/upload/system/storage/marketplace/fcommerce.fcmod.zip
+package=$PWD/upload/system/storage/packages/fcommerce.fcmod.zip
 rm -f "$package"
 (cd upload/extension/fcommerce && zip -qrX "$package" .)
 
@@ -17,9 +17,11 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/f-commerce"
 tar -C upload --exclude=./config.php --exclude=./admin/config.php --exclude=./.htaccess --exclude='./system/storage/logs/*.log' --exclude='./system/storage/install-*.php' -cf - . | tar -C "$stage/f-commerce" -xf -
 cp LICENSE.md README.md design/INTER-LICENSE.txt design/LUCIDE-LICENSE.txt "$stage/f-commerce/"
+python3 -I tools/manifest.py "$stage/f-commerce" "$version"
 
 mkdir -p dist
 out=$PWD/dist/f-commerce-$version.zip
 rm -f "$out"
 (cd "$stage" && zip -qrX "$out" f-commerce)
+(cd dist && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
 echo "$out $(du -h "$out" | cut -f1)"

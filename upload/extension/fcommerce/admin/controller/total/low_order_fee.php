@@ -25,7 +25,7 @@ class LowOrderFee extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -34,7 +34,7 @@ class LowOrderFee extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/total/low_order_fee.save', 'user_token=' . $this->session->data['user_token']);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total');
 
 		$data['total_low_order_fee_total'] = $this->config->get('total_low_order_fee_total');
 		$data['total_low_order_fee_fee'] = $this->config->get('total_low_order_fee_fee');

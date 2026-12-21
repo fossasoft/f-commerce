@@ -1,0 +1,47 @@
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>{{ column_name }}</th>
+        <th>{{ column_key }}</th>
+        <th>{{ column_scope }}</th>
+        <th>{{ column_status }}</th>
+        <th>{{ column_last_used }}</th>
+        <th class="text-end">{{ column_action }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for key in keys %}
+        <tr data-key="{{ key.json|e('html_attr') }}">
+          <td><strong>{{ key.name }}</strong><div class="text-muted small">{{ text_added }} {{ key.date_added }}</div></td>
+          <td><code class="fc-mono">{{ key.prefix }}…</code></td>
+          <td>
+            {% for scope in scopes %}
+              {% if key.scope[scope] != 'none' %}
+                <span class="badge {{ key.scope[scope] == 'write' ? 'text-bg-warning' : 'text-bg-secondary' }}" title="{{ key.scope[scope] }}">{{ scope }}{% if key.scope[scope] == 'write' %} ✎{% endif %}</span>
+              {% endif %}
+            {% endfor %}
+          </td>
+          <td>
+            {% if not key.status %}
+              <span class="badge text-bg-secondary">{{ text_disabled }}</span>
+            {% elseif key.expired %}
+              <span class="badge text-bg-danger">{{ text_expired }}</span>
+            {% else %}
+              <span class="badge text-bg-success">{{ text_enabled }}</span>
+            {% endif %}
+            {% if key.date_expire %}<div class="text-muted small">{{ text_expires }} {{ key.date_expire }}</div>{% endif %}
+          </td>
+          <td>{{ key.date_last_used ?: text_never }}</td>
+          <td class="text-end text-nowrap">
+            <button type="button" data-key-edit="{{ key.rest_key_id }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pencil"></i></button>
+            <button type="button" data-key-roll="{{ key.rest_key_id }}" data-bs-toggle="tooltip" title="{{ button_roll }}" class="btn btn-light btn-sm"><i class="fa-solid fa-rotate"></i></button>
+            <button type="button" data-key-delete="{{ key.rest_key_id }}" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger btn-sm"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">{{ text_no_keys }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

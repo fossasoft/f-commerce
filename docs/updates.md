@@ -1,0 +1,57 @@
+# Updates
+
+f-commerce updates itself from its [GitHub releases](https://github.com/fossasoft/f-commerce/releases). Go to System > Maintenance > Updates.
+
+## What an update changes
+
+**Replaced:** the f-commerce core: `admin/` (even if you renamed it), `catalog/`, `system/` (not `system/storage/`), the built-in extension `extension/fcommerce/`, the Composer libraries in `storage/vendor/`, and `index.php`, `cron.php`, `error.html` and `.htaccess.txt` in the shop folder.
+
+**Never touched:** `config.php`, `admin/config.php`, `.htaccess`, `robots.txt`, `php.ini`, your plugins and themes in `extension/`, `image/catalog/` and the image cache, uploads, downloads, logs, sessions, settings and everything in the database except the changes a new version needs. The `install/` folder is never copied back.
+
+Plugins and themes update on their own, from Extensions > Installer. See [extensions](extensions.md#update-an-extension).
+
+## Update
+
+1. Make a database backup in System > Maintenance > Backup / Restore. Updates back up files, not the database.
+2. Open System > Maintenance > Updates and press **Check now**. You see the new version, its notes, and whether GitHub published a checksum.
+3. Tick that you have a database backup and press **Update to x.y.z**.
+
+The update runs in five steps, each in its own request, so slow hosting does not time out:
+
+| Step | What happens |
+|---|---|
+| Download | Downloads the release zip and checks its SHA-256 against the checksum GitHub publishes. A file that does not match is deleted. A release without a checksum cannot be installed. |
+| Unpack and check | Unpacks to `storage/update/`, checks the version, refuses unsafe paths, and checks that the web server can write every file it will replace. It also lists core files that were changed on your shop. |
+| Back up | Saves every file that will be replaced or removed to `storage/update/backup/f-commerce-<version>-<date>.zip`. Turns on maintenance mode. |
+| Copy | Copies the new files. Each file is written next to the old one and then renamed, so no visitor gets half a file. Removes files that older versions had and this one does not, but only when they are unchanged. |
+| Finish | Runs on the new code: adds new database tables and columns, runs the version's upgrade scripts, clears the caches and turns maintenance mode off. |
+
+If a step fails before files are copied, nothing has changed and the update is thrown away. If it fails after, the page offers to finish the update, and the backup is there to restore.
+
+## Restore a backup
+
+The Backups table lists the backups updates made. **Restore** puts back the files of that version and removes the files the update added. You can also download a backup or delete it.
+
+Database changes stay after a restore. They only add tables and columns, so the older code works with them.
+
+## Settings
+
+| Setting | |
+|---|---|
+| Check for updates | On by default. Checks at most twice a day and shows a notice on the dashboard. Turn it off if your server must not contact GitHub. |
+| Release source | The GitHub repository to follow, as `owner/repository`. Empty means the official `fossasoft/f-commerce`. Point it at your own fork to ship your own builds. |
+
+The update needs the PHP extensions curl and zip, and a server that may connect to `api.github.com` and `github.com`.
+
+## Update by hand
+
+When your server cannot reach GitHub:
+
+1. Back up the database and the shop files.
+2. Download the new zip and check it: `sha256sum -c f-commerce-x.y.z.zip.sha256`.
+3. Upload the contents of the `f-commerce` folder over your shop, but leave out `install/`, `config.php`, `admin/config.php` and `image/catalog/`. If you renamed `admin/`, copy the new `admin/` into your renamed folder.
+4. Open System > Maintenance > Updates and press **Update the database**. It adds what the new version needs and runs its upgrade scripts. It is safe to press more than once.
+
+## Your own changes
+
+Changes to core files are lost when a new version replaces them (the backup keeps them). Put changes where updates do not reach: an [extension](extensions.md), a modification, a template edit in Design > Theme Editor, or the [theme builder](theme-builder.md).

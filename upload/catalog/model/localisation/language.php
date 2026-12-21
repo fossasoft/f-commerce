@@ -46,7 +46,7 @@ class Language extends \Fcommerce\System\Engine\Model {
 				$language['image'] .= 'extension/' . $language['extension'] . '/catalog/';
 			}
 
-			$language['image'] .= 'language/' . $language['code'] . '/' . $language['code'] . '.png';
+			$language['image'] .= 'language/' . $language['code'] . '/' . $this->flag($language);
 		}
 
 		$this->data[$language_id] = $language;
@@ -85,7 +85,7 @@ class Language extends \Fcommerce\System\Engine\Model {
 				$language['image'] .= 'extension/' . $language['extension'] . '/catalog/';
 			}
 
-			$language['image'] .= 'language/' . $language['code'] . '/' . $language['code'] . '.png';
+			$language['image'] .= 'language/' . $language['code'] . '/' . $this->flag($language);
 		}
 
 		$this->data[$code] = $language;
@@ -130,9 +130,22 @@ class Language extends \Fcommerce\System\Engine\Model {
 				$image .= 'extension/' . $result['extension'] . '/catalog/';
 			}
 
-			$language_data[$result['code']] = ['image' => $image . 'language/' . $result['code'] . '/' . $result['code'] . '.png'] + $result;
+			$language_data[$result['code']] = ['image' => $image . 'language/' . $result['code'] . '/' . $this->flag($result)] + $result;
 		}
 
 		return $language_data;
+	}
+
+	/**
+	 * Flag file of a language: its SVG when it has one, otherwise its PNG
+	 *
+	 * @param array<string, mixed> $language
+	 *
+	 * @return string
+	 */
+	private function flag(array $language): string {
+		$dir = !empty($language['extension']) ? DIR_EXTENSION . $language['extension'] . '/catalog/' : DIR_APPLICATION;
+
+		return $language['code'] . (is_file($dir . 'language/' . $language['code'] . '/' . $language['code'] . '.svg') ? '.svg' : '.png');
 	}
 }

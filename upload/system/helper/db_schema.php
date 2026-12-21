@@ -3115,6 +3115,12 @@ function fc_db_schema() {
 				'type' => 'varchar(255)'
 			],
 			[
+				'name'    => 'source',
+				'type'    => 'varchar(255)',
+				'not_null' => true,
+				'default' => ''
+			],
+			[
 				'name'    => 'status',
 				'type'    => 'tinyint(1)',
 				'default' => '0'
@@ -7944,5 +7950,101 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	$tables[] = [
+		'name'  => 'rest_key',
+		'field' => [
+			['name' => 'rest_key_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'prefix', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'key_hash', 'type' => 'char(64)', 'not_null' => true],
+			['name' => 'scope', 'type' => 'text', 'not_null' => true],
+			['name' => 'ip', 'type' => 'text', 'not_null' => true],
+			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
+			['name' => 'date_expire', 'type' => 'date'],
+			['name' => 'date_last_used', 'type' => 'datetime'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['rest_key_id'],
+		'index'   => [['name' => 'key_hash', 'key' => ['key_hash']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'rest_log',
+		'field' => [
+			['name' => 'rest_log_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'rest_key_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'method', 'type' => 'varchar(8)', 'not_null' => true],
+			['name' => 'path', 'type' => 'varchar(255)', 'not_null' => true],
+			['name' => 'status', 'type' => 'smallint(3)', 'not_null' => true],
+			['name' => 'ip', 'type' => 'varchar(40)', 'not_null' => true],
+			['name' => 'duration', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['rest_log_id'],
+		'index'   => [['name' => 'rest_key_id', 'key' => ['rest_key_id']], ['name' => 'date_added', 'key' => ['date_added']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	return $tables;
+}
+
+/**
+ * Bring an installed database up to date with fc_db_schema(): create missing
+ * tables and add missing columns. Nothing is dropped or narrowed.
+ *
+ * @param object $db
+ * @param string $prefix
+ *
+ * @return array<int, string> what was changed
+ */
+function fc_db_sync(object $db, string $prefix): array {
+	$done = [];
+
+	foreach (fc_db_schema() as $table) {
+		$name = $prefix . $table['name'];
+		$exists = $db->query("SHOW TABLES LIKE '" . $db->escape($name) . "'")->num_rows;
+
+		$column = fn (array $field): string => "`" . $field['name'] . "` " . $field['type'] . (!empty($field['not_null']) ? " NOT NULL" : "") . (isset($field['default']) ? " DEFAULT '" . $db->escape($field['default']) . "'" : "") . (!empty($field['auto_increment']) ? " AUTO_INCREMENT" : "");
+
+		if (!$exists) {
+			$parts = array_map($column, $table['field']);
+
+			if (isset($table['primary'])) {
+				$parts[] = "PRIMARY KEY (`" . implode("`, `", $table['primary']) . "`)";
+			}
+
+			foreach ($table['index'] ?? [] as $index) {
+				$parts[] = "KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)";
+			}
+
+			$db->query("CREATE TABLE `" . $name . "` (" . implode(", ", $parts) . ") ENGINE=" . $table['engine'] . " CHARSET=" . $table['charset'] . " ROW_FORMAT=DYNAMIC COLLATE=" . $table['collate']);
+			$done[] = 'table ' . $table['name'];
+
+			continue;
+		}
+
+		$have = [];
+
+		foreach ($db->query("SHOW COLUMNS FROM `" . $name . "`")->rows as $row) {
+			$have[$row['Field']] = true;
+		}
+
+		$after = '';
+
+		foreach ($table['field'] as $field) {
+			if (!isset($have[$field['name']])) {
+				$db->query("ALTER TABLE `" . $name . "` ADD " . $column($field) . ($after ? " AFTER `" . $after . "`" : " FIRST"));
+				$done[] = 'column ' . $table['name'] . '.' . $field['name'];
+			}
+
+			$after = $field['name'];
+		}
+	}
+
+	return $done;
 }

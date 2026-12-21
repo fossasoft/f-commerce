@@ -21,6 +21,11 @@
  Header always set X-Content-Type-Options "nosniff"
 </IfModule>
 
+## REST API: let PHP see the "Authorization: Bearer" header
+<IfModule mod_setenvif.c>
+ SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
 ## Can be commented out if causes errors, see notes above.
 Options +FollowSymlinks
 

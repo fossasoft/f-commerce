@@ -1,0 +1,68 @@
+# Install
+
+## What you need
+
+- PHP 8.1 or newer, with curl, gd, mbstring, openssl, zip, and mysqli or pdo_mysql
+- MySQL 5.7+ or MariaDB 10.3+, and an empty database
+- Apache or nginx
+
+## In the browser
+
+1. Download the latest `f-commerce-x.y.z.zip` from [Releases](https://github.com/fossasoft/f-commerce/releases). Check it if you like: each release has a `.sha256` file next to the zip.
+2. Unzip it and upload what is inside the `f-commerce` folder to your site.
+3. Open your site in a browser. The installer starts by itself.
+4. It asks you to open one file on your server and copy a code from it. This proves that the site is yours.
+5. Enter the database details from your hosting company.
+6. Enter the shop name, choose the shop language (English, Greek or French) and make your admin account.
+7. Delete the `install` folder.
+
+The installer never deletes existing tables. If the database already has a shop, it stops and tells you.
+
+## From the command line
+
+```sh
+FC_PASSWORD='a long password' FC_DB_PASSWORD='database password' \
+php install/cli_install.php --url https://shop.example/ --name "My shop" \
+  --firstname Anna --lastname Smith --email anna@example.com \
+  --db_username shop --db_database shop --language en-gb
+```
+
+Passwords come from the environment, so they do not show in the process list.
+
+| Option | Default | |
+|---|---|---|
+| `--url` | | The full shop address, ending in `/` (required) |
+| `--name` | | Shop name (required) |
+| `--firstname`, `--lastname`, `--email` | | The admin account (required) |
+| `--username` | `admin` | Admin user name |
+| `--language` | `en-gb` | Shop language: `en-gb`, `el-gr` or `fr-fr` |
+| `--country` | `GR` | Shop country, as a two letter code |
+| `--currency` | `EUR` | Shop currency |
+| `--demo` | `0` | `1` adds demo products |
+| `--db_username`, `--db_database` | | Database (required) |
+| `--db_hostname` | `localhost` | |
+| `--db_port` | `3306` | |
+| `--db_prefix` | `fc_` | Small letters, numbers and `_` |
+| `--db_driver` | `mysqli` | or `pdo` |
+| `--db_ssl_key`, `--db_ssl_cert`, `--db_ssl_ca` | | For a database that needs TLS |
+
+| Environment | |
+|---|---|
+| `FC_PASSWORD` | Admin password, at least 10 characters |
+| `FC_DB_PASSWORD` | Database password |
+
+## After you install
+
+- **Apache:** rename `.htaccess.txt` to `.htaccess`. It gives friendly page addresses, blocks access to private files, and passes the `Authorization` header to the [REST API](rest-api.md). Then turn on SEO URLs in System > Settings > Server.
+- **nginx** does not read `.htaccess` files. Add this, or your logs and backups can be read by anyone:
+
+  ```nginx
+  location ^~ /system/ { deny all; }
+  location ~* \.(twig|sql|log|ini)$ { deny all; }
+  location / { try_files $uri $uri/ @shop; }
+  location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }
+  ```
+
+- The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it. [Updates](updates.md) keep working when you do.
+- You may rename the `admin` folder. Updates find it wherever it is.
+- For scheduled tasks (Extensions > Cron Jobs), have your hosting run `php /path/to/shop/cron.php` every hour.

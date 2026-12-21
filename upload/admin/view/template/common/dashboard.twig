@@ -16,6 +16,7 @@
     </div>
   </div>
   <div class="container-fluid">
+    <div id="update-notice"></div>
     {% for row in rows %}
       <div class="row">
         {% for dashboard_1 in row %}
@@ -54,6 +55,13 @@ $('#button-setting').on('click', function() {
             console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
         }
     });
+});
+//--></script>
+<script type="text/javascript"><!--
+$.getJSON('index.php?route=tool/update.notice&user_token={{ user_token }}', function(json) {
+    if (json['text']) {
+        $('#update-notice').html('<div class="alert alert-info d-flex flex-wrap align-items-center gap-2"><span><i class="fa-solid fa-circle-arrow-up"></i> ' + json['text'] + '</span><a href="' + json['href'] + '" class="btn btn-primary btn-sm ms-auto">' + json['button'] + '</a></div>');
+    }
 });
 //--></script>
 {{ footer }}

@@ -108,8 +108,6 @@ class Module extends \Fcommerce\System\Engine\Controller {
 
 		array_multisort($sort_order, SORT_ASC, $data['extensions']);
 
-		$data['promotion'] = $this->load->controller('marketplace/promotion');
-
 		return $this->load->view('extension/module', $data);
 	}
 

@@ -1,0 +1,556 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ openapi }}" data-bs-toggle="tooltip" title="{{ button_openapi }}" class="btn btn-light"><i class="fa-solid fa-download"></i> OpenAPI</a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <div id="rest-state"><span class="fc-dot {{ rest_status ? 'fc-dot-on' : 'fc-dot-off' }}"></span><strong data-on="{{ text_api_on }}" data-off="{{ text_api_off }}">{{ rest_status ? text_api_on : text_api_off }}</strong></div>
+        <div class="text-muted">{{ text_base }}</div>
+        <code id="rest-base" class="fc-mono">{{ base }}</code>
+        <button type="button" class="btn btn-light btn-sm" data-fc-copy="#rest-base"><i class="fa-regular fa-copy"></i> {{ button_copy }}</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-keys" data-bs-toggle="tab" class="nav-link active">{{ tab_keys }}</a></li>
+          <li class="nav-item"><a href="#tab-explorer" data-bs-toggle="tab" class="nav-link">{{ tab_explorer }}</a></li>
+          <li class="nav-item"><a href="#tab-log" data-bs-toggle="tab" class="nav-link">{{ tab_log }}</a></li>
+          <li class="nav-item"><a href="#tab-setting" data-bs-toggle="tab" class="nav-link">{{ tab_setting }}</a></li>
+        </ul>
+        <div class="tab-content">
+          <div id="tab-keys" class="tab-pane active">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <p class="text-muted mb-0">{{ text_keys_help }}</p>
+              <button type="button" id="button-key-add" class="btn btn-primary"><i class="fa-solid fa-plus"></i> {{ button_key_add }}</button>
+            </div>
+            <div id="key-secret" class="mb-3 d-none">
+              <p class="mb-2"><strong>{{ text_secret_title }}</strong> {{ text_secret_help }}</p>
+              <div class="fc-secret"><code id="key-secret-value"></code><button type="button" class="btn btn-light btn-sm" data-fc-copy="#key-secret-value"><i class="fa-regular fa-copy"></i> {{ button_copy }}</button></div>
+            </div>
+            <div id="keys">{{ keys }}</div>
+          </div>
+          <div id="tab-explorer" class="tab-pane">
+            <p class="text-muted">{{ text_explorer_help }}</p>
+            <div class="row">
+              <div class="col-lg-4 mb-3">
+                <input type="search" id="endpoint-search" placeholder="{{ entry_search }}" class="form-control mb-2"/>
+                <div id="endpoints" class="list-group fc-endpoints">
+                  {% for endpoint in endpoints %}
+                    <a class="list-group-item" data-index="{{ loop.index0 }}" title="{{ endpoint.summary }}"><span class="fc-method fc-method-{{ endpoint.method|lower }}">{{ endpoint.method }}</span><span>{{ endpoint.path }}</span></a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="col-lg-8">
+                <form id="form-explorer">
+                  <div class="mb-3">
+                    <label for="input-explorer-key" class="form-label">{{ entry_api_key }}</label>
+                    <input type="password" id="input-explorer-key" placeholder="fc_…" autocomplete="off" class="form-control fc-mono"/>
+                    <div class="form-text">{{ help_api_key }}</div>
+                  </div>
+                  <div class="mb-3">
+                    <div class="input-group">
+                      <span id="explorer-method" class="input-group-text fc-mono">GET</span>
+                      <input type="text" id="input-explorer-path" class="form-control fc-mono" value="/store"/>
+                      <button type="submit" id="button-send" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> {{ button_send }}</button>
+                    </div>
+                    <div id="explorer-summary" class="form-text"></div>
+                  </div>
+                  <div id="explorer-query" class="row"></div>
+                  <div id="explorer-body" class="mb-3 d-none">
+                    <label for="input-explorer-body" class="form-label">{{ entry_body }}</label>
+                    <textarea id="input-explorer-body" rows="8" class="form-control fc-mono" spellcheck="false"></textarea>
+                  </div>
+                </form>
+                <div id="explorer-result" class="d-none">
+                  <div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+                    <span id="result-status" class="fc-status"></span>
+                    <span id="result-time" class="text-muted"></span>
+                    <span id="result-rate" class="text-muted"></span>
+                    <button type="button" class="btn btn-light btn-sm ms-auto" data-fc-copy="#result-curl"><i class="fa-solid fa-terminal"></i> {{ button_curl }}</button>
+                  </div>
+                  <pre id="result-body" class="fc-response"></pre>
+                  <code id="result-curl" class="d-none"></code>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="tab-log" class="tab-pane">
+            <form id="form-log-filter" class="row g-2 align-items-end mb-3">
+              <div class="col-sm-4">
+                <label for="input-filter-key" class="form-label">{{ entry_key }}</label>
+                <select name="filter_rest_key_id" id="input-filter-key" class="form-select">
+                  <option value="">{{ text_all }}</option>
+                  {% for key in keys_filter %}
+                    <option value="{{ key.rest_key_id }}">{{ key.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <label for="input-filter-status" class="form-label">{{ entry_status_code }}</label>
+                <select name="filter_status" id="input-filter-status" class="form-select">
+                  <option value="">{{ text_all }}</option>
+                  <option value="2xx">2xx</option>
+                  <option value="4xx">4xx</option>
+                  <option value="5xx">5xx</option>
+                </select>
+              </div>
+              <div class="col-sm-5 text-end">
+                <button type="button" id="button-log-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+                <button type="button" id="button-log-clear" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i> {{ button_log_clear }}</button>
+              </div>
+            </form>
+            <div id="log">{{ log }}</div>
+          </div>
+          <div id="tab-setting" class="tab-pane">
+            <form id="form-setting" action="{{ save }}" method="post" data-fc-toggle="ajax">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="rest_status" value="0"/><input type="checkbox" name="rest_status" value="1" id="input-status" class="form-check-input"{% if rest_status %} checked{% endif %}/>
+                  </div>
+                  <div class="form-text">{{ help_status }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-rate-limit" class="col-sm-2 col-form-label">{{ entry_rate_limit }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="rest_rate_limit" value="{{ rest_rate_limit }}" min="0" id="input-rate-limit" class="form-control"/>
+                  <div class="form-text">{{ help_rate_limit }}</div>
+                  <div id="error-rate-limit" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-cors" class="col-sm-2 col-form-label">{{ entry_cors }}</label>
+                <div class="col-sm-10">
+                  <textarea name="rest_cors" rows="3" id="input-cors" placeholder="https://app.example.com" class="form-control fc-mono">{{ rest_cors }}</textarea>
+                  <div class="form-text">{{ help_cors }}</div>
+                  <div id="error-cors" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-log" class="col-sm-2 col-form-label">{{ entry_log }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="rest_log" value="0"/><input type="checkbox" name="rest_log" value="1" id="input-log" class="form-check-input"{% if rest_log %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-log-days" class="col-sm-2 col-form-label">{{ entry_log_days }}</label>
+                <div class="col-sm-10">
+                  <input type="number" name="rest_log_days" value="{{ rest_log_days }}" min="1" id="input-log-days" class="form-control"/>
+                  <div id="error-log-days" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="text-end">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modal-key" class="modal fade" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="form-key">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-key-title">{{ text_key_add }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="rest_key_id" value="0"/>
+          <div class="mb-3" id="input-key-name">
+            <label for="key-name" class="form-label">{{ entry_name }}</label>
+            <input type="text" name="name" id="key-name" maxlength="64" placeholder="{{ placeholder_name }}" class="form-control"/>
+            <div id="error-key-name" class="invalid-feedback"></div>
+          </div>
+          <label class="form-label">{{ entry_scope }}</label>
+          <div class="table-responsive mb-1">
+            <table class="table table-sm fc-scope-table">
+              <thead>
+                <tr><th>{{ column_resource }}</th><th class="text-center">{{ text_none }}</th><th class="text-center">{{ text_read }}</th><th class="text-center">{{ text_write }}</th></tr>
+              </thead>
+              <tbody>
+                {% for scope in scopes %}
+                  <tr>
+                    <td>{{ attribute(_context, 'scope_' ~ scope) }}</td>
+                    {% for access in ['none', 'read', 'write'] %}
+                      <td class="text-center"><input type="radio" name="scope[{{ scope }}]" value="{{ access }}" class="form-check-input" aria-label="{{ scope }} {{ access }}"/></td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="mb-3 text-end">
+            <button type="button" class="btn btn-link btn-sm" data-scope-all="none">{{ text_all_none }}</button>
+            <button type="button" class="btn btn-link btn-sm" data-scope-all="read">{{ text_all_read }}</button>
+            <button type="button" class="btn btn-link btn-sm" data-scope-all="write">{{ text_all_write }}</button>
+          </div>
+          <div class="mb-3" id="input-key-ip">
+            <label for="key-ip" class="form-label">{{ entry_ip }}</label>
+            <textarea name="ip" id="key-ip" rows="3" placeholder="203.0.113.7&#10;10.0.0.0/8" class="form-control fc-mono"></textarea>
+            <div class="form-text">{{ help_ip }}</div>
+            <div id="error-key-ip" class="invalid-feedback"></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6 mb-3" id="input-key-expire">
+              <label for="key-expire" class="form-label">{{ entry_expire }}</label>
+              <input type="date" name="date_expire" id="key-expire" class="form-control"/>
+              <div class="form-text">{{ help_expire }}</div>
+              <div id="error-key-expire" class="invalid-feedback"></div>
+            </div>
+            <div class="col-sm-6 mb-3">
+              <label for="key-status" class="form-label">{{ entry_status }}</label>
+              <div class="form-check form-switch form-switch-lg">
+                <input type="checkbox" name="status" value="1" id="key-status" class="form-check-input"/>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+          <button type="submit" id="button-key-save" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var endpoints = {{ endpoints_json }};
+    var base = '{{ base }}';
+    var text = {
+        confirm: '{{ text_confirm|e('js') }}',
+        rollConfirm: '{{ text_roll_confirm|e('js') }}',
+        add: '{{ text_key_add|e('js') }}',
+        edit: '{{ text_key_edit|e('js') }}',
+        copied: '{{ text_copied|e('js') }}',
+        noKey: '{{ error_no_key|e('js') }}',
+        badJson: '{{ error_json|e('js') }}',
+        rate: '{{ text_rate|e('js') }}'
+    };
+    var examples = {
+        products: {model: 'TSHIRT-01', price: 19.9, quantity: 10, status: true, descriptions: {'en-gb': {name: 'Cotton T-shirt', description: '<p>Soft and light.</p>'}}},
+        categories: {status: true, descriptions: {'en-gb': {name: 'Summer'}}},
+        manufacturers: {name: 'Acme'},
+        customers: {firstname: 'Maria', lastname: 'Papadopoulou', email: 'maria@example.com', telephone: '2101234567', status: true},
+        history: {status_id: 2, comment: 'Packed and on its way', notify: true}
+    };
+
+    function alertBox(type, message) {
+        var box = $('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>').prependTo('#alert');
+
+        if (type == 'success') {
+            setTimeout(function() { box.fadeOut(200, function() { box.remove(); }); }, 4000);
+        }
+    }
+
+    function post(url, data, done) {
+        $.ajax({url: url.replaceAll('&amp;', '&'), type: 'post', data: data, dataType: 'json'}).done(function(json) {
+            if (typeof json['error'] == 'string') {
+                alertBox('danger', json['error']);
+            } else if (json['error'] && json['error']['warning']) {
+                alertBox('danger', json['error']['warning']);
+            }
+
+            done(json);
+        }).fail(function(xhr) {
+            alertBox('danger', xhr.status + ' ' + xhr.statusText);
+        });
+    }
+
+    function showSecret(key) {
+        $('#key-secret-value').text(key);
+        $('#key-secret').removeClass('d-none');
+        $('#input-explorer-key').val(key);
+        sessionStorage.setItem('fc-rest-key', key);
+    }
+
+    function reloadKeys() {
+        $('#keys').load('{{ key_list|e('js') }}'.replaceAll('&amp;', '&'));
+    }
+
+    // Status banner follows the saved setting
+    $(document).ajaxSuccess(function(event, xhr, settings) {
+        if (settings.url.indexOf('tool/rest.save') > -1 && xhr.responseJSON && xhr.responseJSON['success']) {
+            var on = $('#input-status').prop('checked');
+
+            $('#rest-state .fc-dot').toggleClass('fc-dot-on', on).toggleClass('fc-dot-off', !on);
+            $('#rest-state strong').text($('#rest-state strong').attr(on ? 'data-on' : 'data-off'));
+        }
+    });
+
+    // Copy buttons
+    $(document).on('click', '[data-fc-copy]', function() {
+        var button = this;
+        var value = $($(button).attr('data-fc-copy')).text();
+
+        navigator.clipboard.writeText(value).then(function() {
+            $(button).attr('data-bs-original-title', text.copied).tooltip('show');
+            setTimeout(function() { $(button).tooltip('hide'); }, 1200);
+        });
+    });
+
+    // Keys
+    var modal = {show: function() { $('#modal-key').modal('show'); }, hide: function() { $('#modal-key').modal('hide'); }};
+
+    function fillKey(key) {
+        var form = $('#form-key');
+
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').removeClass('d-block');
+        form.find('[name=rest_key_id]').val(key.rest_key_id || 0);
+        form.find('[name=name]').val(key.name || '');
+        form.find('[name=ip]').val(key.ip || '');
+        form.find('[name=date_expire]').val(key.date_expire || '');
+        form.find('[name=status]').prop('checked', key.status === undefined ? true : !!key.status);
+
+        form.find('[name^=scope]').each(function() {
+            var scope = this.name.slice(6, -1);
+
+            this.checked = ((key.scope || {})[scope] || 'none') == this.value;
+        });
+
+        $('#modal-key-title').text(key.rest_key_id ? text.edit : text.add);
+        modal.show();
+    }
+
+    $('#button-key-add').on('click', function() {
+        fillKey({scope: {store: 'read'}});
+    });
+
+    $('#keys').on('click', '[data-key-edit]', function() {
+        fillKey(JSON.parse($(this).closest('tr').attr('data-key')));
+    });
+
+    $('[data-scope-all]').on('click', function() {
+        $('#form-key [name^=scope][value=' + $(this).attr('data-scope-all') + ']').prop('checked', true);
+    });
+
+    $('#form-key').on('submit', function(e) {
+        e.preventDefault();
+
+        var form = $(this);
+
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').removeClass('d-block');
+
+        post('{{ key_save|e('js') }}', form.serialize(), function(json) {
+            if (typeof json['error'] == 'object') {
+                for (var key in json['error']) {
+                    $('#input-' + key).find('.form-control').addClass('is-invalid');
+                    $('#error-' + key).html(json['error'][key]).addClass('d-block');
+                }
+            }
+
+            if (json['success']) {
+                modal.hide();
+                alertBox('success', json['success']);
+
+                if (json['key']) {
+                    showSecret(json['key']);
+                }
+
+                reloadKeys();
+            }
+        });
+    });
+
+    $('#keys').on('click', '[data-key-roll]', function() {
+        if (!confirm(text.rollConfirm)) {
+            return;
+        }
+
+        post('{{ key_roll|e('js') }}', {rest_key_id: $(this).attr('data-key-roll')}, function(json) {
+            if (json['success']) {
+                alertBox('success', json['success']);
+                showSecret(json['key']);
+                reloadKeys();
+            }
+        });
+    });
+
+    $('#keys').on('click', '[data-key-delete]', function() {
+        if (!confirm(text.confirm)) {
+            return;
+        }
+
+        post('{{ key_delete|e('js') }}', {rest_key_id: $(this).attr('data-key-delete')}, function(json) {
+            if (json['success']) {
+                alertBox('success', json['success']);
+                reloadKeys();
+            }
+        });
+    });
+
+    // Log
+    function logUrl(page) {
+        return '{{ log_list|e('js') }}'.replaceAll('&amp;', '&') + '&' + $('#form-log-filter').serialize() + (page ? '&page=' + page : '');
+    }
+
+    $('#button-log-filter').on('click', function() {
+        $('#log').load(logUrl());
+    });
+
+    $('#log').on('click', '.pagination a', function(e) {
+        e.preventDefault();
+        $('#log').load(this.href);
+    });
+
+    $('a[href="#tab-log"]').on('shown.bs.tab', function() {
+        $('#log').load(logUrl());
+    });
+
+    $('#button-log-clear').on('click', function() {
+        if (!confirm(text.confirm)) {
+            return;
+        }
+
+        post('{{ log_clear|e('js') }}', {}, function(json) {
+            if (json['success']) {
+                alertBox('success', json['success']);
+                $('#log').load(logUrl());
+            }
+        });
+    });
+
+    // Explorer
+    var current = null;
+
+    $('#input-explorer-key').val(sessionStorage.getItem('fc-rest-key') || '').on('change', function() {
+        sessionStorage.setItem('fc-rest-key', this.value.trim());
+    });
+
+    $('#endpoint-search').on('input', function() {
+        var words = this.value.toLowerCase();
+
+        $('#endpoints .list-group-item').each(function() {
+            $(this).toggleClass('d-none', $(this).text().toLowerCase().indexOf(words) < 0);
+        });
+    });
+
+    function esc(value) {
+        return $('<div/>').text(value).html();
+    }
+
+    $('#endpoints').on('click', '.list-group-item', function() {
+        current = endpoints[$(this).attr('data-index')];
+
+        $('#endpoints .active').removeClass('active');
+        $(this).addClass('active');
+
+        $('#explorer-method').text(current.method).attr('class', 'input-group-text fc-mono');
+        $('#input-explorer-path').val(current.path.replace('{id}', '1'));
+        $('#explorer-summary').text(current.summary + ' · ' + current.scope + ': ' + current.access);
+
+        var html = '';
+
+        for (var name in current.query) {
+            html += '<div class="col-sm-6 mb-2"><label class="form-label">' + esc(name) + ' <span class="text-muted">(' + esc(current.query[name][0]) + ')</span></label><input type="text" data-query="' + esc(name) + '" placeholder="' + esc(current.query[name][1]) + '" class="form-control form-control-sm"/></div>';
+        }
+
+        $('#explorer-query').html(html);
+
+        if (current.body) {
+            var resource = current.path.indexOf('/history') > 0 ? 'history' : current.path.split('/')[1];
+
+            $('#input-explorer-body').val(JSON.stringify(examples[resource] || {}, null, 2));
+            $('#explorer-body').removeClass('d-none');
+        } else {
+            $('#explorer-body').addClass('d-none');
+        }
+    });
+
+    $('#form-explorer').on('submit', function(e) {
+        e.preventDefault();
+
+        var key = $('#input-explorer-key').val().trim();
+        var method = $('#explorer-method').text();
+        var path = $('#input-explorer-path').val().trim();
+        var query = [];
+
+        $('#explorer-query [data-query]').each(function() {
+            if (this.value !== '') {
+                query.push(encodeURIComponent($(this).attr('data-query')) + '=' + encodeURIComponent(this.value));
+            }
+        });
+
+        if (!key && !/^\/?(openapi\.json)?$/.test(path)) {
+            alertBox('danger', text.noKey);
+
+            return;
+        }
+
+        var url = base + (path.charAt(0) == '/' ? '' : '/') + path + (query.length ? '?' + query.join('&') : '');
+        var options = {method: method, headers: {'Accept': 'application/json'}};
+        var curl = 'curl -X ' + method + " '" + url + "'";
+
+        if (key) {
+            options.headers['Authorization'] = 'Bearer ' + key;
+            curl += " -H 'Authorization: Bearer " + key + "'";
+        }
+
+        if (method == 'POST' || method == 'PATCH' || method == 'PUT') {
+            var body = $('#input-explorer-body').val();
+
+            try {
+                JSON.parse(body || '{}');
+            } catch (error) {
+                alertBox('danger', text.badJson + ' ' + esc(error.message));
+
+                return;
+            }
+
+            options.headers['Content-Type'] = 'application/json';
+            options.body = body;
+            curl += " -H 'Content-Type: application/json' -d '" + body.replace(/\s*\n\s*/g, ' ').replaceAll("'", "'\\''") + "'";
+        }
+
+        var started = performance.now();
+
+        $('#button-send').button('loading');
+
+        fetch(url, options).then(function(response) {
+            return response.text().then(function(body) {
+                var status = response.status;
+                var limit = response.headers.get('X-RateLimit-Remaining');
+
+                $('#result-status').text(status + ' ' + response.statusText).attr('class', 'fc-status fc-status-' + String(status).charAt(0));
+                $('#result-time').text(Math.round(performance.now() - started) + ' ms');
+                $('#result-rate').text(limit !== null ? text.rate.replace('%s', limit) : '');
+
+                try {
+                    body = JSON.stringify(JSON.parse(body), null, 2);
+                } catch (error) {}
+
+                $('#result-body').text(body || '(' + status + ')');
+                $('#result-curl').text(curl);
+                $('#explorer-result').removeClass('d-none');
+            });
+        }).catch(function(error) {
+            alertBox('danger', esc(error.message));
+        }).finally(function() {
+            $('#button-send').button('reset');
+        });
+    });
+})();
+//--></script>
+{{ footer }}

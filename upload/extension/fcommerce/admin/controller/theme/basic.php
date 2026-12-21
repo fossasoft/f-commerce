@@ -31,7 +31,7 @@ class Basic extends \Fcommerce\System\Engine\Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=theme')
+			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=theme')
 		];
 
 		$data['breadcrumbs'][] = [
@@ -40,7 +40,7 @@ class Basic extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['save'] = $this->url->link('extension/fcommerce/theme/basic.save', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $store_id);
-		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=theme');
+		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=theme');
 
 		// Setting
 		if (isset($this->request->get['store_id'])) {

@@ -1,0 +1,32 @@
+<div class="table-responsive">
+  <table class="table table-sm table-hover">
+    <thead>
+      <tr>
+        <th>{{ column_date }}</th>
+        <th>{{ column_request }}</th>
+        <th>{{ column_status_code }}</th>
+        <th>{{ column_key }}</th>
+        <th>{{ column_ip }}</th>
+        <th class="text-end">{{ column_duration }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td class="text-nowrap">{{ log.date_added }}</td>
+          <td><span class="fc-method fc-method-{{ log.method|lower }}">{{ log.method }}</span> <span class="fc-mono">{{ log.path }}</span></td>
+          <td><span class="fc-status fc-status-{{ log.status|slice(0, 1) }}">{{ log.status }}</span></td>
+          <td>{{ log.name ?: '—' }}</td>
+          <td class="fc-mono">{{ log.ip }}</td>
+          <td class="text-end">{{ log.duration }} ms</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">{{ text_no_log }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-start">{{ pagination }}</div>
+  <div class="col-sm-6 text-end">{{ results }}</div>
+</div>

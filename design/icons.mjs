@@ -19,6 +19,9 @@ const map = {
 	'level-up-alt': 'corner-left-up', 'expire': 'timer-off', 'comments': 'messages-square', 'comment': 'message-square', 'circle-right': 'circle-arrow-right', 'calendar': 'calendar', 'ban': 'ban',
 	'tag': 'tag', 'tags': 'tags', 'sign-out right-from-bracket': 'log-out', 'search magnifying-glass': 'search', 'receipt': 'receipt', 'question-circle circle-question': 'circle-question-mark',
 	'play': 'play', 'phone': 'phone', 'newspaper': 'newspaper', 'home house': 'house', 'gauge': 'layout-dashboard', 'globe': 'globe', 'file-csv': 'file-spreadsheet', 'file': 'file', 'desktop': 'palette',
+	'paper-plane': 'send', 'terminal': 'terminal', 'arrows-rotate': 'refresh-cw', 'shield-halved': 'shield-check', 'box-archive': 'archive', 'clock-rotate-left': 'history',
+	'circle': 'circle', 'circle-arrow-up': 'circle-arrow-up', 'file-export': 'file-output', 'file-import': 'file-input', 'rotate-left': 'rotate-ccw', 'tablet-screen-button': 'tablet',
+	'mobile-screen-button': 'smartphone', 'arrow-up-right-from-square': 'external-link', 'display': 'monitor', 'database': 'database',
 	'clock': 'clock', 'arrow-down-short-wide': 'arrow-down-wide-narrow', 'sun': 'sun', 'moon': 'moon', 'store': 'store', 'link': 'link', 'image': 'image'
 };
 const names = [];
