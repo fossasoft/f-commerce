@@ -1,0 +1,16 @@
+{{ header }}
+<main class="setup">
+  <div class="card">
+    <div class="card-body">
+      {% if progress %}
+        <p class="setup-step">{{ progress }}</p>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..5 %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+      <h1>{{ heading_welcome }}</h1>
+      <p class="lead">{{ text_welcome }}</p>
+      <p class="form-text">{{ text_licence }}</p>
+      <div class="setup-actions"><a href="{{ next }}" class="btn btn-primary">{{ button_start }}</a></div>
+    </div>
+  </div>
+</main>
+{{ footer }}

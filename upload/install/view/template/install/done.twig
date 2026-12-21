@@ -1,0 +1,17 @@
+{{ header }}
+<main class="setup">
+  <div class="card">
+    <div class="card-body">
+      {% if progress %}
+        <p class="setup-step">{{ progress }}</p>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..5 %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+      <h1>{{ heading_done }}</h1>
+      <p class="lead">{{ text_done }}</p>
+      <div class="setup-actions">{% if admin %}<a href="{{ admin }}" class="btn btn-primary">{{ button_admin }}</a>{% endif %}<a href="{{ shop }}" class="btn btn-light">{{ button_shop }}</a></div>
+      <h2>{{ text_next }}</h2>
+      <ol class="setup-next"><li>{{ text_next_1 }}</li><li>{{ text_next_2 }}</li><li>{{ text_next_3 }}</li><li>{{ text_next_4 }}</li></ol>
+    </div>
+  </div>
+</main>
+{{ footer }}

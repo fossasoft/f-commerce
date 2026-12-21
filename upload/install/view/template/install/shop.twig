@@ -1,0 +1,33 @@
+{{ header }}
+<main class="setup">
+  <div class="card">
+    <div class="card-body">
+      {% if progress %}
+        <p class="setup-step">{{ progress }}</p>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..5 %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+      <h1>{{ heading_shop }}</h1>
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <p class="text-muted">{{ text_shop }}</p>
+      <form action="{{ action }}" method="post">
+        <div class="mb-3"><label for="input-name" class="form-label">{{ entry_name }}</label><input type="text" name="name" id="input-name" value="{{ values.name|e }}" class="form-control" maxlength="64" required/></div>
+        <div class="setup-pair">
+          <div class="mb-3"><label for="input-country_id" class="form-label">{{ entry_country }}</label><select name="country_id" id="input-country_id" class="form-select">{% for id, country in countries %}<option value="{{ id }}"{% if id == values.country_id %} selected{% endif %}>{{ country|e }}</option>{% endfor %}</select></div>
+          <div class="mb-3"><label for="input-currency" class="form-label">{{ entry_currency }}</label><select name="currency" id="input-currency" class="form-select">{% for code, name in {EUR: 'Euro (€)', GBP: 'Pound (£)', USD: 'US dollar ($)'} %}<option value="{{ code }}"{% if code == values.currency %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+        </div>
+        <h2>{{ text_account }}</h2>
+        <div class="setup-pair"><div class="mb-3"><label for="input-firstname" class="form-label">{{ entry_firstname }}</label><input type="text" name="firstname" id="input-firstname" value="{{ values.firstname|e }}" class="form-control" maxlength="32" autocomplete="given-name" required/></div><div class="mb-3"><label for="input-lastname" class="form-label">{{ entry_lastname }}</label><input type="text" name="lastname" id="input-lastname" value="{{ values.lastname|e }}" class="form-control" maxlength="32" autocomplete="family-name" required/></div></div>
+        <div class="mb-3"><label for="input-email" class="form-label">{{ entry_email }}</label><input type="email" name="email" id="input-email" value="{{ values.email|e }}" class="form-control" maxlength="96" autocomplete="email" required/></div>
+        <div class="setup-pair"><div class="mb-3"><label for="input-username" class="form-label">{{ entry_username }}</label><input type="text" name="username" id="input-username" value="{{ values.username|e }}" class="form-control" minlength="3" maxlength="20" autocomplete="username" required/></div><div class="mb-3"><label for="input-password" class="form-label">{{ entry_password }}</label><input type="password" name="password" id="input-password" class="form-control" minlength="10" maxlength="72" autocomplete="new-password" required/><div class="form-text">{{ help_password }}</div></div></div>
+        <fieldset>
+          <legend>{{ text_start }}</legend>
+          <div class="form-check"><input type="radio" name="demo" value="0" id="input-demo-0" class="form-check-input"{% if values.demo != '1' %} checked{% endif %}/><label for="input-demo-0">{{ text_empty }}</label></div>
+          <div class="form-check"><input type="radio" name="demo" value="1" id="input-demo-1" class="form-check-input"{% if values.demo == '1' %} checked{% endif %}/><label for="input-demo-1">{{ text_demo }}</label></div>
+        </fieldset>
+        <p class="form-text">{{ text_wait }}</p>
+        <div class="setup-actions"><a href="{{ back }}" class="btn btn-light">{{ button_back }}</a><button type="submit" class="btn btn-primary">{{ button_install }}</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+{{ footer }}

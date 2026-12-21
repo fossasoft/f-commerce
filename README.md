@@ -1,0 +1,81 @@
+# f-commerce
+
+Free, open source online shop software. You install it on your own hosting, in the browser, in a few minutes.
+
+It has a clean design in the style of [shadcn/ui](https://ui.shadcn.com), an installer that works like WordPress, and safe defaults. Made by [Fossasoft](https://fossasoft.com).
+
+![Admin](docs/admin.png)
+
+![Shop](docs/shop.png)
+
+## What you need
+
+- PHP 8.1 or newer, with curl, gd, mbstring, openssl, zip, and mysqli or pdo_mysql
+- MySQL 5.7+ or MariaDB 10.3+, and an empty database
+- Apache or nginx
+
+## Install
+
+1. Download `f-commerce-1.0.0.zip` from [Releases](https://github.com/fossasoft/f-commerce/releases), unzip it and upload what is inside the `f-commerce` folder to your site.
+2. Open your site in a browser. The installer starts by itself.
+3. It asks you to open one file on your server and copy a code from it. This proves that the site is yours.
+4. Enter the database details from your hosting company, then the shop name and your admin account.
+5. Delete the `install` folder.
+
+The installer never deletes existing tables. If the database already has a shop, it stops and tells you.
+
+### From the command line
+
+```sh
+FC_PASSWORD='a long password' FC_DB_PASSWORD='database password' \
+php install/cli_install.php --url https://shop.example/ --name "My shop" \
+  --firstname Anna --lastname Smith --email anna@example.com \
+  --db_username shop --db_database shop
+```
+
+All options are listed at the top of `install/cli_install.php`.
+
+### After you install
+
+- **Apache:** rename `.htaccess.txt` to `.htaccess` for friendly page addresses. Then turn on SEO URLs in System > Settings > Server.
+- **nginx** does not read `.htaccess` files. Add this, or your logs and backups can be read by anyone:
+
+  ```nginx
+  location ^~ /system/ { deny all; }
+  location ~* \.(twig|sql|log|ini)$ { deny all; }
+  location / { try_files $uri $uri/ @shop; }
+  location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }
+  ```
+
+- The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it.
+
+## Languages
+
+- **Installer:** English
+- **Shop and admin:** English and French. Greek is being translated.
+
+## Extensions
+
+Upload an extension (a `.fcmod.zip` file) in Extensions > Installer. A marketplace for extensions is planned.
+
+## Change the design
+
+The colours are in `design/tokens.css` and the parts (buttons, cards, tables) are in `design/components.css`. Then run:
+
+```sh
+node design/build.mjs   # writes shadcn.css for the shop, admin and installer
+./build.sh              # makes the zip in dist/
+```
+
+You need Node only to change the design. The shop itself does not use Node or React.
+
+## Known limits
+
+- If two people buy the last item at the same moment, both orders are accepted.
+- There is no one-click update yet.
+
+## Licence
+
+[GNU GPL version 3](LICENSE.md). f-commerce is a modified version of earlier software released under the same licence, changed by Fossasoft since 21 December 2026. Some source files keep the copyright notices of their original authors, as the licence requires.
+
+The Inter font uses the SIL Open Font License and the Lucide icons use the ISC licence. Both texts are included.

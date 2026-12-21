@@ -1,0 +1,32 @@
+{{ header }}
+<div id="content">
+  <div class="sign-in">
+    <div class="brand"><img src="view/image/f-commerce-mark.svg" alt=""/> f-commerce</div>
+    <div class="card">
+      <div class="card-body">
+        <h1>{{ text_login }}</h1>
+        <form id="form-login" action="{{ login }}" method="post" data-fc-toggle="ajax">
+          {% if error_warning %}
+            <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+          {% endif %}
+          {% if success %}
+            <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+          {% endif %}
+          <div class="mb-3">
+            <label for="input-username" class="form-label">{{ entry_username }}</label>
+            <input type="text" name="username" value="" id="input-username" class="form-control" autocomplete="username" autofocus/>
+          </div>
+          <div class="mb-3">
+            <label for="input-password" class="form-label">{{ entry_password }}</label>
+            <input type="password" name="password" value="" id="input-password" class="form-control" autocomplete="current-password"/>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">{{ button_login }}</button>
+          {% if forgotten %}
+            <p class="text-center mt-3 mb-0"><a href="{{ forgotten }}">{{ text_forgotten }}</a></p>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

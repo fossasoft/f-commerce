@@ -1,0 +1,44 @@
+<?php
+// Errors go to the server log, not to the visitor
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
+
+error_reporting(E_ALL);
+
+// Check if SSL
+if ((isset($_SERVER['HTTPS']) && (($_SERVER['HTTPS'] == 'on') || ($_SERVER['HTTPS'] == '1'))) || $_SERVER['SERVER_PORT'] == 443) {
+	$protocol = 'https://';
+} elseif (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https' || !empty($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] == 'on') {
+	$protocol = 'https://';
+} else {
+	$protocol = 'http://';
+}
+
+// APPLICATION
+define('APPLICATION', 'Install');
+
+// HTTP
+define('HTTP_SERVER', $protocol . $_SERVER['HTTP_HOST'] . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/.\\') . '/');
+define('HTTP_FCOMMERCE', $protocol . $_SERVER['HTTP_HOST'] . rtrim(rtrim(dirname($_SERVER['SCRIPT_NAME']), 'install'), '/.\\') . '/');
+
+// DIR
+define('DIR_FCOMMERCE', str_replace('\\', '/', realpath(__DIR__ . '/../') . '/'));
+define('DIR_APPLICATION', DIR_FCOMMERCE . 'install/');
+define('DIR_SYSTEM', DIR_FCOMMERCE . 'system/');
+define('DIR_EXTENSION', DIR_FCOMMERCE . 'extension/');
+define('DIR_IMAGE', DIR_FCOMMERCE . 'image/');
+define('DIR_STORAGE', DIR_SYSTEM . 'storage/');
+define('DIR_LANGUAGE', DIR_APPLICATION . 'language/');
+define('DIR_TEMPLATE', DIR_APPLICATION . 'view/template/');
+define('DIR_CONFIG', DIR_SYSTEM . 'config/');
+define('DIR_CACHE', DIR_SYSTEM . 'storage/cache/');
+define('DIR_DOWNLOAD', DIR_SYSTEM . 'storage/download/');
+define('DIR_LOGS', DIR_SYSTEM . 'storage/logs/');
+define('DIR_SESSION', DIR_SYSTEM . 'storage/session/');
+define('DIR_UPLOAD', DIR_SYSTEM . 'storage/upload/');
+
+// Startup
+require_once(DIR_SYSTEM . 'startup.php');
+
+// Framework
+require_once(DIR_SYSTEM . 'framework.php');

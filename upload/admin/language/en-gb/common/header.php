@@ -1,0 +1,14 @@
+<?php
+// Heading
+$_['heading_title']          = 'f-commerce';
+
+// Text
+$_['text_notification_all']  = 'Show All';
+$_['text_notification_none'] = 'There are no notifications';
+$_['text_profile']           = 'Your Profile';
+$_['text_store']             = 'Stores';
+$_['text_help']              = 'Help';
+$_['text_homepage']          = 'f-commerce website';
+$_['text_logout']            = 'Logout';
+$_['text_menu']              = 'Menu';
+$_['text_appearance']        = 'Light or dark';

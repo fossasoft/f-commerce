@@ -1,0 +1,27 @@
+/* f-commerce setup screens. Components come from shadcn.css */
+body{display:flex;flex-direction:column;min-height:100vh;background:var(--muted)}
+.setup-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;width:100%;max-width:34rem;margin:0 auto;padding:2rem 1rem 1.25rem}
+.setup-brand{display:flex;align-items:center;gap:.625rem;font-size:1.0625rem;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+.setup-language{display:flex;gap:.875rem;color:var(--muted-foreground);font-size:.8125rem}
+.setup-language a{text-decoration:none}
+.setup-language a:hover,.setup-language [aria-current]{color:var(--foreground)}
+.setup-language [aria-current]{font-weight:500}
+.setup{width:100%;max-width:34rem;margin:0 auto;padding:0 1rem}
+.setup .card-body{padding:1.75rem}
+.setup h1{margin-bottom:.5rem;font-size:1.5rem}
+.setup h2{margin:1.5rem 0 .75rem;font-size:.9375rem}
+.setup-step{margin-bottom:.5rem;color:var(--muted-foreground);font-size:.8125rem}
+.setup-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem;margin-bottom:1.5rem}
+.setup-bar span{height:.25rem;border-radius:1rem;background:var(--border)}
+.setup-bar .on{background:var(--primary)}
+.setup-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.setup-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.setup-code{font-family:var(--font-mono);font-size:1.125rem;letter-spacing:.08em;text-transform:uppercase}
+.setup-list{margin:0;padding:0;list-style:none}
+.setup-list li{display:flex;justify-content:space-between;gap:1rem;padding:.4375rem 0;border-top:1px solid var(--border)}
+.setup-next{margin:0;padding-inline-start:1.125rem}
+.setup-next li{padding:.25rem 0}
+.setup details{margin-bottom:1rem}
+.setup summary{margin-bottom:1rem;color:var(--muted-foreground);cursor:pointer}
+.setup-foot{margin:auto auto 0;padding:1.5rem 1rem 2rem;color:var(--muted-foreground);font-size:.8125rem}
+@media(max-width:479px){.setup-pair{grid-template-columns:1fr}.setup .card-body{padding:1.25rem}}

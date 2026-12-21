@@ -1,0 +1,25 @@
+{{ header }}
+<main class="setup">
+  <div class="card">
+    <div class="card-body">
+      {% if progress %}
+        <p class="setup-step">{{ progress }}</p>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..5 %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+      <h1>{{ heading_unlock }}</h1>
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      {% if not blocked %}
+        <p class="text-muted">{{ text_unlock }}</p>
+        <pre><code>{{ file }}</code></pre>
+        <form action="{{ action }}" method="post">
+          <div class="mb-3">
+            <label for="input-code" class="form-label">{{ entry_code }}</label>
+            <input type="text" name="code" id="input-code" class="form-control setup-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11" required autofocus/>
+          </div>
+          <div class="setup-actions"><button type="submit" class="btn btn-primary">{{ button_continue }}</button></div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{{ footer }}

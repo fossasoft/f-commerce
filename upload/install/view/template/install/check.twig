@@ -1,0 +1,28 @@
+{{ header }}
+<main class="setup">
+  <div class="card">
+    <div class="card-body">
+      {% if progress %}
+        <p class="setup-step">{{ progress }}</p>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..5 %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+      <h1>{{ heading_check }}</h1>
+      {% if ready %}<p class="lead">{{ text_check_ready }}</p>{% else %}<div class="alert alert-danger" role="alert">{{ text_check_failed }}</div>{% endif %}
+      {% if not https %}<div class="alert alert-warning">{{ text_https }}</div>{% endif %}
+      <h2>{{ text_requirements }}</h2>
+      <ul class="setup-list">
+        {% for name, ok in requirements %}
+          <li><span>{{ _context['text_req_' ~ name] }}{% if name == 'php' %} <small class="text-muted">({{ php_version }})</small>{% endif %}</span><span class="{{ ok ? 'text-success' : 'text-danger' }}">{{ ok ? text_ok : text_missing }}</span></li>
+        {% endfor %}
+      </ul>
+      <h2>{{ text_folders }}</h2>
+      <ul class="setup-list">
+        {% for name, ok in folders %}
+          <li><code>{{ name }}</code><span class="{{ ok ? 'text-success' : 'text-danger' }}">{{ ok ? text_ok : text_not_writable }}</span></li>
+        {% endfor %}
+      </ul>
+      <div class="setup-actions"><a href="{{ back }}" class="btn btn-light">{{ button_back }}</a>{% if ready %}<a href="{{ next }}" class="btn btn-primary">{{ button_continue }}</a>{% else %}<a href="{{ retry }}" class="btn btn-primary">{{ button_retry }}</a>{% endif %}</div>
+    </div>
+  </div>
+</main>
+{{ footer }}
