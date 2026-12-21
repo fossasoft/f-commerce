@@ -1,0 +1,27 @@
+<?php
+$_['heading_title'] = 'Αιτήματα GDPR';
+$_['text_success'] = 'Επιτυχία: Τα αιτήματα GDPR ενημερώθηκαν!';
+$_['text_list'] = 'Λίστα αιτημάτων GDPR';
+$_['text_info'] = 'Τα αιτήματα διαγραφής λογαριασμού <strong>GDPR</strong> εκτελούνται μετά από <strong>%s ημέρες</strong>, ώστε να προλάβετε τυχόν απάτες, αμφισβητήσεις χρεώσεων ή επιστροφές χρημάτων.';
+$_['text_approve'] = 'Έγκριση';
+$_['text_deny'] = 'Απόρριψη';
+$_['text_delete'] = 'Διαγραφή';
+$_['text_unverified'] = 'Χωρίς επιβεβαίωση';
+$_['text_pending'] = 'Σε αναμονή';
+$_['text_processing'] = 'Σε επεξεργασία';
+$_['text_complete'] = 'Ολοκληρώθηκε';
+$_['text_denied'] = 'Απορρίφθηκε';
+$_['text_export'] = 'Εξαγωγή';
+$_['text_remove'] = 'Αφαίρεση';
+$_['text_filter'] = 'Φίλτρο';
+$_['column_email'] = 'Email';
+$_['column_request'] = 'Αίτημα';
+$_['column_status'] = 'Κατάσταση';
+$_['column_date_added'] = 'Ημερομηνία προσθήκης';
+$_['column_action'] = 'Ενέργεια';
+$_['entry_email'] = 'Email';
+$_['entry_action'] = 'Ενέργεια';
+$_['entry_status'] = 'Κατάσταση';
+$_['entry_date_from'] = 'Από ημερομηνία';
+$_['entry_date_to'] = 'Έως ημερομηνία';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε τα αιτήματα GDPR!';

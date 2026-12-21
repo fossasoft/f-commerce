@@ -1,0 +1,23 @@
+<?php
+$_['heading_title'] = 'Ο λογαριασμός μου';
+$_['text_account'] = 'Λογαριασμός';
+$_['text_my_account'] = 'Ο λογαριασμός μου';
+$_['text_my_orders'] = 'Οι παραγγελίες μου';
+$_['text_my_affiliate'] = 'Ο λογαριασμός συνεργάτη μου';
+$_['text_my_newsletter'] = 'Newsletter';
+$_['text_edit'] = 'Αλλαγή στοιχείων λογαριασμού';
+$_['text_password'] = 'Αλλαγή κωδικού';
+$_['text_address'] = 'Αλλαγή διευθύνσεων';
+$_['text_payment_method'] = 'Αποθηκευμένοι τρόποι πληρωμής';
+$_['text_wishlist'] = 'Αλλαγή λίστας επιθυμιών';
+$_['text_order'] = 'Ιστορικό παραγγελιών';
+$_['text_subscription'] = 'Συνδρομές';
+$_['text_download'] = 'Αρχεία λήψης';
+$_['text_reward'] = 'Οι πόντοι επιβράβευσής σας';
+$_['text_return'] = 'Τα αιτήματα επιστροφής σας';
+$_['text_transaction'] = 'Οι συναλλαγές σας';
+$_['text_newsletter'] = 'Εγγραφή / διαγραφή από το newsletter';
+$_['text_transactions'] = 'Συναλλαγές';
+$_['text_affiliate_add'] = 'Εγγραφή ως συνεργάτης';
+$_['text_affiliate_edit'] = 'Αλλαγή στοιχείων συνεργάτη';
+$_['text_tracking'] = 'Δικός σας κωδικός παρακολούθησης συνεργάτη';

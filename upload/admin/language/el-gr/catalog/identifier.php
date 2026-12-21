@@ -1,0 +1,22 @@
+<?php
+$_['heading_title'] = 'Κωδικοί προϊόντος';
+$_['text_success'] = 'Επιτυχία: Οι κωδικοί προϊόντος ενημερώθηκαν!';
+$_['text_list'] = 'Λίστα κωδικών';
+$_['text_add'] = 'Προσθήκη κωδικού';
+$_['text_edit'] = 'Επεξεργασία κωδικού';
+$_['text_regex'] = 'Regex';
+$_['column_name'] = 'Όνομα κωδικού';
+$_['column_code'] = 'Κωδικός';
+$_['column_action'] = 'Ενέργεια';
+$_['entry_name'] = 'Όνομα κωδικού';
+$_['entry_code'] = 'Κωδικός';
+$_['entry_validation'] = 'Έλεγχος';
+$_['entry_status'] = 'Κατάσταση';
+$_['help_name'] = 'Παράδειγμα: Stock Keeping Unit, Universal Product Code, European Article Number, Japanese Article Number, International Standard Book Number ή Manufacturer Part Number';
+$_['help_code'] = 'Παράδειγμα: SKU, UPC, EAN, JAN, ISBN ή MPN';
+$_['help_regex'] = 'Χρησιμοποιήστε regex. Π.χ.: /[^a-zA-Z0-9_-]/';
+$_['help_status'] = 'Εμφάνιση του κωδικού στη σελίδα του προϊόντος';
+$_['error_warning'] = 'Προσοχή: Ελέγξτε προσεκτικά τη φόρμα για λάθη!';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε τους κωδικούς!';
+$_['error_name'] = 'Το όνομα κωδικού πρέπει να έχει από 1 έως 64 χαρακτήρες!';
+$_['error_code'] = 'Ο κωδικός πρέπει να έχει από 3 έως 48 χαρακτήρες!';

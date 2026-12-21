@@ -1,0 +1,22 @@
+<?php
+$_['heading_title'] = 'Αναφορά αναζητήσεων πελατών';
+$_['text_extension'] = 'Επεκτάσεις';
+$_['text_edit'] = 'Επεξεργασία αναφοράς αναζητήσεων';
+$_['text_success'] = 'Επιτυχία: Η αναφορά αναζητήσεων πελατών ενημερώθηκε!';
+$_['text_filter'] = 'Φίλτρο';
+$_['text_guest'] = 'Επισκέπτης';
+$_['text_customer'] = '<a href="%s">%s</a>';
+$_['column_keyword'] = 'Λέξη-κλειδί';
+$_['column_products'] = 'Προϊόντα που βρέθηκαν';
+$_['column_category'] = 'Κατηγορία';
+$_['column_customer'] = 'Πελάτης';
+$_['column_ip'] = 'IP';
+$_['column_date_added'] = 'Ημερομηνία προσθήκης';
+$_['entry_date_start'] = 'Ημερομηνία έναρξης';
+$_['entry_date_end'] = 'Ημερομηνία λήξης';
+$_['entry_keyword'] = 'Λέξη-κλειδί';
+$_['entry_customer'] = 'Πελάτης';
+$_['entry_ip'] = 'IP';
+$_['entry_status'] = 'Κατάσταση';
+$_['entry_sort_order'] = 'Σειρά ταξινόμησης';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε την αναφορά αναζητήσεων πελατών!';

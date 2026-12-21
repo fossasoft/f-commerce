@@ -371,6 +371,17 @@ class Setup {
 		return $countries;
 	}
 
+	/**
+	 * Languages the shop can start in: one for each install/fcommerce-xx-yy.sql
+	 *
+	 * @return array<string, string> code => name
+	 */
+	public static function languages(): array {
+		$names = ['en-gb' => 'English', 'el-gr' => 'Ελληνικά', 'fr-fr' => 'Français'];
+
+		return array_filter($names, fn (string $code): bool => is_file(DIR_FCOMMERCE . 'install/fcommerce-' . $code . '.sql'), ARRAY_FILTER_USE_KEY);
+	}
+
 	public static function seed(string $language): string {
 		$file = DIR_FCOMMERCE . 'install/fcommerce-' . basename($language) . '.sql';
 
@@ -492,7 +503,8 @@ class Setup {
 			$db->query("UPDATE `" . $prefix . "currency` SET `status` = (`code` = '" . $db->escape($shop['currency']) . "')");
 		}
 
-		$language = str_contains(self::seed($shop['language']), 'fr-fr') ? 'fr-fr' : 'en-gb';
+		// fcommerce-xx-yy.sql gives the shop and admin language xx-yy
+		$language = substr(basename(self::seed($shop['language']), '.sql'), 10);
 
 		$settings = [
 			'config_name'             => $shop['name'],

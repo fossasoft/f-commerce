@@ -1,0 +1,23 @@
+<?php
+$_['heading_title'] = 'Εγκρίσεις πελατών';
+$_['text_success'] = 'Επιτυχία: Οι εγκρίσεις πελατών ενημερώθηκαν!';
+$_['text_list'] = 'Λίστα εγκρίσεων πελατών';
+$_['text_default'] = 'Προεπιλογή';
+$_['text_customer'] = 'Πελάτης';
+$_['text_affiliate'] = 'Συνεργάτης';
+$_['text_filter'] = 'Φίλτρο';
+$_['text_approve'] = 'Έγκριση';
+$_['text_deny'] = 'Απόρριψη';
+$_['column_customer'] = 'Πελάτης';
+$_['column_email'] = 'Email';
+$_['column_customer_group'] = 'Ομάδα πελατών';
+$_['column_type'] = 'Τύπος';
+$_['column_date_added'] = 'Ημερομηνία προσθήκης';
+$_['column_action'] = 'Ενέργεια';
+$_['entry_customer'] = 'Πελάτης';
+$_['entry_email'] = 'Email';
+$_['entry_customer_group'] = 'Ομάδα πελατών';
+$_['entry_type'] = 'Τύπος';
+$_['entry_date_from'] = 'Από ημερομηνία';
+$_['entry_date_to'] = 'Έως ημερομηνία';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε τις εγκρίσεις πελατών!';

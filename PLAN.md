@@ -17,8 +17,12 @@ Updated 21 December 2026, after your answers.
 - [x] No calls to other servers
 - [x] Security fixes
 - [x] Public on GitHub: fossasoft/f-commerce
-- [ ] Greek for the shop and the admin
 - [x] Zip to install, built with `./build.sh`
+
+## Version 1.1.0
+
+- [x] Greek for the shop and the admin
+- [x] Choose the shop language in the installer: English, Greek or French
 
 ## Later
 

@@ -9,7 +9,7 @@
  *   FC_PASSWORD     admin password, at least 10 characters
  *   FC_DB_PASSWORD  database password
  *
- * Options: --username admin --country GR --currency EUR --language en-gb --demo 1
+ * Options: --username admin --country GR --currency EUR --language en-gb (or el-gr, fr-fr) --demo 1
  *          --db_driver mysqli --db_hostname localhost --db_port 3306 --db_prefix fc_
  *          --db_ssl_key, --db_ssl_cert, --db_ssl_ca
  */
@@ -99,6 +99,10 @@ if ($error = Setup::test($option)) {
 	$_ = [];
 	require(__DIR__ . '/language/en-gb/install/setup.php');
 	fail($_[$error]);
+}
+
+if (!isset(Setup::languages()[$option['language']])) {
+	fail('use one of these as --language: ' . implode(', ', array_keys(Setup::languages())) . '.');
 }
 
 $handle = fopen(Setup::seed($option['language']), 'r');

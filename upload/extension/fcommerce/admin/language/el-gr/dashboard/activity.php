@@ -1,0 +1,25 @@
+<?php
+$_['heading_title'] = 'Πρόσφατη δραστηριότητα';
+$_['text_extension'] = 'Επεκτάσεις';
+$_['text_success'] = 'Επιτυχία: Η δραστηριότητα του πίνακα ελέγχου ενημερώθηκε!';
+$_['text_edit'] = 'Επεξεργασία πρόσφατης δραστηριότητας';
+$_['text_activity_register'] = 'Ο/Η <a href="customer_id=%d">%s</a> δημιούργησε νέο λογαριασμό.';
+$_['text_activity_edit'] = 'Ο/Η <a href="customer_id=%d">%s</a> άλλαξε τα στοιχεία του λογαριασμού.';
+$_['text_activity_password'] = 'Ο/Η <a href="customer_id=%d">%s</a> άλλαξε τον κωδικό του λογαριασμού.';
+$_['text_activity_reset'] = 'Ο/Η <a href="customer_id=%d">%s</a> επανέφερε τον κωδικό του λογαριασμού.';
+$_['text_activity_login'] = 'Ο/Η <a href="customer_id=%d">%s</a> συνδέθηκε.';
+$_['text_activity_forgotten'] = 'Ο/Η <a href="customer_id=%d">%s</a> ζήτησε επαναφορά κωδικού.';
+$_['text_activity_address_add'] = 'Ο/Η <a href="customer_id=%d">%s</a> πρόσθεσε νέα διεύθυνση.';
+$_['text_activity_address_edit'] = 'Ο/Η <a href="customer_id=%d">%s</a> άλλαξε μια διεύθυνση.';
+$_['text_activity_address_delete'] = 'Ο/Η <a href="customer_id=%d">%s</a> διέγραψε μια διεύθυνση.';
+$_['text_activity_return_account'] = 'Ο/Η <a href="customer_id=%d">%s</a> υπέβαλε <a href="return_id=%d">επιστροφή</a> προϊόντος.';
+$_['text_activity_return_guest'] = 'Ο/Η %s υπέβαλε <a href="return_id=%d">επιστροφή</a> προϊόντος.';
+$_['text_activity_order_account'] = 'Ο/Η <a href="customer_id=%d">%s</a> έκανε <a href="order_id=%d">νέα παραγγελία</a>.';
+$_['text_activity_order_guest'] = 'Ο/Η %s έκανε <a href="order_id=%d">νέα παραγγελία</a>.';
+$_['text_activity_affiliate_add'] = 'Ο/Η <a href="customer_id=%d">%s</a> εγγράφηκε ως συνεργάτης.';
+$_['text_activity_affiliate_edit'] = 'Ο/Η <a href="customer_id=%d">%s</a> άλλαξε τα στοιχεία συνεργάτη.';
+$_['text_activity_transaction'] = 'Ο/Η <a href="customer_id=%d">%s</a> πήρε προμήθεια από νέα <a href="order_id=%d">παραγγελία</a>.';
+$_['entry_status'] = 'Κατάσταση';
+$_['entry_sort_order'] = 'Σειρά ταξινόμησης';
+$_['entry_width'] = 'Πλάτος';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε τη δραστηριότητα του πίνακα ελέγχου!';

@@ -1,0 +1,19 @@
+<?php
+$_['heading_title'] = 'Banner';
+$_['text_success'] = 'Επιτυχία: Τα banner ενημερώθηκαν!';
+$_['text_list'] = 'Λίστα banner';
+$_['text_add'] = 'Προσθήκη banner';
+$_['text_edit'] = 'Επεξεργασία banner';
+$_['text_default'] = 'Προεπιλογή';
+$_['column_name'] = 'Όνομα banner';
+$_['column_status'] = 'Κατάσταση';
+$_['column_action'] = 'Ενέργεια';
+$_['entry_name'] = 'Όνομα banner';
+$_['entry_title'] = 'Τίτλος';
+$_['entry_link'] = 'Σύνδεσμος';
+$_['entry_image'] = 'Εικόνα';
+$_['entry_status'] = 'Κατάσταση';
+$_['entry_sort_order'] = 'Σειρά ταξινόμησης';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε τα banner!';
+$_['error_name'] = 'Το όνομα banner πρέπει να έχει από 3 έως 64 χαρακτήρες!';
+$_['error_title'] = 'Ο τίτλος banner πρέπει να έχει από 2 έως 64 χαρακτήρες!';

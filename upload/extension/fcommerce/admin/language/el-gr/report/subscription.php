@@ -1,0 +1,24 @@
+<?php
+$_['heading_title'] = 'Αναφορά συνδρομών';
+$_['text_extension'] = 'Επεκτάσεις';
+$_['text_edit'] = 'Επεξεργασία αναφοράς συνδρομών';
+$_['text_success'] = 'Επιτυχία: Η αναφορά συνδρομών ενημερώθηκε!';
+$_['text_filter'] = 'Φίλτρο';
+$_['text_year'] = 'Έτη';
+$_['text_month'] = 'Μήνες';
+$_['text_week'] = 'Εβδομάδες';
+$_['text_day'] = 'Ημέρες';
+$_['text_all_status'] = 'Όλες οι καταστάσεις';
+$_['column_date_start'] = 'Ημερομηνία έναρξης';
+$_['column_date_end'] = 'Ημερομηνία λήξης';
+$_['column_subscriptions'] = 'Αρ. συνδρομών';
+$_['column_products'] = 'Αρ. προϊόντων';
+$_['column_tax'] = 'Φόρος';
+$_['column_total'] = 'Σύνολο';
+$_['entry_date_start'] = 'Ημερομηνία έναρξης';
+$_['entry_date_end'] = 'Ημερομηνία λήξης';
+$_['entry_group'] = 'Ομαδοποίηση ανά';
+$_['entry_subscription_status'] = 'Κατάσταση συνδρομής';
+$_['entry_status'] = 'Κατάσταση';
+$_['entry_sort_order'] = 'Σειρά ταξινόμησης';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε την αναφορά συνδρομών!';

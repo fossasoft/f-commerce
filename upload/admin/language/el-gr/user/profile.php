@@ -1,0 +1,27 @@
+<?php
+$_['heading_title'] = 'Προφίλ';
+$_['text_success'] = 'Επιτυχία: Το προφίλ σας ενημερώθηκε!';
+$_['text_edit'] = 'Επεξεργασία προφίλ';
+$_['text_user'] = 'Στοιχεία χρήστη';
+$_['text_password'] = 'Κωδικός';
+$_['entry_username'] = 'Όνομα χρήστη';
+$_['entry_password'] = 'Κωδικός';
+$_['entry_confirm'] = 'Επιβεβαίωση';
+$_['entry_firstname'] = 'Όνομα';
+$_['entry_lastname'] = 'Επώνυμο';
+$_['entry_email'] = 'Email';
+$_['entry_image'] = 'Εικόνα';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε το προφίλ σας!';
+$_['error_username_exists'] = 'Προσοχή: Το όνομα χρήστη χρησιμοποιείται ήδη!';
+$_['error_username'] = 'Το όνομα χρήστη πρέπει να έχει από 3 έως 20 χαρακτήρες!';
+$_['error_firstname'] = 'Το όνομα πρέπει να έχει από 1 έως 32 χαρακτήρες!';
+$_['error_lastname'] = 'Το επώνυμο πρέπει να έχει από 1 έως 32 χαρακτήρες!';
+$_['error_email'] = 'Η διεύθυνση email δεν είναι σωστή!';
+$_['error_email_exists'] = 'Προσοχή: Αυτή η διεύθυνση email χρησιμοποιείται ήδη!';
+$_['error_password'] = 'Ο κωδικός πρέπει να περιέχει %s και να έχει από %d έως 20 χαρακτήρες!';
+$_['error_password_uppercase'] = 'κεφαλαίο γράμμα';
+$_['error_password_lowercase'] = 'πεζό γράμμα';
+$_['error_password_number'] = 'αριθμό';
+$_['error_password_symbol'] = 'σύμβολο';
+$_['error_password_length'] = 'Ο κωδικός πρέπει να έχει από %d έως 20 χαρακτήρες!';
+$_['error_confirm'] = 'Οι δύο κωδικοί δεν είναι ίδιοι!';

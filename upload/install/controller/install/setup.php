@@ -175,6 +175,7 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 			'email'      => '',
 			'country_id' => '84',
 			'currency'   => 'EUR',
+			'language'   => 'en-gb',
 			'demo'       => '0'
 		];
 
@@ -198,13 +199,14 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 				$error = 'error_password';
 			} elseif (!isset($countries[(int)$data['country_id']]) || !in_array($data['currency'], ['EUR', 'GBP', 'USD'])) {
 				$error = 'error_country';
+			} elseif (!isset(\Setup::languages()[$data['language']])) {
+				$error = 'error_shop_language';
 			} else {
 				$this->load->helper('db_schema');
 
 				// The shop escapes text when it is saved, so stored values follow the same rule
 				$shop = array_map(fn (string $value): string => htmlspecialchars($value, ENT_COMPAT, 'UTF-8'), $data);
 				$shop['password'] = $password;
-				$shop['language'] = $language;
 
 				try {
 					\Setup::install(\Setup::readConfig(), $shop, \Setup::begin());
@@ -227,6 +229,7 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 			'error'     => $error,
 			'values'    => $data,
 			'countries' => $countries,
+			'languages' => \Setup::languages(),
 			'action'    => $this->link('shop'),
 			'back'      => $this->link('database')
 		]);

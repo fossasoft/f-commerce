@@ -16,7 +16,7 @@ It has a clean design in the style of [shadcn/ui](https://ui.shadcn.com), an ins
 
 ## Install
 
-1. Download `f-commerce-1.0.0.zip` from [Releases](https://github.com/fossasoft/f-commerce/releases), unzip it and upload what is inside the `f-commerce` folder to your site.
+1. Download the latest `f-commerce-x.y.z.zip` from [Releases](https://github.com/fossasoft/f-commerce/releases), unzip it and upload what is inside the `f-commerce` folder to your site.
 2. Open your site in a browser. The installer starts by itself.
 3. It asks you to open one file on your server and copy a code from it. This proves that the site is yours.
 4. Enter the database details from your hosting company, then the shop name and your admin account.
@@ -30,7 +30,7 @@ The installer never deletes existing tables. If the database already has a shop,
 FC_PASSWORD='a long password' FC_DB_PASSWORD='database password' \
 php install/cli_install.php --url https://shop.example/ --name "My shop" \
   --firstname Anna --lastname Smith --email anna@example.com \
-  --db_username shop --db_database shop
+  --db_username shop --db_database shop --language en-gb
 ```
 
 All options are listed at the top of `install/cli_install.php`.
@@ -52,7 +52,7 @@ All options are listed at the top of `install/cli_install.php`.
 ## Languages
 
 - **Installer:** English
-- **Shop and admin:** English and French. Greek is being translated.
+- **Shop and admin:** English, Greek and French. Choose the shop language in the installer (`--language el-gr` on the command line). More languages can be added later in the admin.
 
 ## Extensions
 

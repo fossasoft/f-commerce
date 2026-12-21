@@ -1,0 +1,22 @@
+<?php
+$_['heading_title'] = 'Αναφορά παραγγελιών πελατών';
+$_['text_extension'] = 'Επεκτάσεις';
+$_['text_edit'] = 'Επεξεργασία αναφοράς παραγγελιών πελατών';
+$_['text_success'] = 'Επιτυχία: Η αναφορά παραγγελιών πελατών ενημερώθηκε!';
+$_['text_filter'] = 'Φίλτρο';
+$_['text_all_status'] = 'Όλες οι καταστάσεις';
+$_['column_customer'] = 'Όνομα πελάτη';
+$_['column_email'] = 'Email';
+$_['column_customer_group'] = 'Ομάδα πελατών';
+$_['column_status'] = 'Κατάσταση';
+$_['column_orders'] = 'Αρ. παραγγελιών';
+$_['column_products'] = 'Αρ. προϊόντων';
+$_['column_total'] = 'Σύνολο';
+$_['column_action'] = 'Ενέργεια';
+$_['entry_date_start'] = 'Ημερομηνία έναρξης';
+$_['entry_date_end'] = 'Ημερομηνία λήξης';
+$_['entry_customer'] = 'Πελάτης';
+$_['entry_order_status'] = 'Κατάσταση παραγγελίας';
+$_['entry_status'] = 'Κατάσταση';
+$_['entry_sort_order'] = 'Σειρά ταξινόμησης';
+$_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε την αναφορά παραγγελιών πελατών!';
