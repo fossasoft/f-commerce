@@ -52,3 +52,6 @@
 /.agents/
 /.claude/
 /skills-lock.json
+
+# Docs site builder
+/tools/docs-site/node_modules/

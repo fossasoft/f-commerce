@@ -1,0 +1,8 @@
+{
+  "name": "f-commerce-docs-site",
+  "private": true,
+  "type": "module",
+  "description": "Builds the static documentation site (docs.f-commerce.io) from docs/, CHANGELOG.md and the git history",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "marked": "18.4.2" }
+}

@@ -82,6 +82,16 @@ Shops find the release through the GitHub API and check the zip's SHA-256.
 
 Fetch the tags before building (`git fetch --tags`), or the list of removed files is incomplete.
 
+## The documentation site
+
+[docs.f-commerce.io](https://docs.f-commerce.io) is built from `docs/*.md`, `CHANGELOG.md` and the git history:
+
+```sh
+cd tools/docs-site && npm install && node build.mjs
+```
+
+It writes static pages to `dist/docs-site/`: one page for each document, the changelog, a release log for each version (notes, checksums, the commit, and every file changed, with links to GitHub) and a page of GitHub references. Add each new release to `tools/docs-site/releases.json` and to `CHANGELOG.md` first. Upload what is inside `dist/docs-site/` to the web folder of the docs site.
+
 ## Test on your machine
 
 Any PHP 8.1+ with Apache and MariaDB works. Install with the command line installer and `--demo 1` for demo products. The REST API explorer in the admin is the fastest way to try the API.

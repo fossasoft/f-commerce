@@ -4,7 +4,9 @@ Free, open source online shop software. You install it on your own hosting, in t
 
 It has a clean design in the style of [shadcn/ui](https://ui.shadcn.com), an installer that works like WordPress, a theme builder, a REST API, one-click updates and safe defaults. Made by [Fossasoft](https://fossasoft.com).
 
-**[Read the documentation](docs/README.md)**
+**[Documentation](https://docs.f-commerce.io)** · [Changelog](CHANGELOG.md) · [Live demo](https://demo.f-commerce.io)
+
+The documentation is also in [docs/](docs/README.md).
 
 ![Admin](docs/admin.png)
 
