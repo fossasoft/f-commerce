@@ -72,6 +72,7 @@ class Image extends \Fcommerce\System\Engine\Model {
 
 		$image_new = str_replace(' ', '%20', $image_new);  // fix bug when attach image on email (gmail.com). it is automatically changing space from " " to +
 
-		return $this->config->get('config_url') . 'image/' . $image_new;
+		// The file's date in the address: when the picture changes, browsers load the new one instead of their old copy
+		return $this->config->get('config_url') . 'image/' . $image_new . (is_file(DIR_IMAGE . $image_new) ? '?v=' . filemtime(DIR_IMAGE . $image_new) : '');
 	}
 }

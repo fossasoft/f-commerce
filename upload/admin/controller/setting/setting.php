@@ -729,7 +729,9 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 		$extension_info = $this->model_setting_extension->getExtensionByCode('theme', $theme);
 
 		if ($extension_info) {
-			$this->response->setOutput(HTTP_CATALOG . 'extension/' . $extension_info['extension'] . '/admin/view/image/' . $extension_info['code'] . '.png');
+			$file = 'extension/' . $extension_info['extension'] . '/admin/view/image/' . $extension_info['code'] . '.png';
+
+			$this->response->setOutput(HTTP_CATALOG . $file . (is_file(DIR_FCOMMERCE . $file) ? '?v=' . filemtime(DIR_FCOMMERCE . $file) : ''));
 		} else {
 			$this->response->setOutput(HTTP_CATALOG . 'image/no_image.png');
 		}

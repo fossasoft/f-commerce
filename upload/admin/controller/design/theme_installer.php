@@ -107,7 +107,7 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 			$install = $extension == 'fcommerce' ? [] : $this->model_setting_extension->getInstallByCode($extension);
 
 			if (is_file(DIR_EXTENSION . $extension . '/admin/view/image/' . $code . '.png')) {
-				$image = HTTP_CATALOG . 'extension/' . $extension . '/admin/view/image/' . $code . '.png';
+				$image = HTTP_CATALOG . 'extension/' . $extension . '/admin/view/image/' . $code . '.png?v=' . filemtime(DIR_EXTENSION . $extension . '/admin/view/image/' . $code . '.png');
 			} else {
 				$image = HTTP_CATALOG . 'image/no_image.png';
 			}

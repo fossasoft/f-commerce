@@ -4,6 +4,15 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.12.0: no more old pictures
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.12.0) · [Changes since 1.11.0](https://github.com/fossasoft/f-commerce/compare/v1.11.0...v1.12.0)
+
+### Fixed
+
+- **The old OpenCart "no image" picture still showed** in image fields after an update. The new picture was there, but the resized copy kept the same address, so browsers showed the copy they had saved. Resized pictures now have the file's date in their address (`?v=...`), so a changed picture always shows. The theme previews do the same.
+- The update removes the OpenCart cart picture and profile picture that early shops still have in `image/catalog/`, if nobody changed them. A store icon or user picture that used them falls back to the f-commerce ones.
+
 ## 1.11.0: help links
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.11.0) · [Changes since 1.10.0](https://github.com/fossasoft/f-commerce/compare/v1.10.0...v1.11.0)

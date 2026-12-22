@@ -75,6 +75,7 @@ class Image extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
-		return HTTP_CATALOG . 'image/' . $image_new;
+		// The file's date in the address: when the picture changes, browsers load the new one instead of their old copy
+		return HTTP_CATALOG . 'image/' . $image_new . (is_file(DIR_IMAGE . $image_new) ? '?v=' . filemtime(DIR_IMAGE . $image_new) : '');
 	}
 }
