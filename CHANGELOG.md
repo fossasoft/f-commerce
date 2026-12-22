@@ -4,6 +4,28 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.10.0: themes
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.10.0) · [Changes since 1.9.0](https://github.com/fossasoft/f-commerce/compare/v1.9.0...v1.10.0)
+
+### Added
+
+- **Design > Themes**: upload a theme package (`.fcmod.zip`), choose it for each store, open its settings, update it by uploading a newer version, and remove it. A theme that a store uses cannot be removed. [More](docs/themes.md)
+- **Store themes work in the shop**: the active theme's stylesheet and script load on every page, and its copies of templates replace the default ones. Templates edited in the Theme Editor still come first.
+- **The Starter theme** (`starter.fcmod.zip`, attached to the release): warm colours, rounder corners and its own footer. Copy it from `themes/starter/` to make your own.
+- **How to make a theme**: files, `install.json`, the admin controller, design tokens, template copies, adding data with events, testing and publishing. [More](docs/themes.md#make-a-theme)
+
+### Changed
+
+- The default profile picture in the admin is a fossa, and shows sharp on high-resolution screens.
+
+### Fixed
+
+- **Admin menus and pop-ups** open next to their buttons: the account, notification and language menus, the action menus in product and customer lists, autocomplete lists, tooltips and the dashboard chart labels. Escape closes menus and dialogs.
+- **Admin pages on phones and tablets**: list filters, product form tabs, option, banner and custom field tables, order, subscription and return tables, the File Manager toolbar, the REST API page, the Theme Builder panel and the sales map search fit the screen.
+- **Shop menus and tooltips**: the account, currency and language menus open towards the inside of the page, tooltips have arrows, and the affiliate tracking suggestions open under their field.
+- **Shop on phones**: the cart and its totals fit the screen, the compare table scrolls inside the page, and the list view of a category keeps its buttons together.
+
 ## 1.9.0: checkout options, File Manager
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.9.0) · [Changes since 1.8.0](https://github.com/fossasoft/f-commerce/compare/v1.8.0...v1.9.0)
