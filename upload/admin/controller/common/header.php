@@ -40,6 +40,11 @@ class Header extends \Fcommerce\System\Engine\Controller {
 
 		// Hard coding scripts so they can be replaced via the event's system.
 		$data['jquery'] = 'view/javascript/jquery/jquery-3.7.1.min.js';
+		$data['common'] = 'view/javascript/common.js';
+
+		if (is_file(DIR_APPLICATION . $data['common'])) {
+			$data['common'] .= '?v=' . filemtime(DIR_APPLICATION . $data['common']);
+		}
 
 		$data['links'] = $this->document->getLinks();
 		$data['styles'] = $this->document->getStyles();
