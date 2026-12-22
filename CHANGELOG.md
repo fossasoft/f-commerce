@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.3.0: Admin loading bar
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.3.0) · [Changes since 2.2.2](https://github.com/fossasoft/f-commerce/compare/v2.2.2...v2.3.0)
+
+### Added
+
+- **Loading bar.** The admin shows a thin progress bar at the bottom of the screen while a page loads, a form saves, or a request is still running.
+
 ## 2.2.2: Dashboard map and chart
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.2.2) · [Changes since 2.2.1](https://github.com/fossasoft/f-commerce/compare/v2.2.1...v2.2.2)

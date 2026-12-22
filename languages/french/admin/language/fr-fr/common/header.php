@@ -15,3 +15,4 @@ $_['text_fossasoft']         = 'f-commerce chez Fossasoft';
 $_['text_logout']            = 'Déconnexion';
 $_['text_menu']              = 'Menu';
 $_['text_appearance']        = 'Clair ou sombre';
+$_['text_loading']           = 'Chargement';

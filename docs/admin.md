@@ -16,7 +16,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | System | Settings, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
 | Reports | Reports and who is online |
 
-Every admin page has the title **F-Commerce | page name** in the browser tab.
+Every admin page has the title **F-Commerce | page name** in the browser tab. A thin bar at the bottom of the screen shows while a page or a request is loading.
 
 The moon button at the top switches the admin to dark mode. The flag switches the admin language. Your name at the top right opens your profile, links to your stores, and the help links: the f-commerce website, the documentation, the help center and f-commerce on the Fossasoft website.
 

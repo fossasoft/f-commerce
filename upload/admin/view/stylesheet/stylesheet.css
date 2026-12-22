@@ -1,5 +1,9 @@
 /* f-commerce admin: page frame and admin-only parts. Colours and components live in shadcn.css. */
 body{background:var(--admin-canvas,var(--background));font-size:.875rem;line-height:1.43}
+#fc-progress{position:fixed;left:0;right:0;bottom:0;z-index:2000;height:3px;background:color-mix(in srgb,var(--foreground) 10%,transparent);pointer-events:none}
+#fc-progress[hidden]{display:none}
+#fc-progress>span{display:block;width:0;height:100%;background:var(--primary);transition:width .18s ease}
+@media (prefers-reduced-motion:reduce){#fc-progress>span{transition:none}}
 #container{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}
 #container:has(>#column-left){grid-template-columns:16rem minmax(0,1fr);grid-template-areas:"side head" "side main" "side foot"}
 #header{grid-area:auto;position:sticky;top:0;z-index:1020;display:flex;align-items:center;gap:.5rem;min-height:3.75rem;padding-inline:clamp(.75rem,2vw,1.5rem);background:var(--admin-toolbar,var(--background));border-bottom:1px solid var(--border)}
@@ -137,7 +141,7 @@ td.required::after{content:" *";color:var(--destructive)}
 .sign-in .brand{justify-content:center;height:auto;margin-bottom:1.5rem;font-size:1.125rem}
 .sign-in h1{font-size:1.5rem;letter-spacing:-.025em;margin-bottom:1.25rem}
 
-@media print{#header,#column-left,#footer,.page-header .float-end{display:none!important}#container{display:block!important}}
+@media print{#header,#column-left,#footer,#fc-progress,.page-header .float-end{display:none!important}#container{display:block!important}}
 #container:not(:has(>#column-left)){grid-template-rows:1fr auto}
 
 /* Bootstrap reads --bs-position when choosing Popper's alignment. */

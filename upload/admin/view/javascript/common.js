@@ -29,6 +29,152 @@ document.addEventListener('show.bs.modal', function(e) {
     }
 });
 
+// Bottom progress bar for page loads and admin requests.
+(function() {
+    var pending = 0;
+    var shown = 0;
+    var trickle = 0;
+    var hideTimer = 0;
+    var showTimer = 0;
+
+    function bar() {
+        var element = document.getElementById('fc-progress');
+
+        if (element || !document.body) {
+            return element;
+        }
+
+        element = document.createElement('div');
+        element.id = 'fc-progress';
+        element.hidden = true;
+        element.setAttribute('role', 'progressbar');
+        element.setAttribute('aria-valuemin', '0');
+        element.setAttribute('aria-valuemax', '100');
+        element.setAttribute('aria-valuenow', '0');
+        element.setAttribute('aria-label', 'Loading');
+        element.appendChild(document.createElement('span'));
+        document.body.appendChild(element);
+
+        return element;
+    }
+
+    function paint(value) {
+        var element = bar();
+
+        if (!element) {
+            return;
+        }
+
+        shown = Math.max(0, Math.min(100, value));
+        element.hidden = false;
+        element.setAttribute('aria-valuenow', String(Math.round(shown)));
+        element.firstElementChild.style.width = shown + '%';
+    }
+
+    function start() {
+        pending++;
+
+        if (pending > 1) {
+            return;
+        }
+
+        clearTimeout(hideTimer);
+        clearTimeout(showTimer);
+
+        showTimer = setTimeout(function() {
+            paint(12);
+            trickle = setInterval(function() {
+                if (shown < 86) {
+                    paint(shown + Math.max(1, (90 - shown) * 0.08));
+                }
+            }, 240);
+        }, 120);
+    }
+
+    function stop() {
+        pending = Math.max(0, pending - 1);
+
+        if (pending) {
+            return;
+        }
+
+        clearTimeout(showTimer);
+        clearInterval(trickle);
+
+        if (!bar() || bar().hidden) {
+            shown = 0;
+            return;
+        }
+
+        paint(100);
+        hideTimer = setTimeout(function() {
+            var element = bar();
+
+            if (element) {
+                element.hidden = true;
+                element.firstElementChild.style.width = '0';
+                element.setAttribute('aria-valuenow', '0');
+            }
+
+            shown = 0;
+        }, 180);
+    }
+
+    start();
+
+    if (document.readyState === 'complete') {
+        stop();
+    } else {
+        window.addEventListener('load', stop);
+    }
+
+    $(document).ajaxStart(start).ajaxStop(stop);
+
+    if (window.fetch) {
+        var nativeFetch = window.fetch;
+
+        window.fetch = function() {
+            start();
+
+            return nativeFetch.apply(this, arguments).finally(stop);
+        };
+    }
+
+    document.addEventListener('click', function(event) {
+        var link = event.target.closest && event.target.closest('a[href]');
+
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        if ((link.target && link.target !== '_self') || link.hasAttribute('download') || link.hasAttribute('data-bs-toggle') || link.hasAttribute('data-fc-toggle')) {
+            return;
+        }
+
+        var href = link.getAttribute('href');
+
+        if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) {
+            return;
+        }
+
+        setTimeout(function() {
+            if (!event.defaultPrevented) {
+                start();
+            }
+        }, 0);
+    });
+
+    document.addEventListener('submit', function(event) {
+        var form = event.target;
+
+        if (event.defaultPrevented || (form && form.getAttribute('data-fc-toggle') === 'ajax')) {
+            return;
+        }
+
+        start();
+    });
+})();
+
 $(document).ready(function() {
     // Handle AJAX controls too. Pointer clicks can restore focus after a
     // confirmation dialog, so only open on keyboard focus or actual hover.
