@@ -46,6 +46,7 @@ function markdown(src, toc) {
 			link({ href, title, tokens }) {
 				const text = this.parser.parseInline(tokens);
 				let h = href;
+				if (/^docs\/[\w-]+\.md(#.*)?$/.test(h)) h = h.slice(5); // links in CHANGELOG.md
 				if (/^README\.md(#.*)?$/.test(h)) h = h.replace('README.md', 'docs.html');
 				else if (/^[\w-]+\.md(#.*)?$/.test(h)) h = h.replace(/\.md/, '.html');
 				const ext = /^https?:/.test(h) && !h.startsWith(site);
@@ -163,6 +164,7 @@ const docs = {
 	'theme-builder.md': ['theme-builder.html', 'Theme builder', 'Colours, corners, font, dark mode and custom CSS, with a live preview.'],
 	'extensions.md': ['extensions.html', 'Extensions', 'Install plugins and themes by hand, keep them up to date, and build your own.'],
 	'updates.md': ['updates.html', 'Updates', 'Update f-commerce from GitHub releases, with checksums, backups and restore.'],
+	'captcha.md': ['captcha.html', 'Captcha', 'Google reCAPTCHA and Cloudflare Turnstile for shop forms and the admin login.'],
 	'security.md': ['security.html', 'Security', 'What f-commerce does to keep your shop safe, and what you should do.'],
 	'rest-api.md': ['rest-api.html', 'REST API', 'Keys, scopes, endpoints, filters, errors, the explorer and the OpenAPI file.'],
 	'development.md': ['development.html', 'Development', 'Code layout, the design system, building a release and writing upgrade scripts.'],

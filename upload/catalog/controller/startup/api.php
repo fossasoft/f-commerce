@@ -98,6 +98,27 @@ class Api extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 
+			// A signed request works once: the same signature cannot be sent again while its time is valid
+			if ($status) {
+				// The same value that was verified above, and checked and stored under a lock so two requests cannot both pass
+				$replay = 'api_signature.' . hash('sha256', rawurldecode((string)$this->request->get['signature']));
+				$lock = DB_PREFIX . 'api_replay';
+
+				if (!(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 5) AS `ok`")->row['ok'] ?? 0)) {
+					$status = false;
+				} else {
+					try {
+						if ($this->cache->get($replay)) {
+							$status = false;
+						} else {
+							$this->cache->set($replay, 1, 1000);
+						}
+					} finally {
+						$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+					}
+				}
+			}
+
 			if ($status) {
 				$this->model_user_api->addHistory($api_info['api_id'], $this->request->get['call'], fc_get_ip());
 			} else {

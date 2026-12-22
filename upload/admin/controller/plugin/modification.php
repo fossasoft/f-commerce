@@ -539,7 +539,7 @@ class Modification extends \Fcommerce\System\Engine\Controller {
 						$path = $path . '/' . $directory;
 
 						if (!is_dir(DIR_EXTENSION . 'fcmod/' . $path)) {
-							@mkdir(DIR_EXTENSION . 'fcmod/' . $path, 0777);
+							@mkdir(DIR_EXTENSION . 'fcmod/' . $path, 0755);
 						}
 					}
 

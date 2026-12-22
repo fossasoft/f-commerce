@@ -464,3 +464,10 @@ $(document).ready(function() {
         });
     });
 });
+
+// Makes text safe to put into HTML. Use it for every value that goes into .html() or a string of markup.
+function escapeHtml(text) {
+    return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, function(c) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+}

@@ -55,3 +55,6 @@
 
 # Docs site builder
 /tools/docs-site/node_modules/
+
+# Security audit notes
+/.audit/

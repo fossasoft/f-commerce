@@ -837,155 +837,187 @@ class Order extends \Fcommerce\System\Engine\Model {
 			// Totals
 			$order_totals = $this->model_checkout_order->getTotals($order_id);
 
-			// If current order status is not processing or complete but new status is processing or complete then commence completing the order
-			if (!in_array($order_info['order_status_id'], array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'))) && in_array($order_status_id, array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status')))) {
-				// Redeem coupon and reward points
-				foreach ($order_totals as $order_total) {
-					$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
+			// One order is completed at a time, so two requests cannot both take the last item, the same coupon,
+			// the same reward points or the same store credit. The status is read again inside the lock.
+			// If the lock cannot be had, an exception stops the checkout: nothing is changed and the customer can try again.
+			$this->lock();
 
-					$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
+			try {
+				$current_status_id = (int)($this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'")->row['order_status_id'] ?? 0);
 
-					if (isset($this->{$key}->confirm)) {
-						// Confirm coupon and reward points
-						$fraud_status_id = $this->{$key}->confirm($order_info, $order_total);
+				// Decisions below use the status read inside the lock, not the one read before it
+				$order_info['order_status_id'] = $current_status_id;
 
-						// If the balance on the coupon and reward points is not enough to cover the transaction or has already been used then the fraud order status is returned.
-						if ($fraud_status_id) {
-							$order_status_id = $fraud_status_id;
-						}
-					}
+				$active = array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'));
+
+				// Not enough stock any more, and the shop does not sell out of stock: the order is held for review
+				if (!$override && !in_array($current_status_id, $active) && in_array($order_status_id, $active) && !$this->config->get('config_stock_checkout') && $this->stockShort($order_id, $order_products)) {
+					$order_status_id = (int)$this->config->get('config_fraud_status_id');
 				}
 
-				foreach ($order_products as $order_product) {
-					// Stock subtraction
-					$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['product_id'] . "' AND `subtract` = '1'");
+				// If current order status is not processing or complete but new status is processing or complete then commence completing the order
+				if (!in_array($current_status_id, $active) && in_array($order_status_id, $active)) {
+					// Redeem coupon and reward points
+					foreach ($order_totals as $order_total) {
+						$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
 
-					// Stock subtraction from master product
-					if ($order_product['master_id']) {
-						$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['master_id'] . "' AND `subtract` = '1'");
-					}
+						$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
 
-					$order_options = $this->model_checkout_order->getOptions($order_id, $order_product['order_product_id']);
+						if (isset($this->{$key}->confirm)) {
+							// Confirm coupon and reward points
+							$fraud_status_id = $this->{$key}->confirm($order_info, $order_total);
 
-					foreach ($order_options as $order_option) {
-						$this->db->query("UPDATE `" . DB_PREFIX . "product_option_value` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_option_value_id` = '" . (int)$order_option['product_option_value_id'] . "' AND `subtract` = '1'");
-					}
-				}
-			}
-
-			// If order status becomes complete status
-			if (!in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status')) && in_array($order_status_id, (array)$this->config->get('config_complete_status'))) {
-				// Affiliate add commission if complete status
-				if ($order_info['affiliate_id'] && $this->config->get('config_affiliate_auto')) {
-					// Add commission if sale is linked to affiliate referral.
-					$this->load->model('account/transaction');
-
-					if (!$this->model_account_transaction->getTotalTransactionsByOrderId($order_id)) {
-						$this->model_account_transaction->addTransaction($order_info['affiliate_id'], $order_id, $this->language->get('text_order_id') . ' #' . $order_id, (float)$order_info['commission']);
-					}
-				}
-
-				// Add subscription
-				$this->load->model('checkout/subscription');
-
-				foreach ($order_subscriptions as $key => $order_subscription) {
-					$subscription_product_data = [];
-
-					foreach ($order_subscriptions as $subscription) {
-						if ($subscription['subscription_plan_id'] == $order_subscription['subscription_plan_id']) {
-							$subscription_product_data[] = [
-								'option'      => $this->model_checkout_order->getOptions($order_id, $order_subscription['order_product_id']),
-								'trial_price' => $order_subscription['trial_price'],
-								'trial_tax'   => $order_subscription['trial_tax'],
-								'price'       => $order_subscription['price'],
-								'tax'         => $order_subscription['tax']
-							] + $order_subscription;
-
-							unset($order_subscriptions[$key]);
+							// If the balance on the coupon and reward points is not enough to cover the transaction or has already been used then the fraud order status is returned.
+							if ($fraud_status_id) {
+								$order_status_id = $fraud_status_id;
+							}
 						}
 					}
 
-					$subscription_data = [
-						'trial_price'          => array_sum(array_column($subscription_product_data, 'trial_price')),
-						'trial_tax'            => array_sum(array_column($subscription_product_data, 'trial_tax')),
-						'price'                => array_sum(array_column($subscription_product_data, 'price')),
-						'tax'                  => array_sum(array_column($subscription_product_data, 'tax')),
-						'subscription_product' => $subscription_product_data,
-						'language'             => $order_info['language_code'],
-						'currency_code'        => $order_info['currency_code'],
-						'currency_value'       => $order_info['currency_value']
-					] + $order_info + $order_subscription;
+					// One total failed (not enough points, credit or coupon uses): undo the ones already redeemed and keep the stock
+					if (!in_array($order_status_id, $active)) {
+						foreach ($order_totals as $order_total) {
+							$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
 
-					$subscription_info = $this->model_checkout_subscription->getProductByOrderProductId($order_id, $order_subscription['order_product_id']);
-
-					if (!$subscription_info) {
-						$subscription_id = $this->model_checkout_subscription->addSubscription($subscription_data);
+							if (isset($this->{$key}->unconfirm)) {
+								$this->{$key}->unconfirm($order_info);
+							}
+						}
 					} else {
-						$this->model_checkout_subscription->editSubscription($subscription_info['subscription_id'], $subscription_data);
+						foreach ($order_products as $order_product) {
+							// Stock subtraction
+							$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['product_id'] . "' AND `subtract` = '1'");
 
-						$subscription_id = $subscription_info['subscription_id'];
+							// Stock subtraction from master product
+							if ($order_product['master_id']) {
+								$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['master_id'] . "' AND `subtract` = '1'");
+							}
+
+							$order_options = $this->model_checkout_order->getOptions($order_id, $order_product['order_product_id']);
+
+							foreach ($order_options as $order_option) {
+								$this->db->query("UPDATE `" . DB_PREFIX . "product_option_value` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_option_value_id` = '" . (int)$order_option['product_option_value_id'] . "' AND `subtract` = '1'");
+							}
+						}
+					}
+				}
+
+				// If order status becomes complete status
+				if (!in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status')) && in_array($order_status_id, (array)$this->config->get('config_complete_status'))) {
+					// Affiliate add commission if complete status
+					if ($order_info['affiliate_id'] && $this->config->get('config_affiliate_auto')) {
+						// Add commission if sale is linked to affiliate referral.
+						$this->load->model('account/transaction');
+
+						if (!$this->model_account_transaction->getTotalTransactionsByOrderId($order_id)) {
+							$this->model_account_transaction->addTransaction($order_info['affiliate_id'], $order_id, $this->language->get('text_order_id') . ' #' . $order_id, (float)$order_info['commission']);
+						}
 					}
 
-					// Add history and set active subscription
-					$this->model_checkout_subscription->addHistory($subscription_id, (int)$this->config->get('config_subscription_active_status_id'));
+					// Add subscription
+					$this->load->model('checkout/subscription');
+
+					foreach ($order_subscriptions as $key => $order_subscription) {
+						$subscription_product_data = [];
+
+						foreach ($order_subscriptions as $subscription) {
+							if ($subscription['subscription_plan_id'] == $order_subscription['subscription_plan_id']) {
+								$subscription_product_data[] = [
+									'option'      => $this->model_checkout_order->getOptions($order_id, $order_subscription['order_product_id']),
+									'trial_price' => $order_subscription['trial_price'],
+									'trial_tax'   => $order_subscription['trial_tax'],
+									'price'       => $order_subscription['price'],
+									'tax'         => $order_subscription['tax']
+								] + $order_subscription;
+
+								unset($order_subscriptions[$key]);
+							}
+						}
+
+						$subscription_data = [
+							'trial_price'          => array_sum(array_column($subscription_product_data, 'trial_price')),
+							'trial_tax'            => array_sum(array_column($subscription_product_data, 'trial_tax')),
+							'price'                => array_sum(array_column($subscription_product_data, 'price')),
+							'tax'                  => array_sum(array_column($subscription_product_data, 'tax')),
+							'subscription_product' => $subscription_product_data,
+							'language'             => $order_info['language_code'],
+							'currency_code'        => $order_info['currency_code'],
+							'currency_value'       => $order_info['currency_value']
+						] + $order_info + $order_subscription;
+
+						$subscription_info = $this->model_checkout_subscription->getProductByOrderProductId($order_id, $order_subscription['order_product_id']);
+
+						if (!$subscription_info) {
+							$subscription_id = $this->model_checkout_subscription->addSubscription($subscription_data);
+						} else {
+							$this->model_checkout_subscription->editSubscription($subscription_info['subscription_id'], $subscription_data);
+
+							$subscription_id = $subscription_info['subscription_id'];
+						}
+
+						// Add history and set active subscription
+						$this->model_checkout_subscription->addHistory($subscription_id, (int)$this->config->get('config_subscription_active_status_id'));
+					}
 				}
+
+				// If old order status is the processing or complete status but new status is not then commence restock, and remove coupon and reward history
+				if (in_array($order_info['order_status_id'], array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'))) && !in_array($order_status_id, array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status')))) {
+					// Restock
+					foreach ($order_products as $order_product) {
+						$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['product_id'] . "' AND `subtract` = '1'");
+
+						// Restock the master product stock level if product is a variant
+						if ($order_product['master_id']) {
+							$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['master_id'] . "' AND `subtract` = '1'");
+						}
+
+						$order_options = $this->model_checkout_order->getOptions($order_id, $order_product['order_product_id']);
+
+						foreach ($order_options as $order_option) {
+							$this->db->query("UPDATE `" . DB_PREFIX . "product_option_value` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_option_value_id` = '" . (int)$order_option['product_option_value_id'] . "' AND `subtract` = '1'");
+						}
+					}
+
+					// Remove coupon and reward points history
+					foreach ($order_totals as $order_total) {
+						$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
+
+						$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
+
+						if (isset($this->{$key}->unconfirm)) {
+							$this->{$key}->unconfirm($order_info);
+						}
+					}
+				}
+
+				// If order status is no longer complete status
+				if (in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status')) && !in_array($order_status_id, (array)$this->config->get('config_complete_status'))) {
+					// Suspend subscription
+					$this->load->model('checkout/subscription');
+
+					foreach ($order_products as $order_product) {
+						// Subscription status set to suspend
+						$subscription_info = $this->model_checkout_subscription->getProductByOrderProductId($order_id, $order_product['order_product_id']);
+
+						if ($subscription_info) {
+							// Add history and set suspended subscription
+							$this->model_checkout_subscription->addHistory($subscription_info['subscription_id'], (int)$this->config->get('config_subscription_suspended_status_id'));
+						}
+					}
+
+					// Affiliate remove commission.
+					if ($order_info['affiliate_id']) {
+						$this->load->model('account/transaction');
+
+						$this->model_account_transaction->deleteTransactions($order_info['customer_id'], $order_id);
+					}
+				}
+
+				// Update the DB with the new statuses
+				$this->model_checkout_order->editOrderStatusId($order_id, $order_status_id);
+			} finally {
+				$this->unlock();
 			}
-
-			// If old order status is the processing or complete status but new status is not then commence restock, and remove coupon and reward history
-			if (in_array($order_info['order_status_id'], array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'))) && !in_array($order_status_id, array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status')))) {
-				// Restock
-				foreach ($order_products as $order_product) {
-					$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['product_id'] . "' AND `subtract` = '1'");
-
-					// Restock the master product stock level if product is a variant
-					if ($order_product['master_id']) {
-						$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['master_id'] . "' AND `subtract` = '1'");
-					}
-
-					$order_options = $this->model_checkout_order->getOptions($order_id, $order_product['order_product_id']);
-
-					foreach ($order_options as $order_option) {
-						$this->db->query("UPDATE `" . DB_PREFIX . "product_option_value` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_option_value_id` = '" . (int)$order_option['product_option_value_id'] . "' AND `subtract` = '1'");
-					}
-				}
-
-				// Remove coupon and reward points history
-				foreach ($order_totals as $order_total) {
-					$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
-
-					$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
-
-					if (isset($this->{$key}->unconfirm)) {
-						$this->{$key}->unconfirm($order_info);
-					}
-				}
-			}
-
-			// If order status is no longer complete status
-			if (in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status')) && !in_array($order_status_id, (array)$this->config->get('config_complete_status'))) {
-				// Suspend subscription
-				$this->load->model('checkout/subscription');
-
-				foreach ($order_products as $order_product) {
-					// Subscription status set to suspend
-					$subscription_info = $this->model_checkout_subscription->getProductByOrderProductId($order_id, $order_product['order_product_id']);
-
-					if ($subscription_info) {
-						// Add history and set suspended subscription
-						$this->model_checkout_subscription->addHistory($subscription_info['subscription_id'], (int)$this->config->get('config_subscription_suspended_status_id'));
-					}
-				}
-
-				// Affiliate remove commission.
-				if ($order_info['affiliate_id']) {
-					$this->load->model('account/transaction');
-
-					$this->model_account_transaction->deleteTransactions($order_info['customer_id'], $order_id);
-				}
-			}
-
-			// Update the DB with the new statuses
-			$this->model_checkout_order->editOrderStatusId($order_id, $order_status_id);
 
 			$this->db->query("INSERT INTO `" . DB_PREFIX . "order_history` SET `order_id` = '" . (int)$order_id . "', `order_status_id` = '" . (int)$order_status_id . "', `notify` = '" . (int)$notify . "', `comment` = '" . $this->db->escape($comment) . "', `date_added` = NOW()");
 
@@ -995,6 +1027,124 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		return $order_history_id;
+	}
+
+	/**
+	 * Depth of the checkout lock in this request: the order guard event takes it before addHistory runs
+	 *
+	 * @var int
+	 */
+	private static int $lock_depth = 0;
+
+	/**
+	 * Take the checkout lock, or throw when another order holds it for 30 seconds
+	 *
+	 * @return void
+	 */
+	public function lock(): void {
+		if (self::$lock_depth == 0 && !(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape(DB_PREFIX . 'checkout') . "', 30) AS `ok`")->row['ok'] ?? 0)) {
+			throw new \RuntimeException('The shop is busy completing other orders. Please try again in a moment.');
+		}
+
+		self::$lock_depth++;
+	}
+
+	/**
+	 * Give the checkout lock back
+	 *
+	 * @return void
+	 */
+	public function unlock(): void {
+		if (self::$lock_depth > 0 && --self::$lock_depth == 0) {
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape(DB_PREFIX . 'checkout') . "')");
+		}
+	}
+
+	/**
+	 * The status an order will really get: the fraud status when it would become active but stock, coupons,
+	 * reward points or store credit no longer cover it. Changes nothing. Call it inside the lock.
+	 *
+	 * @param int  $order_id
+	 * @param int  $order_status_id the status asked for
+	 * @param bool $override
+	 *
+	 * @return int
+	 */
+	public function decideStatus(int $order_id, int $order_status_id, bool $override = false): int {
+		$current_status_id = (int)($this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'")->row['order_status_id'] ?? 0);
+
+		$active = array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'));
+
+		if ($override || in_array($current_status_id, $active) || !in_array($order_status_id, $active)) {
+			return $order_status_id;
+		}
+
+		if (!$this->config->get('config_stock_checkout') && $this->stockShort($order_id, $this->getProducts($order_id))) {
+			return (int)$this->config->get('config_fraud_status_id');
+		}
+
+		$order_info = $this->getOrder($order_id);
+
+		foreach ($this->getTotals($order_id) as $order_total) {
+			$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
+
+			$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
+
+			if ($order_info && isset($this->{$key}->check)) {
+				$fraud_status_id = (int)$this->{$key}->check($order_info, $order_total);
+
+				if ($fraud_status_id) {
+					return $fraud_status_id;
+				}
+			}
+		}
+
+		return $order_status_id;
+	}
+
+	/**
+	 * Does the order need more than is in stock? Adds up each product, master product and option value over all lines.
+	 *
+	 * @param int                              $order_id
+	 * @param array<int, array<string, mixed>> $order_products
+	 *
+	 * @return bool
+	 */
+	private function stockShort(int $order_id, array $order_products): bool {
+		$need_product = [];
+		$need_option = [];
+
+		foreach ($order_products as $order_product) {
+			$need_product[(int)$order_product['product_id']] = ($need_product[(int)$order_product['product_id']] ?? 0) + (int)$order_product['quantity'];
+
+			if ($order_product['master_id']) {
+				$need_product[(int)$order_product['master_id']] = ($need_product[(int)$order_product['master_id']] ?? 0) + (int)$order_product['quantity'];
+			}
+
+			foreach ($this->getOptions($order_id, $order_product['order_product_id']) as $order_option) {
+				if ($order_option['product_option_value_id']) {
+					$need_option[(int)$order_option['product_option_value_id']] = ($need_option[(int)$order_option['product_option_value_id']] ?? 0) + (int)$order_product['quantity'];
+				}
+			}
+		}
+
+		foreach ($need_product as $product_id => $quantity) {
+			$stock = $this->db->query("SELECT `quantity`, `subtract` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
+
+			if ($stock && $stock['subtract'] && (int)$stock['quantity'] < $quantity) {
+				return true;
+			}
+		}
+
+		foreach ($need_option as $product_option_value_id => $quantity) {
+			$stock = $this->db->query("SELECT `quantity`, `subtract` FROM `" . DB_PREFIX . "product_option_value` WHERE `product_option_value_id` = '" . (int)$product_option_value_id . "'")->row;
+
+			if ($stock && $stock['subtract'] && (int)$stock['quantity'] < $quantity) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

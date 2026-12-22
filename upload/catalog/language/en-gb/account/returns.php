@@ -63,3 +63,6 @@ $_['error_product']      = 'Product Name must be greater than 3 and less than 25
 $_['error_model']        = 'Product Model must be greater than 3 and less than 64 characters!';
 $_['error_reason']       = 'You must select a return product reason!';
 $_['error_agree']        = 'Warning: You must agree to the %s!';
+$_['error_order_match'] = 'We could not find this order for this email address.';
+$_['error_product_match'] = 'This product is not in that order. Enter it as it appears on the order.';
+$_['error_quantity_match'] = 'You cannot return more of this product than you bought.';

@@ -40,6 +40,8 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 		$data['confirm'] = $this->url->link('account/forgotten.confirm', 'language=' . $this->config->get('config_language'));
 		$data['back'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'));
 
+		$data['captcha'] = $this->load->controller('common/captcha', 'forgotten');
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');
@@ -65,22 +67,35 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			$post_info = $this->request->post + ['email' => ''];
+			$captcha = $this->load->controller('common/captcha.validate', 'forgotten');
 
-			// Customer
-			$this->load->model('account/customer');
-
-			$customer_info = $this->model_account_customer->getCustomerByEmail($post_info['email']);
-
-			if (!$customer_info) {
-				$json['error'] = $this->language->get('error_not_found');
+			if ($captcha) {
+				$json['error']['captcha'] = $captcha;
 			}
 		}
 
-		if (!$json) {
-			$this->session->data['success'] = $this->language->get('text_sent');
+		$post_info = $this->request->post + ['email' => ''];
 
-			$this->model_account_customer->addToken($customer_info['customer_id'], 'password', fc_token(40));
+		if (!$json && !fc_validate_email((string)$post_info['email'])) {
+			$json['error'] = $this->language->get('error_email');
+		}
+
+		// At most 5 requests an hour from one address, and 3 for one email address
+		if (!$json && (!fc_rate_limit($this->cache, 'forgotten.ip.' . fc_get_ip(), 5, 3600) || !fc_rate_limit($this->cache, 'forgotten.email.' . fc_strtolower((string)$post_info['email']), 3, 3600))) {
+			$json['error'] = $this->language->get('error_limit');
+		}
+
+		// The same answer whether or not the email address has an account, so nobody can find out who shops here
+		if (!$json) {
+			$this->load->model('account/customer');
+
+			$customer_info = $this->model_account_customer->getCustomerByEmail((string)$post_info['email']);
+
+			if ($customer_info) {
+				$this->model_account_customer->addToken($customer_info['customer_id'], 'password', fc_token(40));
+			}
+
+			$this->session->data['success'] = $this->language->get('text_sent');
 
 			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
 		}
@@ -186,7 +201,7 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 			$json['redirect'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'], true);
 		}
 
-		if (!isset($this->request->get['reset_token']) || !isset($this->session->data['reset_token']) || ($this->request->get['reset_token'] != $this->session->data['reset_token'])) {
+		if (!isset($this->request->get['reset_token']) || !isset($this->session->data['reset_token']) || !hash_equals((string)$this->session->data['reset_token'], (string)$this->request->get['reset_token'])) {
 			$this->session->data['error'] = $this->language->get('error_session');
 
 			$json['redirect'] = $this->url->link('account/forgotten', 'language=' . $this->config->get('config_language'), true);

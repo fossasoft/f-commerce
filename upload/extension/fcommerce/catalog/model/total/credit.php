@@ -45,17 +45,50 @@ class Credit extends \Fcommerce\System\Engine\Model {
 	 * @param array<string, mixed> $order_info
 	 * @param array<string, mixed> $order_total
 	 *
-	 * @return void
+	 * @return int the fraud status when the balance no longer covers the credit used, or 0
 	 */
-	public function confirm(array $order_info, array $order_total): void {
+	public function confirm(array $order_info, array $order_total): int {
+		$fraud_status_id = $this->check($order_info, $order_total);
+
+		if ($fraud_status_id) {
+			return $fraud_status_id;
+		}
+
 		$this->load->language('extension/fcommerce/total/credit');
 
-		if ($order_info['customer_id']) {
-			// Transaction
-			$this->load->model('account/transaction');
+		$need = abs((float)$order_total['value']);
 
-			$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), (float)$order_total['value']);
+		// Transaction
+		$this->load->model('account/transaction');
+
+		$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), -$need);
+
+		return 0;
+	}
+
+	/**
+	 * Check, without changing anything, that the balance still covers the credit used
+	 *
+	 * @param array<string, mixed> $order_info
+	 * @param array<string, mixed> $order_total
+	 *
+	 * @return int the fraud status, or 0
+	 */
+	public function check(array $order_info, array $order_total): int {
+		$need = abs((float)$order_total['value']);
+
+		if (!$order_info['customer_id']) {
+			return $need > 0 ? (int)$this->config->get('config_fraud_status_id') : 0;
 		}
+
+		// Called inside the checkout lock, so two orders cannot both spend the same balance
+		$balance = (float)($this->db->query("SELECT SUM(`amount`) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `customer_id` = '" . (int)$order_info['customer_id'] . "'")->row['total'] ?? 0);
+
+		if ($balance + 0.0001 < $need) {
+			return (int)$this->config->get('config_fraud_status_id');
+		}
+
+		return 0;
 	}
 
 	/**

@@ -596,6 +596,26 @@ class User extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		// Nobody can give more rights than they have: the chosen group, and the group of the user being edited,
+		// must not allow anything the current user's own group does not. Your own group cannot be changed here.
+		if (!$json) {
+			if ((int)$post_info['user_id'] == $this->user->getId()) {
+				$post_info['user_group_id'] = $this->user->getGroupId();
+			}
+
+			if (!$this->within((int)$post_info['user_group_id'])) {
+				$json['error']['warning'] = $this->language->get('error_rights');
+			}
+
+			if ($post_info['user_id']) {
+				$target = $this->model_user_user->getUser((int)$post_info['user_id']);
+
+				if ($target && !$this->within((int)$target['user_group_id'])) {
+					$json['error']['warning'] = $this->language->get('error_rights');
+				}
+			}
+		}
+
 		if (!$json) {
 			if (!$post_info['user_id']) {
 				$json['user_id'] = $this->model_user_user->addUser($post_info);
@@ -628,6 +648,16 @@ class User extends \Fcommerce\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'user/user')) {
 			$json['error'] = $this->language->get('error_permission');
+		}
+
+		$this->load->model('user/user');
+
+		foreach ($selected as $user_id) {
+			$target = $this->model_user_user->getUser((int)$user_id);
+
+			if ($target && !$this->within((int)$target['user_group_id'])) {
+				$json['error'] = $this->language->get('error_rights');
+			}
 		}
 
 		foreach ($selected as $user_id) {
@@ -856,7 +886,8 @@ class User extends \Fcommerce\System\Engine\Controller {
 			$results = $this->model_user_user->getUsers($filter_data);
 
 			foreach ($results as $result) {
-				$json[] = ['name' => strip_tags(html_entity_decode($result['name'], ENT_QUOTES, 'UTF-8'))] + $result;
+				// Never send password hashes or codes to the browser
+				$json[] = ['name' => strip_tags(html_entity_decode($result['name'], ENT_QUOTES, 'UTF-8'))] + array_diff_key($result, array_flip(['password', 'salt', 'code', 'token']));
 			}
 		}
 
@@ -870,5 +901,31 @@ class User extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Does this user group allow only what the current user's own group allows?
+	 *
+	 * @param int $user_group_id
+	 *
+	 * @return bool
+	 */
+	private function within(int $user_group_id): bool {
+		$this->load->model('user/user_group');
+
+		$group = $this->model_user_user_group->getUserGroup($user_group_id);
+		$own = $this->model_user_user_group->getUserGroup($this->user->getGroupId());
+
+		if (!$group || !$own) {
+			return false;
+		}
+
+		foreach (['access', 'modify'] as $type) {
+			if (array_diff((array)($group['permission'][$type] ?? []), (array)($own['permission'][$type] ?? []))) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 }

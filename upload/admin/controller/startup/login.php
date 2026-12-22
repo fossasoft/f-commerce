@@ -49,7 +49,7 @@ class Login extends \Fcommerce\System\Engine\Controller {
 			'error/permission'
 		];
 
-		if (!in_array($route, $ignore) && (!isset($this->request->get['user_token']) || !isset($this->session->data['user_token']) || ($this->request->get['user_token'] != $this->session->data['user_token']))) {
+		if (!in_array($route, $ignore) && (!isset($this->request->get['user_token']) || !isset($this->session->data['user_token']) || !hash_equals((string)$this->session->data['user_token'], (string)$this->request->get['user_token']))) {
 			return new \Fcommerce\System\Engine\Action('common/login');
 		}
 

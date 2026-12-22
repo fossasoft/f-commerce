@@ -4,6 +4,89 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.3.0: security update and captcha
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.3.0) · [Changes since 1.2.0](https://github.com/fossasoft/f-commerce/compare/v1.2.0...v1.3.0)
+
+The whole code base was reviewed for security by three separate AI audits (two Claude Opus reviews, one of the shop and one of the admin, and a Grok review). The fixes were then reviewed by Codex, and its findings were fixed too. **Every shop should update.** Read "Upgrade notes" below first.
+
+### Added
+
+- **Google reCAPTCHA** (v2 checkbox, v2 invisible, v3 score) and **Cloudflare Turnstile**, ready to use. See [captcha](docs/captcha.md).
+  - Protect register, guest checkout, reviews, blog comments, returns, contact, customer login and customer forgotten password, plus the **admin login and admin forgotten password**.
+  - The secret key is never sent back to the browser after saving.
+  - A **Test** button checks your keys against Google or Cloudflare, and a card shows which pages are protected.
+  - Tokens are checked for the domain, the form they were made for and, for v3, the score.
+  - `define('FC_ADMIN_CAPTCHA', false);` in `admin/config.php` gets you back in if a wrong key locks the admin.
+- Admin login limits: 5 failures per user and address, 20 per address and 50 per user in 15 minutes. New table `user_login_attempt`.
+- `TRUSTED_PROXIES` in `config.php`: the only proxies whose forwarded address is believed. `TRUSTED_PROXY_HEADER` picks the header (`X-Forwarded-For` by default, `CF-Connecting-IP` behind Cloudflare).
+- Security headers on every page: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, a basic `Content-Security-Policy`, and `Strict-Transport-Security` on HTTPS.
+- `image/.htaccess` stops scripts from running in the image folder on Apache.
+- `system/upgrade/1.3.0.php`: makes the cron key, fills an empty encryption key, and records the captcha files.
+- Documentation: [captcha](docs/captcha.md), and new sections in [security](docs/security.md) and [install](docs/install.md).
+
+### Security fixes
+
+Critical and high:
+
+- **Routes:** a crafted `route` could reach controller methods that were never meant to be called from the web. Routes must now match a strict pattern, and invalid names are refused instead of cleaned.
+- **Scheduled tasks:** `cron.php` and the `cron/cron` route could be run by anyone. `cron.php` now runs only from the command line. The web address needs the secret cron key, and two runs never overlap.
+- **Installer:** some installer steps could be reached without the ownership code.
+- **Stored XSS in the admin:** names and addresses sent from the shop (returns, orders, subscriptions, product options, custom fields) could run script in the admin through the order and return forms.
+- **Template injection:** theme templates edited in the admin could run PHP. They now run in a Twig sandbox, are checked before saving, and Twig debug is off. Twig is updated to 3.32.
+- **Admin privilege escalation:** a user with access to user accounts could put themselves or others in a group with more rights. Nobody can now give rights they do not have, nor change their own group.
+- **Updater rights:** the settings permission opened more of the updater than meant.
+- **Backups:** a restore could run any SQL. It now runs only lines in the exact format backups are written in (`TRUNCATE`, and `INSERT` with quoted values), on shop tables. Sessions and the user, login, setting, extension and API tables need the user permission right too. Skipped lines are counted and reported. Backup files must end in `.sql` and get random names.
+- **Spending twice:** reward points, store credit and coupons were not checked again when an order was confirmed, and two requests at once could confirm the same order. All are now checked at confirmation, one order at a time, and an order is never changed without that lock. If one of them fails, the ones already redeemed are undone and no stock is taken. Stock is checked again for the whole order, including variants and options.
+- **Returns** could be filed against anyone's order. The order must now belong to the email address, and to the customer when logged in, the product must be in it, and no more can be returned than was bought.
+- **API replay:** a signed internal API call could be sent again. Each signature now works once, checked under a lock.
+
+Medium and low:
+
+- Session ids change at every login and logout, and unknown session ids from a cookie are replaced (session fixation). A guest's cart moves with the new session.
+- Forged `X-Forwarded-For` headers could hide the real address from logins and limits.
+- Password resets no longer show which emails have accounts, and are limited per address and per email, in the shop and the admin.
+- Customer login limits count failures over all addresses, within the last hour.
+- Admin and customer two-factor codes expire after 10 minutes, allow 3 tries over all devices, are counted in SQL, and the unlock link only accepts unlock codes. The unlock page counts tries the same way, so nobody is stuck between the two.
+- Open redirects after login, language and currency changes: only addresses on your own shop are followed, and the customer token is never added to another site's address.
+- Uploads refuse files that could run or render as a page, in every part of the name, and check the real content. File manager images must be real images, and deleting can no longer empty the whole image folder or follow links out of it.
+- Autocomplete answers in the admin no longer include password hashes, salts or tokens.
+- A REST key can only get scopes its maker has rights for. Calls without a valid key are logged only while the API is on, and are capped.
+- Theme builder CSS could break out of its `<style>` element. The log viewer, the online report and the translation form escaped names and links badly.
+- Extension updates no longer overwrite shop files they did not install.
+- Moving the storage folder checks that every file was copied, by content, and that both config files were written, before deleting anything.
+- PHP errors are no longer shown to visitors. `define('FC_DEBUG', true);` shows them while developing.
+- The REST API no longer sends `Access-Control-Allow-Origin: *` from the shop.
+- Tokens are compared in constant time. Input is escaped with `ENT_QUOTES`, so single quotes are escaped too.
+- Cart quantities below 1 are refused.
+- Captcha answers must name the right form and come from your domain. Only the providers' public test keys skip those checks.
+- Running a scheduled task by hand uses the same lock as scheduled runs.
+- Legacy password checks use constant-time comparison, and unknown admin usernames take as long as known ones.
+
+### Changed
+
+- Saving System > Settings no longer wipes the encryption key and the cron key.
+- **Admin password reset works again.** It failed on a column the user table does not have.
+- The subscription task no longer runs on every cron call. Like every other task, it runs only when it is turned on in Extensions > Cron Jobs.
+- `cron.php` on the command line works: it did not load Twig.
+- The cron page in Extensions > Cron Jobs shows the web address with its key.
+- Product filters used a fixed `fc_` table prefix; they now use the shop's prefix.
+- New folders are made with `0755`, not `0777`.
+- Release zips leave out the chart library's examples and build files.
+
+### Removed
+
+- `scssphp` and its libraries: nothing used them.
+- `system/helper/bbcode.php`: nothing used it.
+
+### Upgrade notes
+
+- **Cron over the web:** if your hosting calls `cron.php` or `index.php?route=cron/cron` by web address, that stops working. Run `php cron.php` from the command line, or use the new address with `&key=` from Extensions > Cron Jobs.
+- **Behind Cloudflare or a proxy:** add `TRUSTED_PROXIES` to both config files, see [security](docs/security.md#behind-a-proxy-or-cloudflare). Without it, every visitor seems to come from the proxy, and login limits may lock out many people at once.
+- **Subscriptions:** if you sell subscriptions, turn on the **subscription** task in Extensions > Cron Jobs. It used to run on every cron call even when turned off.
+- **nginx:** add the new rules in [install](docs/install.md#after-you-install).
+- **Custom themes** that call PHP functions or objects from Twig templates edited in the admin now fail the sandbox. Templates in theme files on disk are not sandboxed.
+
 ## 1.2.0: updates, theme builder, REST API
 
 Released 21 December 2026, 23:10 UTC. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.2.0) · [Commit 125d27f](https://github.com/fossasoft/f-commerce/commit/125d27f85d546dd16e9945dd14c47c7d8430b785) · [Changes since 1.1.0](https://github.com/fossasoft/f-commerce/compare/v1.1.0...v1.2.0) · 222 files changed, 8,814 lines added, 748 removed

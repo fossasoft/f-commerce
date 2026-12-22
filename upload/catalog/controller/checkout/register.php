@@ -174,8 +174,9 @@ class Register extends \Fcommerce\System\Engine\Controller {
 
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
-		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('register', (array)$this->config->get('config_captcha_page'))) {
-			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code']);
+		// One form for guests and new accounts: show the captcha when either page is ticked (the token's action is always 'guest')
+		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && array_intersect(['register', 'guest'], (array)$this->config->get('config_captcha_page'))) {
+			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'], 'guest');
 		} else {
 			$data['captcha'] = '';
 		}
@@ -462,8 +463,8 @@ class Register extends \Fcommerce\System\Engine\Controller {
 			if (!$this->customer->isLogged()) {
 				$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
-				if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('register', (array)$this->config->get('config_captcha_page'))) {
-					$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate');
+				if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array($post_info['account'] ? 'register' : 'guest', (array)$this->config->get('config_captcha_page'))) {
+					$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate', 'guest');
 
 					if ($captcha) {
 						$json['error']['captcha'] = $captcha;
@@ -692,6 +693,8 @@ class Register extends \Fcommerce\System\Engine\Controller {
 				if ($post_info['account']) {
 					$this->customer->login($post_info['email'], $password);
 
+					$this->session->regenerate();
+
 					// Create customer token
 					$this->session->data['customer_token'] = fc_token(26);
 
@@ -712,8 +715,10 @@ class Register extends \Fcommerce\System\Engine\Controller {
 			unset($this->session->data['payment_method']);
 			unset($this->session->data['payment_methods']);
 
-			// Clear any previous login attempts for unregistered accounts.
-			$this->model_account_customer->deleteLoginAttempts($post_info['email']);
+			// Clear login attempts only for an account made and logged in just now, never for guest details
+			if ($post_info['account'] && $this->customer->isLogged()) {
+				$this->model_account_customer->deleteLoginAttempts($post_info['email']);
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

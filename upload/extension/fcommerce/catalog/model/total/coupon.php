@@ -132,6 +132,48 @@ class Coupon extends \Fcommerce\System\Engine\Model {
 	 * @return int
 	 */
 	public function confirm(array $order_info, array $order_total): int {
+		$fraud_status_id = $this->check($order_info, $order_total);
+
+		if ($fraud_status_id) {
+			return $fraud_status_id;
+		}
+
+		$code = $this->code($order_total);
+
+		if ($code) {
+			$this->load->model('marketing/coupon');
+
+			$coupon_info = $this->model_marketing_coupon->getCouponByCode($code);
+
+			$this->model_marketing_coupon->addHistory($coupon_info['coupon_id'], $order_info['order_id'], $order_info['customer_id'], $order_total['value']);
+		}
+
+		return 0;
+	}
+
+	/**
+	 * The coupon code in the total's title, such as "Coupon (SAVE10)"
+	 *
+	 * @param array<string, mixed> $order_total
+	 *
+	 * @return string
+	 */
+	private function code(array $order_total): string {
+		$start = strpos($order_total['title'], '(');
+		$end = strrpos($order_total['title'], ')');
+
+		return $start !== false && $end !== false ? substr($order_total['title'], $start + 1, $end - ($start + 1)) : '';
+	}
+
+	/**
+	 * Check, without changing anything, that the coupon can still be used for this order
+	 *
+	 * @param array<string, mixed> $order_info
+	 * @param array<string, mixed> $order_total
+	 *
+	 * @return int the fraud status, or 0
+	 */
+	public function check(array $order_info, array $order_total): int {
 		$code = '';
 
 		$start = strpos($order_total['title'], '(');
@@ -161,15 +203,22 @@ class Coupon extends \Fcommerce\System\Engine\Model {
 					if ($coupon_info['uses_customer'] > 0 && ($customer_total >= $coupon_info['uses_customer'])) {
 						$status = false;
 					}
+				} elseif ($coupon_info['logged']) {
+					$status = false;
+				} elseif ($coupon_info['uses_customer'] > 0) {
+					// Guests are counted by their email address
+					$guest_total = (int)$this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "coupon_history` `ch` LEFT JOIN `" . DB_PREFIX . "order` `o` ON (`ch`.`order_id` = `o`.`order_id`) WHERE `ch`.`coupon_id` = '" . (int)$coupon_info['coupon_id'] . "' AND LCASE(`o`.`email`) = '" . $this->db->escape(fc_strtolower((string)$order_info['email'])) . "'")->row['total'];
+
+					if ($guest_total >= $coupon_info['uses_customer']) {
+						$status = false;
+					}
 				}
 			} else {
 				$status = false;
 			}
 
-			if ($status) {
-				$this->model_marketing_coupon->addHistory($coupon_info['coupon_id'], $order_info['order_id'], $order_info['customer_id'], $order_total['value']);
-			} else {
-				return $this->config->get('config_fraud_status_id');
+			if (!$status) {
+				return (int)$this->config->get('config_fraud_status_id');
 			}
 		}
 

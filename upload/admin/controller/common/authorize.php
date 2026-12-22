@@ -25,7 +25,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		$token_info = $this->model_user_user->getAuthorizeByToken($this->user->getId(), $token);
 
-		if ($token_info && $token_info['total'] > 2) {
+		if (($token_info && $token_info['total'] > 2) || $this->model_user_user->getAuthorizeAttempts($this->user->getId()) > 2) {
 			$this->response->redirect($this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true));
 		}
 
@@ -59,6 +59,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		// Set the code to be emailed
 		$this->session->data['code'] = fc_token(6);
+		$this->session->data['code_time'] = time();
 
 		if ($this->request->get['route'] != 'common/login' && $this->request->get['route'] != 'common/authorize') {
 			$args = $this->request->get;
@@ -111,13 +112,14 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 		if (!$token_info) {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
 			// If token is valid and total attempts are more than 2, redirect to unlock page.
-		} elseif ($token_info['total'] > 2) {
+		} elseif ($token_info['total'] > 2 || $this->model_user_user->getAuthorizeAttempts($this->user->getId()) > 2) {
 			$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
 		}
 
 		if (!$json) {
 			// Set the code to be emailed
 			$this->session->data['code'] = fc_token(6);
+			$this->session->data['code_time'] = time();
 
 			$json['success'] = $this->language->get('text_sent');
 		}
@@ -156,25 +158,26 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		if (!$token_info) {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
-		} elseif ($token_info['total'] > 2) {
+		} elseif ($token_info['total'] > 2 || $this->model_user_user->getAuthorizeAttempts($this->user->getId()) > 2) {
 			$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
-		} elseif (!isset($post_info['code']) || !isset($this->session->data['code']) || ($post_info['code'] !== $this->session->data['code'])) {
-			$total = $token_info['total'] + 1;
+		} elseif (empty($this->session->data['code']) || empty($this->session->data['code_time']) || (time() - (int)$this->session->data['code_time']) > 600 || !hash_equals((string)$this->session->data['code'], (string)$post_info['code'])) {
+			// Count the try first, in SQL, then read the total back
+			$this->model_user_user->addAuthorizeAttempt($token_info['user_authorize_id']);
 
-			if ($total <= 2) {
+			if ($this->model_user_user->getAuthorizeAttempts($this->user->getId()) <= 2) {
 				$json['error'] = $this->language->get('error_code');
 			} else {
-				unset($this->session->data['code']);
+				unset($this->session->data['code'], $this->session->data['code_time']);
 
 				$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
 			}
-
-			$this->model_user_user->editAuthorizeTotal($token_info['user_authorize_id'], $total);
 		}
 
 		if (!$json) {
+			unset($this->session->data['code'], $this->session->data['code_time']);
+
 			$this->model_user_user->editAuthorizeStatus($token_info['user_authorize_id'], true);
-			$this->model_user_user->editAuthorizeTotal($token_info['user_authorize_id'], 0);
+			$this->model_user_user->editAuthorizeTotalByUserId($this->user->getId(), 0);
 
 			if (isset($post_info['redirect'])) {
 				$redirect = urldecode(html_entity_decode($post_info['redirect'], ENT_QUOTES, 'UTF-8'));
@@ -183,7 +186,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 			}
 
 			// Register the cookie for security.
-			if ($redirect && str_starts_with($redirect, HTTP_SERVER)) {
+			if ($redirect && fc_same_site($redirect, HTTP_SERVER)) {
 				$json['redirect'] = $redirect . '&user_token=' . $this->session->data['user_token'];
 			} else {
 				$json['redirect'] = $this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'], true);
@@ -213,7 +216,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		$token_info = $this->model_user_user->getAuthorizeByToken($this->user->getId(), $token);
 
-		if (!$token_info || $token_info['total'] <= 2) {
+		if (($token_info ? $token_info['total'] : 0) <= 2 && $this->model_user_user->getAuthorizeAttempts($this->user->getId()) <= 2) {
 			// Redirect if already have a valid token.
 			$this->response->redirect($this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'], true));
 		}
@@ -249,7 +252,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		$token_info = $this->model_user_user->getAuthorizeByToken($this->user->getId(), $token);
 
-		if (!$token_info || $token_info['total'] <= 2) {
+		if (($token_info ? $token_info['total'] : 0) <= 2 && $this->model_user_user->getAuthorizeAttempts($this->user->getId()) <= 2) {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
 		}
 
@@ -291,9 +294,9 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 		// Check total attempts
 		$this->load->model('user/user');
 
-		$user_info = $this->model_user_user->getTokenByCode($code);
+		$user_info = $code !== '' ? $this->model_user_user->getTokenByCode($code) : [];
 
-		if ($user_info && $user_info['email'] === $email) {
+		if ($user_info && $user_info['type'] == 'authorize' && hash_equals((string)$user_info['email'], $email)) {
 			$data['text_unlock'] = $this->language->get('text_unlock');
 
 			$this->model_user_user->resetAuthorizes($user_info['user_id']);

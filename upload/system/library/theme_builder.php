@@ -125,8 +125,8 @@ class ThemeBuilder {
 			$clean['container'] = max(960, min(1920, (int)$data['container']));
 		}
 
-		// Custom CSS cannot close the style element it is printed in
-		$clean['css'] = str_ireplace(['</style', '<style', '<script'], '', mb_substr((string)($data['css'] ?? ''), 0, 20000));
+		// Custom CSS. css() escapes "</" when it prints it, so it cannot close its style element.
+		$clean['css'] = mb_substr((string)($data['css'] ?? ''), 0, 20000);
 
 		return $clean;
 	}
@@ -169,7 +169,8 @@ class ThemeBuilder {
 			$css .= "/* Custom CSS */\n" . trim($data['css']) . "\n";
 		}
 
-		return $css;
+		// "<\/" means the same in CSS but cannot end the style element. "<!--" cannot start an HTML comment trick either.
+		return str_replace(['</', '<!--'], ['<\\/', '<\\!--'], $css);
 	}
 
 	/**

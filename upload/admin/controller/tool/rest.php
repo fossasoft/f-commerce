@@ -231,6 +231,10 @@ class Rest extends \Fcommerce\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_key_missing');
 		}
 
+		if (!$json && ($scope = $this->overreach((array)($post['scope'] ?? [])))) {
+			$json['error']['warning'] = sprintf($this->language->get('error_key_scope'), $scope);
+		}
+
 		if (!$json) {
 			$input = [
 				'name'        => $name,
@@ -271,6 +275,8 @@ class Rest extends \Fcommerce\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		} elseif (!$this->model_rest_key->getKey($rest_key_id)) {
 			$json['error'] = $this->language->get('error_key_missing');
+		} elseif ($scope = $this->overreach((array)($this->model_rest_key->getKey($rest_key_id)['scope'] ?? []))) {
+			$json['error'] = sprintf($this->language->get('error_key_scope'), $scope);
 		}
 
 		if (!$json) {
@@ -408,5 +414,28 @@ class Rest extends \Fcommerce\System\Engine\Controller {
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->addHeader('Content-Disposition: attachment; filename="f-commerce-openapi.json"');
 		$this->response->setOutput(json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}
+
+	/**
+	 * The first scope in $scope that the signed-in user may not use, or ''
+	 *
+	 * @param array<string, mixed> $scope
+	 *
+	 * @return string
+	 */
+	private function overreach(array $scope): string {
+		foreach (\Fcommerce\Admin\Model\Rest\Key::ROUTES as $name => $route) {
+			$level = $scope[$name] ?? 'none';
+
+			if (($level == 'read' || $level == 'write') && !$this->user->hasPermission('access', $route)) {
+				return $name;
+			}
+
+			if ($level == 'write' && !$this->user->hasPermission('modify', $route)) {
+				return $name;
+			}
+		}
+
+		return '';
 	}
 }

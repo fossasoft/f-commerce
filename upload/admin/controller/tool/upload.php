@@ -393,7 +393,7 @@ class Upload extends \Fcommerce\System\Engine\Controller {
 				$allowed[] = trim($filetype);
 			}
 
-			if (!in_array($this->request->files['file']['type'], $allowed)) {
+			if (!in_array($this->request->files['file']['type'], $allowed) || fc_upload_denied($filename, $this->request->files['file']['tmp_name'])) {
 				$json['error'] = $this->language->get('error_file_type');
 			}
 

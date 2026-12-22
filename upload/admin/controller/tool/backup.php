@@ -132,8 +132,13 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filename'])) {
 			$filename = basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
+
+			if (!self::validName($filename)) {
+				$filename = '';
+			}
 		} else {
-			$filename = date('Y-m-d H.i.s') . '.sql';
+			// A random part, so the name cannot be guessed if the storage folder is ever reachable from the web
+			$filename = date('Y-m-d H.i.s') . '-' . bin2hex(random_bytes(6)) . '.sql';
 		}
 
 		if (isset($this->request->get['table'])) {
@@ -156,6 +161,10 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'tool/backup')) {
 			$json['error'] = $this->language->get('error_permission');
+		}
+
+		if (!self::validName($filename)) {
+			$json['error'] = $this->language->get('error_filename');
 		}
 
 		$this->load->model('tool/backup');
@@ -251,6 +260,10 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filename'])) {
 			$filename = basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
+
+			if (!self::validName($filename)) {
+				$filename = '';
+			}
 		} else {
 			$filename = '';
 		}
@@ -272,17 +285,46 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			$this->load->model('tool/backup');
+
+			$tables = $this->model_tool_backup->getTables();
+
 			// We set $i so we can batch execute the queries rather than do them all at once.
 			$i = 0;
 
+			$skipped = (int)($this->request->get['skipped'] ?? 0);
+
 			$handle = fopen($file, 'r');
+
+			// Before the first table is emptied, check the whole file is in the backup format
+			if ($position == 0) {
+				$bad = 0;
+
+				while (($check = fgets($handle)) !== false) {
+					if (trim($check) !== '' && self::table($check) === '') {
+						$bad++;
+					}
+				}
+
+				if ($bad) {
+					fclose($handle);
+
+					$json['error'] = sprintf($this->language->get('error_format'), $bad);
+
+					$this->response->addHeader('Content-Type: application/json');
+					$this->response->setOutput(json_encode($json));
+
+					return;
+				}
+			}
 
 			fseek($handle, $position, SEEK_SET);
 
 			while (!feof($handle) && ($i < 100)) {
 				$position = ftell($handle);
 
-				$line = fgets($handle, 1000000);
+				// A whole line, however long: one record can hold megabytes of text
+				$line = fgets($handle);
 
 				if ($i > 0 && (substr($line, 0, strlen('TRUNCATE TABLE `' . DB_PREFIX . 'user`')) == 'TRUNCATE TABLE `' . DB_PREFIX . 'user`' || substr($line, 0, strlen('TRUNCATE TABLE `' . DB_PREFIX . 'user_group`')) == 'TRUNCATE TABLE `' . DB_PREFIX . 'user_group`')) {
 					fseek($handle, $position, SEEK_SET);
@@ -290,8 +332,15 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 					break;
 				}
 
-				if ((substr($line, 0, 14) == 'TRUNCATE TABLE' || substr($line, 0, 11) == 'INSERT INTO') && substr($line, -2) == ";\n") {
+				// Only whole lines in the exact format that backups are written in: TRUNCATE, or INSERT with quoted
+				// values and NULL, on the shop's own tables. Tables that control logins, settings and code also need
+				// the right to change user permissions. Anything else is skipped and counted.
+				$table = self::table((string)$line);
+
+				if ($table !== '' && in_array($table, $tables, true) && (!in_array(substr($table, strlen(DB_PREFIX)), self::SENSITIVE, true) || $this->user->hasPermission('modify', 'user/user_permission'))) {
 					$this->db->query(substr($line, 0, strlen($line) - 2));
+				} elseif (trim((string)$line) !== '') {
+					$skipped++;
 				}
 
 				$i++;
@@ -310,9 +359,9 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 			if ($position && !feof($handle)) {
 				$json['text'] = sprintf($this->language->get('text_restore'), $position, $size);
 
-				$json['next'] = $this->url->link('tool/backup.restore', 'user_token=' . $this->session->data['user_token'] . '&filename=' . urlencode($filename) . '&position=' . $position, true);
+				$json['next'] = $this->url->link('tool/backup.restore', 'user_token=' . $this->session->data['user_token'] . '&filename=' . urlencode($filename) . '&position=' . $position . '&skipped=' . $skipped, true);
 			} else {
-				$json['success'] = $this->language->get('text_success');
+				$json['success'] = $this->language->get('text_success') . ($skipped ? ' ' . sprintf($this->language->get('text_skipped'), $skipped) : '');
 
 				$this->cache->delete('*');
 			}
@@ -347,12 +396,8 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 			// Sanitize the filename
 			$filename = basename(html_entity_decode($this->request->files['upload']['name'], ENT_QUOTES, 'UTF-8'));
 
-			if (!fc_validate_length($filename, 3, 128)) {
-				$json['error'] = $this->language->get('error_filename');
-			}
-
-			// Allowed file extension types
-			if (strtolower(substr(strrchr($filename, '.'), 1)) != 'sql') {
+			// The same rule as restore and download use
+			if (!self::validName($filename)) {
 				$json['error'] = $this->language->get('error_file_type');
 			}
 		}
@@ -379,6 +424,10 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filename'])) {
 			$filename = basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
+
+			if (!self::validName($filename)) {
+				$filename = '';
+			}
 		} else {
 			$filename = '';
 		}
@@ -426,6 +475,10 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filename'])) {
 			$filename = basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
+
+			if (!self::validName($filename)) {
+				$filename = '';
+			}
 		} else {
 			$filename = '';
 		}
@@ -449,5 +502,42 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Tables that control logins, settings and code
+	 */
+	private const SENSITIVE = ['session', 'customer_token', 'customer_authorize', 'customer_login', 'user', 'user_group', 'user_login', 'user_login_attempt', 'user_token', 'user_authorize', 'api', 'api_ip', 'api_session', 'setting', 'extension', 'extension_install', 'extension_path', 'modification', 'event', 'startup', 'cron', 'theme', 'rest_key'];
+
+	/**
+	 * A backup is a .sql file with a plain name
+	 *
+	 * @param string $filename
+	 *
+	 * @return bool
+	 */
+	private static function validName(string $filename): bool {
+		return (bool)preg_match('/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,120}\.sql$/D', $filename);
+	}
+
+	/**
+	 * The table of a backup line, or '' when the line is not exactly in the format backups are written in
+	 *
+	 * @param string $line
+	 *
+	 * @return string
+	 */
+	private static function table(string $line): string {
+		if (preg_match('/^TRUNCATE TABLE `([a-z0-9_]+)`;\n$/D', $line, $match)) {
+			return $match[1];
+		}
+
+		$value = "(?:'(?:[^'\\\\]++|\\\\.)*+'|NULL)";
+
+		if (preg_match('/^INSERT INTO `([a-z0-9_]+)` \((?:`[a-z0-9_]+`, )*`[a-z0-9_]+`\) VALUES \(' . $value . '(?:, ' . $value . ')*\);\n$/Ds', $line, $match)) {
+			return $match[1];
+		}
+
+		return '';
 	}
 }

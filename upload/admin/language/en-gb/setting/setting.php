@@ -255,7 +255,7 @@ $_['help_affiliate_expire']               = 'How long until the affiliate cookie
 $_['help_affiliate']                      = 'Forces people to agree to terms before an affiliate account can be created.';
 $_['help_return']                         = 'Forces people to agree to terms before a return can be created.';
 $_['help_return_status']                  = 'Set the default return status when a return request is submitted.';
-$_['help_captcha']                        = 'Captcha to use for registration, login, contact and reviews.';
+$_['help_captcha']                        = 'Captcha for forms: registration, guest checkout, reviews, comments, returns, contact, logins and password resets. Google reCAPTCHA and Cloudflare Turnstile also protect the admin login.';
 $_['help_mail_engine']                    = 'Only choose \'Mail\' unless your host has disabled the php mail function.';
 $_['help_mail_parameter']                 = 'When using \'Mail\', additional mail parameters can be added here (e.g. -f email@storeaddress.com).';
 $_['help_mail_smtp_hostname']             = 'Add \'tls://\' or \'ssl://\' prefix if security connection is required. (e.g. tls://smtp.gmail.com, ssl://smtp.gmail.com).';
@@ -308,3 +308,9 @@ $_['error_mime']                          = 'PHP uploads are not allowed!';
 $_['error_log_required']                  = 'Error Log Filename required!';
 $_['error_log_invalid']                   = 'Error Log Filename invalid!';
 $_['error_log_extension']                 = 'Error Log Filename extension needs to be .log!';
+
+// Captcha pages
+$_['text_captcha_login'] = 'Customer login';
+$_['text_captcha_forgotten'] = 'Customer forgotten password';
+$_['text_captcha_admin_login'] = 'Admin login (reCAPTCHA and Turnstile only)';
+$_['text_captcha_admin_forgotten'] = 'Admin forgotten password (reCAPTCHA and Turnstile only)';

@@ -58,11 +58,15 @@ Passwords come from the environment, so they do not show in the process list.
 
   ```nginx
   location ^~ /system/ { deny all; }
-  location ~* \.(twig|sql|log|ini)$ { deny all; }
+  location ~ /\.(?!well-known) { deny all; }
+  location ~* \.(twig|tpl|sql|log|ini|lock|md|sh|bak|dist|zip)$ { deny all; }
+  location ~* ^/(cron\.php|config\.php|admin/config\.php) { deny all; }
+  location ~* ^/image/.*\.(php\d?|phtml|phar|html?|svgz?)$ { deny all; }
   location / { try_files $uri $uri/ @shop; }
   location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }
   ```
 
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it. [Updates](updates.md) keep working when you do.
 - You may rename the `admin` folder. Updates find it wherever it is.
-- For scheduled tasks (Extensions > Cron Jobs), have your hosting run `php /path/to/shop/cron.php` every hour.
+- For scheduled tasks (Extensions > Cron Jobs), have your hosting run `php /path/to/shop/cron.php` every hour. `cron.php` only runs from the command line. If your hosting can only call a web address, use the address shown in Extensions > Cron Jobs: it ends in `&key=` and a secret key made at install, and anyone without the key gets "page not found".
+- Behind Cloudflare or another proxy, list the proxy's addresses in `TRUSTED_PROXIES` in both config files (see [security](security.md#behind-a-proxy-or-cloudflare)), or every visitor will seem to come from the proxy.

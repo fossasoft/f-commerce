@@ -110,7 +110,7 @@ class Update extends \Fcommerce\System\Engine\Controller {
 
 		$json = [];
 
-		if ($this->can('access') && $this->config->get('update_check') !== '0' && $this->config->get('update_check') !== 0) {
+		if ($this->can('access', true) && $this->config->get('update_check') !== '0' && $this->config->get('update_check') !== 0) {
 			$this->load->model('tool/update');
 
 			if (!$this->model_tool_update->requirements()) {
@@ -224,7 +224,7 @@ class Update extends \Fcommerce\System\Engine\Controller {
 
 		$json = [];
 
-		if (!$this->can('modify')) {
+		if (!$this->can('modify', true)) {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
@@ -426,11 +426,12 @@ class Update extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
-	 * May the user use this page? Users who may change the shop settings may too, so admins can
-	 * finish an update copied by hand before the upgrade script gives them the new permission.
+	 * May the user do this? Users who may change the shop settings may also view the page and run
+	 * "Update the database" ($manual), so an update copied by hand can be finished before the upgrade
+	 * script gives them the new permission. Installing releases and changing the source needs tool/update.
 	 */
-	private function can(string $type): bool {
-		return $this->user->hasPermission($type, 'tool/update') || $this->user->hasPermission('modify', 'setting/setting');
+	private function can(string $type, bool $manual = false): bool {
+		return $this->user->hasPermission($type, 'tool/update') || ($manual && $this->user->hasPermission('modify', 'setting/setting'));
 	}
 
 	/**

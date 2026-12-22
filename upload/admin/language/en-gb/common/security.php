@@ -45,3 +45,5 @@ $_['error_admin_exists']              = 'Warning: Admin directory already exists
 $_['error_writable']                  = 'Warning: config.php and admin/config.php need to be made writable!';
 $_['error_writable_path']             = 'Warning: The folder \'%s\' needs to be writable!';
 $_['error_remove']                    = 'Warning: Directory does not exist to remove!';
+$_['error_storage_copy']              = 'Warning: Some files could not be copied to the new storage folder, so nothing was deleted: %s';
+$_['error_storage_same']              = 'Warning: The new storage folder cannot be the current one, or inside it!';

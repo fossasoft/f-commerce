@@ -30,3 +30,4 @@ $_['entry_value']      = 'Valeur';
 // Erreur
 $_['error_permission'] = 'Attention: Vous n\'avez pas la permission de modifier l\'éditeur de langue!';
 $_['error_key']        = 'La clé doit contenir entre 3 et 64 caractères!';
+$_['error_route'] = 'La route n’est pas valide !';

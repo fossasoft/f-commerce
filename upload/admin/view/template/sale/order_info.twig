@@ -1156,7 +1156,8 @@ $('#input-customer').autocomplete({
         html = '<option value="0">{{ text_none|escape('js') }}</option>';
 
         for (i in item['address']) {
-            html += '<option value="' + item['address'][i]['address_id'] + '">' + decodeHTMLEntities(item['address'][i]['firstname']) + ' ' + decodeHTMLEntities(item['address'][i]['lastname']) + ', ' + (item['address'][i]['company'] ? decodeHTMLEntities(item['address'][i]['company']) + ', ' : '') + decodeHTMLEntities(item['address'][i]['address_1']) + ', ' + decodeHTMLEntities(item['address'][i]['city']) + ', ' + decodeHTMLEntities(item['address'][i]['country']) + '</option>';
+            // The values come escaped from the server: never decode them before they become HTML
+            html += '<option value="' + parseInt(item['address'][i]['address_id']) + '">' + item['address'][i]['firstname'] + ' ' + item['address'][i]['lastname'] + ', ' + (item['address'][i]['company'] ? item['address'][i]['company'] + ', ' : '') + item['address'][i]['address_1'] + ', ' + item['address'][i]['city'] + ', ' + item['address'][i]['country'] + '</option>';
         }
 
         $('#input-payment-address').html(html);
@@ -1226,7 +1227,7 @@ $('#form-customer').on('submit', function(e) {
             if (json['success']) {
                 $('#form-customer').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#output-customer').html('<a href="index.php?route=customer/customer.form&user_token={{ user_token }}&customer_id=' + $('#input-customer-id').val() + '" target="_blank">' + $('#input-firstname').val() + ' ' + $('#input-lastname').val() + '</a>');
+                $('#output-customer').html('<a href="index.php?route=customer/customer.form&user_token={{ user_token }}&customer_id=' + escapeHtml($('#input-customer-id').val()) + '" target="_blank">' + escapeHtml($('#input-firstname').val()) + ' ' + escapeHtml($('#input-lastname').val()) + '</a>');
             }
         },
         error: function(xhr, ajaxOptions, thrownError) {
@@ -1622,32 +1623,32 @@ $('#form-payment-address').on('submit', function(e) {
             if (json['success']) {
                 $('#form-payment-address').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                var address = $('#input-payment-firstname').val() + ' ' + $('#input-payment-lastname').val() + '<br/>';
+                var address = escapeHtml($('#input-payment-firstname').val()) + ' ' + escapeHtml($('#input-payment-lastname').val()) + '<br/>';
 
                 var company = $('#input-payment-company').val();
 
                 if (company) {
-                    address += $('#input-payment-company').val() + '<br/>';
+                    address += escapeHtml($('#input-payment-company').val()) + '<br/>';
                 }
 
-                address += $('#input-payment-address-1').val() + '<br/>';
+                address += escapeHtml($('#input-payment-address-1').val()) + '<br/>';
 
                 var address_2 = $('#input-payment-address-2').val();
 
                 if (address_2) {
-                    address += $('#input-payment-address-2').val() + '<br/>';
+                    address += escapeHtml($('#input-payment-address-2').val()) + '<br/>';
                 }
 
-                address += $('#input-payment-city').val() + '<br/>';
+                address += escapeHtml($('#input-payment-city').val()) + '<br/>';
 
                 var postcode = $('#input-payment-postcode').val();
 
                 if (postcode) {
-                    address += postcode + '<br/>';
+                    address += escapeHtml(postcode) + '<br/>';
                 }
 
-                address += $('#input-payment-zone option:selected').text() + '<br/>';
-                address += $('#input-payment-country option:selected').text();
+                address += escapeHtml($('#input-payment-zone option:selected').text()) + '<br/>';
+                address += escapeHtml($('#input-payment-country option:selected').text());
 
                 $('#output-payment-address').html(address);
             }
@@ -1801,32 +1802,32 @@ $('#form-shipping-address').on('submit', function(e) {
             if (json['success']) {
                 $('#form-shipping-address').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                var address = $('#input-shipping-firstname').val() + ' ' + $('#input-shipping-lastname').val() + '<br/>';
+                var address = escapeHtml($('#input-shipping-firstname').val()) + ' ' + escapeHtml($('#input-shipping-lastname').val()) + '<br/>';
 
                 var company = $('#input-shipping-company').val();
 
                 if (company) {
-                    address += $('#input-shipping-company').val() + '<br/>';
+                    address += escapeHtml($('#input-shipping-company').val()) + '<br/>';
                 }
 
-                address += $('#input-shipping-address-1').val() + '<br/>';
+                address += escapeHtml($('#input-shipping-address-1').val()) + '<br/>';
 
                 var address_2 = $('#input-shipping-address-2').val();
 
                 if (address_2) {
-                    address += $('#input-shipping-address-2').val() + '<br/>';
+                    address += escapeHtml($('#input-shipping-address-2').val()) + '<br/>';
                 }
 
-                address += $('#input-shipping-city').val() + '<br/>';
+                address += escapeHtml($('#input-shipping-city').val()) + '<br/>';
 
                 var postcode = $('#input-shipping-postcode').val();
 
                 if (postcode) {
-                    address += postcode + '<br/>';
+                    address += escapeHtml(postcode) + '<br/>';
                 }
 
-                address += $('#input-shipping-zone option:selected').text() + '<br/>';
-                address += $('#input-shipping-country option:selected').text();
+                address += escapeHtml($('#input-shipping-zone option:selected').text()) + '<br/>';
+                address += escapeHtml($('#input-shipping-country option:selected').text());
 
                 $('#output-shipping-address').html(address);
             }
@@ -2019,7 +2020,7 @@ $('#form-shipping-method').on('submit', function(e) {
             if (json['success']) {
                 $('#modal-shipping-method .modal-body').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#output-shipping-method').html($('#input-shipping-method-name').val());
+                $('#output-shipping-method').text($('#input-shipping-method-name').val());
 
                 cart_render(json['products'], json['totals'], json['shipping_required']);
             }
@@ -2154,7 +2155,7 @@ $('#form-payment-method').on('submit', function(e) {
             if (json['success']) {
                 $('#modal-payment-method .modal-body').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#output-payment-method').html($('#input-payment-method-name').val());
+                $('#output-payment-method').text($('#input-payment-method-name').val());
 
                 cart_render(json['products'], json['totals'], json['shipping_required']);
             }
@@ -2168,7 +2169,7 @@ $('#form-payment-method').on('submit', function(e) {
 $('#form-comment').on('submit', function(e) {
     e.preventDefault();
 
-    $('#output-comment').html($('#input-comment').val().replace(/<[^>]*>?/gm, '').replace(/(?:\r\n|\r|\n)/g, '<br/>'));
+    $('#output-comment').html(escapeHtml($('#input-comment').val()).replace(/(?:\r\n|\r|\n)/g, '<br/>'));
 });
 
 $('#button-refresh').on('click', function() {
@@ -2498,7 +2499,7 @@ $('#form-affiliate').on('submit', function(e) {
                 $('#form-affiliate').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
                 if ($('#input-affiliate-id').val()) {
-                    $('#output-affiliate').html('<a href="index.php?route=marketing/affiliate.form&user_token={{ user_token }}&customer_id=' + $('#input-affiliate-id').val() + '" target="_blank">' + $('#input-affiliate').val() + '</a>');
+                    $('#output-affiliate').html('<a href="index.php?route=marketing/affiliate.form&user_token={{ user_token }}&customer_id=' + escapeHtml($('#input-affiliate-id').val()) + '" target="_blank">' + escapeHtml($('#input-affiliate').val()) + '</a>');
                 } else {
                     $('#output-affiliate').html('');
                 }

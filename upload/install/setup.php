@@ -523,6 +523,7 @@ class Setup {
 			'config_language_catalog' => $language,
 			'config_language_admin'   => $language,
 			'config_encryption'       => bin2hex(random_bytes(256)),
+			'config_cron_key'         => bin2hex(random_bytes(24)),
 			'config_api_id'           => (string)$api_id,
 			'config_invoice_prefix'   => 'INV-' . date('Y') . '-00',
 			'config_error_display'    => '0',

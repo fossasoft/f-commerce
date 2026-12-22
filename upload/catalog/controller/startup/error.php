@@ -62,7 +62,7 @@ class Error extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if ($this->config->get('config_error_display')) {
-			echo '<b>' . $error . '</b>: ' . $message . ' in <b>' . $file . '</b> on line <b>' . $line . '</b>';
+			echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
 		} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
 			header('Location: ' . $this->config->get('error_page'));
 			exit();
@@ -100,7 +100,7 @@ class Error extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if ($this->config->get('config_error_display')) {
-			echo $output;
+			echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
 		} else {
 			header('Location: ' . $this->config->get('error_page'));
 			exit();

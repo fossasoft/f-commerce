@@ -12,18 +12,30 @@ class Cron extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function index(): void {
-		$this->load->model('setting/cron');
+		if (!defined('FC_CRON')) {
+			return;
+		}
 
-		$results = $this->model_setting_cron->getCrons();
+		// One run at a time, so two calls cannot handle the same subscription twice
+		$lock = DB_PREFIX . 'cron';
 
-		$this->load->controller('cron/subscription', 3, 'subscription', 1, '', '');
+		if (!(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 0) AS `ok`")->row['ok'] ?? 0)) {
+			return;
+		}
 
-		foreach ($results as $result) {
-			if ($result['status'] && (strtotime('+1 ' . $result['cycle'], strtotime($result['date_modified'])) < (time() + 10))) {
-				$this->model_setting_cron->editCron($result['cron_id']);
+		try {
+			$this->load->model('setting/cron');
 
-				$this->load->controller($result['action'], $result['cron_id'], $result['code'], $result['cycle'], $result['date_added'], $result['date_modified']);
+			// Every task, subscriptions included, runs only when it is turned on and due
+			foreach ($this->model_setting_cron->getCrons() as $result) {
+				if ($result['status'] && (strtotime('+1 ' . $result['cycle'], strtotime($result['date_modified'])) < (time() + 10))) {
+					$this->model_setting_cron->editCron($result['cron_id']);
+
+					$this->load->controller($result['action'], $result['cron_id'], $result['code'], $result['cycle'], $result['date_added'], $result['date_modified']);
+				}
 			}
+		} finally {
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
 		}
 	}
 }

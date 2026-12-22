@@ -161,7 +161,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		}
 
 		// Back up the installed files and package
-		$backup = $code . '-' . preg_replace('/[^\w.-]/', '', (string)$install['version']) . '-' . date('Ymd-His') . '.zip';
+		$backup = $code . '-' . preg_replace('/[^\w.-]/', '', (string)$install['version']) . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.zip';
 		$this->backup(DIR_EXTENSION . $code . '/', DIR_STORAGE . 'packages/' . $code . '.fcmod.zip', $work . $backup);
 
 		// Unpack next to the old folder, then swap the two, so the shop never sees a half copied extension
@@ -176,6 +176,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$this->load->model('setting/extension');
 
 		$known = array_column($this->model_setting_extension->getPathsByExtensionInstallId((int)$install['extension_install_id']), 'path');
+		$skipped = [];
 
 		for ($i = 0; $i < $zip->numFiles; $i++) {
 			$name = str_replace('\\', '/', (string)$zip->getNameIndex($i));
@@ -193,6 +194,13 @@ class Update extends \Fcommerce\System\Engine\Model {
 			} else {
 				$target = $fresh . $name;
 				$record = '';
+			}
+
+			// Never write over a shop file that this extension did not install
+			if ($record !== '' && file_exists($target) && !in_array($record, $known, true)) {
+				$skipped[] = $name;
+
+				continue;
 			}
 
 			if (!is_dir(dirname($target))) {
@@ -240,7 +248,11 @@ class Update extends \Fcommerce\System\Engine\Model {
 			opcache_reset();
 		}
 
-		return ['version' => $version, 'backup' => $backup, 'modifications' => $modifications];
+		if ($skipped) {
+			$this->log->write('Extension update ' . $code . ' skipped files it does not own: ' . implode(', ', array_slice($skipped, 0, 20)));
+		}
+
+		return ['version' => $version, 'backup' => $backup, 'modifications' => $modifications, 'skipped' => $skipped];
 	}
 
 	/**

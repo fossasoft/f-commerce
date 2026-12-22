@@ -33,9 +33,12 @@ class Permission extends \Fcommerce\System\Engine\Controller {
 				'error/permission'
 			];
 
-			// Users who may change the settings may also open Updates, so an update copied by hand
-			// can be finished before its upgrade script hands out the new permission
-			if ($route == 'tool/update' && $this->user->hasPermission('modify', 'setting/setting')) {
+			// Users who may change the settings may open Updates and press "Update the database", so an update
+			// copied by hand can be finished before its upgrade script hands out the new permission. Nothing else:
+			// downloading and installing releases needs the tool/update permission itself.
+			$method = $pos === false ? 'index' : substr($this->request->get['route'], $pos + 1);
+
+			if ($route == 'tool/update' && in_array($method, ['index', 'notice', 'database'], true) && $this->user->hasPermission('modify', 'setting/setting')) {
 				return null;
 			}
 

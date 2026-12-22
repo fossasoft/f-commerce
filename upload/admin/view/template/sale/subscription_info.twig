@@ -431,7 +431,8 @@ $('#input-customer').autocomplete({
             for (i in item['address']) {
                 var address = item['address'][i];
 
-                html += '<option value="' + address['address_id'] + '">' + decodeHTMLEntities(address['firstname'] + ' ' + address['lastname'] + ', ' + (address['company'] ? address['company'] + ', ' : '') + address['address_1'] + ', ' + address['city'] + ', ' + address['country']) + '</option>';
+                // The values come escaped from the server: never decode them before they become HTML
+                html += '<option value="' + parseInt(address['address_id']) + '">' + address['firstname'] + ' ' + address['lastname'] + ', ' + (address['company'] ? address['company'] + ', ' : '') + address['address_1'] + ', ' + address['city'] + ', ' + address['country'] + '</option>';
             }
 
             $('#input-payment-address').html(html);
@@ -862,7 +863,7 @@ $('#form-shipping-method').on('submit', function(e) {
         $('#input-shipping-method-tax-class').val(shipping_method[code]['tax_class_id']);
     }
 
-    $('#output-shipping-method').html($('#input-shipping-method-name').val());
+    $('#output-shipping-method').text($('#input-shipping-method-name').val());
 
     $('#modal-shipping-method').modal('hide');
 });
@@ -956,7 +957,7 @@ $('#form-payment-method').on('submit', function(e) {
         $('#input-payment-method-code').val(payment_method[code]['code']);
     }
 
-    $('#output-payment-method').html($('#input-payment-method-name').val());
+    $('#output-payment-method').text($('#input-payment-method-name').val());
 
     $('#modal-payment-method').modal('hide');
 });

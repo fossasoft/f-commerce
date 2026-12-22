@@ -20,6 +20,7 @@
             <label for="input-password" class="form-label">{{ entry_password }}</label>
             <input type="password" name="password" value="" id="input-password" class="form-control" autocomplete="current-password"/>
           </div>
+          {{ captcha }}
           <button type="submit" class="btn btn-primary w-100">{{ button_login }}</button>
           {% if forgotten %}
             <p class="text-center mt-3 mb-0"><a href="{{ forgotten }}">{{ text_forgotten }}</a></p>

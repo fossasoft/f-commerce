@@ -18,7 +18,7 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		$start = microtime(true);
 		$method = strtoupper((string)($this->request->server['REQUEST_METHOD'] ?? 'GET'));
 		$path = '/' . trim((string)($_SERVER['PATH_INFO'] ?? $_GET['path'] ?? ''), '/');
-		$ip = (string)($this->request->server['REMOTE_ADDR'] ?? '');
+		$ip = fc_get_ip(); // REMOTE_ADDR, or the visitor behind a proxy listed in TRUSTED_PROXIES
 		$key = [];
 		$status = 200;
 		$body = null;
@@ -94,7 +94,8 @@ class Api extends \Fcommerce\System\Engine\Controller {
 			$body = ['error' => ['code' => 'server_error', 'message' => 'Something went wrong on the server. The error log has the details.']];
 		}
 
-		if ($this->setting('rest_log', '1') && $path != '/v1/openapi.json' && $method != 'OPTIONS') {
+		// Log only while the API is on. Calls without a valid key are capped, so a script cannot fill the database.
+		if ($this->config->get('rest_status') && $this->setting('rest_log', '1') && $path != '/v1/openapi.json' && $method != 'OPTIONS' && (!empty($key['rest_key_id']) || (fc_rate_limit($this->cache, 'rest.log.' . $ip, 20, 60) && fc_rate_limit($this->cache, 'rest.log.anonymous', 300, 60)))) {
 			try {
 				$this->model_rest_key->addLog((int)($key['rest_key_id'] ?? 0), $method, $path . ($_GET ? '?' . http_build_query(array_diff_key($_GET, ['route' => 1, 'path' => 1])) : ''), $status, $ip, (int)round((microtime(true) - $start) * 1000));
 			} catch (\Throwable $e) {

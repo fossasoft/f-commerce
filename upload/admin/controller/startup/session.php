@@ -23,8 +23,6 @@ class Session extends \Fcommerce\System\Engine\Controller {
 			$session_id = '';
 		}
 
-		$session->start($session_id);
-
 		// Update the session lifetime
 		if ($this->config->get('config_session_expire')) {
 			$this->config->set('session_expire', $this->config->get('config_session_expire'));
@@ -38,6 +36,8 @@ class Session extends \Fcommerce\System\Engine\Controller {
 			'httponly' => true,
 			'samesite' => $this->config->get('config_session_samesite')
 		];
+
+		$session->startFromCookie($session_id, $this->config->get('session_name'), $option);
 
 		setcookie($this->config->get('session_name'), $session->getId(), $option);
 	}

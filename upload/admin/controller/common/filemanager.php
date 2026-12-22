@@ -335,7 +335,12 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 						'image/webp'
 					];
 
-					if (!in_array($file['type'], $allowed)) {
+					if (!in_array($file['type'], $allowed) || fc_upload_denied($filename, $file['tmp_name'])) {
+						$json['error'] = $this->language->get('error_file_type');
+					}
+
+					// The content must really be an image
+					if (!isset($json['error']) && !str_ends_with(strtolower($filename), '.ico') && !@getimagesize($file['tmp_name'])) {
 						$json['error'] = $this->language->get('error_file_type');
 					}
 
@@ -405,9 +410,9 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			mkdir($directory . $folder, 0777);
+			mkdir($directory . $folder, 0755);
 
-			chmod($directory . $folder, 0777);
+			chmod($directory . $folder, 0755);
 
 			@touch($directory . $folder . '/' . 'index.html');
 
@@ -447,7 +452,9 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 			$path = html_entity_decode($path, ENT_QUOTES, 'UTF-8');
 
 			// Check path exists
-			if (($path == $base) || (substr(str_replace('\\', '/', realpath($base . $path)) . '/', 0, strlen($base)) != $base)) {
+			$real = str_replace('\\', '/', (string)realpath($base . $path));
+
+			if ($real === '' || $real . '/' === $base || !str_starts_with($real . '/', $base)) {
 				$json['error'] = $this->language->get('error_delete');
 
 				break;
@@ -462,11 +469,14 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 				// Make path into an array
 				$directory = [$path];
 
+				$files = [];
+
 				// While the path array is still populated keep looping through
 				while (count($directory) != 0) {
 					$next = array_shift($directory);
 
-					if (is_dir($next)) {
+					// Never follow a link out of the image folder: remove only the link itself
+					if (!is_link($next) && is_dir($next)) {
 						foreach (array_diff(scandir($next), ['..', '.']) as $file) {
 							// If directory add to path array
 							$directory[] = $next . '/' . $file;
@@ -481,13 +491,10 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 				rsort($files);
 
 				foreach ($files as $file) {
-					// If file just delete
-					if (is_file($file)) {
+					// If file or link just delete
+					if (is_link($file) || is_file($file)) {
 						unlink($file);
-					}
-
-					// If directory use the remove directory function
-					if (is_dir($file)) {
+					} elseif (is_dir($file)) {
 						rmdir($file);
 					}
 				}

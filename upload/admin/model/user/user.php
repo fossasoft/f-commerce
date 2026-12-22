@@ -92,7 +92,7 @@ class User extends \Fcommerce\System\Engine\Model {
 	 * $this->model_user_user->editPassword($user_id, $password);
 	 */
 	public function editPassword(int $user_id, $password): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `password` = '" . $this->db->escape(password_hash(html_entity_decode($password, ENT_QUOTES, 'UTF-8'), PASSWORD_DEFAULT)) . "', `code` = '' WHERE `user_id` = '" . (int)$user_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `password` = '" . $this->db->escape(password_hash(html_entity_decode($password, ENT_QUOTES, 'UTF-8'), PASSWORD_DEFAULT)) . "' WHERE `user_id` = '" . (int)$user_id . "'");
 	}
 
 	/**
@@ -573,6 +573,34 @@ class User extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Add Authorize Attempt
+	 *
+	 * Counts one failed code in SQL, so parallel requests cannot skip the count.
+	 *
+	 * @param int $user_authorize_id
+	 *
+	 * @return void
+	 */
+	public function addAuthorizeAttempt(int $user_authorize_id): void {
+		$this->db->query("UPDATE `" . DB_PREFIX . "user_authorize` SET `total` = (`total` + 1) WHERE `user_authorize_id` = '" . (int)$user_authorize_id . "'");
+	}
+
+	/**
+	 * Get Authorize Attempts
+	 *
+	 * Failed codes over all of the user's devices.
+	 *
+	 * @param int $user_id
+	 *
+	 * @return int
+	 */
+	public function getAuthorizeAttempts(int $user_id): int {
+		$query = $this->db->query("SELECT SUM(`total`) AS `total` FROM `" . DB_PREFIX . "user_authorize` WHERE `user_id` = '" . (int)$user_id . "' AND `date_expire` > NOW()");
+
+		return (int)($query->row['total'] ?? 0);
+	}
+
+	/**
 	 * Edit Authorize Total By User ID
 	 *
 	 * Edit user authorize total by user record in the database.
@@ -798,5 +826,92 @@ class User extends \Fcommerce\System\Engine\Model {
 	 */
 	public function deleteTokenByCode(string $code): void {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "user_token` WHERE `code` = '" . $this->db->escape($code) . "'");
+	}
+
+	/**
+	 * Make the login attempt table if it is missing: after a manual upload of 1.3.0,
+	 * the admin must still be able to log in and press "Update the database".
+	 *
+	 * @return void
+	 */
+	private function loginAttemptTable(): void {
+		static $done = false;
+
+		if (!$done && !$this->tableExists()) {
+			$this->db->query("CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "user_login_attempt` (`user_login_attempt_id` int(11) NOT NULL AUTO_INCREMENT, `username` varchar(64) NOT NULL, `ip` varchar(40) NOT NULL, `date_added` datetime NOT NULL, PRIMARY KEY (`user_login_attempt_id`), KEY `username` (`username`), KEY `ip` (`ip`), KEY `date_added` (`date_added`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+		}
+
+		$done = true;
+	}
+
+	/**
+	 * Does the login attempt table exist? A plain query works with every database driver.
+	 *
+	 * @return bool
+	 */
+	private function tableExists(): bool {
+		try {
+			$this->db->query("SELECT 1 FROM `" . DB_PREFIX . "user_login_attempt` LIMIT 1");
+
+			return true;
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Add Login Attempt: remember a failed admin login
+	 *
+	 * @param string $username
+	 * @param string $ip
+	 *
+	 * @return void
+	 */
+	public function addLoginAttempt(string $username, string $ip): void {
+		$this->loginAttemptTable();
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "user_login_attempt` SET `username` = '" . $this->db->escape(fc_substr(fc_strtolower($username), 0, 64)) . "', `ip` = '" . $this->db->escape($ip) . "', `date_added` = NOW()");
+
+		// Forget attempts older than a day
+		if (random_int(1, 50) == 1) {
+			$this->db->query("DELETE FROM `" . DB_PREFIX . "user_login_attempt` WHERE `date_added` < DATE_SUB(NOW(), INTERVAL 1 DAY)");
+		}
+	}
+
+	/**
+	 * Get Login Attempts: failed logins in the last minutes
+	 *
+	 * @param string $username '' for any user name
+	 * @param string $ip       '' for any address
+	 * @param int    $minutes
+	 *
+	 * @return int
+	 */
+	public function getLoginAttempts(string $username, string $ip, int $minutes = 15): int {
+		$this->loginAttemptTable();
+
+		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "user_login_attempt` WHERE `date_added` > DATE_SUB(NOW(), INTERVAL " . (int)$minutes . " MINUTE)";
+
+		if ($username !== '') {
+			$sql .= " AND `username` = '" . $this->db->escape(fc_substr(fc_strtolower($username), 0, 64)) . "'";
+		}
+
+		if ($ip !== '') {
+			$sql .= " AND `ip` = '" . $this->db->escape($ip) . "'";
+		}
+
+		return (int)$this->db->query($sql)->row['total'];
+	}
+
+	/**
+	 * Delete Login Attempts of a user name from one address, after a successful login
+	 *
+	 * @param string $username
+	 * @param string $ip
+	 *
+	 * @return void
+	 */
+	public function deleteLoginAttempts(string $username, string $ip): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "user_login_attempt` WHERE `username` = '" . $this->db->escape(fc_substr(fc_strtolower($username), 0, 64)) . "' AND `ip` = '" . $this->db->escape($ip) . "'");
 	}
 }

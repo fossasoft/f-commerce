@@ -90,3 +90,4 @@ $_['error_key_ip'] = '%s n\'est pas une adresse ou plage IP.';
 $_['error_key_missing'] = 'Attention : cette clé n\'existe plus !';
 $_['error_no_key'] = 'Collez d\'abord une clé API.';
 $_['error_json'] = 'Le corps n\'est pas du JSON valide :';
+$_['error_key_scope'] = 'Attention : vous ne pouvez pas donner la portée %s à une clé, car votre groupe d’utilisateurs n’a pas ce droit dans l’administration.';

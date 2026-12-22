@@ -30,7 +30,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		$token_info = $this->model_account_customer->getAuthorizeByToken($this->customer->getId(), $token);
 
-		if ($token_info && $token_info['total'] > 2) {
+		if (($token_info && $token_info['total'] > 2) || $this->model_account_customer->getAuthorizeAttempts($this->customer->getId()) > 2) {
 			$this->response->redirect($this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true));
 		}
 
@@ -65,6 +65,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		// Set the code to be emailed
 		$this->session->data['code'] = fc_token(6);
+		$this->session->data['code_time'] = time();
 
 		if (isset($this->request->get['route']) && !str_starts_with($this->request->get['route'], 'account/authorize')) {
 			$args = $this->request->get;
@@ -119,7 +120,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 			if (!$token_info) {
 				$json['redirect'] = $this->url->link('account/authorize', 'language=' . $this->config->get('config_language'), true);
 				// If token is valid and total attempts are more than 2, redirect to unlock page.
-			} elseif ($token_info['total'] > 2) {
+			} elseif ($token_info['total'] > 2 || $this->model_account_customer->getAuthorizeAttempts($this->customer->getId()) > 2) {
 				$json['redirect'] = $this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true);
 			}
 		} else {
@@ -129,6 +130,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			// Set the code to be emailed
 			$this->session->data['code'] = fc_token(6);
+		$this->session->data['code_time'] = time();
 
 			$json['success'] = $this->language->get('text_sent');
 		}
@@ -169,20 +171,19 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 			if (!$token_info) {
 				$json['redirect'] = $this->url->link('account/authorize', 'language=' . $this->config->get('config_language'), true);
-			} elseif ($token_info['total'] > 2) {
+			} elseif ($token_info['total'] > 2 || $this->model_account_customer->getAuthorizeAttempts($this->customer->getId()) > 2) {
 				$json['redirect'] = $this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true);
-			} elseif (!isset($post_info['code']) || !isset($this->session->data['code']) || $post_info['code'] !== $this->session->data['code']) {
-				$total = $token_info['total'] + 1;
+			} elseif (empty($this->session->data['code']) || empty($this->session->data['code_time']) || (time() - (int)$this->session->data['code_time']) > 600 || !hash_equals((string)$this->session->data['code'], (string)$post_info['code'])) {
+				// Count the try first, in SQL, then read the total back
+				$this->model_account_customer->addAuthorizeAttempt($token_info['customer_authorize_id']);
 
-				if ($total <= 2) {
+				if ($this->model_account_customer->getAuthorizeAttempts($this->customer->getId()) <= 2) {
 					$json['error'] = $this->language->get('error_code');
 				} else {
-					unset($this->session->data['code']);
+					unset($this->session->data['code'], $this->session->data['code_time']);
 
 					$json['redirect'] = $this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true);
 				}
-
-				$this->model_account_customer->editAuthorizeTotal($token_info['customer_authorize_id'], $total);
 			}
 		} else {
 			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
@@ -193,7 +194,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 			// On success we need to reset the attempts and status.
 			$this->model_account_customer->editAuthorizeStatus($token_info['customer_authorize_id'], true);
-			$this->model_account_customer->editAuthorizeTotal($token_info['customer_authorize_id'], 0);
+			$this->model_account_customer->resetAuthorizes($this->customer->getId());
 
 			if (isset($post_info['redirect'])) {
 				$redirect = urldecode(html_entity_decode($post_info['redirect'], ENT_QUOTES, 'UTF-8'));
@@ -202,7 +203,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 			}
 
 			// Register the cookie for security.
-			if ($redirect && str_starts_with($redirect, HTTP_SERVER)) {
+			if ($redirect && fc_same_site($redirect, HTTP_SERVER)) {
 				$json['redirect'] = $redirect . '&customer_token=' . $this->session->data['customer_token'];
 			} else {
 				$json['redirect'] = $this->url->link('account/account', 'customer_token=' . $this->session->data['customer_token'], true);
@@ -236,7 +237,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 		$token_info = $this->model_account_customer->getAuthorizeByToken($this->customer->getId(), $token);
 
-		if (!$token_info || $token_info['total'] <= 2) {
+		if (($token_info ? $token_info['total'] : 0) <= 2 && $this->model_account_customer->getAuthorizeAttempts($this->customer->getId()) <= 2) {
 			// Redirect if already have a valid token.
 			$this->response->redirect($this->url->link('account/authorize', 'language=' . $this->config->get('config_language'), true));
 		}
@@ -273,7 +274,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 			$token_info = $this->model_account_customer->getAuthorizeByToken($this->customer->getId(), $token);
 
-			if (!$token_info || $token_info['total'] <= 2) {
+			if (($token_info ? $token_info['total'] : 0) <= 2 && $this->model_account_customer->getAuthorizeAttempts($this->customer->getId()) <= 2) {
 				$json['redirect'] = $this->url->link('account/authorize', 'language=' . $this->config->get('config_language'), true);
 			}
 		} else {
@@ -318,9 +319,9 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 		// Check total attempts
 		$this->load->model('account/customer');
 
-		$customer_info = $this->model_account_customer->getTokenByCode($code);
+		$customer_info = $code !== '' ? $this->model_account_customer->getTokenByCode($code) : [];
 
-		if ($customer_info && $customer_info['email'] == $email) {
+		if ($customer_info && $customer_info['type'] == 'authorize' && hash_equals((string)$customer_info['email'], $email)) {
 			$data['text_unlock'] = $this->language->get('text_unlock');
 
 			$this->model_account_customer->resetAuthorizes($customer_info['customer_id']);

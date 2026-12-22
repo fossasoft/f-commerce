@@ -376,7 +376,8 @@ class Customer extends \Fcommerce\System\Engine\Model {
 		if (!$query->num_rows) {
 			$this->db->query("INSERT INTO `" . DB_PREFIX . "customer_login` SET `email` = '" . $this->db->escape(fc_strtolower((string)$email)) . "', `ip` = '" . $this->db->escape(fc_get_ip()) . "', `total` = '1', `date_added` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "', `date_modified` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
 		} else {
-			$this->db->query("UPDATE `" . DB_PREFIX . "customer_login` SET `total` = (`total` + 1), `date_modified` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "' WHERE `customer_login_id` = '" . (int)$query->row['customer_login_id'] . "'");
+			// Failures older than an hour no longer count: start again from 1
+			$this->db->query("UPDATE `" . DB_PREFIX . "customer_login` SET `total` = IF(`date_modified` < DATE_SUB(NOW(), INTERVAL 1 HOUR), 1, `total` + 1), `date_modified` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "' WHERE `customer_login_id` = '" . (int)$query->row['customer_login_id'] . "'");
 		}
 	}
 
@@ -411,9 +412,10 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_account_customer->getLoginAttempts($email);
 	 */
 	public function getLoginAttempts(string $email): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE LCASE(`email`) = '" . $this->db->escape(fc_strtolower($email)) . "'");
+		// All addresses together, so guessing from many addresses is limited too
+		$query = $this->db->query("SELECT SUM(`total`) AS `total`, MAX(`date_modified`) AS `date_modified` FROM `" . DB_PREFIX . "customer_login` WHERE LCASE(`email`) = '" . $this->db->escape(fc_strtolower($email)) . "' AND `date_modified` > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
 
-		return $query->row;
+		return $query->row && $query->row['total'] !== null ? $query->row : [];
 	}
 
 	/**
@@ -565,6 +567,34 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 */
 	public function resetAuthorizes(int $customer_id): void {
 		$this->db->query("UPDATE `" . DB_PREFIX . "customer_authorize` SET `total` = '0' WHERE `customer_id` = '" . (int)$customer_id . "'");
+	}
+
+	/**
+	 * Add Authorize Attempt
+	 *
+	 * Counts one failed code in SQL, so parallel requests cannot skip the count.
+	 *
+	 * @param int $customer_authorize_id
+	 *
+	 * @return void
+	 */
+	public function addAuthorizeAttempt(int $customer_authorize_id): void {
+		$this->db->query("UPDATE `" . DB_PREFIX . "customer_authorize` SET `total` = (`total` + 1) WHERE `customer_authorize_id` = '" . (int)$customer_authorize_id . "'");
+	}
+
+	/**
+	 * Get Authorize Attempts
+	 *
+	 * Failed codes over all of the customer's devices.
+	 *
+	 * @param int $customer_id
+	 *
+	 * @return int
+	 */
+	public function getAuthorizeAttempts(int $customer_id): int {
+		$query = $this->db->query("SELECT SUM(`total`) AS `total` FROM `" . DB_PREFIX . "customer_authorize` WHERE `customer_id` = '" . (int)$customer_id . "' AND `date_expire` > NOW()");
+
+		return (int)($query->row['total'] ?? 0);
 	}
 
 	/**

@@ -9,7 +9,7 @@ $_['text_forgotten']           = 'Mot de passe oublié';
 $_['text_your_email']          = 'Votre adresse e-mail';
 $_['text_email']               = 'Entrez l\'adresse e-mail associée à votre compte. Cliquez sur envoyer pour recevoir un lien de réinitialisation de mot de passe par e-mail.';
 $_['text_password']            = 'Entrez le nouveau mot de passe que vous souhaitez utiliser.';
-$_['text_sent']                = 'Un lien de confirmation a été envoyé à votre adresse e-mail!';
+$_['text_sent']                = 'Si un compte utilise cette adresse e-mail, nous lui avons envoyé un lien pour choisir un nouveau mot de passe.';
 $_['text_reset']               = 'Succès: Votre mot de passe a été réinitialisé avec succès.';
 
 // Entrée
@@ -29,3 +29,4 @@ $_['error_password_symbol']    = 'symbole';
 $_['error_password_length']    = 'Le mot de passe doit contenir entre %d et 20 caractères!';
 $_['error_confirm']            = 'Le mot de passe et la confirmation du mot de passe ne correspondent pas!';
 $_['error_code']               = 'Le code de réinitialisation du mot de passe est invalide ou a déjà été utilisé!';
+$_['error_limit'] = 'Trop de demandes. Réessayez dans une heure.';

@@ -10,30 +10,210 @@ function fc_token(int $length = 32): string {
 	return substr(bin2hex(random_bytes($length)), 0, $length);
 }
 
-/** @return string */
+/**
+ * The visitor's address
+ *
+ * Headers such as X-Forwarded-For can be written by anyone, so they are only used when the request comes from
+ * a proxy listed in TRUSTED_PROXIES in config.php, for example:
+ *
+ *   define('TRUSTED_PROXIES', ['127.0.0.1', '10.0.0.0/8']);
+ *
+ * Behind Cloudflare, list Cloudflare's address ranges (https://www.cloudflare.com/ips/) and also add:
+ *
+ *   define('TRUSTED_PROXY_HEADER', 'CF-Connecting-IP');
+ *
+ * Without TRUSTED_PROXY_HEADER, the address comes from X-Forwarded-For. Only the header your proxy sets is read,
+ * because a proxy may pass other headers from the visitor through unchanged.
+ *
+ * @return string
+ */
 function fc_get_ip(): string {
-	$headers = [
-		'HTTP_CF_CONNECTING_IP', // CloudFlare
-		'HTTP_X_FORWARDED_FOR',  // AWS LB and other reverse-proxies
-		'HTTP_X_REAL_IP',
-		'HTTP_X_CLIENT_IP',
-		'HTTP_CLIENT_IP',
-		'HTTP_X_CLUSTER_CLIENT_IP',
-	];
+	$remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 
-	foreach ($headers as $header) {
-		if (!array_key_exists($header, $_SERVER)) {
-			continue;
-		}
+	$proxies = defined('TRUSTED_PROXIES') ? (array)constant('TRUSTED_PROXIES') : [];
 
-		$ip = trim(explode(',', $_SERVER[$header])[0]);
+	if (!$proxies || !fc_ip_in($remote, $proxies)) {
+		return $remote;
+	}
 
-		if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP) !== false) {
+	$header = defined('TRUSTED_PROXY_HEADER') ? strtoupper(str_replace('-', '_', (string)constant('TRUSTED_PROXY_HEADER'))) : 'X_FORWARDED_FOR';
+
+	if ($header !== 'X_FORWARDED_FOR') {
+		$ip = trim((string)($_SERVER['HTTP_' . $header] ?? ''));
+
+		return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : $remote;
+	}
+
+	// The rightmost address that is not one of our proxies is the one the last trusted proxy saw
+	$chain = array_reverse(array_map('trim', explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))));
+
+	foreach ($chain as $ip) {
+		if (filter_var($ip, FILTER_VALIDATE_IP) && !fc_ip_in($ip, $proxies)) {
 			return $ip;
 		}
 	}
 
-	return $_SERVER['REMOTE_ADDR'] ?? '';
+	return $remote;
+}
+
+/**
+ * Is the address in one of the addresses or ranges (CIDR) in the list?
+ *
+ * @param string        $ip
+ * @param array<string> $list such as ['127.0.0.1', '10.0.0.0/8', '2001:db8::/32']
+ *
+ * @return bool
+ */
+function fc_ip_in(string $ip, array $list): bool {
+	$address = @inet_pton($ip);
+
+	if ($address === false) {
+		return false;
+	}
+
+	foreach ($list as $range) {
+		$range = trim((string)$range);
+		$bits = null;
+
+		if (str_contains($range, '/')) {
+			[$range, $bits] = explode('/', $range, 2);
+
+			// A range with a broken prefix such as /abc or /99 is ignored, never read as /0
+			if (!ctype_digit($bits)) {
+				continue;
+			}
+
+			$bits = (int)$bits;
+		}
+
+		$subnet = @inet_pton($range);
+
+		if ($subnet === false || strlen($subnet) != strlen($address)) {
+			continue;
+		}
+
+		if ($bits === null) {
+			if ($subnet === $address) {
+				return true;
+			}
+
+			continue;
+		}
+
+		if ($bits > strlen($address) * 8) {
+			continue;
+		}
+		$bytes = intdiv($bits, 8);
+		$rest = $bits % 8;
+
+		if (substr($address, 0, $bytes) !== substr($subnet, 0, $bytes)) {
+			continue;
+		}
+
+		if ($rest) {
+			$mask = chr((0xff << (8 - $rest)) & 0xff);
+
+			if ((ord($address[$bytes]) & ord($mask)) !== (ord($subnet[$bytes]) & ord($mask))) {
+				continue;
+			}
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * Is $url inside $base (same scheme, host and port, and under its path)?
+ * Used before redirecting to a URL that came from the request.
+ */
+function fc_same_site(string $url, string $base): bool {
+	if ($url === '' || $base === '' || preg_match('/[\x00-\x20\\\\]/', $url)) {
+		return false;
+	}
+
+	$a = parse_url($url);
+	$b = parse_url($base);
+
+	if (!$a || !$b || empty($a['host']) || empty($b['host'])) {
+		return false;
+	}
+
+	if (strtolower($a['scheme'] ?? '') !== strtolower($b['scheme'] ?? '') || strtolower($a['host']) !== strtolower($b['host']) || ($a['port'] ?? '') != ($b['port'] ?? '') || isset($a['user']) || isset($a['pass'])) {
+		return false;
+	}
+
+	return str_starts_with($a['path'] ?? '/', $b['path'] ?? '/');
+}
+
+/**
+ * Refuse uploads that a web server could run or a browser could render as a page,
+ * whatever the shop's allowed-extension settings say. Every part of the name counts
+ * (shell.php.jpg is refused) and the file's real content type is checked.
+ */
+function fc_upload_denied(string $filename, string $tmp_name = ''): bool {
+	$deny = ['php', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'phtml', 'pht', 'phps', 'phar', 'pgif', 'shtml', 'htaccess', 'htpasswd', 'ini', 'user', 'cgi', 'pl', 'py', 'asp', 'aspx', 'jsp', 'sh', 'svg', 'svgz', 'html', 'htm', 'xhtml', 'xht', 'xml', 'js', 'mjs', 'hta', 'swf', 'exe', 'com', 'bat'];
+
+	$parts = explode('.', strtolower($filename));
+
+	array_shift($parts);
+
+	foreach ($parts as $part) {
+		if (in_array(trim($part), $deny, true)) {
+			return true;
+		}
+	}
+
+	if (str_starts_with($filename, '.')) {
+		return true;
+	}
+
+	if ($tmp_name && is_file($tmp_name)) {
+		if (function_exists('finfo_open')) {
+			$finfo = finfo_open(FILEINFO_MIME_TYPE);
+			$mime = (string)finfo_file($finfo, $tmp_name);
+
+			if (preg_match('#(php|html|svg|javascript|x-sh|x-msdownload|xml)#i', $mime)) {
+				return true;
+			}
+		}
+
+		$head = (string)file_get_contents($tmp_name, false, null, 0, 2048);
+
+		if (stripos($head, '<?php') !== false || stripos($head, '<?=') !== false) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Count a request against a limit, such as 5 password resets an hour from one address
+ *
+ * @param object $cache   the registry's cache
+ * @param string $key     what is counted, such as 'forgotten.ip.' . $ip
+ * @param int    $max     how many are allowed
+ * @param int    $seconds in how many seconds
+ *
+ * @return bool true when this request is still within the limit
+ */
+function fc_rate_limit(object $cache, string $key, int $max, int $seconds): bool {
+	$name = 'limit.' . hash('sha256', $key);
+
+	$hits = $cache->get($name);
+	$hits = is_array($hits) ? array_filter($hits, static fn ($time): bool => is_int($time) && $time > time() - $seconds) : [];
+
+	if (count($hits) >= $max) {
+		return false;
+	}
+
+	$hits[] = time();
+
+	$cache->set($name, array_values($hits), $seconds);
+
+	return true;
 }
 
 // Sting functions

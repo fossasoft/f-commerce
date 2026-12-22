@@ -82,24 +82,57 @@ class Reward extends \Fcommerce\System\Engine\Model {
 	 * @return int
 	 */
 	public function confirm(array $order_info, array $order_total): int {
-		$this->load->language('extension/fcommerce/total/reward');
+		$fraud_status_id = $this->check($order_info, $order_total);
 
-		$points = 0.0;
-
-		$start = strpos($order_total['title'], '(');
-		$end = strrpos($order_total['title'], ')');
-
-		if ($start !== false && $end !== false) {
-			$points = (float)substr($order_total['title'], $start + 1, $end - ($start + 1));
+		if ($fraud_status_id) {
+			return $fraud_status_id;
 		}
 
-		// Reward
+		$this->load->language('extension/fcommerce/total/reward');
+
 		$this->load->model('account/reward');
 
-		if ($order_info['customer_id'] && $this->model_account_reward->getRewardTotal($order_info['customer_id']) >= $points) {
-			$this->model_account_reward->addReward($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), (int)$points);
-		} else {
-			return $this->config->get('config_fraud_status_id');
+		$this->model_account_reward->addReward($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), -$this->points($order_total));
+
+		return 0;
+	}
+
+	/**
+	 * The points used: the last number in brackets in the title, such as "Reward Points (-10)". The sign is ignored.
+	 *
+	 * @param array<string, mixed> $order_total
+	 *
+	 * @return int
+	 */
+	private function points(array $order_total): int {
+		return preg_match_all('/\((-?\d+)\)/', (string)$order_total['title'], $match) ? abs((int)end($match[1])) : 0;
+	}
+
+	/**
+	 * Check, without changing anything, that the customer still has the points
+	 *
+	 * @param array<string, mixed> $order_info
+	 * @param array<string, mixed> $order_total
+	 *
+	 * @return int the fraud status, or 0
+	 */
+	public function check(array $order_info, array $order_total): int {
+		// The points are the last number in brackets in the title, such as "Reward Points (-10)". The sign is ignored.
+		$points = 0;
+
+		if (preg_match_all('/\((-?\d+)\)/', (string)$order_total['title'], $match)) {
+			$points = abs((int)end($match[1]));
+		}
+
+		if (!$order_info['customer_id'] || $points < 1) {
+			return (int)$this->config->get('config_fraud_status_id');
+		}
+
+		// Called inside the checkout lock (model checkout/order addHistory), so the balance cannot change in between
+		$this->load->model('account/reward');
+
+		if ($this->model_account_reward->getRewardTotal($order_info['customer_id']) < $points) {
+			return (int)$this->config->get('config_fraud_status_id');
 		}
 
 		return 0;

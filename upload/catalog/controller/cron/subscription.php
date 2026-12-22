@@ -22,12 +22,14 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 	public function index(int $cron_id, string $code, string $cycle, string $date_added, string $date_modified): void {
 		$this->load->language('cron/subscription');
 
-		// Check if there is an order, the order status is complete and subscription status is active
+		// Every active subscription due since the day of the last run, up to today, so a day the task did not run
+		// is caught up and no day is charged twice. At most 31 days back. All of them, not a first few.
+		$last_run = max(strtotime($date_modified) ?: 0, strtotime('-31 days'));
+
 		$filter_data = [
-			'filter_date_next'              => date('Y-m-d H:i:s'),
-			'filter_subscription_status_id' => $this->config->get('config_subscription_active_status_id'),
-			'start'                         => 0,
-			'limit'                         => 10
+			'filter_date_next_after'        => date('Y-m-d', $last_run),
+			'filter_date_next_until'        => date('Y-m-d'),
+			'filter_subscription_status_id' => $this->config->get('config_subscription_active_status_id')
 		];
 
 		// Subscriptions
@@ -95,7 +97,7 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 				// Validate customer
 				$customer_info = $this->model_account_customer->getCustomer($result['customer_id']);
 
-				if ($customer_info && $this->customer->login($customer_info['email'], '', true)) {
+				if ($customer_info && $store->customer->login($customer_info['email'], '', true)) {
 					$store->session->data['customer'] = $customer_info;
 				} else {
 					$error['customer'] = $this->language->get('error_customer');

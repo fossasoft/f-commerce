@@ -256,7 +256,7 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
 		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('returns', (array)$this->config->get('config_captcha_page'))) {
-			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code']);
+			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'], 'returns');
 		} else {
 			$data['captcha'] = '';
 		}
@@ -294,7 +294,7 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 
 		$json = [];
 
-		if (!isset($this->request->get['return_token']) || !isset($this->session->data['return_token']) || ($this->request->get['return_token'] != $this->session->data['return_token'])) {
+		if (!isset($this->request->get['return_token']) || !isset($this->session->data['return_token']) || !hash_equals((string)$this->session->data['return_token'], (string)$this->request->get['return_token'])) {
 			$json['redirect'] = $this->url->link('account/returns.add', 'language=' . $this->config->get('config_language'), true);
 		}
 
@@ -308,6 +308,10 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 				'product'          => '',
 				'model'            => '',
 				'return_reason_id' => 0,
+				'quantity'         => 1,
+				'opened'           => 0,
+				'comment'          => '',
+				'date_ordered'     => '',
 				'agree'            => 0
 			];
 
@@ -345,13 +349,54 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 				$json['error']['reason'] = $this->language->get('error_reason');
 			}
 
+			// The order must exist and belong to this email address, and to this customer when logged in
+			if (!isset($json['error']['order_id']) && !isset($json['error']['email'])) {
+				$order = $this->db->query("SELECT `customer_id`, `email` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$post_info['order_id'] . "' AND `order_status_id` > '0'")->row;
+
+				$plain = static fn ($text): string => fc_strtolower(trim(html_entity_decode((string)$text, ENT_QUOTES, 'UTF-8')));
+
+				if (!$order || $plain($order['email']) !== $plain($post_info['email']) || ($this->customer->isLogged() && (int)$order['customer_id'] != $this->customer->getId())) {
+					$json['error']['order_id'] = $this->language->get('error_order_match');
+				} elseif (!isset($json['error']['product']) && !isset($json['error']['model'])) {
+					// One order line: the one whose model and name both match, else the model, else the name
+					$line = [];
+					$rank = 0;
+
+					foreach ($this->db->query("SELECT `product_id`, `name`, `model` FROM `" . DB_PREFIX . "order_product` WHERE `order_id` = '" . (int)$post_info['order_id'] . "'")->rows as $order_product) {
+						$score = ($plain($order_product['model']) === $plain($post_info['model']) ? 2 : 0) + ($plain($order_product['name']) === $plain($post_info['product']) ? 1 : 0);
+
+						if ($score > $rank) {
+							$line = $order_product;
+							$rank = $score;
+						}
+					}
+
+					if (!$line) {
+						$json['error']['product'] = $this->language->get('error_product_match');
+					} elseif (!ctype_digit((string)$post_info['quantity']) || (int)$post_info['quantity'] < 1) {
+						$json['error']['product'] = $this->language->get('error_quantity_match');
+					} else {
+						// Save the product as it is on the order
+						$post_info['product_id'] = (int)$line['product_id'];
+						$post_info['product'] = $line['name'];
+						$post_info['model'] = $line['model'];
+						$post_info['quantity'] = (int)$post_info['quantity'];
+					}
+				}
+			}
+
+			// Checked again just before saving, under a lock, so two forms sent at once cannot return more than was bought
+			if (!$json && !$this->remaining((int)$post_info['order_id'], (int)$post_info['product_id'], (int)$post_info['quantity'])) {
+				$json['error']['product'] = $this->language->get('error_quantity_match');
+			}
+
 			// Captcha
 			$this->load->model('setting/extension');
 
 			$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
 			if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('returns', (array)$this->config->get('config_captcha_page'))) {
-				$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate');
+				$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate', 'returns');
 
 				if ($captcha) {
 					$json['error']['captcha'] = $captcha;
@@ -373,8 +418,24 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			$this->load->model('account/returns');
 
-			$this->model_account_returns->addReturn($post_info);
+			$lock = DB_PREFIX . 'returns';
 
+			if (!(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 10) AS `ok`")->row['ok'] ?? 0)) {
+				$json['error']['warning'] = $this->language->get('error_quantity_match');
+			} else {
+				try {
+					if ($this->remaining((int)$post_info['order_id'], (int)$post_info['product_id'], (int)$post_info['quantity'])) {
+						$this->model_account_returns->addReturn($post_info);
+					} else {
+						$json['error']['product'] = $this->language->get('error_quantity_match');
+					}
+				} finally {
+					$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+				}
+			}
+		}
+
+		if (!$json) {
 			// Remove form token
 			unset($this->session->data['return_token']);
 
@@ -383,6 +444,22 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Is there still this quantity of the product to return: bought on the order, less returns already made?
+	 *
+	 * @param int $order_id
+	 * @param int $product_id
+	 * @param int $quantity
+	 *
+	 * @return bool
+	 */
+	private function remaining(int $order_id, int $product_id, int $quantity): bool {
+		$bought = (int)$this->db->query("SELECT SUM(`quantity`) AS `total` FROM `" . DB_PREFIX . "order_product` WHERE `order_id` = '" . (int)$order_id . "' AND `product_id` = '" . (int)$product_id . "'")->row['total'];
+		$returned = (int)$this->db->query("SELECT SUM(`quantity`) AS `total` FROM `" . DB_PREFIX . "return` WHERE `order_id` = '" . (int)$order_id . "' AND `product_id` = '" . (int)$product_id . "'")->row['total'];
+
+		return $quantity >= 1 && $quantity <= $bought - $returned;
 	}
 
 	/**

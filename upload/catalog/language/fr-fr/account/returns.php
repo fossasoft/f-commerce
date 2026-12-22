@@ -63,3 +63,6 @@ $_['error_product']      = 'Le nom du produit doit contenir entre 3 et 255 carac
 $_['error_model']        = 'Le modèle du produit doit contenir entre 3 et 64 caractères!';
 $_['error_reason']       = 'Vous devez sélectionner une raison pour le retour du produit!';
 $_['error_agree']        = 'Attention: Vous devez accepter les %s!';
+$_['error_order_match'] = 'Nous n’avons pas trouvé cette commande pour cette adresse e-mail.';
+$_['error_product_match'] = 'Ce produit ne figure pas dans cette commande. Saisissez-le comme sur la commande.';
+$_['error_quantity_match'] = 'Vous ne pouvez pas retourner plus d’articles de ce produit que vous n’en avez acheté.';

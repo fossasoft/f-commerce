@@ -15,6 +15,8 @@ class Logout extends \Fcommerce\System\Engine\Controller {
 		if ($this->customer->isLogged()) {
 			$this->customer->logout();
 
+			$this->session->regenerate();
+
 			unset($this->session->data['order_id']);
 			unset($this->session->data['customer']);
 			unset($this->session->data['customer_token']);

@@ -5,7 +5,7 @@ $_['heading_reset']            = 'Reset your password';
 
 // Text
 $_['text_email']               = 'Enter the e-mail address associated with your account. Click submit to have a password reset link e-mailed to you.';
-$_['text_success']             = 'An email with a confirmation link has been sent your admin email address.';
+$_['text_success']             = 'If an admin account uses this email address, we have sent it a link to choose a new password.';
 $_['text_password']            = 'Enter the new password you wish to use.';
 $_['text_reset']               = 'Success: Your password has been successfully updated.';
 
@@ -24,3 +24,4 @@ $_['error_password_number']    = 'number';
 $_['error_password_symbol']    = 'symbol';
 $_['error_password_length']    = 'Password must be between %d and 40 characters!';
 $_['error_confirm']            = 'Password and password confirmation do not match!';
+$_['error_limit'] = 'Too many requests. Try again in an hour.';

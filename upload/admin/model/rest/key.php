@@ -15,6 +15,19 @@ class Key extends \Fcommerce\System\Engine\Model {
 	public const SCOPES = ['store', 'products', 'categories', 'manufacturers', 'customers', 'orders'];
 
 	/**
+	 * The admin page whose rights a scope needs: access to read, modify to write.
+	 * Nobody can give a key more than they could do in the admin themselves.
+	 */
+	public const ROUTES = [
+		'store'         => 'setting/setting',
+		'products'      => 'catalog/product',
+		'categories'    => 'catalog/category',
+		'manufacturers' => 'catalog/manufacturer',
+		'customers'     => 'customer/customer',
+		'orders'        => 'sale/order'
+	];
+
+	/**
 	 * Make a key
 	 *
 	 * @param array<string, mixed> $data name, scope, ip, status, date_expire

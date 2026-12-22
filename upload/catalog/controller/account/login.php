@@ -90,6 +90,8 @@ class Login extends \Fcommerce\System\Engine\Controller {
 		$data['register'] = $this->url->link('account/register', 'language=' . $this->config->get('config_language'));
 		$data['forgotten'] = $this->url->link('account/forgotten', 'language=' . $this->config->get('config_language'));
 
+		$data['captcha'] = $this->load->controller('common/captcha', 'login');
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');
@@ -121,8 +123,16 @@ class Login extends \Fcommerce\System\Engine\Controller {
 
 		$this->customer->logout();
 
-		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || ($this->request->get['login_token'] != $this->session->data['login_token'])) {
+		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || !hash_equals((string)$this->session->data['login_token'], (string)$this->request->get['login_token'])) {
 			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
+		}
+
+		if (!$json) {
+			$captcha = $this->load->controller('common/captcha.validate', 'login');
+
+			if ($captcha) {
+				$json['error']['captcha'] = $captcha;
+			}
 		}
 
 		if (!$json) {
@@ -150,6 +160,9 @@ class Login extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			// New session ID at login (session fixation)
+			$this->session->regenerate();
+
 			// Remove form token from session
 			unset($this->session->data['login_token']);
 
@@ -197,7 +210,7 @@ class Login extends \Fcommerce\System\Engine\Controller {
 			}
 
 			// Added strpos check to pass McAfee PCI compliance test
-			if ($redirect && str_starts_with($redirect, $this->config->get('config_url'))) {
+			if ($redirect && fc_same_site($redirect, $this->config->get('config_url'))) {
 				$json['redirect'] = $redirect . '&customer_token=' . $this->session->data['customer_token'];
 			} else {
 				$json['redirect'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'], true);
@@ -250,6 +263,8 @@ class Login extends \Fcommerce\System\Engine\Controller {
 		$customer_info = $this->model_account_customer->getTokenByCode($code);
 
 		if ($customer_info && $customer_info['email'] == $email && $customer_info['type'] == 'login' && $this->customer->login($customer_info['email'], '', true)) {
+			$this->session->regenerate();
+
 			// Add customer details into session
 			$this->session->data['customer'] = $customer_info;
 
@@ -287,6 +302,6 @@ class Login extends \Fcommerce\System\Engine\Controller {
 	 * @return bool
 	 */
 	public function validate(): bool {
-		return !(!$this->customer->isLogged() || (!isset($this->request->get['customer_token']) || !isset($this->session->data['customer_token']) || ($this->request->get['customer_token'] != $this->session->data['customer_token'])));
+		return !(!$this->customer->isLogged() || (!isset($this->request->get['customer_token']) || !isset($this->session->data['customer_token']) || !hash_equals((string)$this->session->data['customer_token'], (string)$this->request->get['customer_token'])));
 	}
 }

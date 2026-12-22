@@ -90,3 +90,4 @@ $_['error_key_ip'] = '%s is not an IP address or range.';
 $_['error_key_missing'] = 'Warning: This key no longer exists!';
 $_['error_no_key'] = 'Paste an API key first.';
 $_['error_json'] = 'The body is not valid JSON:';
+$_['error_key_scope'] = 'Warning: You cannot give a key the %s scope, because your user group lacks that right in the admin.';

@@ -369,6 +369,26 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 			'value' => 'contact'
 		];
 
+		$data['captcha_pages'][] = [
+			'text'  => $this->language->get('text_captcha_login'),
+			'value' => 'login'
+		];
+
+		$data['captcha_pages'][] = [
+			'text'  => $this->language->get('text_captcha_forgotten'),
+			'value' => 'forgotten'
+		];
+
+		$data['captcha_pages'][] = [
+			'text'  => $this->language->get('text_captcha_admin_login'),
+			'value' => 'admin_login'
+		];
+
+		$data['captcha_pages'][] = [
+			'text'  => $this->language->get('text_captcha_admin_forgotten'),
+			'value' => 'admin_forgotten'
+		];
+
 		// Image
 		$data['config_logo'] = $this->config->get('config_logo');
 
@@ -675,7 +695,14 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			$this->load->model('setting/setting');
 
-			$this->model_setting_setting->editSetting('config', $this->request->post);
+			$post = $this->request->post;
+
+			// Keys the shop makes itself are not in the form: keep them, and never take them from the form
+			foreach (['config_encryption', 'config_cron_key'] as $key) {
+				$post[$key] = (string)$this->config->get($key);
+			}
+
+			$this->model_setting_setting->editSetting('config', $post);
 
 			$json['success'] = $this->language->get('text_success');
 		}

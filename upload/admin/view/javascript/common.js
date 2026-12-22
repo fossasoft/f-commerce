@@ -75,12 +75,20 @@ $(document).ready(function() {
     }(jQuery);
 });
 
+// Turns &amp; and friends back into text. A textarea never creates elements, so no markup in the value can run.
 function decodeHTMLEntities(html) {
-    var d = document.createElement('div');
+    var d = document.createElement('textarea');
 
     d.innerHTML = html;
 
-    return d.textContent;
+    return d.value;
+}
+
+// Makes text safe to put into HTML. Use it for every value that goes into .html() or a string of markup.
+function escapeHtml(text) {
+    return String(text === undefined || text === null ? '' : text).replace(/[&<>"']/g, function(c) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
 }
 
 // Observe

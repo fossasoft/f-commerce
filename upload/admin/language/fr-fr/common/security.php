@@ -44,3 +44,5 @@ $_['error_admin_exists']              = 'Attention: Le nom du répertoire admin 
 $_['error_writable']                  = 'Attention: Les fichiers config.php et admin/config.php doivent être rendus modifiables!';
 $_['error_writable_path']             = 'Attention: Le répertoire \'%s\' doit être modifiable!';
 $_['error_remove']                    = 'Attention: Le répertoire à supprimer n\'existe pas!';
+$_['error_storage_copy']              = 'Attention : certains fichiers n’ont pas pu être copiés dans le nouveau dossier de stockage, rien n’a donc été supprimé : %s';
+$_['error_storage_same']              = 'Attention : le nouveau dossier de stockage ne peut pas être l’actuel, ni se trouver dedans !';

@@ -16,3 +16,4 @@ $_['button_login']   = 'Connexion';
 // Erreur
 $_['error_login']    = 'Aucune correspondance pour le nom d\'utilisateur et/ou le mot de passe.';
 $_['error_token']    = 'Session de jeton invalide. Veuillez vous reconnecter.';
+$_['error_attempts'] = 'Trop de connexions échouées. Attendez 15 minutes et réessayez.';

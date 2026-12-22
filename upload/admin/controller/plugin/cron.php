@@ -45,7 +45,7 @@ class Cron extends \Fcommerce\System\Engine\Controller {
 		$data['delete'] = $this->url->link('plugin/cron.delete', 'user_token=' . $this->session->data['user_token']);
 
 		// Example cron URL
-		$data['cron'] = HTTP_CATALOG . 'index.php?route=cron/cron';
+		$data['cron'] = HTTP_CATALOG . 'index.php?route=cron/cron&key=' . rawurlencode((string)$this->config->get('config_cron_key'));
 
 		$data['list'] = $this->getList();
 
@@ -200,20 +200,31 @@ class Cron extends \Fcommerce\System\Engine\Controller {
 
 			$cron_info = $this->model_setting_cron->getCron($cron_id);
 
-			if ($cron_info) {
-				// Create a store instance using loader class to call controllers, models, views, libraries
-				$this->load->model('setting/store');
+			// The same lock as scheduled runs, so a task never runs twice at once
+			$lock = DB_PREFIX . 'cron';
 
-				$store = $this->model_setting_store->createStoreInstance(0, $this->config->get('config_language'));
+			if (!(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 0) AS `ok`")->row['ok'] ?? 0)) {
+				$json['error'] = $this->language->get('error_running');
+			} else {
+				try {
+					if ($cron_info) {
+						// Create a store instance using loader class to call controllers, models, views, libraries
+						$this->load->model('setting/store');
 
-				$store->load->controller($cron_info['action'], $cron_id, $cron_info['code'], $cron_info['cycle'], $cron_info['date_added'], $cron_info['date_modified']);
+						$store = $this->model_setting_store->createStoreInstance(0, $this->config->get('config_language'));
 
-				$store->session->destroy();
+						$store->load->controller($cron_info['action'], $cron_id, $cron_info['code'], $cron_info['cycle'], $cron_info['date_added'], $cron_info['date_modified']);
 
-				$this->model_setting_cron->editCron($cron_info['cron_id']);
+						$store->session->destroy();
+
+						$this->model_setting_cron->editCron($cron_info['cron_id']);
+					}
+				} finally {
+					$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+				}
+
+				$json['success'] = $this->language->get('text_success');
 			}
-
-			$json['success'] = $this->language->get('text_success');
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

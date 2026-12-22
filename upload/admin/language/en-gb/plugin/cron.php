@@ -26,3 +26,4 @@ $_['entry_description']    = 'Description';
 
 // Error
 $_['error_permission']     = 'Warning: You do not have permission to modify CRON jobs!';
+$_['error_running']        = 'Warning: Scheduled tasks are running right now. Try again in a minute.';

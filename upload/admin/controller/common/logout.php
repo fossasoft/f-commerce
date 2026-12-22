@@ -18,6 +18,8 @@ class Logout extends \Fcommerce\System\Engine\Controller {
 
 		unset($this->session->data['user_token']);
 
+		$this->session->regenerate();
+
 		$this->response->redirect($this->url->link('common/login', '', true));
 	}
 }

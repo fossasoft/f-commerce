@@ -26,3 +26,4 @@ $_['entry_description']    = 'Description';
 
 // Erreur
 $_['error_permission']     = 'Attention: Vous n\'avez pas la permission de modifier les tâches cron!';
+$_['error_running']        = 'Attention : les tâches planifiées sont en cours. Réessayez dans une minute.';

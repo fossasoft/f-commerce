@@ -325,6 +325,15 @@ class Subscription extends \Fcommerce\System\Engine\Model {
 			$implode[] = "DATE(`s`.`date_next`) = DATE('" . $this->db->escape($data['filter_date_next']) . "')";
 		}
 
+		// A window of days: after filter_date_next_after, up to and including filter_date_next_until
+		if (!empty($data['filter_date_next_after'])) {
+			$implode[] = "DATE(`s`.`date_next`) > DATE('" . $this->db->escape($data['filter_date_next_after']) . "')";
+		}
+
+		if (!empty($data['filter_date_next_until'])) {
+			$implode[] = "DATE(`s`.`date_next`) <= DATE('" . $this->db->escape($data['filter_date_next_until']) . "')";
+		}
+
 		if (!empty($data['filter_subscription_status_id'])) {
 			$implode[] = "`s`.`subscription_status_id` = '" . (int)$data['filter_subscription_status_id'] . "'";
 		}

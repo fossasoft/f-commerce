@@ -30,6 +30,11 @@ if (defined('FC_REST')) {
 }
 $registry->set('config', $config);
 
+// define('FC_DEBUG', true); in config.php shows errors while developing
+if (defined('FC_DEBUG') && FC_DEBUG) {
+	$config->set('error_display', true);
+}
+
 // Set the default application
 $config->set('application', APPLICATION);
 
@@ -75,7 +80,7 @@ set_error_handler(function(int $code, string $message, string $file, int $line) 
 	}
 
 	if ($config->get('error_display')) {
-		echo '<b>' . $error . '</b>: ' . $message . ' in <b>' . $file . '</b> on line <b>' . $line . '</b>';
+		echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
 	} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
 		if (!headers_sent()) {
 			header('Location: ' . $config->get('error_page'));
@@ -109,7 +114,7 @@ set_exception_handler(function(\Throwable $e) use ($log, $config): void {
 	}
 
 	if ($config->get('error_display')) {
-		echo $output;
+		echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
 	} else {
 		header('Location: ' . $config->get('error_page'));
 		exit();
@@ -140,10 +145,16 @@ $registry->set('load', $loader);
 $request = new \Fcommerce\System\Library\Request();
 $registry->set('request', $request);
 
-// Compatibility
+// Route: one spelling only, so the startup checks and the router read the same text.
+// Folders and files are lower case; the method after the dot may use capitals. Anything else is "not found".
 if (isset($request->get['route'])) {
-	$request->get['route'] = str_replace('|', '.', $request->get['route']);
-	$request->get['route'] = str_replace('%7C', '|', (string)$request->get['route']);
+	$route = is_string($request->get['route']) ? str_replace('|', '.', $request->get['route']) : '';
+
+	if (!preg_match('#^[a-z0-9_]+(/[a-z0-9_]+)*(\.[a-zA-Z][a-zA-Z0-9_]*)?$#D', $route)) {
+		$route = (string)$config->get('action_error');
+	}
+
+	$request->get['route'] = $route;
 }
 
 // Response
@@ -154,13 +165,19 @@ foreach ($config->get('response_header') as $header) {
 	$response->addHeader($header);
 }
 
-// The REST API sends its own CORS headers, from the origins allowed in its settings
+// No CORS headers: other websites may not read the shop's pages. The REST API sends its own, for the origins in its settings.
+
+// Security headers for every page
 if (!defined('FC_REST')) {
-	$response->addHeader('Access-Control-Allow-Origin: *');
-	$response->addHeader('Access-Control-Allow-Credentials: true');
-	$response->addHeader('Access-Control-Max-Age: 1000');
-	$response->addHeader('Access-Control-Allow-Headers: X-Requested-With, Content-Type, Origin, Cache-Control, Pragma, Authorization, Accept, Accept-Encoding');
-	$response->addHeader('Access-Control-Allow-Methods: PUT, POST, GET, OPTIONS, DELETE');
+	$response->addHeader('X-Content-Type-Options: nosniff');
+	$response->addHeader('X-Frame-Options: SAMEORIGIN');
+	$response->addHeader('Referrer-Policy: ' . (APPLICATION == 'Admin' ? 'same-origin' : 'strict-origin-when-cross-origin'));
+	$response->addHeader('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)');
+	$response->addHeader("Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
+
+	if (!empty($request->server['HTTPS'])) {
+		$response->addHeader('Strict-Transport-Security: max-age=31536000');
+	}
 }
 header('Expires: Thu, 19 Nov 1981 08:52:00 GMT');
 header('Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0');
@@ -184,8 +201,6 @@ if ($config->get('session_autostart')) {
 		$session_id = '';
 	}
 
-	$session->start($session_id);
-
 	// Require higher security for session cookies
 	$option = [
 		'expires'  => 0,
@@ -195,6 +210,8 @@ if ($config->get('session_autostart')) {
 		'httponly' => true,
 		'samesite' => $config->get('session_samesite')
 	];
+
+	$session->startFromCookie($session_id, $config->get('session_name'), $option);
 
 	setcookie($config->get('session_name'), $session->getId(), $option);
 }

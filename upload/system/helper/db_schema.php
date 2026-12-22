@@ -7729,6 +7729,55 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'user_login_attempt',
+		'field' => [
+			[
+				'name'           => 'user_login_attempt_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name' => 'username',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name' => 'ip',
+				'type' => 'varchar(40)'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'user_login_attempt_id'
+		],
+		'index' => [
+			[
+				'name' => 'username',
+				'key'  => [
+					'username'
+				]
+			],
+			[
+				'name' => 'ip',
+				'key'  => [
+					'ip'
+				]
+			],
+			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'user_token',
 		'field' => [
 			[

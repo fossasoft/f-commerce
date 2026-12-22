@@ -110,7 +110,7 @@ class Currency extends \Fcommerce\System\Engine\Controller {
 				$redirect = '';
 			}
 
-			if (str_starts_with($redirect, $this->config->get('config_url'))) {
+			if (fc_same_site($redirect, $this->config->get('config_url'))) {
 				$json['redirect'] = $redirect;
 			} else {
 				$json['redirect'] = $this->url->link($this->config->get('action_default'), 'language=' . $this->config->get('config_language'), true);

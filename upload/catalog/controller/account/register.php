@@ -90,7 +90,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
 		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('register', (array)$this->config->get('config_captcha_page'))) {
-			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code']);
+			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'], 'register');
 		} else {
 			$data['captcha'] = '';
 		}
@@ -141,7 +141,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
-		if (!isset($this->request->get['register_token']) || !isset($this->session->data['register_token']) || ($this->session->data['register_token'] != $this->request->get['register_token'])) {
+		if (!isset($this->request->get['register_token']) || !isset($this->session->data['register_token']) || !hash_equals((string)$this->session->data['register_token'], (string)$this->request->get['register_token'])) {
 			$json['redirect'] = $this->url->link('account/register', 'language=' . $this->config->get('config_language'), true);
 		}
 
@@ -151,7 +151,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
 		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('register', (array)$this->config->get('config_captcha_page'))) {
-			$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate');
+			$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate', 'register');
 
 			if ($captcha) {
 				$json['error']['captcha'] = $captcha;
@@ -256,6 +256,8 @@ class Register extends \Fcommerce\System\Engine\Controller {
 			// Login if requires approval
 			if (!$customer_group_info['approval']) {
 				$this->customer->login($post_info['email'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'));
+
+				$this->session->regenerate();
 
 				// Add customer details into session
 				$this->session->data['customer'] = [

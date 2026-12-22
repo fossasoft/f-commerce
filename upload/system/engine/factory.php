@@ -34,8 +34,10 @@ class Factory {
 	 * @return \Exception|\Fcommerce\System\Engine\Controller
 	 */
 	public function controller(string $route): object {
-		// Sanitize the call
-		$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', $route);
+		// Refuse names with other characters instead of removing them, so a check on the name cannot be passed by
+		if (!preg_match('#^[a-zA-Z0-9_]+(/[a-zA-Z0-9_]+)*$#D', $route)) {
+			return new \Exception('Error: Invalid name ' . preg_replace('/[^a-zA-Z0-9_\/.]/', '', $route) . '!');
+		}
 
 		// Class path
 		$class = 'Fcommerce\\' . $this->registry->get('config')->get('application') . '\Controller\\' . str_replace(['_', '/'], ['', '\\'], ucwords($route, '_/'));
@@ -55,8 +57,10 @@ class Factory {
 	 * @return \Exception|\Fcommerce\System\Engine\Model
 	 */
 	public function model(string $route): object {
-		// Sanitize the call
-		$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', $route);
+		// Refuse names with other characters instead of removing them, so a check on the name cannot be passed by
+		if (!preg_match('#^[a-zA-Z0-9_]+(/[a-zA-Z0-9_]+)*$#D', $route)) {
+			return new \Exception('Error: Invalid name ' . preg_replace('/[^a-zA-Z0-9_\/.]/', '', $route) . '!');
+		}
 
 		// Generate the class
 		$class = 'Fcommerce\\' . $this->registry->get('config')->get('application') . '\Model\\' . str_replace(['_', '/'], ['', '\\'], ucwords($route, '_/'));
@@ -78,8 +82,10 @@ class Factory {
 	 * @return object
 	 */
 	public function library(string $route, array $args): object {
-		// Sanitize the call
-		$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', $route);
+		// Refuse names with other characters instead of removing them, so a check on the name cannot be passed by
+		if (!preg_match('#^[a-zA-Z0-9_]+(/[a-zA-Z0-9_]+)*$#D', $route)) {
+			return new \Exception('Error: Invalid name ' . preg_replace('/[^a-zA-Z0-9_\/.]/', '', $route) . '!');
+		}
 
 		// Generate the class
 		$class = 'Fcommerce\System\Library\\' . str_replace(['_', '/'], ['', '\\'], ucwords($route, '_/'));

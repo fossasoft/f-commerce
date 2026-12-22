@@ -27,3 +27,4 @@ $_['entry_status']      = 'Status';
 // Error
 $_['error_permission']  = 'Warning: You do not have permission to modify the theme editor!';
 $_['error_file']        = 'Warning: Template file does not exist!';
+$_['error_sandbox'] = 'The template uses something edited templates may not use: %s';

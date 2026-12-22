@@ -255,7 +255,7 @@ $_['help_affiliate_expire']               = 'Durée de validité du cookie d\'af
 $_['help_affiliate']                      = 'Oblige les utilisateurs à accepter les conditions générales avant de créer un compte affilié.';
 $_['help_return']                         = 'Oblige les utilisateurs à accepter les conditions générales avant de créer une demande de retour.';
 $_['help_return_status']                  = 'Définir le statut de retour par défaut lorsqu\'une demande de retour est soumise.';
-$_['help_captcha']                        = 'Captcha à utiliser pour l\'inscription, la connexion, le contact et les avis.';
+$_['help_captcha']                        = 'Captcha pour les formulaires : inscription, commande invité, avis, commentaires, retours, contact, connexions et mots de passe oubliés. Google reCAPTCHA et Cloudflare Turnstile protègent aussi la connexion à l’administration.';
 $_['help_mail_engine']                    = 'Choisissez uniquement "Mail" sauf si votre hôte a désactivé la fonction php mail.';
 $_['help_mail_parameter']                 = 'Lorsque "Mail" est utilisé, des paramètres supplémentaires peuvent être ajoutés ici (par exemple: -f email@adresse.com).';
 $_['help_mail_smtp_hostname']             = 'Ajoutez le préfixe "tls://" ou "ssl://" si une connexion sécurisée est requise (par exemple: tls://smtp.gmail.com, ssl://smtp.gmail.com).';
@@ -308,3 +308,9 @@ $_['error_mime']                          = 'Les téléchargements PHP ne sont p
 $_['error_log_required']                  = 'Le nom du fichier journal des erreurs est requis!';
 $_['error_log_invalid']                   = 'Le nom du fichier journal des erreurs est invalide!';
 $_['error_log_extension']                 = 'L\'extension du fichier journal des erreurs doit être .log!';
+
+// Captcha pages
+$_['text_captcha_login'] = 'Connexion client';
+$_['text_captcha_forgotten'] = 'Mot de passe oublié (client)';
+$_['text_captcha_admin_login'] = 'Connexion à l’administration (reCAPTCHA et Turnstile seulement)';
+$_['text_captcha_admin_forgotten'] = 'Mot de passe oublié de l’administration (reCAPTCHA et Turnstile seulement)';

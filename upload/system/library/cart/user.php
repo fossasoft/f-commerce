@@ -98,9 +98,9 @@ class User {
 		if ($user_query->num_rows) {
 			if (password_verify($password, $user_query->row['password'])) {
 				$rehash = password_needs_rehash($user_query->row['password'], PASSWORD_DEFAULT);
-			} elseif (isset($user_query->row['salt']) && $user_query->row['password'] == sha1($user_query->row['salt'] . sha1($user_query->row['salt'] . sha1($password)))) {
+			} elseif (isset($user_query->row['salt']) && strlen($user_query->row['password']) == 40 && hash_equals($user_query->row['password'], sha1($user_query->row['salt'] . sha1($user_query->row['salt'] . sha1($password))))) {
 				$rehash = true;
-			} elseif ($user_query->row['password'] == md5($password)) {
+			} elseif (strlen($user_query->row['password']) == 32 && hash_equals($user_query->row['password'], md5($password))) {
 				$rehash = true;
 			} else {
 				return false;
@@ -131,6 +131,9 @@ class User {
 
 			return true;
 		} else {
+			// Take as long as a real check, so the answer time does not tell which user names exist
+			password_verify($password, '$2y$10$YMQ.lJWdwKMY.ECCLwlDfeycEzU0rZb0am.M.LIStgNDovrQJseme');
+
 			return false;
 		}
 	}

@@ -21,6 +21,7 @@ $_['session_engine']     = 'db'; // db or file
 // Actions
 $_['action_pre_action']  = [
 	'startup/setting',
+	'startup/cron',
 	'startup/seo_url',
 	'startup/session',
 	'startup/language',
@@ -52,6 +53,13 @@ $_['action_event']      = [
 	'model/*/before' => [
 		0 => 'event/modification.model'
 		//1 => 'event/debug.before'
+	],
+	// Before the order mails, statistics and activity log, so they see the status the order really gets
+	'model/checkout/order.addHistory/before' => [
+		-10 => 'event/order_guard'
+	],
+	'model/checkout/order.addHistory/after' => [
+		-10 => 'event/order_guard.after'
 	],
 	'library/*/before' => [
 		0 => 'event/modification.library',

@@ -62,3 +62,4 @@ $_['error_password_number']    = 'numéro';
 $_['error_password_symbol']    = 'symbole';
 $_['error_password_length']    = 'Le mot de passe doit contenir entre %d et 20 caractères!';
 $_['error_confirm']         = 'Le mot de passe et la confirmation ne correspondent pas!';
+$_['error_rights'] = 'Attention : vous ne pouvez pas donner ou modifier des droits que vous n’avez pas vous-même !';

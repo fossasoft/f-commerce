@@ -89,6 +89,11 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function database(): void {
+		// The guard checks this too: never rely on one check alone
+		if (!\Fcommerce\Install\Controller\Startup\Guard::unlocked($this->request)) {
+			$this->response->redirect($this->link('unlock', true));
+		}
+
 		$data = [
 			'db_driver'   => extension_loaded('mysqli') ? 'mysqli' : 'pdo',
 			'db_hostname' => 'localhost',
@@ -161,6 +166,10 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function shop(): void {
+		if (!\Fcommerce\Install\Controller\Startup\Guard::unlocked($this->request)) {
+			$this->response->redirect($this->link('unlock', true));
+		}
+
 		if (!\Setup::written()) {
 			$this->response->redirect($this->link('database', true));
 		}

@@ -27,3 +27,4 @@ $_['entry_status']      = 'Statut';
 // Erreur
 $_['error_permission']  = 'Attention: Vous n\'avez pas la permission de modifier l\'éditeur de thèmes!';
 $_['error_file']        = 'Le fichier est introuvable!';
+$_['error_sandbox'] = 'Le modèle utilise quelque chose qui n’est pas permis dans les modèles modifiés : %s';

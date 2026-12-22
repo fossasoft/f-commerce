@@ -345,7 +345,7 @@ class Theme extends \Fcommerce\System\Engine\Controller {
 		$directory = DIR_CATALOG . 'view/template';
 		$file = $directory . '/' . (string)$post_info['route'] . '.twig';
 
-		if (!is_file($file) || (substr(str_replace('\\', '/', realpath($file)), 0, strlen($directory)) != $directory)) {
+		if (substr($post_info['route'], 0, 10) != 'extension/' && (!is_file($file) || (substr(str_replace('\\', '/', realpath($file)), 0, strlen($directory)) != $directory))) {
 			$json['error'] = $this->language->get('error_file');
 		}
 
@@ -364,6 +364,15 @@ class Theme extends \Fcommerce\System\Engine\Controller {
 
 			if (!is_file($file) || substr(str_replace('\\', '/', realpath($file)), 0, strlen($directory)) != $directory) {
 				$json['error'] = $this->language->get('error_file');
+			}
+		}
+
+		// Edited templates run in a sandbox: refuse code that would not run there
+		if (!$json) {
+			$error = \Fcommerce\System\Library\Template\Twig::check(html_entity_decode((string)$post_info['code'], ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error'] = sprintf($this->language->get('error_sandbox'), htmlspecialchars($error, ENT_QUOTES, 'UTF-8'));
 			}
 		}
 

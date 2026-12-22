@@ -116,6 +116,9 @@ class Online extends \Fcommerce\System\Engine\Controller {
 
 			$data['customers'][] = [
 				'customer'   => $customer,
+				// Only web addresses become links: a stored javascript: address must not run when clicked
+				'referer'    => preg_match('#^https?://#i', html_entity_decode((string)$result['referer'], ENT_QUOTES, 'UTF-8')) ? $result['referer'] : '',
+				'url'        => preg_match('#^https?://#i', html_entity_decode((string)$result['url'], ENT_QUOTES, 'UTF-8')) ? $result['url'] : '',
 				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added'])),
 				'edit'       => $this->url->link('customer/customer.form', 'user_token=' . $this->session->data['user_token'] . '&customer_id=' . $result['customer_id'])
 			] + $result;

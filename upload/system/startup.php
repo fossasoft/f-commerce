@@ -2,6 +2,10 @@
 // Error Reporting
 error_reporting(E_ALL);
 
+// Errors go to the log, never to visitors. define('FC_DEBUG', true); in config.php shows them while developing.
+ini_set('display_errors', defined('FC_DEBUG') && FC_DEBUG ? '1' : '0');
+ini_set('log_errors', '1');
+
 // Check Version
 if (version_compare(PHP_VERSION, '8.1', '<')) {
 	exit('PHP8.1+ Required');

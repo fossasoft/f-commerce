@@ -1543,7 +1543,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 				$json[] = [
 					'name'    => strip_tags(html_entity_decode($result['name'], ENT_QUOTES, 'UTF-8')),
 					'address' => $this->model_customer_customer->getAddresses($result['customer_id'])
-				] + $result;
+				] + array_diff_key($result, array_flip(['password', 'salt', 'code', 'token', 'ip']));
 			}
 		}
 

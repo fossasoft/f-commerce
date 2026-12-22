@@ -16,7 +16,8 @@ class Guard extends \Fcommerce\System\Engine\Controller {
 	public function index(): void {
 		require_once(DIR_APPLICATION . 'setup.php');
 
-		$route = (string)($this->request->get['route'] ?? 'install/setup');
+		// PHP method names ignore case, so compare in lower case
+		$route = strtolower((string)($this->request->get['route'] ?? 'install/setup'));
 		$language = 'language=' . $this->config->get('language_code');
 
 		if (in_array($route, ['install/setup.unlock', 'install/setup.done'])) {
@@ -28,21 +29,26 @@ class Guard extends \Fcommerce\System\Engine\Controller {
 			$this->response->redirect($this->url->link('install/setup.done', $language, true));
 		}
 
-		if (in_array($route, ['install/setup.database', 'install/setup.shop']) && !$this->unlocked()) {
+		// Only the welcome and check screens are open. Every other screen needs the code from the server file.
+		if (!in_array($route, ['install/setup', 'install/setup.index', 'install/setup.check'], true) && !self::unlocked($this->request)) {
 			$this->response->redirect($this->url->link('install/setup.unlock', $language, true));
 		}
 	}
 
 	/**
-	 * Unlocked
+	 * Unlocked: the visitor entered the code from the server file
+	 *
+	 * @param object $request
 	 *
 	 * @return bool
 	 */
-	private function unlocked(): bool {
+	public static function unlocked(object $request): bool {
 		if (!\Setup::folder()) {
 			return false;
 		}
 
-		return hash_equals(\Setup::pass(\Setup::code()), (string)($this->request->cookie['fc_setup'] ?? ''));
+		$cookie = $request->cookie['fc_setup'] ?? '';
+
+		return is_string($cookie) && hash_equals(\Setup::pass(\Setup::code()), $cookie);
 	}
 }

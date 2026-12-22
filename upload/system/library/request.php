@@ -113,7 +113,7 @@ class Request {
 				$data[$this->clean($key)] = $this->clean($value);
 			}
 		} else {
-			$data = trim(htmlspecialchars((string)$data, ENT_COMPAT, 'UTF-8'));
+			$data = trim(htmlspecialchars((string)$data, ENT_QUOTES, 'UTF-8'));
 		}
 
 		return $data;

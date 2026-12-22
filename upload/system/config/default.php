@@ -53,7 +53,7 @@ $_['template_engine']      = 'twig';
 $_['template_extension']   = '.twig';
 
 // Error
-$_['error_display']        = true; // You need to change this to false on a live site.
+$_['error_display']        = false; // Errors go to the log. To show them while developing, add define('FC_DEBUG', true); to config.php
 $_['error_log']            = true;
 $_['error_filename']       = 'error.log';
 $_['error_page']           = 'error.html';

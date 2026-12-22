@@ -9,7 +9,7 @@ $_['text_forgotten']           = 'Forgotten Password';
 $_['text_your_email']          = 'Your E-Mail Address';
 $_['text_email']               = 'Enter the e-mail address associated with your account. Click submit to have a password reset link e-mailed to you.';
 $_['text_password']            = 'Enter the new password you wish to use.';
-$_['text_sent']                = 'An email with a confirmation link has been sent to your email address!';
+$_['text_sent']                = 'If an account uses this email address, we have sent it a link to choose a new password.';
 $_['text_reset']               = 'Success: Your password has been successfully updated.';
 
 // Entry
@@ -29,3 +29,4 @@ $_['error_password_symbol']    = 'symbol';
 $_['error_password_length']    = 'Password must be between %d and 20 characters!';
 $_['error_confirm']            = 'Password and password confirmation do not match!';
 $_['error_code']               = 'Password reset code is invalid or was used previously!';
+$_['error_limit'] = 'Too many requests. Please try again in an hour.';

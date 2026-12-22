@@ -15,7 +15,7 @@ rm -f "$package"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/f-commerce"
-tar -C upload --exclude=./config.php --exclude=./admin/config.php --exclude=./.htaccess --exclude='./system/storage/logs/*.log' --exclude='./system/storage/install-*.php' -cf - . | tar -C "$stage/f-commerce" -xf -
+tar -C upload --exclude=./config.php --exclude=./admin/config.php --exclude=./.htaccess --exclude='./system/storage/logs/*.log' --exclude='./system/storage/install-*.php' --exclude='*/flot/examples' --exclude='build.log' --exclude='Makefile' --exclude='.DS_Store' -cf - . | tar -C "$stage/f-commerce" -xf -
 cp LICENSE.md README.md design/INTER-LICENSE.txt design/LUCIDE-LICENSE.txt "$stage/f-commerce/"
 python3 -I tools/manifest.py "$stage/f-commerce" "$version"
 

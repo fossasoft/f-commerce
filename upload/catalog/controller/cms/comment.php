@@ -90,7 +90,7 @@ class Comment extends \Fcommerce\System\Engine\Controller {
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
 		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('comment', (array)$this->config->get('config_captcha_page'))) {
-			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code']);
+			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'], 'comment');
 		} else {
 			$data['captcha'] = '';
 		}
@@ -293,7 +293,7 @@ class Comment extends \Fcommerce\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
-		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || $this->request->get['comment_token'] != $this->session->data['comment_token']) {
+		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || !hash_equals((string)$this->session->data['comment_token'], (string)$this->request->get['comment_token'])) {
 			$json['error']['warning'] = $this->language->get('error_token');
 		}
 
@@ -344,7 +344,7 @@ class Comment extends \Fcommerce\System\Engine\Controller {
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
 		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('comment', (array)$this->config->get('config_captcha_page'))) {
-			$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate');
+			$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate', 'comment');
 
 			if ($captcha) {
 				$json['error']['captcha'] = $captcha;
@@ -417,7 +417,7 @@ class Comment extends \Fcommerce\System\Engine\Controller {
 			$rating = 0;
 		}
 
-		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || $this->request->get['comment_token'] != $this->session->data['comment_token']) {
+		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || !hash_equals((string)$this->session->data['comment_token'], (string)$this->request->get['comment_token'])) {
 			$json['error'] = $this->language->get('error_token');
 		}
 

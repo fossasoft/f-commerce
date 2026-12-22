@@ -215,6 +215,14 @@ class Security extends \Fcommerce\System\Engine\Controller {
 				$json['error'] = $this->language->get('error_storage');
 			}
 
+			// Moving storage into itself, or to where it already is, would delete it
+			$real_old = rtrim(str_replace('\\', '/', (string)realpath($base_old)), '/') . '/';
+			$real_new = is_dir($base_new) ? rtrim(str_replace('\\', '/', (string)realpath($base_new)), '/') . '/' : rtrim(str_replace('\\', '/', (string)realpath($path)), '/') . '/' . $name . '/';
+
+			if (!$json && (str_starts_with($real_new, $real_old) || str_starts_with($real_old, $real_new))) {
+				$json['error'] = $this->language->get('error_storage_same');
+			}
+
 			if (!$json) {
 				// Check the chosen directory is not in the public webspace
 				$root = str_replace('\\', '/', realpath($this->request->server['DOCUMENT_ROOT']));
@@ -276,7 +284,7 @@ class Security extends \Fcommerce\System\Engine\Controller {
 
 			// Create the new storage folder
 			if (!is_dir($base_new)) {
-				mkdir($base_new, 0777);
+				mkdir($base_new, 0755);
 			}
 
 			$total = count($files);
@@ -302,7 +310,7 @@ class Security extends \Fcommerce\System\Engine\Controller {
 
 					// To fix storage location
 					if (!is_dir($base_new . $path_new)) {
-						mkdir($base_new . $path_new, 0777);
+						mkdir($base_new . $path_new, 0755);
 					}
 				}
 
@@ -316,6 +324,90 @@ class Security extends \Fcommerce\System\Engine\Controller {
 
 				$json['next'] = $this->url->link('common/security.storage', '&user_token=' . $this->session->data['user_token'] . '&name=' . $name . '&path=' . $path . '&page=' . ($page + 1), true);
 			} else {
+				// Copy anything still missing, then check every file arrived before deleting anything
+				$missing = [];
+
+				foreach ($files as $file) {
+					if (is_file($file)) {
+						$target = $base_new . substr($file, strlen($base_old));
+
+						if (!is_dir(dirname($target))) {
+							mkdir(dirname($target), 0755, true);
+						}
+
+						// Compare contents, not only sizes: a file there before with the same size is not a copy
+						if (!is_file($target) || hash_file('sha256', $target) !== hash_file('sha256', $file)) {
+							copy($file, $target);
+						}
+
+						if (!is_file($target) || hash_file('sha256', $target) !== hash_file('sha256', $file)) {
+							$missing[] = substr($file, strlen($base_old));
+						}
+					}
+				}
+
+				if ($missing) {
+					$json['error'] = sprintf($this->language->get('error_storage_copy'), htmlspecialchars(implode(', ', array_slice($missing, 0, 5)), ENT_QUOTES, 'UTF-8'));
+				}
+			}
+
+			if (!isset($json['next']) && !isset($json['error'])) {
+				// Point both config files at the new folder. Each is written next to itself and then renamed over it,
+				// and the old folder is deleted only when both were written.
+				$configs = [
+					DIR_APPLICATION . 'config.php',
+					DIR_FCOMMERCE . 'config.php'
+				];
+
+				$written = true;
+				$saved = [];
+
+				foreach ($configs as $config) {
+					$original = (string)file_get_contents($config);
+					$output = '';
+
+					foreach (preg_split('/(?<=\n)/', $original) as $line) {
+						if (str_contains($line, 'define(\'DIR_STORAGE')) {
+							$output .= 'define(\'DIR_STORAGE\', \'' . $base_new . '\');' . "\n";
+						} else {
+							$output .= $line;
+						}
+					}
+
+					// The temporary file ends in .php, so a web server runs it (it prints nothing) instead of showing it
+					$temp = dirname($config) . '/config-' . bin2hex(random_bytes(8)) . '.php';
+
+					if (str_contains($output, $base_new) && @file_put_contents($temp, $output) === strlen($output) && @rename($temp, $config)) {
+						$saved[$config] = $original;
+					} elseif (str_contains($output, $base_new) && @file_put_contents($config, $output) === strlen($output)) {
+						// Only the config file itself may be writable: write it in place, and check it was written whole
+						$saved[$config] = $original;
+					} else {
+						$written = false;
+					}
+
+					if (is_file($temp)) {
+						@unlink($temp);
+					}
+
+					if (!$written) {
+						break;
+					}
+				}
+
+				// Put back a config file already changed, so both still point at the old folder
+				if (!$written) {
+					foreach ($saved as $config => $original) {
+						file_put_contents($config, $original);
+					}
+				}
+
+				if (!$written) {
+					$json['error'] = $this->language->get('error_writable');
+				}
+			}
+
+			if (!isset($json['next']) && !isset($json['error'])) {
 				// Remove old directories and files
 				rsort($files);
 
@@ -327,33 +419,7 @@ class Security extends \Fcommerce\System\Engine\Controller {
 					}
 				}
 
-				rmdir($base_old);
-
-				// Modify the config files
-				$files = [
-					DIR_APPLICATION . 'config.php',
-					DIR_FCOMMERCE . 'config.php'
-				];
-
-				foreach ($files as $file) {
-					$output = '';
-
-					$lines = file($file);
-
-					foreach ($lines as $line_id => $line) {
-						if (str_contains($line, 'define(\'DIR_STORAGE')) {
-							$output .= 'define(\'DIR_STORAGE\', \'' . $base_new . '\');' . "\n";
-						} else {
-							$output .= $line;
-						}
-					}
-
-					$file = fopen($file, 'w');
-
-					fwrite($file, $output);
-
-					fclose($file);
-				}
+				@rmdir($base_old);
 
 				$json['success'] = $this->language->get('text_storage_success');
 			}
@@ -443,7 +509,7 @@ class Security extends \Fcommerce\System\Engine\Controller {
 
 			// 2. Create the new admin folder name
 			if (!is_dir($base_new)) {
-				mkdir($base_new, 0777);
+				mkdir($base_new, 0755);
 			}
 
 			// 3. Split the file copies into chunks.
@@ -470,7 +536,7 @@ class Security extends \Fcommerce\System\Engine\Controller {
 					}
 
 					if (!is_dir($base_new . $path_new)) {
-						mkdir($base_new . $path_new, 0777);
+						mkdir($base_new . $path_new, 0755);
 					}
 				}
 

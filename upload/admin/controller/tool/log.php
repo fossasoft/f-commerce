@@ -73,7 +73,7 @@ class Log extends \Fcommerce\System\Engine\Controller {
 					$i++;
 				}
 
-				$error = sprintf($this->language->get('error_size'), $filename, round(substr($size, 0, strpos($size, '.') + 4), 2) . $suffix[$i]);
+				$error = sprintf($this->language->get('error_size'), htmlspecialchars($filename, ENT_QUOTES, 'UTF-8'), round(substr($size, 0, strpos($size, '.') + 4), 2) . $suffix[$i]);
 			}
 
 			$handle = fopen($file, 'r+');
@@ -108,6 +108,11 @@ class Log extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filename'])) {
 			$filename = (string)basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
+
+			// Only log files
+			if (!preg_match('/^[A-Za-z0-9._-]+\.log$/D', $filename)) {
+				$filename = '';
+			}
 		} else {
 			$filename = '';
 		}
@@ -115,13 +120,13 @@ class Log extends \Fcommerce\System\Engine\Controller {
 		$file = DIR_LOGS . $filename;
 
 		if (!is_file($file)) {
-			$this->session->data['error'] = sprintf($this->language->get('error_file'), $filename);
+			$this->session->data['error'] = sprintf($this->language->get('error_file'), htmlspecialchars($filename, ENT_QUOTES, 'UTF-8'));
 
 			$this->response->redirect($this->url->link('tool/log', 'user_token=' . $this->session->data['user_token'], true));
 		}
 
 		if (!filesize($file)) {
-			$this->session->data['error'] = sprintf($this->language->get('error_empty'), $filename);
+			$this->session->data['error'] = sprintf($this->language->get('error_empty'), htmlspecialchars($filename, ENT_QUOTES, 'UTF-8'));
 
 			$this->response->redirect($this->url->link('tool/log', 'user_token=' . $this->session->data['user_token'], true));
 		}
@@ -146,6 +151,11 @@ class Log extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filename'])) {
 			$filename = (string)basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
+
+			// Only log files
+			if (!preg_match('/^[A-Za-z0-9._-]+\.log$/D', $filename)) {
+				$filename = '';
+			}
 		} else {
 			$filename = '';
 		}
@@ -159,7 +169,7 @@ class Log extends \Fcommerce\System\Engine\Controller {
 		$file = DIR_LOGS . $filename;
 
 		if (!is_file($file)) {
-			$json['error'] = sprintf($this->language->get('error_file'), $filename);
+			$json['error'] = sprintf($this->language->get('error_file'), htmlspecialchars($filename, ENT_QUOTES, 'UTF-8'));
 		}
 
 		if (!$json) {

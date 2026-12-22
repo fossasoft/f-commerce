@@ -10,6 +10,7 @@ f-commerce is free, open source shop software that you install on your own hosti
 - [Theme builder](theme-builder.md): colours, corners, font, dark mode and custom CSS, with a live preview
 - [Extensions](extensions.md): install plugins and themes by hand and keep them up to date
 - [Updates](updates.md): update f-commerce itself from GitHub releases, backups and restore
+- [Captcha](captcha.md): Google reCAPTCHA and Cloudflare Turnstile for shop forms and the admin login
 - [Security](security.md): what f-commerce does for you, and what you should do
 
 ## For developers

@@ -103,22 +103,69 @@ class Twig {
 		try {
 			// Initialize Twig environment
 			$config = [
-				'charset'     => 'utf-8',
-				'autoescape'  => false,
-				'debug'       => true,
-				'auto_reload' => true,
-				'cache'       => DIR_CACHE . 'template/'
+				'charset'          => 'utf-8',
+				'autoescape'       => false,
+				'debug'            => false,
+				'strict_variables' => false,
+				'auto_reload'      => true,
+				'cache'            => DIR_CACHE . 'template/'
 			];
 
 			$twig = new \Twig\Environment($loader, $config);
 
-			if ($config['debug']) {
-				$twig->addExtension(new \Twig\Extension\DebugExtension());
+			// Template code from the database (Design > Theme Editor) or from an event runs in the sandbox:
+			// only these tags, filters and functions, and no methods or properties of objects.
+			if ($code) {
+				$twig->addExtension(new \Twig\Extension\SandboxExtension(self::policy(), true));
 			}
 
 			return $twig->render($file, $data);
+		} catch (\Twig\Sandbox\SecurityError $e) {
+			throw new \Exception('Error: Template ' . $filename . ' uses something that is not allowed in edited templates: ' . $e->getRawMessage());
 		} catch (\Twig\Error\SyntaxError $e) {
 			throw new \Exception('Error: Could not load template ' . $filename . '!');
 		}
+	}
+
+	/**
+	 * What edited templates may use
+	 *
+	 * @return \Twig\Sandbox\SecurityPolicy
+	 */
+	public static function policy(): \Twig\Sandbox\SecurityPolicy {
+		return new \Twig\Sandbox\SecurityPolicy(
+			['if', 'for', 'set', 'apply', 'with', 'macro', 'import', 'from', 'block', 'verbatim', 'spaceless'],
+			['abs', 'batch', 'capitalize', 'date', 'default', 'e', 'escape', 'first', 'format', 'join', 'json_encode', 'keys', 'last', 'length', 'lower', 'merge', 'nl2br', 'number_format', 'raw', 'replace', 'reverse', 'round', 'slice', 'split', 'striptags', 'title', 'trim', 'upper', 'url_encode'],
+			[],
+			[],
+			['attribute', 'cycle', 'date', 'max', 'min', 'random', 'range']
+		);
+	}
+
+	/**
+	 * Check template code before it is saved
+	 *
+	 * @param string $code
+	 *
+	 * @return string '' when the code is allowed, or what is wrong
+	 */
+	public static function check(string $code): string {
+		$twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader(['check' => $code]), ['autoescape' => false, 'cache' => false]);
+
+		$twig->addExtension(new \Twig\Extension\SandboxExtension(self::policy(), true));
+
+		// Newer Twig versions run the sandbox check when the template renders, so render it with no data.
+		// The check comes before any output, and a sandboxed template cannot do anything else.
+		try {
+			$twig->render('check', []);
+		} catch (\Twig\Sandbox\SecurityError $e) {
+			return $e->getRawMessage();
+		} catch (\Twig\Error\SyntaxError $e) {
+			return $e->getRawMessage();
+		} catch (\Throwable $e) {
+			// Errors that come from missing data are fine: the real page has the data
+		}
+
+		return '';
 	}
 }

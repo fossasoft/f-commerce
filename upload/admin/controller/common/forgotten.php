@@ -37,6 +37,8 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 		$data['confirm'] = $this->url->link('common/forgotten.confirm');
 		$data['back'] = $this->url->link('common/login');
 
+		$data['captcha'] = $this->load->controller('common/captcha', 'admin_forgotten');
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['footer'] = $this->load->controller('common/footer');
 
@@ -59,21 +61,31 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			$post_info = ['email' => ''] + $this->request->post;
+			$captcha = $this->load->controller('common/captcha.validate', 'admin_forgotten');
 
+			if ($captcha) {
+				$json['error'] = $captcha;
+			}
+		}
+
+		$post_info = $this->request->post + ['email' => ''];
+
+		// At most 5 requests an hour from one address, and 3 for one email address
+		if (!$json && (!fc_rate_limit($this->cache, 'admin_forgotten.ip.' . fc_get_ip(), 5, 3600) || !fc_rate_limit($this->cache, 'admin_forgotten.email.' . fc_strtolower((string)$post_info['email']), 3, 3600))) {
+			$json['error'] = $this->language->get('error_limit');
+		}
+
+		// The same answer whether or not the email address belongs to an admin
+		if (!$json) {
 			$this->load->model('user/user');
 
 			$user_info = $this->model_user_user->getUserByEmail((string)$post_info['email']);
 
-			if (!$user_info) {
-				$json['error'] = $this->language->get('error_email');
+			if ($user_info) {
+				$this->model_user_user->addToken($user_info['user_id'], 'password', fc_token(40));
 			}
-		}
 
-		if (!$json) {
 			$this->session->data['success'] = $this->language->get('text_success');
-
-			$this->model_user_user->addToken($user_info['user_id'], 'password', fc_token(40));
 
 			$json['redirect'] = $this->url->link('common/login', '', true);
 		}
@@ -170,7 +182,7 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 			$this->response->redirect($this->url->link('common/login', '', true));
 		}
 
-		if (!isset($this->request->get['reset_token']) || !isset($this->session->data['reset_token']) || ($this->session->data['reset_token'] != $this->request->get['reset_token'])) {
+		if (!isset($this->request->get['reset_token']) || !isset($this->session->data['reset_token']) || !hash_equals((string)$this->session->data['reset_token'], (string)$this->request->get['reset_token'])) {
 			$this->session->data['error'] = $this->language->get('error_session');
 
 			$json['redirect'] = $this->url->link('common/forgotten', '', true);

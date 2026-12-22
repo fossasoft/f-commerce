@@ -305,6 +305,10 @@ class Translation extends \Fcommerce\System\Engine\Controller {
 			$json['error']['key'] = $this->language->get('error_key');
 		}
 
+		if (!preg_match('#^[a-z0-9_]+(/[a-z0-9_.-]+)*$#Di', (string)$post_info['route'])) {
+			$json['error']['route'] = $this->language->get('error_route');
+		}
+
 		if (!$json) {
 			$this->load->model('design/translation');
 

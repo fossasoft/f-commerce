@@ -1,15 +1,33 @@
 <?php
+// Command line only. Over the web, use index.php?route=cron/cron&key=... with the key from Extensions > Cron Jobs.
+if (PHP_SAPI !== 'cli') {
+	http_response_code(404);
+	exit;
+}
+
+define('FC_CRON', true);
+
 // Configuration
-if (!is_file('config.php')) {
+if (!is_file(__DIR__ . '/config.php')) {
 	exit('CRON is unable to load configuration from file config.php');
 }
 
 // Config
 /** @phpstan-ignore-next-line requireOnce.fileNotFound */
-require_once('config.php');
+require_once(__DIR__ . '/config.php');
 
 // Startup
 require_once(DIR_SYSTEM . 'startup.php');
+
+// Composer libraries (Twig)
+if (is_file(DIR_STORAGE . 'vendor/autoload.php')) {
+	require_once(DIR_STORAGE . 'vendor/autoload.php');
+}
+
+// Version, from index.php
+if (!defined('VERSION') && preg_match("/define\('VERSION', '([^']+)'\)/", (string)file_get_contents(__DIR__ . '/index.php'), $match)) {
+	define('VERSION', $match[1]);
+}
 
 // Autoloader
 $autoloader = new \Fcommerce\System\Engine\Autoloader();

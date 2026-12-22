@@ -450,7 +450,7 @@ class Extension extends \Fcommerce\System\Engine\Model {
 	 * $paths = $this->model_setting_extension->getPaths($path);
 	 */
 	public function getPaths(string $path): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "extension_path` WHERE `path` LIKE '" . $this->db->escape($path) . "' ORDER BY `path` ASC");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "extension_path` WHERE `path` = '" . $this->db->escape($path) . "' ORDER BY `path` ASC");
 
 		return $query->rows;
 	}
@@ -471,7 +471,7 @@ class Extension extends \Fcommerce\System\Engine\Model {
 	 * $path_total = $this->model_setting_extension->getTotalPaths($path);
 	 */
 	public function getTotalPaths(string $path): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "extension_path` WHERE `path` LIKE '" . $this->db->escape($path) . "'");
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "extension_path` WHERE `path` = '" . $this->db->escape($path) . "'");
 
 		return (int)$query->row['total'];
 	}

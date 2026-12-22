@@ -13,6 +13,10 @@ namespace Fcommerce\System\Library;
  */
 class Session {
 	/**
+	 * @var \Fcommerce\System\Engine\Registry
+	 */
+	private \Fcommerce\System\Engine\Registry $registry;
+	/**
 	 * @var object
 	 */
 	protected object $adaptor;
@@ -26,12 +30,19 @@ class Session {
 	public array $data = [];
 
 	/**
+	 * @var array<string, mixed> cookie name and options, set by startFromCookie()
+	 */
+	protected array $cookie = [];
+
+	/**
 	 * Constructor
 	 *
 	 * @param string                           $adaptor
 	 * @param \Fcommerce\System\Engine\Registry $registry
 	 */
 	public function __construct(string $adaptor, \Fcommerce\System\Engine\Registry $registry) {
+		$this->registry = $registry;
+
 		$class = 'Fcommerce\System\Library\Session\\' . $adaptor;
 
 		if (class_exists($class)) {
@@ -62,19 +73,76 @@ class Session {
 	 * @return string returns the current session ID
 	 */
 	public function start(string $session_id = ''): string {
-		if (!$session_id) {
-			$session_id = substr(bin2hex(openssl_random_pseudo_bytes(26)), 0, 26);
+		// A malformed ID gets a new one instead of an error page
+		if (!$session_id || !preg_match('/^[a-zA-Z0-9,\-]{22,52}$/', $session_id)) {
+			$session_id = self::newId();
 		}
 
-		if (preg_match('/^[a-zA-Z0-9,\-]{22,52}$/', $session_id)) {
-			$this->session_id = $session_id;
-		} else {
-			throw new \Exception('Error: Invalid session ID!');
-		}
+		$this->session_id = $session_id;
 
 		$this->data = $this->adaptor->read($session_id);
 
 		return $session_id;
+	}
+
+	/**
+	 * Start from the browser's cookie. An ID the server does not know is replaced, so nobody can choose
+	 * a session ID for someone else (session fixation).
+	 *
+	 * @param mixed                $session_id the cookie value
+	 * @param string               $name       the cookie name, to send the cookie again after regenerate()
+	 * @param array<string, mixed> $option     the cookie options
+	 *
+	 * @return string
+	 */
+	public function startFromCookie($session_id, string $name = '', array $option = []): string {
+		$this->cookie = $name !== '' ? ['name' => $name, 'option' => $option] : [];
+
+		$this->start(is_string($session_id) ? $session_id : '');
+
+		if (!$this->data) {
+			$this->session_id = self::newId();
+		}
+
+		return $this->session_id;
+	}
+
+	/**
+	 * Give the session a new ID and keep its data. Call it when someone logs in or out.
+	 *
+	 * @return string the new ID
+	 */
+	public function regenerate(): string {
+		$old = $this->session_id;
+
+		$this->adaptor->destroy($old);
+
+		$this->session_id = self::newId();
+
+		// Cart lines belong to the session ID: move them, so a guest keeps the cart when logging in or registering
+		if ($old !== '' && defined('DB_PREFIX') && $this->registry->has('db')) {
+			try {
+				$db = $this->registry->get('db');
+				$db->query("UPDATE `" . DB_PREFIX . "cart` SET `session_id` = '" . $db->escape($this->session_id) . "' WHERE `session_id` = '" . $db->escape($old) . "'");
+			} catch (\Throwable $e) {
+				// A shop without a cart table (the installer) has nothing to move
+			}
+		}
+
+		if ($this->cookie && !headers_sent()) {
+			setcookie($this->cookie['name'], $this->session_id, $this->cookie['option']);
+		}
+
+		return $this->session_id;
+	}
+
+	/**
+	 * A new random session ID (128 bits)
+	 *
+	 * @return string
+	 */
+	private static function newId(): string {
+		return bin2hex(random_bytes(16));
 	}
 
 	/**

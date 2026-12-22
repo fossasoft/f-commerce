@@ -219,7 +219,7 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (isset($this->request->post['quantity'])) {
-			$quantity = (int)$this->request->post['quantity'];
+			$quantity = max(1, (int)$this->request->post['quantity']);
 		} else {
 			$quantity = 1;
 		}
@@ -318,7 +318,7 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (isset($this->request->post['quantity'])) {
-			$quantity = (int)$this->request->post['quantity'];
+			$quantity = max(1, (int)$this->request->post['quantity']);
 		} else {
 			$quantity = 1;
 		}
