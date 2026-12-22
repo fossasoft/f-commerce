@@ -21,24 +21,25 @@ class Reward extends \Fcommerce\System\Engine\Model {
 		if (isset($this->session->data['reward'])) {
 			$this->load->language('extension/fcommerce/total/reward', 'reward');
 
-			$points = $this->customer->getRewardPoints();
+			$points_total = 0;
 
-			if ($this->session->data['reward'] <= $points && $this->session->data['reward'] > 0) {
-				$discount_total = 0;
-
-				$points_total = 0;
-
-				foreach ($this->cart->getProducts() as $product) {
-					if ($product['points']) {
-						$points_total += $product['points'];
-					}
+			foreach ($this->cart->getProducts() as $product) {
+				if ($product['points']) {
+					$points_total += $product['points'];
 				}
+			}
+
+			// Never more points than the products in the cart cost: the cart may have changed since they were chosen
+			$reward = min((int)$this->session->data['reward'], $points_total);
+
+			if ($reward > 0 && $reward <= $this->customer->getRewardPoints()) {
+				$discount_total = 0;
 
 				foreach ($this->cart->getProducts() as $product) {
 					$discount = 0;
 
 					if ($product['points'] && $points_total) {
-						$discount = $product['total'] * ($this->session->data['reward'] / $points_total);
+						$discount = $product['total'] * ($reward / $points_total);
 
 						if ($product['tax_class_id']) {
 							$tax_rates = $this->tax->getRates($product['total'] - ($product['total'] - $discount), $product['tax_class_id']);
@@ -63,7 +64,7 @@ class Reward extends \Fcommerce\System\Engine\Model {
 				$totals[] = [
 					'extension'  => 'fcommerce',
 					'code'       => 'reward',
-					'title'      => sprintf($this->language->get('reward_text_reward'), -$this->session->data['reward']),
+					'title'      => sprintf($this->language->get('reward_text_reward'), -$reward),
 					'value'      => -$discount_total,
 					'sort_order' => (int)$this->config->get('total_reward_sort_order')
 				];

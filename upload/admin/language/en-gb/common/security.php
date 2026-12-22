@@ -48,3 +48,5 @@ $_['error_remove']                    = 'Warning: Directory does not exist to re
 $_['error_storage_copy']              = 'Warning: Some files could not be copied to the new storage folder, so nothing was deleted: %s';
 $_['error_storage_same']              = 'Warning: The new storage folder cannot be the current one, or inside it!';
 $_['error_storage_restore'] = "Warning: %s could not be put back. Nothing was deleted. Open it and check that DIR_STORAGE is '%s'.";
+$_['text_public']                    = 'Open the install guide';
+$_['error_public']                   = 'Warning: Anyone can open the private files of this shop, such as logs and backups! On Apache, rename .htaccess.txt to .htaccess. On nginx, add the rules from the install guide.';

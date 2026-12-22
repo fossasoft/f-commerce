@@ -41,7 +41,7 @@ class Coupon extends \Fcommerce\System\Engine\Controller {
 
 		$json = [];
 
-		if (isset($this->request->post['coupon'])) {
+		if (isset($this->request->post['coupon']) && is_string($this->request->post['coupon'])) {
 			$coupon = $this->request->post['coupon'];
 		} else {
 			$coupon = '';
@@ -51,12 +51,17 @@ class Coupon extends \Fcommerce\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_status');
 		}
 
-		$this->load->model('marketing/coupon');
+		// Codes cannot be guessed one after the other
+		if (!$json && !fc_rate_limit($this->cache, 'coupon.' . fc_get_ip(), 30, 600)) {
+			$json['error'] = $this->language->get('error_limit');
+		}
 
-		$coupon_info = $this->model_marketing_coupon->getCoupon($coupon);
+		if (!$json) {
+			$this->load->model('marketing/coupon');
 
-		if (!$coupon_info) {
-			$json['error'] = $this->language->get('error_coupon');
+			if (!$this->model_marketing_coupon->getCoupon($coupon)) {
+				$json['error'] = $this->language->get('error_coupon');
+			}
 		}
 
 		if (!$json) {
@@ -64,6 +69,9 @@ class Coupon extends \Fcommerce\System\Engine\Controller {
 
 			$this->session->data['coupon'] = $coupon;
 
+			// Their price can depend on the coupon
+			unset($this->session->data['shipping_method']);
+			unset($this->session->data['shipping_methods']);
 			unset($this->session->data['payment_method']);
 			unset($this->session->data['payment_methods']);
 		}

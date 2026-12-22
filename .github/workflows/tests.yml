@@ -1,0 +1,31 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  shop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build a test zip
+        run: FC_UNSIGNED=1 ./build.sh
+      - name: Get the payment extensions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir extensions
+          gh release download -R fossasoft/f-commerce-mypos -p '*.fcmod.zip' -D extensions
+          gh release download -R fossasoft/f-commerce-piraeus-bank -p '*.fcmod.zip' -D extensions
+      - name: Checkout
+        run: FC_EXTENSIONS=extensions ./tests/run.sh
+      - name: nginx rules
+        run: ./tests/nginx.sh

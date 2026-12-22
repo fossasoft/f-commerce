@@ -107,7 +107,7 @@ class ShippingMethod extends \Fcommerce\System\Engine\Controller {
 				$json['error'] = $this->language->get('error_shipping_address');
 			}
 
-			if (isset($this->request->post['shipping_method'])) {
+			if (isset($this->request->post['shipping_method']) && is_string($this->request->post['shipping_method'])) {
 				$shipping = explode('.', $this->request->post['shipping_method']);
 
 				if (!isset($shipping[0]) || !isset($shipping[1]) || !isset($this->session->data['shipping_methods'][$shipping[0]]['quote'][$shipping[1]])) {

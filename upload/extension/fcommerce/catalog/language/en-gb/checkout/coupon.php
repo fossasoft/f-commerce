@@ -11,3 +11,4 @@ $_['entry_coupon']  = 'Enter your coupon here';
 // Error
 $_['error_coupon']  = 'Warning: Coupon is either invalid, expired or reached its usage limit!';
 $_['error_status']  = 'Warning: Coupons are not enabled on this store!';
+$_['error_limit']   = 'Too many tries. Please wait ten minutes.';

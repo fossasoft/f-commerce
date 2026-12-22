@@ -117,7 +117,8 @@ Publish a new version on GitHub after each completed f-commerce change. Use a pa
    - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
    - `dist/greek.fcmod.zip` and `.sha256`. Before that it runs `pack.mjs check`, which lists the texts a pack still lacks: add them, or they show in English
    - `dist/<theme>.fcmod.zip` and `.sha256` for each example theme in `themes/`
-4. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Publish the Greek pack to [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek) and put the same files on the docs site under `/packs/`. Shops update the pack from that repository, the same way as an extension:
+4. Run `./tests/run.sh` and `./tests/nginx.sh`. Stop if one fails.
+5. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Publish the Greek pack to [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek) and put the same files on the docs site under `/packs/`. Shops update the pack from that repository, the same way as an extension:
 
 ```sh
 gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 dist/f-commerce-X.Y.Z.zip.sig \
@@ -143,5 +144,15 @@ Fetch the tags before building (`git fetch --tags`), or the list of removed file
 The pages of [docs.f-commerce.io](https://docs.f-commerce.io) are made from `docs/*.md` and `CHANGELOG.md`. To correct or add something, change those files.
 
 ## Test on your machine
+
+Two tests run in throwaway containers, and need podman or docker. GitHub runs both on every push and pull request, and a release is only published when they pass:
+
+```sh
+FC_UNSIGNED=1 ./build.sh
+./tests/run.sh      # installs the zip and tests the checkout
+./tests/nginx.sh    # tests the nginx rules of docs/install.md
+```
+
+`run.sh` lets several buyers buy the last item at the same moment, repeats clicks and bank messages, cancels and restocks, and tries coupons, points, credit and options. Set `FC_EXTENSIONS` to a folder with `.fcmod.zip` files of payment extensions to test them too. It knows myPOS and Piraeus Bank. A new offline payment method should place its order with `$this->model_checkout_order->place()`, which returns `false` when something sold out. One that sends the buyer to a bank should ask `canPlace()` first.
 
 Use PHP 8.5 or newer with Apache and MariaDB. Install with the command line installer and `--demo 1` for demo products. The REST API explorer in the admin is the fastest way to try the API.

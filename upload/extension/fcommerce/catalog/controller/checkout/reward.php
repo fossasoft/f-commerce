@@ -92,6 +92,10 @@ class Reward extends \Fcommerce\System\Engine\Controller {
 			} else {
 				unset($this->session->data['reward']);
 			}
+
+			// Which ones there are can depend on the total
+			unset($this->session->data['payment_method']);
+			unset($this->session->data['payment_methods']);
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

@@ -48,3 +48,5 @@ $_['error_storage_copy']              = 'Attention : certains fichiers n’ont p
 $_['error_storage_same']              = 'Attention : le nouveau dossier de stockage ne peut pas être l’actuel, ni se trouver dedans !';
 $_['error_storage_restore'] = "Attention : %s n'a pas pu être rétabli. Rien n'a été supprimé. Ouvrez-le et vérifiez que DIR_STORAGE vaut '%s'.";
 $_['text_storage_success'] = 'Succès : le dossier de stockage a été déplacé !';
+$_['text_public']                    = 'Ouvrir le guide d\'installation';
+$_['error_public']                   = 'Attention : tout le monde peut ouvrir les fichiers privés de cette boutique, comme les journaux et les sauvegardes ! Sur Apache, renommez .htaccess.txt en .htaccess. Sur nginx, ajoutez les règles du guide d\'installation.';

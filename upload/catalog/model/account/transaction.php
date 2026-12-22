@@ -175,8 +175,8 @@ class Transaction extends \Fcommerce\System\Engine\Model {
 	 *
 	 * $transaction_total = $this->model_account_transaction->getTotalTransactionsByOrderId($order_id);
 	 */
-	public function getTotalTransactionsByOrderId(int $order_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'");
+	public function getTotalTransactionsByOrderId(int $order_id, int $customer_id = 0): int {
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'" . ($customer_id ? " AND `customer_id` = '" . (int)$customer_id . "'" : ''));
 
 		return (int)$query->row['total'];
 	}

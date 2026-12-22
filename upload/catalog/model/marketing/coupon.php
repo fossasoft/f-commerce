@@ -47,6 +47,13 @@ class Coupon extends \Fcommerce\System\Engine\Model {
 				if ($coupon_info['uses_customer'] > 0 && ($customer_total >= $coupon_info['uses_customer'])) {
 					$status = false;
 				}
+			} elseif ($coupon_info['uses_customer'] > 0 && !empty($this->session->data['customer']['email'])) {
+				// Guests are counted by their email address, as when the order is placed
+				$guest_total = (int)$this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "coupon_history` `ch` LEFT JOIN `" . DB_PREFIX . "order` `o` ON (`ch`.`order_id` = `o`.`order_id`) WHERE `ch`.`coupon_id` = '" . (int)$coupon_info['coupon_id'] . "' AND LCASE(`o`.`email`) = '" . $this->db->escape(fc_strtolower((string)$this->session->data['customer']['email'])) . "'")->row['total'];
+
+				if ($guest_total >= $coupon_info['uses_customer']) {
+					$status = false;
+				}
 			}
 
 			// Products

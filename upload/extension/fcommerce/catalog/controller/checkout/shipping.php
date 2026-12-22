@@ -62,6 +62,10 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
+		$post_info['postcode'] = is_string($post_info['postcode']) ? fc_substr($post_info['postcode'], 0, 10) : '';
+		$post_info['country_id'] = is_scalar($post_info['country_id']) ? (int)$post_info['country_id'] : 0;
+		$post_info['zone_id'] = is_scalar($post_info['zone_id']) ? (int)$post_info['zone_id'] : 0;
+
 		if (!$this->cart->hasProducts()) {
 			$json['error']['warning'] = $this->language->get('error_product');
 		}
@@ -130,6 +134,11 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 
 			$this->tax->setShippingAddress($post_info['country_id'], $post_info['zone_id']);
 
+			// The price of another address does not count here
+			unset($this->session->data['shipping_method']);
+			unset($this->session->data['payment_method']);
+			unset($this->session->data['payment_methods']);
+
 			// Shipping Methods
 			$this->load->model('checkout/shipping_method');
 
@@ -156,7 +165,7 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 
 		$json = [];
 
-		if (!empty($this->request->post['shipping_method'])) {
+		if (!empty($this->request->post['shipping_method']) && is_string($this->request->post['shipping_method'])) {
 			$shipping = explode('.', $this->request->post['shipping_method']);
 
 			if (!isset($shipping[0]) || !isset($shipping[1]) || !isset($this->session->data['shipping_methods'][$shipping[0]]['quote'][$shipping[1]])) {

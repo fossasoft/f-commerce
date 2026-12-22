@@ -55,22 +55,41 @@ Passwords come from the environment, so they do not show in the process list. `p
 ## After you install
 
 - **Apache:** rename `.htaccess.txt` to `.htaccess`. It gives friendly page addresses, blocks access to private files, and passes the `Authorization` header to the [REST API](rest-api.md). Then turn on SEO URLs in System > Settings > Server.
-- **nginx** does not read `.htaccess` files. Add this, or your logs and backups can be read by anyone:
+- **nginx** does not read `.htaccess` files. Without these rules your logs and backups can be read by anyone. Put them inside the `server { }` block of the shop, and take out the `location / { }` that is there. Keep the part for PHP (`location ~ \.php$`), and put these rules above it:
 
   ```nginx
+  # Private files
   location ^~ /system/ { deny all; }
+  location = /fc { deny all; }
+  location = /cron.php { deny all; }
+  location = /php.ini { deny all; }
   location ~ /\.(?!well-known) { deny all; }
   location ~* \.(twig|tpl|sql|log|ini|lock|sh|bak|dist|zip)$ { deny all; }
+  location ~* /(?!(robots|llms|llms-full|indexnow-[a-f0-9]+)\.txt$)[^/]*\.txt$ { deny all; }
+
+  # Uploaded pictures: nothing in this folder may run, or open as a page
+  location ^~ /image/ {
+    location ~* \.(php\d?|phtml|pht|phar|phps|cgi|pl|py|sh|shtml|html?|svgz?)$ { deny all; }
+    location ~ /\. { deny all; }
+    expires 7d;
+  }
+
+  # Real .md files stay private. Other .md addresses are pages as text, for AI assistants
   location ~* \.md$ { if (-f $request_filename) { return 403; } rewrite ^/(.+)$ /index.php?_route_=$1 last; }
-  location ~* ^/(cron\.php|config\.php|admin/config\.php|fc)$ { deny all; }
-  location ~* ^/image/.*\.(php\d?|phtml|phar|html?|svgz?)$ { deny all; }
+
+  # Styles, scripts and fonts
   location ~* \.(css|js)$ { expires 1h; if ($arg_v) { expires 1y; } }
   location ~* \.(png|jpe?g|gif|webp|avif|ico|woff2?)$ { expires 7d; }
+  add_header X-Content-Type-Options nosniff;
   gzip on;
   gzip_types text/css application/javascript application/json image/svg+xml text/plain application/xml;
+
+  # Clean addresses
   location / { try_files $uri $uri/ @shop; }
   location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }
   ```
+
+  Test and load them with `nginx -t && nginx -s reload`. Then open `/system/config/check.html` on your shop: it must say "403 Forbidden". The admin dashboard tries the same address and shows a red warning when the file opens. For a shop in a subfolder, put the folder in front of each address, such as `/shop/system/`.
 
 - **From an older version:** updates never change your own `.htaccess`. Shops installed before 2.14.0 get compression and browser caching when you copy the new rules from `.htaccess.txt`.
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it. [Updates](updates.md) keep working when you do.

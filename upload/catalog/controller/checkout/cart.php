@@ -279,9 +279,24 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			$product_options = $this->model_catalog_product->getOptions($product_id);
 
 			foreach ($product_options as $product_option) {
+				$product_option_id = $product_option['product_option_id'];
+
+				// Only the values this product has: the cart would leave out any other, and its price with it
+				if (isset($option[$product_option_id]) && in_array($product_option['type'], ['select', 'radio', 'checkbox'])) {
+					$allowed = array_map('intval', array_column($product_option['product_option_value'], 'product_option_value_id'));
+
+					if ($product_option['type'] == 'checkbox') {
+						$option[$product_option_id] = array_values(array_intersect($allowed, array_map('intval', array_filter((array)$option[$product_option_id], 'is_scalar'))));
+					} elseif (!is_scalar($option[$product_option_id]) || !in_array((int)$option[$product_option_id], $allowed, true)) {
+						unset($option[$product_option_id]);
+					}
+				} elseif (isset($option[$product_option_id]) && !is_scalar($option[$product_option_id])) {
+					unset($option[$product_option_id]);
+				}
+
 				if ($product_option['required'] && empty($option[$product_option['product_option_id']])) {
 					$json['error']['option_' . $product_option['product_option_id']] = sprintf($this->language->get('error_required'), $product_option['name']);
-				} elseif (($product_option['type'] == 'text') && !empty($product_option['validation']) && !fc_validate_regex($option[$product_option['product_option_id']], $product_option['validation'])) {
+				} elseif (($product_option['type'] == 'text') && !empty($product_option['validation']) && !empty($option[$product_option_id]) && !fc_validate_regex($option[$product_option_id], $product_option['validation'])) {
 					$json['error']['option_' . $product_option['product_option_id']] = sprintf($this->language->get('error_regex'), $product_option['name']);
 				}
 			}

@@ -1,6 +1,15 @@
 <div id="security">{{ list }}</div>
 <button type="button" id="button-refresh" class="btn btn-danger d-none"><i class="fa-solid fa-sync"></i></button>
 <script type="text/javascript"><!--
+// Does this server send out private files? This one must not open.
+fetch('../system/config/check.html', {cache: 'no-store', credentials: 'omit'}).then(function(response) {
+    return response.ok ? response.text() : '';
+}).then(function(text) {
+    if (text.indexOf('fcommerce-private-file') === 0) {
+        $('#alert').prepend('<div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ error_public|escape('js') }} <a href="https://docs.f-commerce.io/install#after-you-install" target="_blank" rel="noopener" class="alert-link">{{ text_public|escape('js') }}</a> <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+}).catch(function() {});
+
 $(document).ready(function() {
     $('#modal-security').modal('show');
 

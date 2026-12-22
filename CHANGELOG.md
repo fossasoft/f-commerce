@@ -4,6 +4,35 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.15.0: Checkout checks
+
+Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.15.0) · [Changes since 2.14.0](https://github.com/fossasoft/f-commerce/compare/v2.14.0...v2.15.0)
+
+### Checkout
+
+- **Tested on every release.** A new test buys from a fresh shop: several buyers for the last item at the same moment, repeated clicks and bank messages, cancelling and restocking, options, coupons, points and credit. It covers cash on delivery, bank transfer, cheque and free orders, and the myPOS and Piraeus Bank extensions. The shop never sold more than it had, before this version too: the warning in the README was wrong and is gone.
+- **The buyer who comes second is told so.** When the last item was just sold, or a coupon, points or credit were used in another order, the cart says that nothing was ordered. Before, the buyer saw the thank-you page.
+- **A paid order that cannot go on** gets a note in its history for the shop: send the goods another way, or give the money back.
+- Several clicks on the order button make one line in the order history.
+- Payment extensions can ask whether an order can still be placed, before the buyer pays. myPOS 1.0.1 and Piraeus Bank 1.0.1 do.
+
+### Fixed
+
+- An option value that the product does not have is refused. Before, it was left out, and its extra price with it.
+- An option box that is sent many times counts once.
+- A coupon for one use per customer also counts the earlier orders of a guest, by email address.
+- Reward points never go above what the products in the cart cost, when the cart got smaller on another device.
+- An affiliate gets the commission when the customer paid with store credit, and loses it when the order is cancelled.
+- After a coupon, points or a new shipping estimate, delivery and payment are chosen again, so an old price does not stay.
+- Two shops on one database server no longer wait for each other's orders.
+
+### Security
+
+- **nginx rules, new and tested.** The old rules could miss scripts in the image folder when they stood below the part for PHP. If your shop runs on nginx, copy [the new rules](docs/install.md#after-you-install).
+- **A red warning on the dashboard** when anyone can open the private files of the shop.
+- One address can try 30 coupon codes in 10 minutes.
+- The updater checks the downloaded file again just before it unpacks it, and asks for the official signature however the name of the official source is spelled.
+
 ## 2.14.0: Speed and security
 
 Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.14.0) · [Changes since 2.13.0](https://github.com/fossasoft/f-commerce/compare/v2.13.0...v2.14.0)

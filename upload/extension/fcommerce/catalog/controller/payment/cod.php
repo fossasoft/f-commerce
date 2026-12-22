@@ -52,9 +52,15 @@ class Cod extends \Fcommerce\System\Engine\Controller {
 			// Order
 			$this->load->model('checkout/order');
 
-			$this->model_checkout_order->addHistory($this->session->data['order_id'], $this->config->get('payment_cod_order_status_id'));
+			if ($this->model_checkout_order->place((int)$this->session->data['order_id'], (int)$this->config->get('payment_cod_order_status_id'))) {
+				$json['redirect'] = $this->url->link('checkout/success', 'language=' . $this->config->get('config_language'), true);
+			} else {
+				$this->load->language('checkout/order');
 
-			$json['redirect'] = $this->url->link('checkout/success', 'language=' . $this->config->get('config_language'), true);
+				$this->session->data['error'] = $this->language->get('error_place');
+
+				$json['redirect'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'), true);
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

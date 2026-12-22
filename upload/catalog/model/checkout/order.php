@@ -946,7 +946,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 						// Add commission if sale is linked to affiliate referral.
 						$this->load->model('account/transaction');
 
-						if (!$this->model_account_transaction->getTotalTransactionsByOrderId($order_id)) {
+						if (!$this->model_account_transaction->getTotalTransactionsByOrderId($order_id, (int)$order_info['affiliate_id'])) {
 							$this->model_account_transaction->addTransaction($order_info['affiliate_id'], $order_id, $this->language->get('text_order_id') . ' #' . $order_id, (float)$order_info['commission']);
 						}
 					}
@@ -1046,7 +1046,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 					if ($order_info['affiliate_id']) {
 						$this->load->model('account/transaction');
 
-						$this->model_account_transaction->deleteTransactions($order_info['customer_id'], $order_id);
+						$this->model_account_transaction->deleteTransactions((int)$order_info['affiliate_id'], $order_id);
 					}
 				}
 
@@ -1079,12 +1079,21 @@ class Order extends \Fcommerce\System\Engine\Model {
 	private static int $lock_depth = 0;
 
 	/**
+	 * Two shops on one database server do not wait for each other
+	 *
+	 * @return string up to 64 characters
+	 */
+	private static function lockName(): string {
+		return 'fc-checkout-' . substr(hash('sha256', DB_DATABASE . '.' . DB_PREFIX), 0, 32);
+	}
+
+	/**
 	 * Take the checkout lock, or throw when another order holds it for 30 seconds
 	 *
 	 * @return void
 	 */
 	public function lock(): void {
-		if (self::$lock_depth == 0 && !(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape(DB_PREFIX . 'checkout') . "', 30) AS `ok`")->row['ok'] ?? 0)) {
+		if (self::$lock_depth == 0 && !(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape(self::lockName()) . "', 30) AS `ok`")->row['ok'] ?? 0)) {
 			throw new \RuntimeException('The shop is busy completing other orders. Please try again in a moment.');
 		}
 
@@ -1098,7 +1107,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 	 */
 	public function unlock(): void {
 		if (self::$lock_depth > 0 && --self::$lock_depth == 0) {
-			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape(DB_PREFIX . 'checkout') . "')");
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape(self::lockName()) . "')");
 		}
 	}
 
@@ -1112,8 +1121,58 @@ class Order extends \Fcommerce\System\Engine\Model {
 		if (self::$lock_depth > 0) {
 			self::$lock_depth = 0;
 
-			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape(DB_PREFIX . 'checkout') . "')");
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape(self::lockName()) . "')");
 		}
+	}
+
+	/**
+	 * Place an order from the checkout, for payment methods that take no money on the spot. When stock, a coupon, points
+	 * or credit no longer cover it, nothing changes and the buyer can be told. A second click changes nothing either.
+	 *
+	 * @param int    $order_id
+	 * @param int    $order_status_id
+	 * @param string $comment
+	 * @param bool   $notify
+	 *
+	 * @return bool whether the order is placed
+	 */
+	public function place(int $order_id, int $order_status_id, string $comment = '', bool $notify = false): bool {
+		$this->lock();
+
+		try {
+			if ((int)($this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'")->row['order_status_id'] ?? 0)) {
+				return true;
+			}
+
+			if ($this->decideStatus($order_id, $order_status_id) != $order_status_id) {
+				return false;
+			}
+
+			// Through the loader, so the events run
+			$this->load->model('checkout/order');
+			$this->model_checkout_order->addHistory($order_id, $order_status_id, $comment, $notify);
+
+			return true;
+		} catch (\Throwable $e) {
+			$this->releaseAll();
+
+			throw $e;
+		} finally {
+			$this->unlock();
+		}
+	}
+
+	/**
+	 * Can the order still be placed? For payment pages, before the buyer pays.
+	 *
+	 * @param int $order_id
+	 *
+	 * @return bool
+	 */
+	public function canPlace(int $order_id): bool {
+		$active = (array)$this->config->get('config_processing_status');
+
+		return !$active || $this->decideStatus($order_id, (int)reset($active)) == (int)reset($active);
 	}
 
 	/**

@@ -11,6 +11,11 @@ namespace Fcommerce\Catalog\Controller\Event;
  */
 class OrderGuard extends \Fcommerce\System\Engine\Controller {
 	/**
+	 * @var array<int, bool> orders that did not get the status that was asked for
+	 */
+	private static array $held = [];
+
+	/**
 	 * Before checkout/order.addHistory
 	 *
 	 * @param string       $route
@@ -25,7 +30,13 @@ class OrderGuard extends \Fcommerce\System\Engine\Controller {
 		$this->model_checkout_order->lock();
 
 		try {
-			$args[1] = $this->model_checkout_order->decideStatus((int)($args[0] ?? 0), (int)($args[1] ?? 0), !empty($args[4]));
+			$order_status_id = $this->model_checkout_order->decideStatus((int)($args[0] ?? 0), (int)($args[1] ?? 0), !empty($args[4]));
+
+			if ($order_status_id != (int)($args[1] ?? 0)) {
+				self::$held[(int)($args[0] ?? 0)] = true;
+			}
+
+			$args[1] = $order_status_id;
 		} catch (\Throwable $e) {
 			$this->model_checkout_order->releaseAll();
 
@@ -46,5 +57,17 @@ class OrderGuard extends \Fcommerce\System\Engine\Controller {
 		$this->load->model('checkout/order');
 
 		$this->model_checkout_order->unlock();
+
+		$order_id = (int)($args[0] ?? 0);
+
+		if ($output && isset(self::$held[$order_id])) {
+			unset(self::$held[$order_id]);
+
+			// Why, for the shop only: the buyer may have paid already
+			$this->load->language('checkout/order', 'held', 'en-gb');
+			$this->load->language('checkout/order', 'held', (string)$this->config->get('config_language_admin'));
+
+			$this->db->query("INSERT INTO `" . DB_PREFIX . "order_history` SET `order_id` = '" . $order_id . "', `order_status_id` = '" . (int)$args[1] . "', `notify` = '0', `comment` = '" . $this->db->escape($this->language->get('held_text_held')) . "', `date_added` = NOW()");
+		}
 	}
 }

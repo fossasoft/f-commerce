@@ -14,7 +14,7 @@
 - **Templates:** theme templates edited in the admin run in a sandbox: they can print data but not call PHP.
 - **Pages:** every page sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a basic `Content-Security-Policy`, and `Strict-Transport-Security` on HTTPS. PHP errors go to the log, never to visitors.
 - **Uploads:** files that a server could run or a browser could open as a page (`.php`, `.phtml`, `.phar`, `.htaccess`, `.svg`, `.html` and similar) are refused, whatever the allowed-extension settings say, and every part of the name is checked. Images in the file manager must really be images.
-- **Orders:** coupons, reward points and store credit are checked again when the order is confirmed, and orders are confirmed one at a time, so the same balance cannot be spent twice.
+- **Orders:** coupons, reward points and store credit are checked again when the order is confirmed, and orders are confirmed one at a time, so the same balance cannot be spent twice. The same goes for the last item in stock: one order gets it, and the other buyers are told. One address can try 30 coupon codes in 10 minutes.
 - **Scheduled tasks:** `cron.php` runs only from the command line. The web address needs a secret key, and two runs never overlap.
 - **Theme builder:** takes colours and numbers only, plus custom CSS that cannot close its `<style>` element. Fonts come from your own server, never from other sites.
 
@@ -22,7 +22,7 @@
 
 1. Use HTTPS for the whole shop.
 2. Delete the `install` folder after installing.
-3. On Apache, rename `.htaccess.txt` to `.htaccess`. On nginx, add the rules in [install](install.md#after-you-install).
+3. On Apache, rename `.htaccess.txt` to `.htaccess`. On nginx, add the rules in [install](install.md#after-you-install). The dashboard shows a red warning when private files can be opened.
 4. Move the storage folder out of the web folder when the admin offers it.
 5. Rename the `admin` folder to something only you know. Updates still find it.
 6. Give each person their own admin account, in a user group with only the pages they need.

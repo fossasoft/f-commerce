@@ -149,7 +149,7 @@ class PaymentMethod extends \Fcommerce\System\Engine\Controller {
 			}
 
 			// Validate payment methods
-			if (isset($this->request->post['payment_method']) && isset($this->session->data['payment_methods'])) {
+			if (isset($this->request->post['payment_method']) && is_string($this->request->post['payment_method']) && isset($this->session->data['payment_methods'])) {
 				$payment = explode('.', $this->request->post['payment_method']);
 
 				if (!isset($payment[0]) || !isset($payment[1]) || !isset($this->session->data['payment_methods'][$payment[0]]['option'][$payment[1]])) {

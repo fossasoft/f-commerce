@@ -83,7 +83,8 @@ class Update extends \Fcommerce\System\Engine\Model {
 	 * source. Empty when another source has no key: its releases are then only checked against their SHA-256.
 	 */
 	public function publicKey(): string {
-		if ($this->repo() === self::REPO) {
+		// GitHub does not look at capitals: another spelling is still the official source
+		if (strcasecmp($this->repo(), self::REPO) == 0) {
 			return self::PUBLIC_KEY;
 		}
 
@@ -263,6 +264,11 @@ class Update extends \Fcommerce\System\Engine\Model {
 	 */
 	public function extract(): array {
 		$state = $this->state('download');
+
+		// Still the file that was checked?
+		if (!is_file($this->dir() . 'package.zip') || !hash_equals((string)($state['sha256'] ?? ''), (string)hash_file('sha256', $this->dir() . 'package.zip'))) {
+			throw new \RuntimeException('The downloaded file changed after it was checked. Start the update again.');
+		}
 
 		$zip = new \ZipArchive();
 

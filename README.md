@@ -153,14 +153,7 @@ All options are listed at the top of `install/cli_install.php`.
 ### After you install
 
 - **Apache:** rename `.htaccess.txt` to `.htaccess` for friendly page addresses. Then turn on SEO URLs in System > Settings > Server.
-- **nginx** does not read `.htaccess` files. Add this, or your logs and backups can be read by anyone:
-
-  ```nginx
-  location ^~ /system/ { deny all; }
-  location ~* \.(twig|sql|log|ini)$ { deny all; }
-  location / { try_files $uri $uri/ @shop; }
-  location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }
-  ```
+- **nginx** does not read `.htaccess` files. Add [the nginx rules](docs/install.md#after-you-install), or your logs and backups can be read by anyone.
 
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it.
 
@@ -181,7 +174,16 @@ You need Node only to change the design. The shop itself does not use Node or Re
 - **Problems and ideas:** [open an issue](https://github.com/fossasoft/f-commerce/issues)
 - **Changes:** pull requests are welcome. Start with [development](docs/development.md).
 
-**Known limit:** if two people buy the last item at the same moment, both orders are accepted.
+## Tested on every release
+
+[A test](tests/checkout.php) buys from a new shop before each release, with cash on delivery, bank transfer, cheque, free orders, and the myPOS and Piraeus Bank extensions:
+
+- **The last item:** when several people buy it at the same moment, one order gets it. The others are told that it sold out, and nothing is ordered.
+- **Card payments:** the shop checks the stock before it sends the buyer to the bank. If two people still pay for the last item, one order goes on. The other is held, with a note for you, so you can send the money back.
+- **Repeated messages:** five clicks on the button, or the same message from the bank five times, make one order and take the stock once.
+- **Cancelling:** the stock goes back once, however often the order is cancelled.
+
+Stock is taken when an order gets a status from the **Processing** or **Complete** list in the settings. An order with another status does not hold its items. Products whose stock status takes orders without stock are not limited.
 
 ## Licence
 
