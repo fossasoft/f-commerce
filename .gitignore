@@ -58,3 +58,5 @@
 
 # Security audit notes
 /.audit/
+/tools/map-data/node_modules/
+/tools/map-data/sources/

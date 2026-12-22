@@ -85,4 +85,4 @@ You need Node only to change the design. The shop itself does not use Node or Re
 
 [GNU GPL version 3](LICENSE.md). f-commerce is a modified version of earlier software released under the same licence, changed by Fossasoft since 21 December 2026. Some source files keep the copyright notices of their original authors, as the licence requires.
 
-The Inter font uses the SIL Open Font License and the Lucide icons use the ISC licence. Both texts are included.
+The Inter font uses the SIL Open Font License and the Lucide icons use the ISC licence. Both texts are included. The sales map uses region shapes from Natural Earth (public domain), and for Cyprus from geoBoundaries (© OpenStreetMap contributors, Open Database License).

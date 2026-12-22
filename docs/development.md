@@ -21,6 +21,7 @@ upload/                 what gets installed
 design/                 the design system and its build
 docs/                   this documentation
 tools/manifest.py       writes the release manifest
+tools/map-data/         builds the region shapes of the dashboard sales map
 build.sh                builds the release zip
 ```
 
@@ -69,6 +70,20 @@ return function (\Fcommerce\System\Engine\Registry $registry): void {
 An update runs the scripts newer than the old version and up to the new one, in version order. **Update the database** on the Updates page runs them all, so every script must be safe to run more than once.
 
 3. Put new admin pages in the seed permissions of the Administrator group in `install/fcommerce-*.sql`, and give them to existing shops in the upgrade script.
+
+## The sales map data
+
+The dashboard's sales map draws regions from `extension/fcommerce/admin/view/javascript/map/regions/<ISO>.json`, one file per country, made by `tools/map-data/build.mjs`:
+
+```sh
+cd tools/map-data
+npm install
+node build.mjs
+```
+
+It downloads Natural Earth's admin-1 layer (and geoBoundaries for Cyprus) to `tools/map-data/sources/`, simplifies each country with mapshaper, and gives each shape the zone code of the installer's zone list (`install/fcommerce-en-gb.sql`). The match goes by name, ISO 3166-2 code, postal or HASC code, then part of the name. `sources/report.txt` lists zones without a shape and shapes without a zone. Points are stored as whole numbers of 1/1000 degree, each as the change from the one before.
+
+If the files change, update the list of the built-in extension's files in `extension_path` in the three `install/fcommerce-*.sql` files. The 1.6.0 upgrade script records whatever files are there for existing shops.
 
 ## Build a release
 

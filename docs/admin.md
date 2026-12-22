@@ -4,7 +4,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 
 | Menu | What is there |
 |---|---|
-| Dashboard | Sales, orders and customers at a glance. A notice shows here when a new f-commerce version is out. |
+| Dashboard | Sales, orders and customers at a glance, and a [sales map](#the-sales-map) by country or by region. A notice shows here when a new f-commerce version is out. |
 | Catalog | Products, categories, options, filters, attributes, manufacturers, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
@@ -20,6 +20,21 @@ The moon button at the top switches the admin to dark mode. The flag switches th
 ## Who can see what
 
 System > Users > User Groups sets which pages each group can open (access) and change (modify). The Administrator group can use everything. To let someone manage the REST API, updates or the theme builder, tick `tool/rest`, `tool/update` or `design/theme_builder`.
+
+## The sales map
+
+The Sales Map card on the dashboard shows where completed orders go. Change it in Extensions > Extensions > Dashboard > Sales Map:
+
+| Setting | |
+|---|---|
+| Countries | Choose one or more countries, such as Greece and Cyprus, to see them split into their regions: regions and prefectures, states, provinces, counties, districts. The list shows how many regions each country has on the map. With none chosen, the card shows the world map by country. |
+| Address | The address an order counts for: the shipping address, or the payment address. When an order does not have the one chosen (no shipping for downloads, no payment address when checkout does not ask for it), the other one is used. |
+
+On the card, **Orders** and **Sales** choose what the colours show, and the calendar picks the period: all time, the last 12 months, 30 days or 7 days. Point at a region to see its orders and sales. The **+** and **−** buttons zoom, dragging moves the map, and double-clicking zooms in there. Next to the map, the top regions are listed, and under **Not on the map** the orders the map cannot show: orders without a region, and regions of your zone list that have no shape on the map.
+
+Orders find their region by the zone of their address (System > Localisation > Zones), matched by zone code and then by name. Shops that use the zone list f-commerce installs match nearly everywhere. If you renamed zones or added your own, orders in them appear under **Not on the map**.
+
+Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domain). Cyprus comes from [geoBoundaries](https://www.geoboundaries.org) (© OpenStreetMap contributors, ODbL), because Natural Earth does not show its six districts. The card shows where its data comes from.
 
 ## Pages added by f-commerce
 

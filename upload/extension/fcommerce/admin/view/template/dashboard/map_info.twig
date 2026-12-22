@@ -1,52 +1,175 @@
 <div class="card mb-3">
-  <div class="card-header"><i class="fa-solid fa-globe"></i> {{ heading_title }}</div>
+  <div class="card-header">
+    <div class="float-end">
+      {% if regions %}
+        <div class="btn-group btn-group-sm me-2" role="group" aria-label="{{ text_show }}">
+          <input type="radio" class="btn-check" name="map-metric" id="map-metric-total" value="total" autocomplete="off" checked/>
+          <label class="btn btn-light py-0" for="map-metric-total">{{ text_order }}</label>
+          <input type="radio" class="btn-check" name="map-metric" id="map-metric-value" value="value" autocomplete="off"/>
+          <label class="btn btn-light py-0" for="map-metric-value">{{ text_sale }}</label>
+        </div>
+      {% endif %}
+      <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-label="{{ text_range }}"><i class="fa-regular fa-calendar"></i> <i class="fa-solid fa-caret-down"></i></a>
+      <div id="map-range" class="dropdown-menu dropdown-menu-end">
+        <a href="all" class="dropdown-item active">{{ text_all }}</a> <a href="year" class="dropdown-item">{{ text_year }}</a> <a href="month" class="dropdown-item">{{ text_month }}</a> <a href="week" class="dropdown-item">{{ text_week }}</a>
+      </div>
+    </div>
+    <i class="fa-solid fa-globe"></i> <span id="map-title">{{ heading_title }}</span>
+  </div>
   <div class="card-body">
-    <div id="vmap" style="width: 100%; height: 260px;"></div>
+    {% if regions %}
+      <div id="region-map" class="fc-region-map-host"></div>
+    {% else %}
+      <div id="vmap" style="width: 100%; height: 260px;"></div>
+    {% endif %}
   </div>
 </div>
+{% if regions %}
+<link type="text/css" href="{{ asset }}region-map.css?v={{ version }}" rel="stylesheet" media="screen"/>
+<script type="text/javascript" src="{{ asset }}region-map.js?v={{ version }}"></script>
+<script type="text/javascript"><!--
+(function() {
+    var range = 'all';
+    var metric = 'total';
+    var data = null;
+
+    var text = {
+        title: '{{ heading_title|escape('js') }}',
+        order: '{{ text_order|escape('js') }}',
+        sale: '{{ text_sale|escape('js') }}',
+        region: '{{ text_region|escape('js') }}',
+        top: '{{ text_top|escape('js') }}',
+        not_on_map: '{{ text_not_on_map|escape('js') }}',
+        no_region: '{{ text_no_region|escape('js') }}',
+        no_map: '{{ text_no_map|escape('js') }}',
+        no_map_for: '{{ text_no_map_for|escape('js') }}',
+        no_orders: '{{ text_no_orders|escape('js') }}',
+        source: '{{ text_source|escape('js') }}',
+        zoom_in: '{{ text_zoom_in|escape('js') }}',
+        zoom_out: '{{ text_zoom_out|escape('js') }}',
+        reset: '{{ text_reset|escape('js') }}'
+    };
+
+    var draw = function() {
+        if (!data) {
+            return;
+        }
+
+        if (data['countries']) {
+            $('#map-title').text(data['countries'].map(function(country) { return country['name']; }).join(', '));
+        }
+
+        new FcRegionMap(document.getElementById('region-map'), {
+            asset: '{{ asset|escape('js') }}',
+            version: '{{ version|escape('js') }}',
+            text: text,
+            metric: metric,
+            data: data
+        }).render();
+    };
+
+    var load = function() {
+        $.ajax({
+            url: 'index.php?route=extension/fcommerce/dashboard/map.map&user_token={{ user_token }}&range=' + encodeURIComponent(range),
+            dataType: 'json',
+            success: function(json) {
+                data = json;
+
+                draw();
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            }
+        });
+    };
+
+    $('#map-range a').on('click', function(e) {
+        e.preventDefault();
+
+        $('#map-range a').removeClass('active');
+        $(this).addClass('active');
+
+        range = $(this).attr('href');
+
+        load();
+    });
+
+    $('input[name=\'map-metric\']').on('change', function() {
+        metric = this.value;
+
+        draw();
+    });
+
+    var resize;
+
+    $(window).on('resize', function() {
+        clearTimeout(resize);
+        resize = setTimeout(draw, 200);
+    });
+
+    load();
+})();
+//--></script>
+{% else %}
 <link type="text/css" href="view/javascript/jquery/jqvmap/jqvmap.css" rel="stylesheet" media="screen"/>
 <script type="text/javascript" src="view/javascript/jquery/jqvmap/jquery.vmap.js"></script>
 <script type="text/javascript" src="view/javascript/jquery/jqvmap/maps/jquery.vmap.world.js"></script>
 <script type="text/javascript"><!--
-var map = function() {
-    $.ajax({
-        url: 'index.php?route=extension/fcommerce/dashboard/map.map&user_token={{ user_token }}',
-        dataType: 'json',
-        success: function(json) {
-            data = [];
+(function() {
+    var range = 'all';
 
-            for (i in json) {
-                data[i] = json[i]['total'];
-            }
+    var map = function() {
+        $.ajax({
+            url: 'index.php?route=extension/fcommerce/dashboard/map.map&user_token={{ user_token }}&range=' + encodeURIComponent(range),
+            dataType: 'json',
+            success: function(json) {
+                var data = [];
 
-            var style = getComputedStyle(document.documentElement);
-
-            $('#vmap').empty().removeData('mapObject').vectorMap({
-                map: 'world_en',
-                backgroundColor: style.getPropertyValue('--card').trim(),
-                borderColor: style.getPropertyValue('--card').trim(),
-                color: style.getPropertyValue('--input').trim(),
-                scaleColors: [style.getPropertyValue('--chart-2').trim(), style.getPropertyValue('--chart-1').trim()],
-                hoverOpacity: 0.7,
-                selectedColor: style.getPropertyValue('--chart-1').trim(),
-                enableZoom: true,
-                showTooltip: true,
-                values: data,
-                normalizeFunction: 'polynomial',
-                onLabelShow: function(event, label, code) {
-                    if (json[code]) {
-                        label.html('<strong>' + label.text() + '</strong><br />' + '{{ text_order }} ' + json[code]['total'] + '<br />' + '{{ text_sale }} ' + json[code]['amount']);
-                    }
+                for (var i in json) {
+                    data[i] = json[i]['total'];
                 }
-            });
-        },
-        error: function(xhr, ajaxOptions, thrownError) {
-            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-        }
+
+                var style = getComputedStyle(document.documentElement);
+
+                $('#vmap').empty().removeData('mapObject').vectorMap({
+                    map: 'world_en',
+                    backgroundColor: style.getPropertyValue('--card').trim(),
+                    borderColor: style.getPropertyValue('--card').trim(),
+                    color: style.getPropertyValue('--input').trim(),
+                    scaleColors: [style.getPropertyValue('--chart-2').trim(), style.getPropertyValue('--chart-1').trim()],
+                    hoverOpacity: 0.7,
+                    selectedColor: style.getPropertyValue('--chart-1').trim(),
+                    enableZoom: true,
+                    showTooltip: true,
+                    values: data,
+                    normalizeFunction: 'polynomial',
+                    onLabelShow: function(event, label, code) {
+                        if (json[code]) {
+                            label.html('<strong>' + label.text() + '</strong><br />' + '{{ text_order|escape('js') }} ' + json[code]['total'] + '<br />' + '{{ text_sale|escape('js') }} ' + json[code]['amount']);
+                        }
+                    }
+                });
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            }
+        });
+    };
+
+    $('#map-range a').on('click', function(e) {
+        e.preventDefault();
+
+        $('#map-range a').removeClass('active');
+        $(this).addClass('active');
+
+        range = $(this).attr('href');
+
+        map();
     });
-};
 
-map();
+    map();
 
-$(document).on('theme', map);
+    $(document).on('theme', map);
+})();
 //--></script>
+{% endif %}

@@ -29,6 +29,39 @@
             </div>
           </div>
           <div class="row mb-3">
+            <label for="input-country-filter" class="col-sm-2 col-form-label">{{ entry_country }}</label>
+            <div class="col-sm-10">
+              <div class="d-flex gap-2 mb-2">
+                <input type="search" id="input-country-filter" placeholder="{{ text_filter }}" class="form-control" autocomplete="off"/>
+                <button type="button" id="button-country-clear" class="btn btn-light text-nowrap">{{ button_clear }}</button>
+              </div>
+              <div id="country-list" class="form-control p-0 overflow-auto" style="height: 16rem;">
+                {% for country in countries %}
+                  <label class="d-flex align-items-center gap-2 px-3 py-1 border-bottom" data-name="{{ country.name|lower }}">
+                    <input type="checkbox" name="dashboard_map_country[]" value="{{ country.country_id }}" class="form-check-input mt-0"{% if country.selected %} checked{% endif %}/>
+                    <span class="flex-grow-1">{{ country.name }}</span>
+                    {% if country.regions %}
+                      <span class="text-muted small">{{ country.regions }} {{ text_regions }}</span>
+                    {% else %}
+                      <span class="text-muted small">{{ text_no_regions }}</span>
+                    {% endif %}
+                  </label>
+                {% endfor %}
+              </div>
+              <div class="form-text"><span id="country-count"></span> {{ help_country }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-address" class="col-sm-2 col-form-label">{{ entry_address }}</label>
+            <div class="col-sm-10">
+              <select name="dashboard_map_address" id="input-address" class="form-select">
+                <option value="shipping"{% if dashboard_map_address == 'shipping' %} selected{% endif %}>{{ text_shipping }}</option>
+                <option value="payment"{% if dashboard_map_address == 'payment' %} selected{% endif %}>{{ text_payment }}</option>
+              </select>
+              <div class="form-text">{{ help_address }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
             <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
             <div class="col-sm-10">
               <div class="form-check form-switch form-switch-lg">
@@ -48,4 +81,31 @@
     </div>
   </div>
 </div>
+<script type="text/javascript"><!--
+(function() {
+    var count = function() {
+        var total = $('#country-list input:checked').length;
+
+        $('#country-count').text(total ? '{{ text_selected|escape('js') }}'.replace('%s', total) : '{{ text_world|escape('js') }}');
+    };
+
+    $('#input-country-filter').on('input', function() {
+        var value = this.value.trim().toLowerCase();
+
+        $('#country-list label').each(function() {
+            $(this).toggleClass('d-none', value !== '' && $(this).attr('data-name').indexOf(value) == -1);
+        });
+    });
+
+    $('#button-country-clear').on('click', function() {
+        $('#country-list input').prop('checked', false);
+
+        count();
+    });
+
+    $('#country-list').on('change', 'input', count);
+
+    count();
+})();
+//--></script>
 {{ footer }}

@@ -4,6 +4,23 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.6.0: sales map by region
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.6.0) · [Changes since 1.5.0](https://github.com/fossasoft/f-commerce/compare/v1.5.0...v1.6.0)
+
+### Added
+
+- **Sales map by region.** The dashboard's world map is now the Sales Map. In its settings, choose countries, such as Greece and Cyprus, and the card shows only them, split into their regions: the 13 Greek regions and Mount Athos, the 6 Cyprus districts, US states, Italian provinces, German states and so on, for 238 countries. Regions are coloured by orders or by sales, and pointing at one shows its numbers. See [the sales map](docs/admin.md#the-sales-map).
+- Next to the map: the top regions, and the orders the map cannot show (no region, or a region without a shape).
+- A period for the map: all time, the last 12 months, 30 days or 7 days. It also works on the world map.
+- Zoom buttons, dragging and double-click zoom. Light and dark mode follow the admin.
+- Choose whether orders count for their shipping or their payment address.
+- `tools/map-data/` builds the region shapes from Natural Earth (public domain) and, for Cyprus, geoBoundaries (OpenStreetMap, ODbL).
+
+### Fixed
+
+- The world map showed nothing for shops whose checkout does not ask for a payment address: orders now fall back to the shipping address.
+
 ## 1.5.0: signed releases
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.5.0) · [Changes since 1.4.0](https://github.com/fossasoft/f-commerce/compare/v1.4.0...v1.5.0)

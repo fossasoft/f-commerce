@@ -1,0 +1,12 @@
+{
+  "name": "f-commerce-map-data",
+  "private": true,
+  "type": "module",
+  "description": "Builds the region shapes of the dashboard map",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "mapshaper": "^0.6.0"
+  }
+}
