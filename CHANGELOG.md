@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.4.1: Product link fields
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.4.1) · [Changes since 2.4.0](https://github.com/fossasoft/f-commerce/compare/v2.4.0...v2.4.1)
+
+### Changed
+
+- **Product Links.** Categories, filters, downloads, and related products show the search field and the chosen items as a compact list. Empty lists stay hidden. Stores use a short checkbox list. Remove is a labelled button.
+
 ## 2.4.0: Product list actions
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.4.0) · [Changes since 2.3.3](https://github.com/fossasoft/f-commerce/compare/v2.3.3...v2.4.0)

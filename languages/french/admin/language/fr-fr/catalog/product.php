@@ -124,10 +124,10 @@ $_['help_tag']                   = 'Séparés par des virgules';
 $_['help_minimum']               = 'Forcer une quantité minimum commandée';
 $_['help_stock_status']          = 'Statut affiché lorsqu\'un produit est en rupture de stock';
 $_['help_manufacturer']          = '(Autocomplétion)';
-$_['help_category']              = '(Autocomplétion)';
-$_['help_filter']                = '(Autocomplétion)';
-$_['help_download']              = '(Autocomplétion)';
-$_['help_related']               = '(Autocomplétion)';
+$_['help_category']              = 'Saisissez le nom d\'une catégorie, puis choisissez-la dans la liste.';
+$_['help_filter']                = 'Saisissez le nom d\'un filtre, puis choisissez-le dans la liste.';
+$_['help_download']              = 'Saisissez le nom d\'un téléchargement, puis choisissez-le dans la liste.';
+$_['help_related']               = 'Saisissez le nom d\'un produit, puis choisissez-le dans la liste.';
 $_['help_option']                = '(Autocomplétion)';
 $_['help_points']                = 'Nombre de points nécessaires pour acheter cet article. Si vous ne voulez pas que ce produit soit acheté avec des points, laissez 0.';
 

@@ -124,10 +124,10 @@ $_['help_tag']                   = 'Comma separated';
 $_['help_minimum']               = 'Force a minimum ordered amount';
 $_['help_stock_status']          = 'Status shown when a product is out of stock';
 $_['help_manufacturer']          = '(Autocomplete)';
-$_['help_category']              = '(Autocomplete)';
-$_['help_filter']                = '(Autocomplete)';
-$_['help_download']              = '(Autocomplete)';
-$_['help_related']               = '(Autocomplete)';
+$_['help_category']              = 'Type a category name, then choose it from the list.';
+$_['help_filter']                = 'Type a filter name, then choose it from the list.';
+$_['help_download']              = 'Type a download name, then choose it from the list.';
+$_['help_related']               = 'Type a product name, then choose it from the list.';
 $_['help_option']                = '(Autocomplete)';
 $_['help_points']                = 'Number of points needed to buy this item. If you don\'t want this product to be purchased with points leave as 0.';
 

@@ -520,14 +520,14 @@
                 <div class="col-sm-10">
                   <input type="text" name="category" value="" placeholder="{{ entry_category }}" id="input-category" data-fc-target="autocomplete-category" class="form-control" autocomplete="off"/>
                   <ul id="autocomplete-category" class="dropdown-menu"></ul>
-                  <div class="input-group">
-                    <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                  <div class="input-group fc-choice">
+                    <div class="fc-choice-list">
                       <table id="product-category" class="table table-sm table-hover table-borderless m-0">
                         <tbody>
                           {% for product_category in product_categories %}
                             <tr id="product-category-{{ product_category.category_id }}">
                               <td>{{ product_category.name }}<input type="hidden" name="product_category[]" value="{{ product_category.category_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -549,14 +549,14 @@
                 <div class="col-sm-10">
                   <input type="text" name="filter" value="" placeholder="{{ entry_filter }}" id="input-filter" data-fc-target="autocomplete-filter" class="form-control" autocomplete="off"/>
                   <ul id="autocomplete-filter" class="dropdown-menu"></ul>
-                  <div class="input-group">
-                    <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                  <div class="input-group fc-choice">
+                    <div class="fc-choice-list">
                       <table id="product-filter" class="table table-sm table-hover table-borderless m-0">
                         <tbody>
                           {% for product_filter in product_filters %}
                             <tr id="product-filter-{{ product_filter.filter_id }}">
                               <td>{{ product_filter.name }}<input type="hidden" name="product_filter[]" value="{{ product_filter.filter_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -576,8 +576,8 @@
               <div class="row mb-3">
                 <label class="col-sm-2 col-form-label">{{ entry_store }}</label>
                 <div class="col-sm-10">
-                  <div class="input-group">
-                    <div id="product-store" class="form-control" style="height: 150px; overflow: auto;">
+                  <div class="input-group fc-choice">
+                    <div id="product-store" class="fc-choice-list fc-choice-stores">
                       {% for store in stores %}
                         <div class="form-check">
                           <input type="checkbox" name="product_store[]" value="{{ store.store_id }}" id="input-store-{{ store.store_id }}" class="form-check-input"{% if store.store_id in product_store %} checked{% endif %}/> <label for="input-store-{{ store.store_id }}" class="form-check-label">{{ store.name }}</label>
@@ -599,14 +599,14 @@
                 <div class="col-sm-10">
                   <input type="text" name="download" value="" placeholder="{{ entry_download }}" id="input-download" data-fc-target="autocomplete-download" class="form-control" autocomplete="off"/>
                   <ul id="autocomplete-download" class="dropdown-menu"></ul>
-                  <div class="input-group">
-                    <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                  <div class="input-group fc-choice">
+                    <div class="fc-choice-list">
                       <table id="product-download" class="table table-sm table-hover table-borderless m-0">
                         <tbody>
                           {% for product_download in product_downloads %}
                             <tr id="product-download-{{ product_download.download_id }}">
                               <td>{{ product_download.name }}<input type="hidden" name="product_download[]" value="{{ product_download.download_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -628,14 +628,14 @@
                 <div class="col-sm-10">
                   <input type="text" name="related" value="" placeholder="{{ entry_related }}" id="input-related" data-fc-target="autocomplete-related" class="form-control" autocomplete="off"/>
                   <ul id="autocomplete-related" class="dropdown-menu"></ul>
-                  <div class="input-group">
-                    <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                  <div class="input-group fc-choice">
+                    <div class="fc-choice-list">
                       <table id="product-related" class="table table-sm table-hover table-borderless m-0">
                         <tbody>
                           {% for product_related in product_relateds %}
                             <tr id="product-related-{{ product_related.product_id }}">
                               <td>{{ product_related.name }}<input type="hidden" name="product_related[]" value="{{ product_related.product_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-minus-circle"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -1395,7 +1395,7 @@ $('#input-category').autocomplete({
 
         html = '<tr id="product-category-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_category[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-category tbody').append(html);
@@ -1429,7 +1429,7 @@ $('#input-filter').autocomplete({
 
         html = '<tr id="product-filter-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_filter[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-filter tbody').append(html);
@@ -1463,7 +1463,7 @@ $('#input-download').autocomplete({
 
         html = '<tr id="product-download-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_download[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-download tbody').append(html);
@@ -1497,7 +1497,7 @@ $('#input-related').autocomplete({
 
         html = '<tr id="product-related-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_related[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-related tbody').append(html);
