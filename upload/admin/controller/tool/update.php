@@ -35,6 +35,7 @@ class Update extends \Fcommerce\System\Engine\Controller {
 
 		$data['update_check'] = (int)($this->config->get('update_check') === '' ? 1 : $this->config->get('update_check'));
 		$data['update_repo'] = (string)$this->config->get('update_repo');
+		$data['update_key'] = (string)$this->config->get('update_key');
 		$data['default_repo'] = \Fcommerce\Admin\Model\Tool\Update::REPO;
 
 		$data['backup_table'] = $this->load->view('tool/update_backup', ['backups' => $this->getBackups(), 'download' => $this->url->link('tool/update.downloadBackup', $token)]);
@@ -90,6 +91,15 @@ class Update extends \Fcommerce\System\Engine\Controller {
 				$json['url'] = str_starts_with($latest['url'], 'https://github.com/') ? $latest['url'] : '';
 				$json['size'] = $latest['size'] ? round($latest['size'] / 1048576, 1) . ' MB' : '';
 				$json['verified'] = (bool)$latest['sha256'];
+
+				// Signed with the right key, so the install button shows only for a release that will pass
+				if ($json['verified']) {
+					try {
+						$this->model_tool_update->verifySignature($latest);
+					} catch (\RuntimeException $e) {
+						$json['verified'] = false;
+					}
+				}
 				$json['update'] = $this->model_tool_update->hasUpdate($latest);
 				$json['checked'] = date($this->language->get('datetime_format'), (int)$latest['checked']);
 				$json['text'] = $json['update'] ? sprintf($this->language->get('text_available'), $json['version']) : sprintf($this->language->get('text_latest'), VERSION);
@@ -408,12 +418,21 @@ class Update extends \Fcommerce\System\Engine\Controller {
 			$json['error']['repo'] = $this->language->get('error_repo');
 		}
 
+		$key = trim((string)($this->request->post['update_key'] ?? ''));
+
+		$this->load->model('tool/update');
+
+		if ($key !== '' && !\Fcommerce\Admin\Model\Tool\Update::validKey($key)) {
+			$json['error']['key'] = $this->language->get('error_key');
+		}
+
 		if (!$json) {
 			$this->load->model('setting/setting');
 
 			$this->model_setting_setting->editSetting('update', [
 				'update_check' => (int)!empty($this->request->post['update_check']),
-				'update_repo'  => $repo
+				'update_repo'  => $repo,
+				'update_key'   => $key
 			]);
 
 			@unlink(DIR_STORAGE . 'update/latest.json');

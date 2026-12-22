@@ -100,22 +100,15 @@ class Api extends \Fcommerce\System\Engine\Controller {
 
 			// A signed request works once: the same signature cannot be sent again while its time is valid
 			if ($status) {
-				// The same value that was verified above, and checked and stored under a lock so two requests cannot both pass
-				$replay = 'api_signature.' . hash('sha256', rawurldecode((string)$this->request->get['signature']));
-				$lock = DB_PREFIX . 'api_replay';
+				// The primary key makes the insert fail for a signature that is already stored, so of two requests with
+				// the same signature only one can pass. Kept in the database: a cache can be emptied or turned off.
+				$signature = hash('sha256', rawurldecode((string)$this->request->get['signature']));
 
-				if (!(int)($this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 5) AS `ok`")->row['ok'] ?? 0)) {
+				$this->db->query("DELETE FROM `" . DB_PREFIX . "api_replay` WHERE `date_expire` < NOW()");
+				$this->db->query("INSERT IGNORE INTO `" . DB_PREFIX . "api_replay` SET `signature` = '" . $this->db->escape($signature) . "', `date_expire` = DATE_ADD(NOW(), INTERVAL 1000 SECOND)");
+
+				if ($this->db->countAffected() != 1) {
 					$status = false;
-				} else {
-					try {
-						if ($this->cache->get($replay)) {
-							$status = false;
-						} else {
-							$this->cache->set($replay, 1, 1000);
-						}
-					} finally {
-						$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
-					}
 				}
 			}
 

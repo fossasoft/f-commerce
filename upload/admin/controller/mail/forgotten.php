@@ -73,7 +73,10 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 				$mail->setSender($store_name);
 				$mail->setSubject($subject);
 				$mail->setHtml($this->load->view('mail/forgotten', $data));
-				$mail->send();
+				// Sent after the page, so the answer takes as long whether or not the email address has an account
+				fc_defer(static function () use ($mail): void {
+					$mail->send();
+				});
 			}
 		}
 	}

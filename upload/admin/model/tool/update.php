@@ -17,6 +17,13 @@ class Update extends \Fcommerce\System\Engine\Model {
 	public const REPO = 'fossasoft/f-commerce';
 
 	/**
+	 * The Ed25519 public key official releases are signed with. Each release has a .zip.sig file: the signature
+	 * of "f-commerce", the version and the zip's SHA-256, one per line. A zip changed on GitHub or on the way,
+	 * or an old release offered as a new one, does not match it and is not installed.
+	 */
+	public const PUBLIC_KEY = 'EvL6pLl7xDaN3yv1/ClwShX0d3SygGC95LFoAhCKn18=';
+
+	/**
 	 * Files a shop owner may have changed: never replaced
 	 */
 	private const KEEP = ['config.php', 'admin/config.php', '.htaccess', 'robots.txt', 'php.ini'];
@@ -24,7 +31,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 	/**
 	 * The latest release, from cache unless $force or older than 12 hours
 	 *
-	 * @return array<string, mixed> version, name, notes, date, url, download, size, sha256; or error
+	 * @return array<string, mixed> version, name, notes, date, url, download, size, sha256, signature; or error
 	 */
 	public function getLatest(bool $force = false): array {
 		$cache = $this->dir() . 'latest.json';
@@ -32,7 +39,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		if (!$force && is_file($cache) && filemtime($cache) > time() - 43200) {
 			$latest = json_decode((string)file_get_contents($cache), true);
 
-			if (is_array($latest) && ($latest['repo'] ?? '') == $this->repo()) {
+			if (is_array($latest) && ($latest['repo'] ?? '') == $this->repo() && array_key_exists('signature', $latest)) {
 				return $latest;
 			}
 		}
@@ -63,6 +70,34 @@ class Update extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * The key releases must be signed with: the built-in one for the official releases, the saved one for another
+	 * source. Empty when another source has no key: its releases are then only checked against their SHA-256.
+	 */
+	public function publicKey(): string {
+		if ($this->repo() === self::REPO) {
+			return self::PUBLIC_KEY;
+		}
+
+		return self::validKey((string)$this->config->get('update_key')) ? (string)$this->config->get('update_key') : '';
+	}
+
+	/**
+	 * A base64 Ed25519 public key (32 bytes)
+	 */
+	public static function validKey(string $key): bool {
+		$raw = base64_decode($key, true);
+
+		return $raw !== false && strlen($raw) == 32;
+	}
+
+	/**
+	 * The text a release signature is made for
+	 */
+	public static function signedText(string $version, string $sha256): string {
+		return "f-commerce\n" . $version . "\n" . $sha256 . "\n";
+	}
+
+	/**
 	 * What the server needs for updates, as problems to show. Empty when all is fine.
 	 *
 	 * @return array<int, string>
@@ -76,6 +111,10 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 		if (!function_exists('curl_init')) {
 			$missing[] = 'curl';
+		}
+
+		if ($this->publicKey() !== '' && !function_exists('sodium_crypto_sign_verify_detached')) {
+			$missing[] = 'sodium';
 		}
 
 		return $missing;
@@ -100,6 +139,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$version = ltrim((string)$release['tag_name'], 'vV');
 		$zip = [];
 		$checksum = '';
+		$signature = '';
 
 		foreach ($release['assets'] ?? [] as $asset) {
 			$name = (string)$asset['name'];
@@ -108,6 +148,8 @@ class Update extends \Fcommerce\System\Engine\Model {
 				$zip = $asset;
 			} elseif (str_ends_with($name, '.zip.sha256')) {
 				$checksum = (string)$asset['browser_download_url'];
+			} elseif (str_ends_with($name, '.zip.sig')) {
+				$signature = (string)$asset['browser_download_url'];
 			}
 		}
 
@@ -127,15 +169,22 @@ class Update extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
+		if ($signature) {
+			[$status, $body] = $this->get($signature);
+
+			$signature = $status == 200 ? trim($body) : '';
+		}
+
 		return [
-			'version'  => $version,
-			'name'     => (string)($release['name'] ?: $release['tag_name']),
-			'notes'    => (string)($release['body'] ?? ''),
-			'date'     => (string)($release['published_at'] ?? ''),
-			'url'      => (string)($release['html_url'] ?? ''),
-			'download' => (string)$zip['browser_download_url'],
-			'size'     => (int)($zip['size'] ?? 0),
-			'sha256'   => $sha256
+			'version'   => $version,
+			'name'      => (string)($release['name'] ?: $release['tag_name']),
+			'notes'     => (string)($release['body'] ?? ''),
+			'date'      => (string)($release['published_at'] ?? ''),
+			'url'       => (string)($release['html_url'] ?? ''),
+			'download'  => (string)$zip['browser_download_url'],
+			'size'      => (int)($zip['size'] ?? 0),
+			'sha256'    => $sha256,
+			'signature' => $signature
 		];
 	}
 
@@ -155,6 +204,9 @@ class Update extends \Fcommerce\System\Engine\Model {
 			throw new \RuntimeException('The download address is not secure.');
 		}
 
+		// Checked before anything is downloaded: the signed SHA-256 is then compared with the file
+		$this->verifySignature($latest);
+
 		$this->clean();
 
 		$file = $this->dir() . 'package.zip';
@@ -168,6 +220,31 @@ class Update extends \Fcommerce\System\Engine\Model {
 		}
 
 		$this->saveState(['step' => 'download', 'from' => VERSION, 'to' => $latest['version'], 'sha256' => $latest['sha256']]);
+	}
+
+	/**
+	 * The release must be signed with the key, unless its source has none
+	 */
+	public function verifySignature(array $latest): void {
+		$key = $this->publicKey();
+
+		if ($key === '') {
+			return;
+		}
+
+		if (!function_exists('sodium_crypto_sign_verify_detached')) {
+			throw new \RuntimeException('The PHP extension sodium is needed to check the release signature. Turn it on, or update by hand.');
+		}
+
+		$signature = base64_decode((string)($latest['signature'] ?? ''), true);
+
+		if ($signature === false || strlen($signature) != SODIUM_CRYPTO_SIGN_BYTES) {
+			throw new \RuntimeException('Release ' . $latest['version'] . ' is not signed, so it cannot be trusted. It was not downloaded.');
+		}
+
+		if (!sodium_crypto_sign_verify_detached($signature, self::signedText((string)$latest['version'], (string)$latest['sha256']), base64_decode($key))) {
+			throw new \RuntimeException('The signature of release ' . $latest['version'] . ' does not match. It was not downloaded.');
+		}
 	}
 
 	/**

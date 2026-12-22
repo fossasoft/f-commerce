@@ -144,6 +144,13 @@ class Response {
 				foreach ($this->headers as $header) {
 					header($header, true);
 				}
+
+				// Work waits to run after the page: without FastCGI or LiteSpeed to end the request, tell the browser
+				// where the page ends, so it does not wait for that work
+				if (function_exists('fc_deferred') && fc_deferred('count') && !function_exists('fastcgi_finish_request') && !function_exists('litespeed_finish_request') && !ini_get('zlib.output_compression')) {
+					header('Content-Length: ' . strlen($output), true);
+					header('Connection: close', true);
+				}
 			}
 
 			echo $output;

@@ -101,6 +101,12 @@
                 <div class="form-text">{{ help_repo }} <a href="{{ repo_url }}" target="_blank" rel="noopener">{{ repo }}</a></div>
                 <div id="error-repo" class="invalid-feedback"></div>
               </div>
+              <div class="mb-3">
+                <label for="input-key" class="form-label">{{ entry_key }}</label>
+                <input type="text" name="update_key" value="{{ update_key }}" id="input-key" class="form-control fc-mono" autocomplete="off" spellcheck="false"/>
+                <div class="form-text">{{ help_key }}</div>
+                <div id="error-key" class="invalid-feedback"></div>
+              </div>
               <div class="text-end"><button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button></div>
             </form>
           </div>

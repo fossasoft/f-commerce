@@ -4,7 +4,7 @@
 
 - **Installer:** proves the site is yours with a code from a file on your server, never deletes existing tables, and refuses to run again once a shop exists.
 - **Admin:** passwords are hashed, sessions use the `FCSESSID` cookie, and every page checks the user group's permissions.
-- **Updates:** come only from GitHub releases over HTTPS, and must match the SHA-256 checksum GitHub publishes. Files are backed up before they are replaced, and can be restored. See [updates](updates.md).
+- **Updates:** come only from GitHub releases over HTTPS, must be signed with the f-commerce release key (Ed25519), and must match their signed SHA-256 checksum. Files are backed up before they are replaced, and can be restored. See [updates](updates.md).
 - **Extensions:** installed only by hand. There is no marketplace that can push code to your shop. Updates from an extension's own source must match a SHA-256 checksum, and only `https://` sources are used. See [extensions](extensions.md).
 - **REST API:** off until you turn it on. Keys are stored as SHA-256 fingerprints and shown once. Each key has scopes, an optional IP list, an expiry date and a rate limit, and every request can be logged. Browsers on other sites are blocked unless you allow their origin. Errors never show code or paths. See [REST API](rest-api.md).
 - **Logins:** customer and admin logins are limited per account and per address, and the session id changes at every login and logout. Password reset links are sent only to real accounts, but the page answers the same either way, and resets are limited per address and per email. Admin two-factor codes expire after 10 minutes and allow 3 tries over all devices.

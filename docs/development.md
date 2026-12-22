@@ -77,14 +77,17 @@ An update runs the scripts newer than the old version and up to the new one, in 
 3. Run `./build.sh`. It builds the CSS, packs the built-in extension, writes `system/manifest.json` into the release and makes:
    - `dist/f-commerce-x.y.z.zip`
    - `dist/f-commerce-x.y.z.zip.sha256`
-4. Commit, tag `vx.y.z` and publish a GitHub release with both files:
+   - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
+4. Commit, tag `vx.y.z` and publish a GitHub release with all three files:
 
 ```sh
-gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 \
+gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 dist/f-commerce-X.Y.Z.zip.sig \
   --title "f-commerce X.Y.Z" --notes-file notes.md
 ```
 
-Shops find the release through the GitHub API and check the zip's SHA-256.
+Shops find the release through the GitHub API, check the signature with the public key in `admin/model/tool/update.php`, then check the zip's SHA-256.
+
+The build signs with the private key in `~/.config/f-commerce/release-signing.pem`, or the file `FC_SIGNING_KEY` names, and stops if there is none or if it does not match the built-in public key. `FC_UNSIGNED=1 ./build.sh` makes an unsigned zip for testing, which the updater refuses. The private key never goes in the repository. Keep a copy offline: without it, no new release can be installed by the updater. A fork that ships its own builds makes its own key pair (`openssl genpkey -algorithm ed25519`) and puts its public key in the Release signing key setting.
 
 ### The manifest
 

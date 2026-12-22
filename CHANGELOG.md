@@ -4,6 +4,22 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.5.0: signed releases
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.5.0) · [Changes since 1.4.0](https://github.com/fossasoft/f-commerce/compare/v1.4.0...v1.5.0)
+
+### Security
+
+- **Releases are signed.** Each release has a `.sig` file next to the zip: an Ed25519 signature of the version and the zip's SHA-256. The updater (in the admin and `php fc core update`) checks it with the public key built into f-commerce before it downloads anything, then checks the zip against the signed checksum. A changed zip, or an older release offered as a new one, is refused. Shops need the PHP extension sodium for updates. See [signed releases](docs/updates.md#signed-releases).
+- A fork that ships its own builds can enter its own public key in System > Maintenance > Updates.
+- Signed API requests are remembered in a database table (`api_replay`) instead of the cache, so a request cannot be replayed after the cache is emptied or with a cache that does not keep entries.
+- The password reset email is sent after the page has been answered, so the page takes as long for an email address that has an account as for one that has none. Before, timing the page could tell which addresses belong to customers or admin users.
+
+### Upgrade notes
+
+- The update from 1.4.0 to 1.5.0 is not checked against a signature, because the 1.4.0 updater does not know about signatures yet. Every update after it is.
+- The update adds the `api_replay` table on its own.
+
 ## 1.4.0: command line
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.4.0) · [Changes since 1.3.1](https://github.com/fossasoft/f-commerce/compare/v1.3.1...v1.4.0)

@@ -296,6 +296,35 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	// Signatures of signed API requests already used, so one cannot be sent twice (kept in the database, not the cache)
+	$tables[] = [
+		'name'  => 'api_replay',
+		'field' => [
+			[
+				'name' => 'signature',
+				'type' => 'char(64)'
+			],
+			[
+				'name' => 'date_expire',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'signature'
+		],
+		'index' => [
+			[
+				'name' => 'date_expire',
+				'key'  => [
+					'date_expire'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	$tables[] = [
 		'name'  => 'attribute',
 		'field' => [

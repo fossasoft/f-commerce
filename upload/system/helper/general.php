@@ -327,3 +327,90 @@ function fc_move_upload(string $from, string $to): bool {
 
 	return move_uploaded_file($from, $to);
 }
+
+/**
+ * Deferred
+ *
+ * Work that runs after the page has been sent, such as an email the visitor should not wait for. A password reset
+ * then answers just as fast for an email address that has an account as for one that has none.
+ *
+ * @param string    $action add, take (returns the waiting tasks and empties the list) or count
+ * @param ?callable $task
+ *
+ * @return array<int, callable>
+ */
+function fc_deferred(string $action, ?callable $task = null): array {
+	static $tasks = [];
+	static $registered = false;
+
+	if ($action == 'add' && $task) {
+		if (!$registered) {
+			// Keep going when the visitor closes the page
+			ignore_user_abort(true);
+
+			register_shutdown_function('fc_run_deferred');
+
+			$registered = true;
+		}
+
+		$tasks[] = $task;
+	}
+
+	if ($action == 'take') {
+		$list = $tasks;
+		$tasks = [];
+
+		return $list;
+	}
+
+	return $tasks;
+}
+
+/**
+ * Defer
+ *
+ * @param callable $task
+ *
+ * @return void
+ */
+function fc_defer(callable $task): void {
+	fc_deferred('add', $task);
+}
+
+/**
+ * Run Deferred
+ *
+ * Ends the response first, so the visitor gets the page, then runs the tasks.
+ *
+ * @return void
+ */
+function fc_run_deferred(): void {
+	if (!fc_deferred('count')) {
+		return;
+	}
+
+	if (function_exists('fastcgi_finish_request')) {
+		fastcgi_finish_request();
+	} elseif (function_exists('litespeed_finish_request')) {
+		litespeed_finish_request();
+	} else {
+		// The response sent its length and "Connection: close", so the browser stops waiting once this is out
+		while (ob_get_level() > 0 && @ob_end_flush()) {
+		}
+
+		flush();
+	}
+
+	// A task may add another one
+	while ($tasks = fc_deferred('take')) {
+		foreach ($tasks as $task) {
+			try {
+				$task();
+			} catch (\Throwable $e) {
+				if (defined('DIR_LOGS')) {
+					@file_put_contents(DIR_LOGS . 'error.log', date('Y-m-d H:i:s') . ' - Deferred task failed: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine() . PHP_EOL, FILE_APPEND | LOCK_EX);
+				}
+			}
+		}
+	}
+}

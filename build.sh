@@ -24,4 +24,30 @@ out=$PWD/dist/f-commerce-$version.zip
 rm -f "$out"
 (cd "$stage" && zip -qrX "$out" f-commerce)
 (cd dist && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
+
+# Sign "f-commerce", the version and the SHA-256 with the release key (Ed25519). The updater checks this signature
+# against the public key in admin/model/tool/update.php and refuses a release without it.
+# The private key never goes in the repository. FC_UNSIGNED=1 builds a zip for testing only.
+key=${FC_SIGNING_KEY:-$HOME/.config/f-commerce/release-signing.pem}
+if [ -f "$key" ]; then
+	sha=$(cut -d' ' -f1 "$out.sha256")
+	printf 'f-commerce\n%s\n%s\n' "$version" "$sha" > "$stage/signed.txt"
+	openssl pkeyutl -sign -inkey "$key" -rawin -in "$stage/signed.txt" -out "$stage/signature.bin"
+	openssl pkey -in "$key" -pubout -out "$stage/public.pem"
+	openssl pkeyutl -verify -pubin -inkey "$stage/public.pem" -rawin -in "$stage/signed.txt" -sigfile "$stage/signature.bin" > /dev/null
+	builtin=$(sed -n "s/.*PUBLIC_KEY = '\(.*\)';/\1/p" upload/admin/model/tool/update.php)
+	actual=$(openssl pkey -in "$key" -pubout -outform DER | tail -c 32 | base64 -w0)
+	if [ "$builtin" != "$actual" ]; then
+		echo "The signing key does not match the public key in admin/model/tool/update.php" >&2
+		exit 1
+	fi
+	base64 -w0 "$stage/signature.bin" > "$out.sig"
+	echo >> "$out.sig"
+elif [ "${FC_UNSIGNED:-}" = 1 ]; then
+	rm -f "$out.sig"
+	echo "Not signed (FC_UNSIGNED=1): the updater will not install this zip" >&2
+else
+	echo "No signing key at $key. Set FC_SIGNING_KEY, or FC_UNSIGNED=1 for a test build." >&2
+	exit 1
+fi
 echo "$out $(du -h "$out" | cut -f1)"
