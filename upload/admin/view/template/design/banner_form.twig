@@ -43,7 +43,7 @@
           <div class="tab-content">
             {% set image_row = 0 %}
             {% for language in languages %}
-              <div id="language-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+              <div id="language-{{ language.language_id }}" class="table-responsive tab-pane{% if loop.first %} active{% endif %}">
                 <table id="image-{{ language.language_id }}" class="table table-bordered table-hover">
                   <thead>
                     <tr>

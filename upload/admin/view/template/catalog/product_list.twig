@@ -39,7 +39,7 @@
                 {% if product.variant %}
                   <div class="btn-group">
                     <a href="{{ product.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a>
-                    <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown"><i class="fa-solid fa-caret-down"></i></button>
+                    <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" aria-label="{{ column_action }}" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'><i class="fa-solid fa-caret-down"></i></button>
                     <div class="dropdown-menu dropdown-menu-end"><a href="{{ product.variant }}" class="dropdown-item"><i class="fa-solid fa-plus"></i> {{ text_variant_add }}</a></div>
                   </div>
                 {% else %}
