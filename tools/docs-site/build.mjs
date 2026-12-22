@@ -2,7 +2,9 @@
 //
 //   cd tools/docs-site && npm install && node build.mjs
 //
-// Writes dist/docs-site/. Upload what is inside it to the web folder of the docs site.
+// Writes dist/docs-site/. Upload what is inside it to the web folder of the docs site, which needs PHP: like the
+// Fossasoft starter kit, every address goes to index.php, which serves the page for a clean address such as
+// /languages or /releases/v1.8.0 from pages/, and sends old .html addresses there.
 
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -26,9 +28,11 @@ const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
 const num = (n) => Number(n).toLocaleString('en-GB');
+// The clean address of a page: index.html is /, languages.html is /languages, releases/v1.8.0.html is /releases/v1.8.0
+const clean = (path) => (path === 'index.html' ? '/' : '/' + path.replace(/\.html$/, ''));
 const date = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 
-// Markdown: GitHub-style heading ids, .md links become .html pages, outside links open as normal links.
+// Markdown: GitHub-style heading ids, .md links become pages (write() makes them clean addresses), outside links open as normal links.
 function markdown(src, toc) {
 	const md = new Marked({ gfm: true });
 	const used = new Map();
@@ -92,7 +96,7 @@ function page({ path, title, description, body, toc = [], source }) {
 		`<a href="${up}${href}"${href === path ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>`).join('');
 	const onThis = toc.length ? `<aside class="toc"><div class="nav-title">On this page</div>${toc.map((t) =>
 		`<a class="d${t.depth}" href="#${t.id}">${esc(t.text)}</a>`).join('')}${source ? `<div class="toc-links"><a href="${repo}/blob/main/${source}" rel="noopener">View source on GitHub</a><a href="${repo}/edit/main/${source}" rel="noopener">Suggest a change</a></div>` : ''}</aside>` : '';
-	const canonical = site + '/' + (path === 'index.html' ? '' : path);
+	const canonical = site + clean(path);
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -138,8 +142,16 @@ function page({ path, title, description, body, toc = [], source }) {
 `;
 }
 
+// Every page goes to pages/, with its links made absolute and clean: index.php serves it at clean(path)
 function write(path, html) {
-	const file = join(out, path);
+	html = html.replace(/(href|src)="([^"]*)"/g, (all, attr, value) => {
+		if (/^(https?:|mailto:|#|\/|data:)/.test(value) || value === '') return all;
+		// From the site root: pages in releases/ link with ../ to the top, and the changelog's links are written for the top
+		const url = new URL(value.replace(/&amp;/g, '&'), 'https://docs.invalid/');
+		const target = url.pathname.slice(1);
+		return `${attr}="${esc((target.endsWith('.html') ? clean(target) : '/' + target) + url.search + url.hash)}"`;
+	});
+	const file = join(out, 'pages', path);
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, html);
 }
@@ -445,9 +457,11 @@ ${releases.map((r) => `<tr><td><strong>${r.version}</strong></td><td>${r.publish
 }
 
 // 404, robots, sitemap
-write('404.html', page({ path: '404.html', title: 'Page not found', description: 'This page does not exist.', body: '<article class="prose"><h1>Page not found</h1><p>This page does not exist. Start from the <a href="/">documentation home</a>.</p></article>' }).replace(/href="(?!https?:|#|\/)([^"]+)"/g, 'href="/$1"').replace(/src="(?!https?:|\/)([^"]+)"/g, 'src="/$1"'));
-const pages = ['', 'docs.html', ...Object.values(docs).map(([p]) => p).filter((p) => p !== 'docs.html'), 'demo.html', 'changelog.html', 'github.html', ...releases.map((r) => `releases/v${r.version}.html`)];
-writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${site}/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+write('404.html', page({ path: '404.html', title: 'Page not found', description: 'This page does not exist.', body: '<article class="prose"><h1>Page not found</h1><p>This page does not exist. Start from the <a href="/">documentation home</a>.</p></article>' }));
+const pages = ['index.html', 'docs.html', ...Object.values(docs).map(([p]) => p).filter((p) => p !== 'docs.html'), 'demo.html', 'changelog.html', 'github.html', ...releases.map((r) => `releases/v${r.version}.html`)];
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${site}${clean(p)}</loc></url>`).join('\n')}\n</urlset>\n`);
+copyFileSync(join(here, 'index.php'), join(out, 'index.php'));
+writeFileSync(join(out, '.htaccess'), 'RewriteEngine On\nRewriteCond %{REQUEST_FILENAME} !-f\nRewriteRule ^ index.php [L]\n');
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 
 console.log(`Wrote ${pages.length} pages to ${out}`);

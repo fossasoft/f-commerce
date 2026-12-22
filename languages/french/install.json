@@ -3,7 +3,7 @@
   "code": "french",
   "version": "1.7.0",
   "author": "Fossasoft",
-  "link": "https://docs.f-commerce.io/languages.html",
+  "link": "https://docs.f-commerce.io/languages",
   "description": "French (Français) for the shop and the admin, with French names for order statuses, countries, zones and the other shop data.",
   "update": "github:fossasoft/f-commerce",
   "language": {

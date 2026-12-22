@@ -129,7 +129,9 @@ Fetch the tags before building (`git fetch --tags`), or the list of removed file
 cd tools/docs-site && npm install && node build.mjs
 ```
 
-It writes static pages to `dist/docs-site/`: one page for each document, the changelog, a release log for each version (notes, checksums, the commit, and every file changed, with links to GitHub) and a page of GitHub references. Add each new release to `tools/docs-site/releases.json` and to `CHANGELOG.md` first. Upload what is inside `dist/docs-site/` to the web folder of the docs site.
+It writes the pages to `dist/docs-site/pages/`: one page for each document, the changelog, a release log for each version (notes, checksums, the commit, and every file changed, with links to GitHub) and a page of GitHub references. Add each new release to `tools/docs-site/releases.json` and to `CHANGELOG.md` first. Upload what is inside `dist/docs-site/` to the web folder of the docs site, after removing what was there.
+
+The pages have clean addresses, such as `/languages` and `/releases/v1.8.0`, so the site needs PHP. As in the Fossasoft starter kit, every address that is not a file goes to `index.php` (from `tools/docs-site/index.php`), which serves the page from `pages/` and moves old addresses such as `/languages.html` to the clean one with a 301. On nginx that is `try_files $uri $uri/ /index.php?$args;`. On Apache the `.htaccess` the build writes does it.
 
 ## Test on your machine
 
