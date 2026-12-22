@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.3.3: Extension installer table
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.3.3) · [Changes since 2.3.2](https://github.com/fossasoft/f-commerce/compare/v2.3.2...v2.3.3)
+
+### Changed
+
+- **Extension Installer.** The package table keeps version and status on one line, gives updates a readable note, and lines the action buttons up. On a narrow screen each package stacks with its labels.
+
 ## 2.3.2: Shipping and payment rules menu
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.3.2) · [Changes since 2.3.1](https://github.com/fossasoft/f-commerce/compare/v2.3.1...v2.3.2)

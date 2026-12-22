@@ -1,11 +1,11 @@
 <div class="table-responsive">
-  <table class="table table-hover fc-extension-packages">
+  <table class="table table-bordered table-hover fc-extension-packages">
     <thead>
       <tr>
         <th scope="col"><a href="{{ sort_name }}"{% if sort == 'name' %} class="{{ order|lower }}"{% endif %}>{{ column_name }}</a></th>
-        <th scope="col"><a href="{{ sort_version }}"{% if sort == 'version' %} class="{{ order|lower }}"{% endif %}>{{ column_version }}</a></th>
-        <th scope="col">{{ column_updates }}</th>
-        <th scope="col" class="text-end">{{ column_action }}</th>
+        <th scope="col" class="fc-col-version"><a href="{{ sort_version }}"{% if sort == 'version' %} class="{{ order|lower }}"{% endif %}>{{ column_version }}</a></th>
+        <th scope="col" class="fc-col-updates">{{ column_updates }}</th>
+        <th scope="col" class="fc-col-action text-end">{{ column_action }}</th>
       </tr>
     </thead>
     <tbody>
@@ -16,18 +16,20 @@
             <div class="fc-extension-package-name">
               <span class="fc-extension-icon" aria-hidden="true">{% if extension.icon %}<img src="{{ extension.icon|e('html_attr') }}" alt="" width="24" height="24" decoding="async">{% else %}<i class="fa-solid fa-puzzle-piece"></i>{% endif %}</span>
               <div>
-                <div>{{ extension.name|e }}</div>
-                <span class="small text-muted">{{ extension.author|e }}</span>
+                <div class="fc-extension-package-title">{{ extension.name|e }}</div>
+                <span class="fc-extension-package-author">{{ extension.author|e }}</span>
               </div>
             </div>
           </th>
-          <td>
-            <div>{{ extension.version|e }}</div>
-            <span class="badge bg-secondary">{{ extension.status ? text_package_installed : text_package_ready }}</span>
+          <td class="fc-col-version" data-label="{{ column_version }}">
+            <div class="fc-extension-version">
+              <span>{{ extension.version|e }}</span>
+              <span class="fc-extension-status{% if extension.status %} is-installed{% endif %}">{{ extension.status ? text_package_installed : text_package_ready }}</span>
+            </div>
           </td>
-          <td data-updates="{{ id }}">
+          <td class="fc-col-updates" data-label="{{ column_updates }}" data-updates="{{ id }}">
             {% if extension.core %}
-              <span class="small text-muted">{{ text_core_updates }}</span>
+              <span class="fc-extension-update-note">{{ text_core_updates }}</span>
             {% elseif extension.source %}
               {% if extension.source starts with 'github:' %}
                 <a class="fc-extension-source" href="https://github.com/{{ extension.source|slice(7) }}" target="_blank" rel="noopener noreferrer">{{ extension.source|slice(7) }}</a>
@@ -35,17 +37,17 @@
                 <span class="fc-extension-source">{{ extension.source }}</span>
               {% endif %}
               {% if extension.auto_update %}
-                <span class="badge bg-secondary">{{ text_auto_update_on }}</span>
+                <span class="fc-extension-status">{{ text_auto_update_on }}</span>
               {% endif %}
               {% if extension.status %}
-                <button type="button" data-ext-check="{{ id }}" class="btn btn-light btn-sm mt-1">{{ button_check_update }}</button>
+                <button type="button" data-ext-check="{{ id }}" class="btn btn-outline-primary btn-sm">{{ button_check_update }}</button>
               {% endif %}
-              <div class="small mt-1 update-result" role="status"></div>
+              <div class="fc-extension-update-note update-result" role="status"></div>
             {% else %}
               <button type="button" data-bs-toggle="modal" data-bs-target="#extension-install-{{ id }}" class="btn btn-link btn-sm">{{ text_set_source }}</button>
             {% endif %}
           </td>
-          <td>
+          <td class="fc-col-action" data-label="{{ column_action }}">
             <div class="fc-extension-actions">
               <button type="button" data-bs-toggle="modal" data-bs-target="#extension-install-{{ id }}" class="btn btn-outline-primary btn-sm">{{ button_package_details }}</button>
               {% if not extension.status %}
@@ -63,9 +65,9 @@
     </tbody>
   </table>
 </div>
-<div class="row">
-  <div class="col-sm-6 text-start">{{ pagination }}</div>
-  <div class="col-sm-6 text-end">{{ results }}</div>
+<div class="fc-extension-pager">
+  <div>{{ pagination }}</div>
+  <div class="fc-extension-results">{{ results }}</div>
 </div>
 {% for extension in extensions %}
   {% set id = extension.extension_install_id %}
