@@ -511,6 +511,60 @@ function escapeHtml(text) {
  */
 var fc = {};
 
+/*
+ * What visitors do, for analytics extensions: view_item, search, view_cart, add_to_cart, remove_from_cart, add_to_wishlist,
+ * begin_checkout, add_shipping_info, add_payment_info, purchase, sign_up, contact. See system/library/tracking.php.
+ *
+ *   fc.onTrack(function(event) { event.event, event.id, event.value, event.currency, event.items ... });
+ *
+ * The function also gets the events that happened before it was there, such as those before the visitor accepted cookies.
+ */
+fc.events = [];
+fc.trackers = [];
+
+fc.track = function(event) {
+    fc.events.push(event);
+
+    $.each(fc.trackers, function(index, tracker) {
+        try {
+            tracker(event);
+        } catch (e) {
+            console.log(e);
+        }
+    });
+};
+
+fc.onTrack = function(tracker) {
+    fc.trackers.push(tracker);
+
+    $.each(fc.events.slice(), function(index, event) {
+        try {
+            tracker(event);
+        } catch (e) {
+            console.log(e);
+        }
+    });
+};
+
+$(document).ready(function() {
+    var element = document.getElementById('fc-events');
+
+    if (element) {
+        $.each(JSON.parse(element.textContent), function(index, event) {
+            fc.track(event);
+        });
+    }
+});
+
+// Answers of the shop can carry events too
+$(document).on('ajaxSuccess', function(e, xhr, settings, json) {
+    if (json && typeof json == 'object' && $.isArray(json['track'])) {
+        $.each(json['track'], function(index, event) {
+            fc.track(event);
+        });
+    }
+});
+
 $(document).ready(function() {
     var body = document.body;
 

@@ -122,6 +122,7 @@ class ShippingMethod extends \Fcommerce\System\Engine\Controller {
 			$this->session->data['shipping_method'] = $this->session->data['shipping_methods'][$shipping[0]]['quote'][$shipping[1]];
 
 			$json['success'] = $this->language->get('text_success');
+			$json['track'] = [(new \Fcommerce\System\Library\Tracking($this->registry))->cart('add_shipping_info', ['method' => html_entity_decode((string)$this->session->data['shipping_method']['name'], ENT_QUOTES, 'UTF-8')])];
 
 			// Clear payment methods
 			unset($this->session->data['payment_method']);

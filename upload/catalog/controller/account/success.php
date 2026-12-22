@@ -15,6 +15,7 @@ class Success extends \Fcommerce\System\Engine\Controller {
 		$this->load->language('account/success');
 
 		$this->document->setTitle($this->language->get('heading_title'));
+		$this->document->addEvent(\Fcommerce\System\Library\Tracking::event('sign_up'));
 
 		$data['breadcrumbs'] = [];
 

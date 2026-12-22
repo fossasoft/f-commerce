@@ -177,6 +177,7 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 		$this->load->language('information/contact');
 
 		$this->document->setTitle($this->language->get('heading_title'));
+		$this->document->addEvent(\Fcommerce\System\Library\Tracking::event('contact'));
 
 		$data['breadcrumbs'] = [];
 

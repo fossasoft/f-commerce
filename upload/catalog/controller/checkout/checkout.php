@@ -20,6 +20,7 @@ class Checkout extends \Fcommerce\System\Engine\Controller {
 		$this->load->language('checkout/checkout');
 
 		$this->document->setTitle($this->language->get('heading_title'));
+		$this->document->addEvent((new \Fcommerce\System\Library\Tracking($this->registry))->cart('begin_checkout'));
 
 		$data['breadcrumbs'] = [];
 

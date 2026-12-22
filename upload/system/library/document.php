@@ -52,6 +52,10 @@ class Document {
 	 * @var array<string, array<string, mixed>>
 	 */
 	private array $schemas = [];
+	/**
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $events = [];
 
 	/**
 	 * Set Title
@@ -273,5 +277,29 @@ class Document {
 	 */
 	public function getSchemas(): array {
 		return $this->schemas;
+	}
+
+	/**
+	 * Add Event
+	 *
+	 * Something the visitor did, for analytics extensions. Make it with the Tracking library.
+	 *
+	 * @param array<string, mixed> $event
+	 *
+	 * @return void
+	 */
+	public function addEvent(array $event): void {
+		if ($event) {
+			$this->events[] = $event;
+		}
+	}
+
+	/**
+	 * Get Events
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function getEvents(): array {
+		return $this->events;
 	}
 }

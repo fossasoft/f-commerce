@@ -22,6 +22,11 @@ class Header extends \Fcommerce\System\Engine\Controller {
 
 		$consent = Storefront::consent($this->config, $this->request);
 
+		// What happened on this page, for fc.onTrack() in common.js
+		if ($consent !== false && $this->document->getEvents()) {
+			$data['analytics'][] = '<script type="application/json" id="fc-events">' . json_encode($this->document->getEvents(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
+		}
+
 		if ($consent !== false) {
 			// Extension
 			$this->load->model('setting/extension');

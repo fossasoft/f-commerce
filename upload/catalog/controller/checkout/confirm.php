@@ -295,6 +295,11 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 			} elseif ($order_info && !$order_info['order_status_id']) {
 				$this->model_checkout_order->editOrder($order_id, $order_data);
 			}
+
+			// Which visit the order came from, for the purchase event
+			if (!$order_id || ($order_info && !$order_info['order_status_id'])) {
+				(new \Fcommerce\System\Library\Tracking($this->registry))->saveVisit((int)$this->session->data['order_id']);
+			}
 		}
 
 		// Display prices

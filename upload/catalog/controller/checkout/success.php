@@ -15,6 +15,8 @@ class Success extends \Fcommerce\System\Engine\Controller {
 		$this->load->language('checkout/success');
 
 		if (isset($this->session->data['order_id'])) {
+			$this->document->addEvent((new \Fcommerce\System\Library\Tracking($this->registry))->purchase((int)$this->session->data['order_id']));
+
 			// Keep the business details for the customer's next invoice
 			if ($this->customer->isLogged() && !empty($this->session->data['business']['complete'])) {
 				(new \Fcommerce\System\Library\Business($this->registry))->setCustomer((int)$this->customer->getId(), $this->session->data['business']);

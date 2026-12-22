@@ -25,6 +25,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		$product_info = $this->model_catalog_product->getProduct($product_id);
 
 		if ($product_info) {
+			$this->document->addEvent((new \Fcommerce\System\Library\Tracking($this->registry))->product('view_item', $product_info));
+
 			$this->document->setTitle($product_info['meta_title']);
 			$this->document->setDescription($product_info['meta_description']);
 			$this->document->setKeywords($product_info['meta_keyword']);

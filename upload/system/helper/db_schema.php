@@ -8003,6 +8003,36 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'order_visit',
+		'field' => [
+			[
+				'name' => 'order_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name'    => 'consent',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name' => 'data',
+				'type' => 'text'
+			],
+			[
+				'name'    => 'sent',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			]
+		],
+		'primary' => [
+			'order_id'
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'seo_url',
 		'field' => [
 			[

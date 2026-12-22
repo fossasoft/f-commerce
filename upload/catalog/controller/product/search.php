@@ -70,6 +70,10 @@ class Search extends \Fcommerce\System\Engine\Controller {
 			$limit = (int)$this->config->get('config_pagination');
 		}
 
+		if ($filter_search !== '') {
+			$this->document->addEvent(\Fcommerce\System\Library\Tracking::event('search', ['term' => html_entity_decode($filter_search, ENT_QUOTES, 'UTF-8')]));
+		}
+
 		if (isset($this->request->get['search'])) {
 			$this->document->setTitle($this->language->get('heading_title') . ' - ' . $this->request->get['search']);
 		} elseif (isset($this->request->get['tag'])) {

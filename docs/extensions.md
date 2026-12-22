@@ -148,6 +148,49 @@ $(document).on('fc:consent', function(e, agree) {
 
 In PHP, `\Fcommerce\System\Library\Storefront::consent($this->config, $this->request)` gives `true`, `false`, or `null` when the visitor has not answered. Use it before you send something about the visitor from the server.
 
+### What visitors do
+
+From f-commerce 2.9.0 the shop reports what visitors do in one form, so an analytics extension does not have to search the pages for it. In the browser:
+
+```js
+fc.onTrack(function(event) {
+    // event.event, event.id, event.value, event.currency, event.items
+});
+```
+
+Put this in the code that your analytics extension returns. It runs after a yes to cookies, and it also gets the events that happened before that on the same page.
+
+| Event | When |
+|---|---|
+| `view_item` | A product page opens |
+| `search` | A search, with `term` |
+| `view_cart` | The cart page opens |
+| `add_to_cart`, `remove_from_cart` | The cart changes |
+| `add_to_wishlist` | A product is saved |
+| `begin_checkout` | The checkout opens |
+| `add_shipping_info`, `add_payment_info` | A method is chosen, with `method` |
+| `purchase` | The success page, with `order_id`, `tax`, `shipping` and `coupon` |
+| `sign_up`, `contact` | An account is made, the contact form is sent |
+
+Each of `items` has `product_id`, `model`, `name`, `brand`, `category`, `price` and `quantity`. Prices are what the customer sees, in their currency.
+
+To report something of your own, call `$this->document->addEvent()` before the header is made, or put a list of events in `track` in the JSON answer of an ajax call. `\Fcommerce\System\Library\Tracking::event('name', ['key' => 'value'])` makes one.
+
+**Sales from the server.** A customer may never come back from the bank's page. To report the sale anyway, listen to the event that runs after an order gets a status, and ask for its visit:
+
+```php
+$tracking = new \Fcommerce\System\Library\Tracking($this->registry);
+
+$visit = $tracking->takeVisit($order_id, 'acme');
+
+if ($visit !== null) {
+    $event = $tracking->purchase($order_id);
+    // Send $event. $visit has the cookies of Google, Meta and TikTok, such as _fbp
+}
+```
+
+`takeVisit()` answers once for each order and extension, and only when the customer accepted cookies. The id of the purchase is the same as in the browser, so the ad network counts the two as one. Send it inside `fc_defer()` so the customer does not wait.
+
 ### Publish updates on GitHub
 
 1. Raise `version` in `install.json`.

@@ -164,6 +164,7 @@ class PaymentMethod extends \Fcommerce\System\Engine\Controller {
 			$this->session->data['payment_method'] = $this->session->data['payment_methods'][$payment[0]]['option'][$payment[1]];
 
 			$json['success'] = $this->language->get('text_success');
+			$json['track'] = [(new \Fcommerce\System\Library\Tracking($this->registry))->cart('add_payment_info', ['method' => html_entity_decode((string)$this->session->data['payment_method']['name'], ENT_QUOTES, 'UTF-8')])];
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

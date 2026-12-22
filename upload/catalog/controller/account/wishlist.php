@@ -180,6 +180,8 @@ class WishList extends \Fcommerce\System\Engine\Controller {
 
 			$this->session->data['wishlist'][] = $product_id;
 
+			$json['track'] = [(new \Fcommerce\System\Library\Tracking($this->registry))->product('add_to_wishlist', $product_info)];
+
 			$this->session->data['wishlist'] = array_unique($this->session->data['wishlist']);
 
 			// Logged in. We store the product ID into the wishlist

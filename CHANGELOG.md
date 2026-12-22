@@ -4,6 +4,17 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.9.0: Events for analytics
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.9.0) · [Changes since 2.8.0](https://github.com/fossasoft/f-commerce/compare/v2.8.0...v2.9.0)
+
+### Added
+
+- **What visitors do, for analytics extensions.** Product views, searches, cart changes, checkout steps, purchases, new accounts and contact messages, in one form for every extension. [How it works](https://docs.f-commerce.io/extensions#what-visitors-do)
+- **Sales from the server.** An extension can report a sale even when the customer does not come back from the bank's page. It works only for customers who accepted cookies.
+
+This is what the new Google, Meta and TikTok extensions use. The shop itself sends nothing to anyone.
+
 ## 2.8.0: Shop tools
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.8.0) · [Changes since 2.7.0](https://github.com/fossasoft/f-commerce/compare/v2.7.0...v2.8.0)

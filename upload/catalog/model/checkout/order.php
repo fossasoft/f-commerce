@@ -351,6 +351,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$this->model_checkout_order->deleteHistories($order_id);
 
 		(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, []);
+		(new \Fcommerce\System\Library\Tracking($this->registry))->deleteVisit($order_id);
 
 		// Transactions
 		$this->load->model('account/transaction');

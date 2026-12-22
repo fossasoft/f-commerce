@@ -18,6 +18,10 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
+		if ($this->cart->hasProducts()) {
+			$this->document->addEvent((new \Fcommerce\System\Library\Tracking($this->registry))->cart('view_cart'));
+		}
+
 		$data['breadcrumbs'] = [];
 
 		$data['breadcrumbs'][] = [
@@ -295,6 +299,8 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			// For the cart panel, and for extensions that count "add to cart": see the fc:added event in common.js
 			$json['added'] = $this->getAdded($product_info, $quantity);
 
+			$json['track'] = [(new \Fcommerce\System\Library\Tracking($this->registry))->product('add_to_cart', $product_info, $quantity)];
+
 			// Unset all shipping and payment methods
 			unset($this->session->data['order_id']);
 			unset($this->session->data['shipping_method']);
@@ -398,6 +404,12 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			$key = (int)$this->request->get['key'];
 		} else {
 			$key = 0;
+		}
+
+		$removed = array_filter($this->cart->getProducts(), static fn (array $product): bool => (int)$product['cart_id'] == $key);
+
+		if ($removed) {
+			$json['track'] = [(new \Fcommerce\System\Library\Tracking($this->registry))->product('remove_from_cart', reset($removed), (int)reset($removed)['quantity'])];
 		}
 
 		// Remove
