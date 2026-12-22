@@ -1068,11 +1068,11 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
-	 * @param string $image
+	 * @param ?string $image
 	 *
 	 * @return string the image, if the shop has it
 	 */
-	private function picture(string $image): string {
+	private function picture(?string $image): string {
 		return $image && is_file(DIR_IMAGE . html_entity_decode($image, ENT_QUOTES, 'UTF-8')) ? $image : '';
 	}
 

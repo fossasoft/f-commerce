@@ -460,7 +460,7 @@ class Update extends \Fcommerce\System\Engine\Controller {
 		$html = '';
 		$list = false;
 
-		foreach (preg_split('/\R/', htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) as $line) {
+		foreach (preg_split('/\r\n|\r|\n/', htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) as $line) {
 			$line = rtrim($line);
 
 			$line = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $line);

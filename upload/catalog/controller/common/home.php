@@ -18,9 +18,9 @@ class Home extends \Fcommerce\System\Engine\Controller {
 		$language_id = $this->config->get('config_language_id');
 
 		if (isset($description[$language_id])) {
-			$this->document->setTitle($description[$language_id]['meta_title']);
-			$this->document->setDescription($description[$language_id]['meta_description']);
-			$this->document->setKeywords($description[$language_id]['meta_keyword']);
+			$this->document->setTitle((string)($description[$language_id]['meta_title'] ?? ''));
+			$this->document->setDescription((string)($description[$language_id]['meta_description'] ?? ''));
+			$this->document->setKeywords((string)($description[$language_id]['meta_keyword'] ?? ''));
 		}
 
 		$data['column_left'] = $this->load->controller('common/column_left');

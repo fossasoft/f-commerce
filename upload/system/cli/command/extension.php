@@ -19,7 +19,7 @@ class Extension extends \Fcommerce\System\Cli\Command {
 				'list'      => ['List the extensions, whether they are installed and on.', '', ['--type=<type>' => 'Only one type: ' . implode(', ', self::types()) . '.', '--installed' => 'Only installed extensions.']],
 				'install'   => ['Install an extension, like the green + button in Extensions > Extensions.', '<type> <code>'],
 				'uninstall' => ['Uninstall an extension. Its settings are deleted.', '<type> <code>', ['--yes' => 'Do not ask first.']],
-				'enable'    => ['Turn an installed extension on (its "status" setting).', '<type> <code>'],
+				'enable'    => ['Turn an installed extension on (its "status" setting). A theme becomes the look of the store.', '<type> <code>', ['--store=<id>' => 'For a theme: the store, 0 (the default) for the main shop.']],
 				'disable'   => ['Turn an installed extension off.', '<type> <code>']
 			]
 		];
@@ -129,6 +129,25 @@ class Extension extends \Fcommerce\System\Cli\Command {
 
 		if (!$this->kernel()->model('setting/extension')->getExtensionByCode($type, $code)) {
 			throw new Error($type . ' ' . $code . ' is not installed. Install it first: php fc extension install ' . $type . ' ' . $code);
+		}
+
+		// A store has one theme, so there is nothing to turn off: another one takes its place
+		if ($type == 'theme') {
+			if (!$status) {
+				throw new Error('A store always has a theme. Turn on the one you want instead: php fc extension enable theme basic');
+			}
+
+			$store_id = (int)$this->option('store', 0);
+
+			if ($store_id && !$this->kernel()->model('setting/store')->getStore($store_id)) {
+				throw new Error('There is no store ' . $store_id . '.');
+			}
+
+			$this->kernel()->model('design/theme_installer')->setTheme($store_id, $code);
+
+			$this->out()->success('The store now uses the theme ' . $code . '.');
+
+			return;
 		}
 
 		Setting::put($this->kernel(), $type . '_' . $code, $type . '_' . $code . '_status', $status ? '1' : '0');

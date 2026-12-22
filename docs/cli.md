@@ -154,6 +154,7 @@ php fc package delete hello
 php fc extension list --type=payment
 php fc extension install payment cod
 php fc extension enable payment cod
+php fc extension enable theme starter --store=0
 php fc extension disable payment cod
 php fc extension uninstall payment cod
 ```

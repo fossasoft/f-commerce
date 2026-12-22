@@ -212,6 +212,6 @@ class Seo {
 	 * @return array<int, string>
 	 */
 	public static function lines($text): array {
-		return array_values(array_filter(array_map('trim', preg_split('/\R/', html_entity_decode((string)$text, ENT_QUOTES, 'UTF-8')) ?: []), 'strlen'));
+		return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', html_entity_decode((string)$text, ENT_QUOTES, 'UTF-8')) ?: []), 'strlen'));
 	}
 }

@@ -4,6 +4,17 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.9.1: Fixes
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.9.1) · [Changes since 2.9.0](https://github.com/fossasoft/f-commerce/compare/v2.9.0...v2.9.1)
+
+### Fixed
+
+- **Products without a picture.** Their page showed an error instead of the product.
+- **Front page.** It showed an error when a language had no meta keywords in the store settings.
+- **Greek in lists.** Some Greek letters were cut in half in the extra lines for robots.txt and llms.txt, and in release notes on the update page.
+- **Themes from the command line.** `php fc extension enable theme <code>` said the theme was on, but the store kept its old one. Add `--store=<id>` for another store.
+
 ## 2.9.0: Events for analytics
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.9.0) · [Changes since 2.8.0](https://github.com/fossasoft/f-commerce/compare/v2.8.0...v2.9.0)
