@@ -8,6 +8,8 @@ Plugins and themes are extensions. An extension is a `.fcmod.zip` file. f-commer
 2. The extension shows in the list. Press **Install** (the green button) to copy its files.
 3. Go to Extensions > Extensions, choose the type (module, payment, shipping, theme…), and install and set up what the extension adds.
 
+Themes are quicker from **Design > Themes**: one upload installs the theme, and one press uses it in a store. See [themes](themes.md).
+
 **Uninstall** (Extensions > Installer, the yellow button) removes the files again. **Delete** removes the package.
 
 The built-in extension, "Default Extensions" (code `fcommerce`), holds the payment, shipping, module and report extensions that come with f-commerce. It updates together with [f-commerce](updates.md).

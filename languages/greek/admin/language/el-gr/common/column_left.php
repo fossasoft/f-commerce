@@ -82,6 +82,7 @@ $_['text_complete_status'] = 'Ολοκληρωμένες παραγγελίες'
 $_['text_processing_status'] = 'Παραγγελίες σε εξέλιξη';
 $_['text_other_status'] = 'Άλλες καταστάσεις';
 $_['text_theme_builder'] = 'Δημιουργός θέματος';
+$_['text_themes']        = 'Θέματα';
 $_['text_rest'] = 'REST API';
 $_['text_update'] = 'Ενημερώσεις';
 $_['text_file_manager']        = 'Διαχείριση αρχείων';

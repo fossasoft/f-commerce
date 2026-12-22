@@ -83,6 +83,7 @@ $_['text_complete_status']     = 'Orders Completed';
 $_['text_processing_status']   = 'Orders Processing';
 $_['text_other_status']        = 'Other Statuses';
 $_['text_theme_builder'] = 'Theme Builder';
+$_['text_themes']        = 'Themes';
 $_['text_rest'] = 'REST API';
 $_['text_update'] = 'Updates';
 $_['text_file_manager']        = 'File Manager';

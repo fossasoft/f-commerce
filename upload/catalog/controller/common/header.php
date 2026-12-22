@@ -50,6 +50,12 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['theme_css'] = \Fcommerce\System\Library\ThemeBuilder::isDefault($theme) ? '' : \Fcommerce\System\Library\ThemeBuilder::css($theme);
 		$data['theme_mode'] = $theme['mode'] == 'dark' ? 'dark' : '';
 
+		// The store theme's own stylesheet and script, loaded after the default ones
+		$assets = \Fcommerce\Catalog\Controller\Event\Theme::assets($this->registry);
+
+		$data['theme_stylesheet'] = $assets['stylesheet'];
+		$data['theme_script'] = $assets['script'];
+
 		// Hard coding scripts, so they can be replaced via the event's system.
 		$data['jquery'] = 'catalog/view/javascript/jquery/jquery-3.7.1.min.js';
 

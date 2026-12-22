@@ -1,0 +1,193 @@
+# Themes
+
+A theme changes how the shop looks: its colours, corners and fonts, and if it wants, the HTML of any page. A theme is an [extension](extensions.md) package, a `.fcmod.zip` file. f-commerce comes with one theme, the default theme. Each release also has the **Starter theme** (`starter.fcmod.zip`), a small example to try the installer with and to copy when you make your own.
+
+To change only colours, corners or the font, you do not need a theme: use the [theme builder](theme-builder.md). It works on top of any theme.
+
+## Install a theme
+
+1. Go to **Design > Themes** and press **Upload theme**. Choose the `.fcmod.zip` file.
+2. The theme shows in the list. Press **Use theme**. With more than one store, choose the store from the menu.
+3. Press **View store** to see it.
+
+**Settings** opens the theme's own settings page. **Customize** opens the theme builder. The trash button removes the theme and its files; a theme that a store still uses cannot be removed, so choose another theme for that store first.
+
+Upload a newer version of the same theme to update it. The old files are backed up first, to `system/storage/update/extensions/`. A theme with an update source also updates from Extensions > Installer, like any extension. See [update an extension](extensions.md#update-an-extension).
+
+You can also install a theme the long way, like any extension: Extensions > Installer, then Extensions > Extensions > Themes, then System > Settings > Store > Theme.
+
+### Which template the shop uses
+
+For each page, the shop takes the first of these that exists:
+
+1. The template edited in Design > Theme Editor for that store.
+2. The theme's copy of the template.
+3. The default template.
+
+So edits made in the Theme Editor stay in front of any theme.
+
+## Make a theme
+
+Start from the Starter theme: it is in [themes/starter/](https://github.com/fossasoft/f-commerce/tree/main/themes/starter) in the repository, and attached to every release as `starter.fcmod.zip`. Copy the folder and rename `starter` to your theme's code everywhere: the folder names, the file names, the class name and the setting keys. The code is small letters, numbers and `_`, such as `night_market`.
+
+### Files
+
+```
+night_market.fcmod.zip
+├── install.json
+├── admin/
+│   ├── controller/theme/night_market.php        required: makes the package a theme
+│   ├── language/en-gb/theme/night_market.php    its name and texts
+│   ├── view/template/theme/night_market.twig    its settings page
+│   └── view/image/night_market.png              the picture in Design > Themes
+└── catalog/
+    └── view/theme/night_market/
+        ├── stylesheet/theme.css                  loaded on every page
+        ├── javascript/theme.js                   optional, loaded on every page
+        └── template/                             optional, your copies of templates
+            ├── common/footer.twig
+            └── product/product.twig
+```
+
+The package code (the zip's name and the folder under `extension/`) and the theme code are usually the same. A package can hold more than one theme: give each its own controller and its own `catalog/view/theme/<code>/` folder.
+
+### install.json
+
+```json
+{
+  "name": "Night Market",
+  "code": "night_market",
+  "version": "1.0.0",
+  "author": "Acme",
+  "link": "https://acme.example/night-market",
+  "description": "A dark theme for late shoppers.",
+  "update": "github:acme/night-market"
+}
+```
+
+The keys are the same as for [any extension](extensions.md#installjson).
+
+### The admin controller
+
+Design > Themes lists every package that has `admin/controller/theme/<code>.php`. The controller gives the theme a settings page; the Starter theme's has one switch and saves `theme_<code>_status`. Its class follows the extension rules: for the package `night_market` and the theme `night_market` it is `Fcommerce\Admin\Controller\Extension\NightMarket\Theme\NightMarket`.
+
+The name shown in Design > Themes is `heading_title` in the admin language file. The picture is `admin/view/image/<code>.png`. A screenshot of the home page at 1440 × 900, made smaller to 640 × 400, works well.
+
+The controller can have `install()` and `uninstall()` methods. They run when the theme is installed and removed, for example to add default settings or an [event](#add-data-to-a-template).
+
+### The stylesheet
+
+`catalog/view/theme/<code>/stylesheet/theme.css` is loaded after the default stylesheets, so its rules win. Start with the design tokens: every part of the shop reads its colours, corners and shadows from them, so a few lines change the whole look.
+
+```css
+:root{
+  --background:#fffdf9;--foreground:#2a1d14;
+  --primary:#a4471f;--primary-foreground:#fff8f1;
+  --secondary:#f7ede3;--secondary-foreground:#5a2c14;
+  --muted:#f7efe7;--muted-foreground:#7a6455;
+  --border:#eadfd3;--input:#dfd0c1;--ring:#c98a62;
+  --radius:1rem;
+}
+[data-bs-theme="dark"]{
+  --background:#1b1410;--foreground:#f6ece3;
+  --primary:#e08a5a;--primary-foreground:#1b1410;
+}
+```
+
+| Tokens | What they colour |
+|---|---|
+| `--background`, `--foreground` | The page and its text |
+| `--card`, `--card-foreground` | Cards, such as product cards |
+| `--popover`, `--popover-foreground` | Menus and pop-ups |
+| `--primary`, `--primary-foreground` | Main buttons and links |
+| `--secondary`, `--accent`, `--muted` and their `-foreground` | Other buttons, hovers, quiet backgrounds and quiet text |
+| `--destructive`, `--success`, `--warning`, `--info` | Alerts and badges |
+| `--border`, `--input`, `--ring` | Lines, form fields and the focus ring |
+| `--radius`, `--radius-md`, `--radius-sm` | Corners |
+| `--shadow-xs` … `--shadow-lg` | Shadows |
+| `--font-sans` | The font |
+
+The full list, with the default values, is in [design/tokens.css](https://github.com/fossasoft/f-commerce/blob/main/design/tokens.css). Set dark values under `[data-bs-theme="dark"]`: the shop is dark when the theme builder's mode is dark.
+
+What the shop owner sets in the theme builder wins over your tokens. That is on purpose: it lets them change a colour without editing your theme.
+
+Fonts and pictures go in your theme folder too. Link them from the stylesheet with paths relative to it, such as `url(../fonts/display.woff2)`.
+
+### Templates
+
+To change the HTML of a page, copy the default template into your theme's `template/` folder, at the same path, and change the copy:
+
+| Default template | Your copy |
+|---|---|
+| `catalog/view/template/common/footer.twig` | `catalog/view/theme/<code>/template/common/footer.twig` |
+| `catalog/view/template/product/thumb.twig` | `catalog/view/theme/<code>/template/product/thumb.twig` |
+| `extension/fcommerce/catalog/view/template/module/featured.twig` | `catalog/view/theme/<code>/template/extension/fcommerce/module/featured.twig` |
+
+Copy only the templates you change. Every other page keeps the default template, so your theme keeps working when f-commerce changes those.
+
+A copy gets exactly the same data as the default template: look at the default template to see which variables there are. Keep the element ids and `data-*` attributes that the shop's JavaScript uses, such as the forms and buttons of the cart and the checkout.
+
+Templates are [Twig](https://twig.symfony.com/doc/3.x/templates.html). They cannot run PHP.
+
+If you copy `common/header.twig`, keep these lines from the default header, or your stylesheet and script are not loaded:
+
+```twig
+{% if theme_stylesheet %}
+  <link href="{{ theme_stylesheet }}" type="text/css" rel="stylesheet"/>
+{% endif %}
+<style id="fc-theme">{{ theme_css }}</style>
+{% if theme_script %}
+  <script src="{{ theme_script }}" type="text/javascript"></script>
+{% endif %}
+```
+
+### Add data to a template
+
+A template copy cannot get data that the page does not give. For that, add an event in the controller's `install()` method, and a catalog controller that adds the data:
+
+```php
+// admin/controller/theme/night_market.php
+public function install(): void {
+	$this->load->model('setting/event');
+
+	$this->model_setting_event->addEvent([
+		'code'        => 'theme_night_market_footer',
+		'description' => 'Night Market: opening hours in the footer',
+		'trigger'     => 'catalog/view/common/footer/before',
+		'action'      => 'extension/night_market/event/footer',
+		'status'      => true,
+		'sort_order'  => 0
+	]);
+}
+
+public function uninstall(): void {
+	$this->load->model('setting/event');
+
+	$this->model_setting_event->deleteEventByCode('theme_night_market_footer');
+}
+```
+
+```php
+// catalog/controller/event/footer.php
+namespace Fcommerce\Catalog\Controller\Extension\NightMarket\Event;
+
+class Footer extends \Fcommerce\System\Engine\Controller {
+	public function index(string &$route, array &$data): void {
+		$data['opening_hours'] = $this->config->get('theme_night_market_hours');
+	}
+}
+```
+
+### Test your theme
+
+1. Zip the folder's contents, not the folder: `cd night_market && zip -qr ../night_market.fcmod.zip . && cd ..`
+2. Upload it in Design > Themes and use it.
+3. Look at the home page, a category, a product, the cart, the checkout, the account pages, and a phone-sized window. Turn on dark mode in the theme builder and look again.
+
+While you work, you can change the files in `extension/<code>/` on a test shop directly; uploading the package again replaces them.
+
+### Publish it
+
+Raise `version` in `install.json`, zip the theme as `<code>.fcmod.zip` and attach it to a GitHub release. Shops with `"update": "github:..."` in your `install.json` see the update in Extensions > Installer. See [publish updates on GitHub](extensions.md#publish-updates-on-github).
+
+When a new f-commerce version changes a template that your theme has a copy of, compare your copy with the new default and bring over the changes. The [changelog](https://docs.f-commerce.io/changelog) says which pages changed.

@@ -19,12 +19,13 @@ upload/                 what gets installed
     upgrade/            one script per version, run by updates
     storage/            cache, logs, sessions, uploads, Composer libraries in vendor/
 languages/              the language packs: greek/, french/ (see languages.md)
+themes/                 example themes: starter/ (see themes.md)
 design/                 the design system and its build
 docs/                   this documentation
 tools/manifest.py       writes the release manifest
 tools/map-data/         builds the region shapes of the dashboard sales map
 tools/language-pack/    builds, checks and starts language packs
-build.sh                builds the release zip and the language packs
+build.sh                builds the release zip, the language packs and the example themes
 ```
 
 Class names map to files: `Fcommerce\Admin\Controller\Tool\Rest` is `admin/controller/tool/rest.php`, and `ThemeBuilder` is `theme_builder.php`. Routes are paths: `tool/rest`, and `tool/rest.save` calls the method `save`.
@@ -100,6 +101,7 @@ If the files change, update the list of the built-in extension's files in `exten
    - `dist/f-commerce-x.y.z.zip.sha256`
    - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
    - `dist/<pack>.fcmod.zip` and `.sha256` for each language pack in `languages/`. Before that it runs `pack.mjs check`, which lists the texts a pack still lacks: add them, or they show in English
+   - `dist/<theme>.fcmod.zip` and `.sha256` for each example theme in `themes/`
 4. Commit, tag `vx.y.z` and publish a GitHub release with all of them. Shops find pack updates in the same release:
 
 ```sh

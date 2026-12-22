@@ -1,0 +1,36 @@
+/*
+ * Starter theme
+ *
+ * Loaded after the default stylesheets, so anything here wins over them.
+ * Change the design tokens first: every component reads its colours, corners and shadows from them.
+ * Changes made in Design > Theme Builder still win over these values.
+ */
+:root{
+  --background:#fffdf9;--foreground:#2a1d14;
+  --card:#ffffff;--card-foreground:#2a1d14;
+  --popover:#ffffff;--popover-foreground:#2a1d14;
+  --primary:#a4471f;--primary-foreground:#fff8f1;
+  --secondary:#f7ede3;--secondary-foreground:#5a2c14;
+  --muted:#f7efe7;--muted-foreground:#7a6455;
+  --accent:#f7ede3;--accent-foreground:#5a2c14;
+  --border:#eadfd3;--input:#dfd0c1;--ring:#c98a62;
+  --radius:1rem;--radius-md:.75rem;--radius-sm:.5rem;
+}
+[data-bs-theme="dark"]{
+  --background:#1b1410;--foreground:#f6ece3;
+  --card:#241a15;--card-foreground:#f6ece3;
+  --popover:#241a15;--popover-foreground:#f6ece3;
+  --primary:#e08a5a;--primary-foreground:#1b1410;
+  --secondary:#33251d;--secondary-foreground:#f6ece3;
+  --muted:#2d211a;--muted-foreground:#bba596;
+  --accent:#33251d;--accent-foreground:#f6ece3;
+  --border:#3a2b22;--input:#4a382c;--ring:#a4471f;
+}
+
+/* The footer of this theme: see template/common/footer.twig */
+.starter-footer{margin-top:3rem;padding:3rem 0 1.5rem;background:var(--secondary);color:var(--secondary-foreground);border-top:1px solid var(--border)}
+.starter-footer h5{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground)}
+.starter-footer a{color:inherit;text-decoration:none}
+.starter-footer a:hover{color:var(--primary);text-decoration:underline}
+.starter-footer-brand{font-weight:600;font-size:1.125rem}
+.starter-footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--border);font-size:.875rem;color:var(--muted-foreground)}

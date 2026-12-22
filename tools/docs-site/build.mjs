@@ -73,12 +73,14 @@ const nav = [
 	['Shop owners', [
 		['admin.html', 'The admin'],
 		['languages.html', 'Languages and flags'],
+		['themes.html', 'Themes'],
 		['theme-builder.html', 'Theme builder'],
 		['extensions.html', 'Extensions'],
 		['updates.html', 'Updates'],
 		['security.html', 'Security'],
 	]],
 	['Developers', [
+		['themes.html#make-a-theme', 'Make a theme'],
 		['rest-api.html', 'REST API'],
 		['development.html', 'Development'],
 	]],
@@ -173,6 +175,7 @@ const docs = {
 	'install.md': ['install.html', 'Install', 'What you need, the browser installer, the command line installer, and what to do after you install.'],
 	'admin.md': ['admin.html', 'The admin', 'Where things are in the f-commerce admin.'],
 	'languages.md': ['languages.html', 'Languages and flags', 'Shop and admin languages, SVG flags, and how to add a language.'],
+	'themes.md': ['themes.html', 'Themes', 'Install and switch store themes in Design > Themes, and make your own theme.'],
 	'theme-builder.md': ['theme-builder.html', 'Theme builder', 'Colours, corners, font, dark mode and custom CSS, with a live preview.'],
 	'extensions.md': ['extensions.html', 'Extensions', 'Install plugins and themes by hand, keep them up to date, and build your own.'],
 	'updates.md': ['updates.html', 'Updates', 'Update f-commerce from GitHub releases, with checksums, backups and restore.'],

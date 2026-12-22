@@ -1,0 +1,152 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex gap-2">
+        <a href="{{ docs }}" target="_blank" rel="noopener" class="btn btn-light"><i class="fa-solid fa-book"></i> <span class="d-none d-md-inline">{{ text_docs }}</span></a>
+        <a href="{{ theme_builder }}" class="btn btn-light"><i class="fa-solid fa-palette"></i> <span class="d-none d-md-inline">{{ text_customize }}</span></a>
+        <button type="button" id="button-upload" class="btn btn-primary"><i class="fa-solid fa-upload"></i> {{ text_upload }}</button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <p class="text-muted">{{ text_intro }}</p>
+    <div id="theme-list">{{ list }}</div>
+  </div>
+</div>
+<form enctype="multipart/form-data" id="form-theme-upload" class="d-none"><input type="file" name="file" accept=".zip"/></form>
+<script type="text/javascript"><!--
+function themeAlert(type, text) {
+    $('.alert-dismissible').remove();
+
+    $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-check-circle' : 'fa-circle-exclamation') + '"></i> ' + text + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+}
+
+function themeReload() {
+    $('#theme-list').load('index.php?route=design/theme_installer.list&user_token={{ user_token }}');
+}
+
+$('#button-upload').on('click', function() {
+    $('#form-theme-upload input[name=\'file\']').val('').trigger('click');
+});
+
+$('#form-theme-upload input[name=\'file\']').on('change', function() {
+    var file = this.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    if (file.size > {{ config_file_max_size }}) {
+        themeAlert('danger', '{{ error_upload_size|escape('js') }}');
+
+        return;
+    }
+
+    if (!file.name.endsWith('.fcmod.zip')) {
+        themeAlert('danger', '{{ error_file_type|escape('js') }}');
+
+        return;
+    }
+
+    var button = $('#button-upload');
+
+    $.ajax({
+        url: 'index.php?route=design/theme_installer.upload&user_token={{ user_token }}',
+        type: 'post',
+        data: new FormData($('#form-theme-upload')[0]),
+        dataType: 'json',
+        cache: false,
+        contentType: false,
+        processData: false,
+        beforeSend: function() {
+            button.button('loading');
+        },
+        complete: function() {
+            button.button('reset');
+        },
+        success: function(json) {
+            if (json['error']) {
+                themeAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                themeAlert('success', json['success']);
+
+                themeReload();
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$('#theme-list').on('click', '[data-theme-use]', function(e) {
+    e.preventDefault();
+
+    var element = this;
+
+    $.ajax({
+        url: $('#theme-list [data-activate]').attr('data-activate'),
+        type: 'post',
+        data: {code: $(element).attr('data-theme-use'), store_id: $(element).attr('data-store')},
+        dataType: 'json',
+        beforeSend: function() {
+            $(element).closest('.theme-card').find('.btn').prop('disabled', true);
+        },
+        success: function(json) {
+            if (json['error']) {
+                themeAlert('danger', json['error']);
+
+                $(element).closest('.theme-card').find('.btn').prop('disabled', false);
+            }
+
+            if (json['success']) {
+                themeAlert('success', json['success']);
+
+                themeReload();
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$('#theme-list').on('click', '[data-theme-remove]', function(e) {
+    e.preventDefault();
+
+    var element = this;
+
+    if (!confirm('{{ text_confirm_remove|escape('js') }}')) {
+        return;
+    }
+
+    $.ajax({
+        url: $(element).attr('href'),
+        dataType: 'json',
+        success: function(json) {
+            if (json['error']) {
+                themeAlert('danger', json['error']);
+            }
+
+            if (json['success']) {
+                themeAlert('success', json['success']);
+
+                themeReload();
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+//--></script>
+{{ footer }}

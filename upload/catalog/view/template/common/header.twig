@@ -15,8 +15,14 @@
   <link href="{{ bootstrap }}" type="text/css" rel="stylesheet"/>
   <link href="{{ icons }}" rel="stylesheet" type="text/css"/>
   <link href="{{ stylesheet }}" type="text/css" rel="stylesheet"/>
+  {% if theme_stylesheet %}
+    <link href="{{ theme_stylesheet }}" type="text/css" rel="stylesheet"/>
+  {% endif %}
   <style id="fc-theme">{{ theme_css }}</style>
   <script src="catalog/view/javascript/common.js" type="text/javascript"></script>
+  {% if theme_script %}
+    <script src="{{ theme_script }}" type="text/javascript"></script>
+  {% endif %}
   {% if icon %}
     <link rel="icon" href="{{ icon }}" type="image/png">
   {% endif %}

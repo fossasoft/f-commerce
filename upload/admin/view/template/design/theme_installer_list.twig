@@ -1,0 +1,54 @@
+<div class="row g-3" data-activate="{{ activate }}">
+  {% for theme in themes %}
+    <div class="col-xxl-3 col-xl-4 col-md-6">
+      <div class="card h-100 theme-card{% if theme.active %} theme-card-active{% endif %}">
+        <div class="theme-card-image">
+          <img src="{{ theme.image }}" alt="{{ theme.name }}" loading="lazy"/>
+          {% if theme.active %}
+            <span class="badge bg-success theme-card-badge"><i class="fa-solid fa-check"></i> {{ text_active }}</span>
+          {% endif %}
+        </div>
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <h5 class="card-title mb-1">{{ theme.name }}</h5>
+            <div class="d-flex align-items-center gap-2">
+              {% if theme.version %}<span class="badge bg-light text-dark">{{ theme.version }}</span>{% endif %}
+              {% if not theme.builtin %}
+                <a href="{{ theme.remove }}" data-theme-remove="{{ theme.extension }}" class="btn btn-outline-danger btn-sm" title="{{ text_remove }}" aria-label="{{ text_remove }}"><i class="fa-solid fa-trash-can"></i></a>
+              {% endif %}
+            </div>
+          </div>
+          <p class="text-muted small mb-2">
+            {% if theme.builtin %}{{ text_builtin }}{% elseif theme.link %}<a href="{{ theme.link }}" target="_blank" rel="noopener">{{ text_by|format(theme.author) }}</a>{% else %}{{ text_by|format(theme.author) }}{% endif %}
+            &middot; {% if theme.templates %}{{ text_templates|format(theme.templates) }}{% else %}{{ text_no_templates }}{% endif %}{% if theme.stylesheet %} &middot; {{ text_stylesheet }}{% endif %}
+          </p>
+          {% if theme.active %}
+            <p class="small mb-3">{{ text_active_in|format(theme.active|join(', ')) }}</p>
+          {% endif %}
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            {% if stores|length == 1 %}
+              {% if stores[0].theme != theme.code %}
+                <button type="button" data-theme-use="{{ theme.code }}" data-store="0" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> {{ text_use_store }}</button>
+              {% endif %}
+            {% else %}
+              <div class="dropdown">
+                <button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-check"></i> {{ text_use_store }}</button>
+                <ul class="dropdown-menu">
+                  {% for store in stores %}
+                    <li><a href="#" data-theme-use="{{ theme.code }}" data-store="{{ store.store_id }}" class="dropdown-item{% if store.theme == theme.code %} active{% endif %}">{{ text_use|format(store.name) }}</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+            {% if theme.installed %}
+              <a href="{{ theme.edit }}" class="btn btn-light btn-sm"><i class="fa-solid fa-gear"></i> {{ text_settings }}</a>
+            {% endif %}
+            {% if theme.active %}
+              <a href="{{ store_url }}" target="_blank" rel="noopener" class="btn btn-light btn-sm"><i class="fa-solid fa-store"></i> {{ text_preview }}</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>

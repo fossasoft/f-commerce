@@ -55,3 +55,12 @@ echo "$out $(du -h "$out" | cut -f1)"
 # Language packs, attached to the same release: dist/<pack>.fcmod.zip and .sha256
 node tools/language-pack/pack.mjs check
 node tools/language-pack/pack.mjs build
+
+# Example themes, attached to the same release: dist/<theme>.fcmod.zip and .sha256
+for theme in themes/*/; do
+	code=$(basename "$theme")
+	rm -f "dist/$code.fcmod.zip"
+	(cd "$theme" && zip -qrX "../../dist/$code.fcmod.zip" . -x '.DS_Store')
+	(cd dist && sha256sum "$code.fcmod.zip" > "$code.fcmod.zip.sha256")
+	echo "dist/$code.fcmod.zip"
+done

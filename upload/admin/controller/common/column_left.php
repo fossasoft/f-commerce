@@ -275,6 +275,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 			// Design
 			$design = [];
 
+			if ($this->user->hasPermission('access', 'design/theme_installer')) {
+				$design[] = [
+					'name'     => $this->language->get('text_themes'),
+					'href'     => $this->url->link('design/theme_installer', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'design/theme_builder')) {
 				$design[] = [
 					'name'     => $this->language->get('text_theme_builder'),

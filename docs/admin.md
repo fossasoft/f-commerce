@@ -8,7 +8,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Catalog | Products, categories, options, filters, attributes, manufacturers, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
-| Design | **Theme Builder** for the shop's look, layouts, the theme editor for single templates, translations, banners and SEO URLs |
+| Design | **Themes** to install and switch store themes, **Theme Builder** for the shop's look, layouts, the theme editor for single templates, translations, banners and SEO URLs |
 | File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
 | Customers | Customers, groups, approvals and custom fields |
@@ -22,7 +22,7 @@ The moon button at the top switches the admin to dark mode. The flag switches th
 
 ## Who can see what
 
-System > Users > User Groups sets which pages each group can open (access) and change (modify). The Administrator group can use everything. To let someone manage the REST API, updates or the theme builder, tick `tool/rest`, `tool/update` or `design/theme_builder`.
+System > Users > User Groups sets which pages each group can open (access) and change (modify). The Administrator group can use everything. To let someone manage the REST API, updates or the theme builder, tick `tool/rest`, `tool/update`, `design/theme_installer` (themes) or `design/theme_builder`.
 
 ## The sales map
 
@@ -41,6 +41,7 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 
 ## Pages added by f-commerce
 
+- [Design > Themes](themes.md)
 - [Design > Theme Builder](theme-builder.md)
 - File Manager: the image manager as a page of its own
 - [Extensions > Installer](extensions.md): update sources for plugins and themes
