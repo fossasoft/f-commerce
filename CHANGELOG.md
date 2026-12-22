@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.11.0: help links
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.11.0) · [Changes since 1.10.0](https://github.com/fossasoft/f-commerce/compare/v1.10.0...v1.11.0)
+
+### Added
+
+- **Help links in the profile menu** at the top right of the admin: the f-commerce website ([f-commerce.io](https://f-commerce.io)), the [documentation](https://docs.f-commerce.io), the [help center](https://f-commerce.io/help-center) and f-commerce on the [Fossasoft](https://fossasoft.com) website.
+
 ## 1.10.0: themes
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.10.0) · [Changes since 1.9.0](https://github.com/fossasoft/f-commerce/compare/v1.9.0...v1.10.0)

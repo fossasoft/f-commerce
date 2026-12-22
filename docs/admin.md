@@ -18,7 +18,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 
 Every admin page has the title **F-Commerce | page name** in the browser tab.
 
-The moon button at the top switches the admin to dark mode. The flag switches the admin language.
+The moon button at the top switches the admin to dark mode. The flag switches the admin language. Your name at the top right opens your profile, links to your stores, and the help links: the f-commerce website, the documentation, the help center and f-commerce on the Fossasoft website.
 
 ## Who can see what
 
