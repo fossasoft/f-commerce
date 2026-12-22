@@ -154,6 +154,11 @@ All options are listed at the top of `install/cli_install.php`.
 
 - **Apache:** rename `.htaccess.txt` to `.htaccess` for friendly page addresses. Then turn on SEO URLs in System > Settings > Server.
 - **nginx** does not read `.htaccess` files. Add [the nginx rules](docs/install.md#after-you-install), or your logs and backups can be read by anyone.
+- **Cron job:** add this one, so campaigns, currency rates and data removal requests run on time. [What it does](docs/install.md#add-the-cron-job).
+
+  ```cron
+  0 * * * * /usr/bin/php /path/to/shop/cron.php
+  ```
 
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it.
 

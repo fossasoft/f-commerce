@@ -94,5 +94,30 @@ Passwords come from the environment, so they do not show in the process list. `p
 - **From an older version:** updates never change your own `.htaccess`. Shops installed before 2.14.0 get compression and browser caching when you copy the new rules from `.htaccess.txt`.
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it. [Updates](updates.md) keep working when you do.
 - You may rename the `admin` folder. Updates find it wherever it is.
-- For scheduled tasks (Extensions > Cron Jobs), have your hosting run `php /path/to/shop/cron.php` every hour. `cron.php` only runs from the command line. If your hosting can only call a web address, use the address shown in Extensions > Cron Jobs: it ends in `&key=` and a secret key made at install, and anyone without the key gets "page not found".
+- Add one [cron job](#add-the-cron-job), so campaigns, currency rates and data removal requests run on time.
 - Behind Cloudflare or another proxy, list the proxy's addresses in `TRUSTED_PROXIES` in both config files (see [security](security.md#behind-a-proxy-or-cloudflare)), or every visitor will seem to come from the proxy.
+
+## Add the cron job
+
+The shop, checkout, orders, emails and one-click updates work without a cron job. Some features need one, so add it to every shop:
+
+```cron
+0 * * * * /usr/bin/php /path/to/shop/cron.php
+```
+
+It runs every hour, and f-commerce decides which tasks are due. Use PHP 8.5 or newer, and the user that owns the shop's files. Many hosting companies have a page for cron jobs in their control panel.
+
+| Task | How often | Without the cron job |
+|---|---|---|
+| Campaigns | Every hour | Products that start to match a campaign later may not get its sale price. Campaigns still end on time |
+| Currency rates | Every day | Exchange rates stay old |
+| Data removal requests (GDPR) | Every day | Approved requests are never carried out |
+| Subscriptions | Every day, off at first | Renewals are not charged. Turn this task on if you sell subscriptions |
+
+Extensions can add their own tasks. Piraeus Bank adds one that asks the bank about payments whose answer got lost. See all tasks, and turn them on or off, in **Extensions > Cron Jobs**.
+
+To test it, run `php fc cron run` in the folder of the shop. `php fc cron list` shows the tasks. See [command line](cli.md#cache-maintenance-cron).
+
+**If your hosting can only call a web address,** let it call the one in Extensions > Cron Jobs every hour. It ends in a secret key made at install, so keep it private. Without the key it says "page not found". `cron.php` itself only runs from the command line.
+
+**Extensions and themes from GitHub** can update by themselves with a second cron job. See [automatic GitHub updates](extensions.md#automatic-github-updates).
