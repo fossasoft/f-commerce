@@ -4,6 +4,25 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.13.0: Private GitHub repositories
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.13.0) · [Changes since 2.12.1](https://github.com/fossasoft/f-commerce/compare/v2.12.1...v2.13.0)
+
+### Added
+
+- **Connect GitHub.** A shop can install and update themes and extensions from its owner's private repositories. GitHub makes a read-only app in the owner's own account, for that shop only, and the owner picks the repositories. An access token works too. See [private GitHub repositories](docs/extensions.md#private-github-repositories).
+- **Design > Themes works with GitHub.** Add a theme by its address, see on its card when a newer version is out, and update it there.
+
+### Changed
+
+- Update checks compare the version inside the package, not the tag of the release.
+- When GitHub cannot be read, the message says why: not found or private, no access, or too many requests.
+
+### Fixed
+
+- The Starter theme always offered an update that then failed.
+- The "In use" label on the picture of a theme was hard to read.
+
 ## 2.12.1: Tooltips
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.12.1) · [Changes since 2.12.0](https://github.com/fossasoft/f-commerce/compare/v2.12.0...v2.12.1)

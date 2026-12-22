@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin">
+<title>GitHub</title>
+<style>
+body{display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;box-sizing:border-box;font:16px/1.5 system-ui,sans-serif;color:#0a0a0a;background:#f5f5f5;text-align:center}
+@media (prefers-color-scheme:dark){body{color:#fafafa;background:#0a0a0a}}
+</style>
+</head>
+<body>
+<p id="text">GitHub…</p>
+<script>
+// The tab that "Connect GitHub" opens. It sends the form to GitHub, and GitHub sends the browser back here. This page
+// has no login: it passes GitHub's answer to the tab of the admin that is still open, and that tab checks it.
+(function() {
+    var text = document.getElementById('text');
+    var query = new URLSearchParams(location.search);
+    var code = query.get('code');
+
+    var start = location.hash === '#start';
+
+    if (!code && !start && !query.has('installation_id')) return;
+
+    history.replaceState(null, '', location.pathname);
+
+    var channel = new BroadcastChannel('fc-github');
+    var late = setTimeout(function() {
+        text.textContent = 'The page of your shop where you started is closed. Open it again and press Connect GitHub.';
+    }, 30000);
+
+    channel.onmessage = function(event) {
+        var data = event.data || {};
+        if (start && data.manifest && String(data.action).indexOf('https://github.com/') === 0) {
+            clearTimeout(late);
+            var form = document.createElement('form');
+            var field = document.createElement('input');
+            form.method = 'post';
+            form.action = data.action;
+            field.type = 'hidden';
+            field.name = 'manifest';
+            field.value = data.manifest;
+            form.appendChild(field);
+            document.body.appendChild(form);
+            form.submit();
+        } else if (typeof data.next === 'string' && data.next.indexOf('https://github.com/') === 0) {
+            clearTimeout(late);
+            location.replace(data.next);
+        } else if (data.text) {
+            clearTimeout(late);
+            text.textContent = data.text;
+            window.close();
+        }
+    };
+
+    channel.postMessage(start ? {ready: true} : code ? {code: code, state: query.get('state') || ''} : {installed: true});
+})();
+</script>
+</body>
+</html>

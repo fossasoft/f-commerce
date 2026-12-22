@@ -37,6 +37,7 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 		$data['docs'] = 'https://docs.f-commerce.io/themes';
 
 		$data['list'] = $this->getList();
+		$data['github'] = $this->load->controller('plugin/github.panel');
 
 		$data['user_token'] = $this->session->data['user_token'];
 
@@ -135,6 +136,8 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 				'installed'   => isset($installed[$code]),
 				'active'      => $active,
 				'builtin'     => $extension == 'fcommerce',
+				'source'      => $install && str_starts_with((string)$install['source'], 'github:') ? htmlspecialchars(substr((string)$install['source'], 7), ENT_QUOTES, 'UTF-8') : '',
+				'updates'     => !empty($install['source']) && !empty($install['status']),
 				'edit'        => $this->url->link('extension/' . $extension . '/theme/' . $code, 'user_token=' . $this->session->data['user_token'] . '&store_id=0'),
 				'remove'      => $this->url->link('design/theme_installer.remove', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension)
 			];
@@ -269,6 +272,177 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 				}
 
 				$json['error'] = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Install a theme from a GitHub release
+	 *
+	 * @return void
+	 */
+	public function github(): void {
+		$this->load->language('design/theme_installer');
+
+		$json = [];
+
+		$url = $this->request->post['github_url'] ?? '';
+		$url = is_string($url) ? trim(html_entity_decode($url, ENT_QUOTES, 'UTF-8')) : '';
+
+		if (!$this->user->hasPermission('modify', 'design/theme_installer')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (($this->request->server['REQUEST_METHOD'] ?? '') != 'POST' || $url === '' || strlen($url) > 512) {
+			$json['error'] = $this->language->get('error_github');
+		}
+
+		if (!$json) {
+			@set_time_limit(600);
+
+			$this->load->model('design/theme_installer');
+			$this->load->model('plugin/update');
+			$this->load->model('setting/extension');
+
+			$added = $this->model_plugin_update->addFromGithub($url);
+
+			if (!empty($added['error'])) {
+				$json['error'] = in_array($added['error'], ['installed', 'file_exists']) ? $this->language->get('error_exists') : $this->model_plugin_update->errorText((string)$added['error']);
+			}
+		}
+
+		if (!$json) {
+			$code = (string)$added['code'];
+			$file = DIR_STORAGE . 'packages/' . $code . '.fcmod.zip';
+			$package = $this->model_design_theme_installer->inspect($file);
+
+			if ($package['error']) {
+				$json['error'] = $this->language->get('error_' . $package['error']);
+			} elseif (!$package['themes']) {
+				$json['error'] = $this->language->get('error_not_theme_github');
+			} elseif (is_dir(DIR_EXTENSION . $code . '/')) {
+				$json['error'] = sprintf($this->language->get('error_directory_exists'), $code . '/');
+			}
+
+			if ($json) {
+				// Nothing was unpacked yet, so nothing stays behind
+				$this->model_setting_extension->deleteInstall((int)$added['extension_install_id']);
+
+				unlink($file);
+			}
+		}
+
+		if (!$json) {
+			try {
+				$this->model_plugin_update->setAutoUpdate((int)$added['extension_install_id'], (string)$added['source'], ($this->request->post['auto_update'] ?? '') === '1');
+
+				$this->model_design_theme_installer->extract((int)$added['extension_install_id'], $code, $file);
+
+				foreach ($package['themes'] as $theme) {
+					$this->installTheme($code, $theme);
+				}
+
+				$json['success'] = sprintf($this->language->get('text_installed'), htmlspecialchars(strip_tags((string)$added['name']), ENT_QUOTES, 'UTF-8'));
+			} catch (\Throwable $e) {
+				$json['error'] = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Newer versions of the installed themes. The page asks when it opens; the answer is kept for some hours.
+	 *
+	 * @return void
+	 */
+	public function updates(): void {
+		$this->load->language('design/theme_installer');
+
+		$this->load->model('plugin/update');
+		$this->load->model('setting/extension');
+
+		$json = ['updates' => [], 'errors' => []];
+
+		foreach (glob(DIR_EXTENSION . '*/admin/controller/theme', GLOB_ONLYDIR) ?: [] as $folder) {
+			$code = basename(dirname($folder, 3));
+			$install = $code == 'fcommerce' ? [] : $this->model_setting_extension->getInstallByCode($code);
+
+			if (!$install || !$install['status'] || empty($install['source']) || !function_exists('curl_init')) {
+				continue;
+			}
+
+			$release = $this->model_plugin_update->checkCached($install, !empty($this->request->get['fresh']));
+
+			if (!empty($release['error'])) {
+				$json['errors'][] = htmlspecialchars(strip_tags((string)$install['name']), ENT_QUOTES, 'UTF-8') . ': ' . $this->model_plugin_update->errorText((string)$release['error']);
+			} elseif ($release['update'] && preg_match('/^[0-9a-f]{64}$/', (string)$release['sha256'])) {
+				$json['updates'][$code] = [
+					'text' => sprintf($this->language->get('text_update'), htmlspecialchars((string)$release['version'], ENT_QUOTES, 'UTF-8')),
+					'url'  => str_starts_with((string)$release['url'], 'https://') ? (string)$release['url'] : ''
+				];
+			}
+		}
+
+		if (!$json['updates']) {
+			$json['text'] = $this->language->get('text_no_updates');
+
+			unset($json['updates']);
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Update a theme from its update source
+	 *
+	 * @return void
+	 */
+	public function update(): void {
+		$this->load->language('design/theme_installer');
+
+		$json = [];
+
+		$code = $this->request->post['extension'] ?? '';
+		$code = is_string($code) ? basename($code) : '';
+
+		$this->load->model('plugin/update');
+		$this->load->model('setting/extension');
+
+		$install = $code && $code != 'fcommerce' ? $this->model_setting_extension->getInstallByCode($code) : [];
+
+		if (!$this->user->hasPermission('modify', 'design/theme_installer')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!$install || !$install['status'] || !glob(DIR_EXTENSION . $code . '/admin/controller/theme/*.php')) {
+			$json['error'] = $this->language->get('error_theme');
+		}
+
+		if (!$json) {
+			@set_time_limit(600);
+
+			try {
+				$release = $this->model_plugin_update->check($install);
+
+				if (!empty($release['error'])) {
+					throw new \RuntimeException((string)$release['error']);
+				}
+
+				if ($release['update']) {
+					$result = $this->model_plugin_update->update($install, $release);
+
+					foreach (glob(DIR_EXTENSION . $code . '/admin/controller/theme/*.php') ?: [] as $file) {
+						$this->installTheme($code, basename($file, '.php'));
+					}
+
+					$json['success'] = sprintf($this->language->get('text_updated'), htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8'));
+				} else {
+					$json['success'] = $this->language->get('text_no_updates');
+				}
+			} catch (\Throwable $e) {
+				$json['error'] = $this->model_plugin_update->errorText($e->getMessage());
 			}
 		}
 

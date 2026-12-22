@@ -75,10 +75,14 @@ $_['button_update_extension'] = 'Mettre à jour vers';
 $_['text_update_confirm'] = 'Mettre à jour cette extension ? Ses fichiers sont d\'abord sauvegardés et ses paramètres conservés.';
 
 $_['text_github'] = 'Paquet téléchargé et vérifié. Installation des fichiers…';
-$_['error_github_url'] = 'Utilisez un dépôt GitHub public ou une URL de version.';
+$_['error_github_url'] = 'Utilisez l’URL d’un dépôt ou d’une version GitHub.';
 $_['error_github_release'] = 'Cette version GitHub n\'a pas pu être lue.';
 $_['error_github_asset'] = 'La version n\'a pas de fichier .fcmod.zip correspondant. Si le dépôt publie plusieurs paquets, collez l\'URL de téléchargement du paquet.';
 $_['error_github_checksum'] = 'La version n\'a pas de somme SHA-256 : impossible de l\'installer d\'ici.';
 $_['error_github_size'] = 'Le téléchargement dépasse la taille autorisée par cette boutique.';
 $_['error_github_identity'] = 'Le nom du paquet ne correspond pas à son install.json.';
 $_['error_github_unsafe'] = 'Le téléchargement contient un chemin non sûr.';
+$_['error_github_private'] = 'GitHub ne trouve pas ce dépôt, ou il n’a pas de version publiée. Si le dépôt est privé, connectez d’abord GitHub.';
+$_['error_github_no_access'] = 'Le compte GitHub connecté ne trouve pas ce dépôt, ou il n’a pas de version publiée. Vérifiez que la connexion peut lire ce dépôt.';
+$_['error_github_ended'] = 'GitHub n’accepte plus la connexion. Vérifiez-la sous Dépôts privés.';
+$_['error_github_limit'] = 'GitHub n’accepte plus de requêtes de ce serveur pour le moment. Réessayez dans une heure ou connectez GitHub.';

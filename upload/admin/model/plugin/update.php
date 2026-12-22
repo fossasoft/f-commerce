@@ -67,7 +67,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
-	 * Read a public GitHub repository or release URL. Source archives are refused.
+	 * Read a GitHub repository or release URL. Source archives are refused.
 	 *
 	 * @return array{repo: string, tag: string, asset: string}|array{error: string}
 	 */
@@ -190,7 +190,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$claimed = false;
 
 		try {
-			$this->fetch((string)$release['download'], $file, true);
+			$this->fetch((string)$release['download'], $file, true, !empty($release['private']));
 			$checksum = hash_file('sha256', $file);
 
 			if ($checksum === false || !hash_equals((string)$release['sha256'], $checksum)) {
@@ -364,9 +364,100 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 		if (empty($release['error'])) {
 			$release['update'] = version_compare((string)$release['version'], (string)$install['version'], '>');
+
+			// The tag of a GitHub release is not always the version of the package: a repository can publish several
+			// packages, or a theme together with a shop. Only the install.json inside the package tells.
+			if ($release['update'] && str_starts_with($source, 'github:') && preg_match('/^[0-9a-f]{64}$/', (string)$release['sha256'])) {
+				$version = $this->publishedVersion($release, (string)$install['code']);
+
+				if (isset($version['error'])) {
+					return $version;
+				}
+
+				$release['version'] = $version['version'];
+				$release['update'] = version_compare($version['version'], (string)$install['version'], '>');
+			}
 		}
 
 		return $release;
+	}
+
+	/**
+	 * Check, but ask GitHub about the same extension only once in a while. For pages that check by themselves.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function checkCached(array $install, bool $fresh = false): array {
+		$key = 'plugin.check.' . md5($install['code'] . '|' . $install['version'] . '|' . ($install['source'] ?? ''));
+		$release = $fresh ? [] : $this->cache->get($key);
+
+		if (!is_array($release) || !$release) {
+			$release = $this->check($install);
+
+			unset($release['notes']);
+
+			$this->cache->set($key, $release, empty($release['error']) ? 21600 : 900);
+		}
+
+		return $release;
+	}
+
+	/**
+	 * What an error of this model says to the user, as HTML
+	 */
+	public function errorText(string $error): string {
+		$this->load->language('plugin/installer', 'update');
+
+		$key = 'update_error_' . $error;
+		$text = $this->language->get($key);
+
+		return $text !== $key ? $text : htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
+	}
+
+	/**
+	 * The version in the install.json of a published package. Remembered by checksum, so a package is read once.
+	 *
+	 * @param array<string, mixed> $release
+	 *
+	 * @return array{version: string}|array{error: string}
+	 */
+	private function publishedVersion(array $release, string $code): array {
+		$key = 'plugin.version.' . $release['sha256'];
+		$version = $this->cache->get($key);
+
+		if (is_string($version) && $version !== '') {
+			return ['version' => $version];
+		}
+
+		$work = DIR_STORAGE . 'update/extensions/';
+
+		if (!is_dir($work)) {
+			mkdir($work, 0755, true);
+		}
+
+		$file = tempnam($work, 'check-');
+
+		if ($file === false) {
+			return ['error' => 'The package could not be stored.'];
+		}
+
+		try {
+			$this->fetch((string)$release['download'], $file, true, !empty($release['private']));
+
+			if (!hash_equals((string)$release['sha256'], (string)hash_file('sha256', $file))) {
+				return ['error' => 'The download does not match its SHA-256 checksum. It was deleted.'];
+			}
+
+			$version = $this->inspectPackage($file, $code)['version'];
+		} catch (\RuntimeException $error) {
+			return ['error' => $error->getMessage()];
+		} finally {
+			@unlink($file);
+		}
+
+		$this->cache->set($key, $version, 2592000);
+
+		return ['version' => $version];
 	}
 
 	/**
@@ -424,7 +515,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$file = $work . $code . '.download.zip';
 
 		$github = str_starts_with($this->normalizeSource((string)($install['source'] ?? '')), 'github:');
-		$this->fetch((string)$release['download'], $file, $github);
+		$this->fetch((string)$release['download'], $file, $github, !empty($release['private']));
 
 		if (!hash_equals($release['sha256'], hash_file('sha256', $file))) {
 			unlink($file);
@@ -681,7 +772,36 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 		$path = $tag === '' ? '/releases/latest' : '/releases/tags/' . rawurlencode($tag);
 
-		[$status, $body] = $this->get('https://api.github.com/repos/' . $repo . $path, ['Accept: application/vnd.github+json'], true);
+		$api = 'https://api.github.com/repos/' . $repo;
+		$private = false;
+
+		[$status, $body] = $this->get($api . $path, ['Accept: application/vnd.github+json'], true);
+
+		// GitHub answers 404 for a private repository, and 403 or 429 when this server asked too often. Try again as the
+		// connected account, if there is one.
+		if (in_array($status, [401, 403, 404, 429], true)) {
+			$this->load->model('plugin/github');
+
+			if ($this->model_plugin_github->token() !== '') {
+				$private = true;
+
+				[$status, $body] = $this->get($api . $path, ['Accept: application/vnd.github+json'], true, true);
+			}
+		}
+
+		if ($status == 401 && $private) {
+			$this->model_plugin_github->end();
+
+			return ['error' => 'github_ended'];
+		}
+
+		if ($status == 404) {
+			return ['error' => $private ? 'github_no_access' : 'github_private'];
+		}
+
+		if ($status == 403 || $status == 429) {
+			return ['error' => 'github_limit'];
+		}
 
 		if ($status != 200) {
 			return ['error' => $tag === '' && $assetName === '' && $code !== '' ? 'GitHub answered ' . ($status ?: 'nothing') . ' for ' . $repo . '.' : 'github_release'];
@@ -702,7 +822,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 			if (str_ends_with($name, '.fcmod.zip')) {
 				$packages[$name] = $item;
 			} elseif (str_ends_with($name, '.fcmod.zip.sha256')) {
-				$checksums[$name] = (string)($item['browser_download_url'] ?? '');
+				$checksums[$name] = $item;
 			}
 		}
 
@@ -731,12 +851,12 @@ class Update extends \Fcommerce\System\Engine\Model {
 		}
 
 		$sha256 = '';
-		$checksum = $checksums[$name . '.sha256'] ?? '';
+		$checksum = $checksums[$name . '.sha256'] ?? [];
 
 		if (preg_match('/^sha256:([0-9a-f]{64})$/', (string)($asset['digest'] ?? ''), $match)) {
 			$sha256 = $match[1];
-		} elseif ($checksum !== '' && $this->githubDownloadUrl($checksum, $repo)) {
-			[$status, $body] = $this->get($checksum, [], true);
+		} elseif ($checksum && $this->githubDownloadUrl((string)($checksum['browser_download_url'] ?? ''), $repo)) {
+			[$status, $body] = $this->get($private ? $api . '/releases/assets/' . (int)$checksum['id'] : (string)$checksum['browser_download_url'], $private ? ['Accept: application/octet-stream'] : [], true, $private);
 
 			if ($status == 200 && preg_match('/\b([0-9a-f]{64})\b/', $body, $match)) {
 				$sha256 = $match[1];
@@ -746,7 +866,9 @@ class Update extends \Fcommerce\System\Engine\Model {
 		return [
 			'code'     => $picked,
 			'version'  => ltrim((string)$release['tag_name'], 'vV'),
-			'download' => $download,
+			// Files of a private repository only come from the API, with the token
+			'download' => $private ? $api . '/releases/assets/' . (int)$asset['id'] : $download,
+			'private'  => $private,
 			'sha256'   => $sha256,
 			'notes'    => (string)($release['body'] ?? ''),
 			'url'      => (string)($release['html_url'] ?? '')
@@ -831,9 +953,13 @@ class Update extends \Fcommerce\System\Engine\Model {
 	/**
 	 * @return array{0: int, 1: string}
 	 */
-	private function get(string $url, array $headers = [], bool $github = false): array {
+	private function get(string $url, array $headers = [], bool $github = false, bool $private = false): array {
 		if (!str_starts_with($url, 'https://') || ($github && !$this->githubHost($url))) {
 			return [0, ''];
+		}
+
+		if ($private) {
+			$headers[] = $this->authorization($url);
 		}
 
 		$body = '';
@@ -873,10 +999,12 @@ class Update extends \Fcommerce\System\Engine\Model {
 		return [$status, $body];
 	}
 
-	private function fetch(string $url, string $file, bool $github = false): void {
+	private function fetch(string $url, string $file, bool $github = false, bool $private = false): void {
 		if (!str_starts_with($url, 'https://') || ($github && !$this->githubHost($url))) {
 			throw new \RuntimeException('The download address is not secure.');
 		}
+
+		$headers = $private ? ['Accept: application/octet-stream', $this->authorization($url)] : [];
 
 		$handle = fopen($file, 'wb');
 
@@ -894,6 +1022,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 			CURLOPT_CONNECTTIMEOUT => 15,
 			CURLOPT_TIMEOUT        => 300,
 			CURLOPT_USERAGENT      => 'f-commerce/' . VERSION,
+			CURLOPT_HTTPHEADER     => $headers,
 			CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
 			CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
 			CURLOPT_FAILONERROR    => true,
@@ -922,6 +1051,20 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 			throw new \RuntimeException($written > $limit ? 'github_size' : 'The download failed: ' . $error);
 		}
+	}
+
+	/**
+	 * The header that signs in at GitHub. It belongs to api.github.com alone: curl leaves it out when GitHub redirects
+	 * to the server that holds the file.
+	 */
+	private function authorization(string $url): string {
+		if (strtolower((string)parse_url($url, PHP_URL_HOST)) !== 'api.github.com') {
+			throw new \RuntimeException('The download address is not secure.');
+		}
+
+		$this->load->model('plugin/github');
+
+		return 'Authorization: Bearer ' . $this->model_plugin_github->token();
 	}
 
 	private function downloadLimit(): int {

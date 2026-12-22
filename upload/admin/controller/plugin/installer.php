@@ -42,6 +42,8 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			$data['filter_extension_download_id'] = '';
 		}
 
+		$data['github'] = $this->load->controller('plugin/github.panel');
+
 		$data['user_token'] = $this->session->data['user_token'];
 
 		$data['header'] = $this->load->controller('common/header');
@@ -433,7 +435,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			$release = $this->model_plugin_update->check($install);
 
 			if (!empty($release['error'])) {
-				$json['error'] = $release['error'] == 'no_source' ? $this->language->get('error_no_source') : htmlspecialchars($release['error'], ENT_QUOTES, 'UTF-8');
+				$json['error'] = $this->model_plugin_update->errorText((string)$release['error']);
 			} elseif ($release['update']) {
 				$json['version'] = htmlspecialchars($release['version'], ENT_QUOTES, 'UTF-8');
 				$json['verified'] = (bool)preg_match('/^[0-9a-f]{64}$/', (string)$release['sha256']);
@@ -477,7 +479,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				$release = $this->model_plugin_update->check($install);
 
 				if (!empty($release['error'])) {
-					throw new \RuntimeException($release['error'] == 'no_source' ? $this->language->get('error_no_source') : $release['error']);
+					throw new \RuntimeException((string)$release['error']);
 				}
 
 				if (!$release['update']) {
@@ -495,7 +497,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 					$json['success'] = sprintf($this->language->get('text_updated'), htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8')) . ($result['modifications'] ? ' ' . $this->language->get('text_refresh') : '');
 				}
 			} catch (\Throwable $e) {
-				$json['error'] = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+				$json['error'] = $this->model_plugin_update->errorText($e->getMessage());
 			}
 		}
 
@@ -571,7 +573,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			$result = $this->model_plugin_update->addFromGithub($url);
 
 			if (!empty($result['error'])) {
-				$json['error'] = $this->githubError((string)$result['error']);
+				$json['error'] = $this->model_plugin_update->errorText((string)$result['error']);
 			} else {
 				$json['success'] = $this->language->get('text_github');
 				$json['code'] = (string)$result['code'];
@@ -586,25 +588,6 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
-	}
-
-	private function githubError(string $error): string {
-		$keys = [
-			'github_url'       => 'error_github_url',
-			'github_release'   => 'error_github_release',
-			'github_asset'     => 'error_github_asset',
-			'github_checksum'  => 'error_github_checksum',
-			'github_size'      => 'error_github_size',
-			'github_identity'  => 'error_github_identity',
-			'github_unsafe'    => 'error_github_unsafe',
-			'installed'        => 'error_installed',
-			'file_exists'      => 'error_file_exists',
-			'install'          => 'error_install',
-			'unzip'            => 'error_unzip',
-			'curl'             => 'error_curl'
-		];
-
-		return isset($keys[$error]) ? $this->language->get($keys[$error]) : htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
 	}
 
 	/**

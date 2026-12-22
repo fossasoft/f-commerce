@@ -3,9 +3,10 @@
   <div class="page-header">
     <div class="container-fluid">
       <div class="float-end d-flex gap-2">
-        <a href="{{ docs }}" target="_blank" rel="noopener" class="btn btn-light"><i class="fa-solid fa-book"></i> <span class="d-none d-md-inline">{{ text_docs }}</span></a>
         <a href="{{ theme_builder }}" class="btn btn-light"><i class="fa-solid fa-palette"></i> <span class="d-none d-md-inline">{{ text_customize }}</span></a>
-        <button type="button" id="button-upload" class="btn btn-primary"><i class="fa-solid fa-upload"></i> {{ text_upload }}</button>
+        <button type="button" id="button-check" class="btn btn-light" data-bs-toggle="tooltip" title="{{ text_check }}" aria-label="{{ text_check }}"><i class="fa-solid fa-rotate"></i></button>
+        <button type="button" id="button-upload" class="btn btn-light"><i class="fa-solid fa-upload"></i> <span class="d-none d-md-inline">{{ text_upload }}</span></button>
+        <button type="button" data-bs-toggle="modal" data-bs-target="#modal-github" class="btn btn-primary"><i class="fa-solid fa-plus"></i> {{ text_github }}</button>
       </div>
       <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
@@ -16,8 +17,35 @@
     </div>
   </div>
   <div class="container-fluid">
-    <p class="text-muted">{{ text_intro }}</p>
+    <p class="text-muted">{{ text_intro }} <a href="{{ docs }}" target="_blank" rel="noopener">{{ text_docs }}</a></p>
     <div id="theme-list">{{ list }}</div>
+  </div>
+</div>
+<div id="modal-github" class="modal" aria-labelledby="modal-github-title">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-github-title">{{ text_github }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-github">
+          <label for="input-github" class="form-label">{{ entry_github }}</label>
+          <div class="fc-extension-form">
+            <input type="text" name="github_url" id="input-github" class="form-control" placeholder="https://github.com/owner/repository" required maxlength="512" spellcheck="false" aria-describedby="help-github">
+            <button type="submit" class="btn btn-primary">{{ button_install_theme }}</button>
+          </div>
+          <div class="form-text" id="help-github">{{ help_github }}</div>
+          <label class="form-check mt-2">
+            <input type="checkbox" class="form-check-input" name="auto_update" value="1" checked>
+            <span class="form-check-label">{{ text_auto_update }}</span>
+          </label>
+          <div class="form-text">{{ help_auto_update }}</div>
+          <div id="github-feedback" role="status" aria-live="polite"></div>
+        </form>
+        {{ github }}
+      </div>
+    </div>
   </div>
 </div>
 <form enctype="multipart/form-data" id="form-theme-upload" class="d-none"><input type="file" name="file" accept=".zip"/></form>
@@ -29,8 +57,111 @@ function themeAlert(type, text) {
 }
 
 function themeReload() {
-    $('#theme-list').load('index.php?route=design/theme_installer.list&user_token={{ user_token }}');
+    $('#theme-list').load('index.php?route=design/theme_installer.list&user_token={{ user_token }}', function() {
+        themeUpdates(false);
+    });
 }
+
+// Newer versions show on the cards. Problems only show when the check was asked for.
+function themeUpdates(asked) {
+    if (!asked && !$('[data-theme-updates]').length) {
+        return;
+    }
+
+    var button = $('#button-check');
+
+    if (asked) {
+        button.button('loading');
+    }
+
+    $.getJSON('index.php?route=design/theme_installer.updates&user_token={{ user_token }}' + (asked ? '&fresh=1' : '')).done(function(json) {
+        $('[data-theme-updates]').each(function() {
+            var update = (json['updates'] || {})[$(this).attr('data-theme-updates')];
+
+            $(this).empty();
+
+            if (update) {
+                $(this).append($('<button>', {type: 'button', class: 'btn btn-primary btn-sm', 'data-theme-update': $(this).attr('data-theme-updates')}).html(update['text']));
+
+                if (update['url']) {
+                    $(this).append($('<a>', {href: update['url'], target: '_blank', rel: 'noopener noreferrer', class: 'btn btn-link btn-sm'}).text('{{ text_release_notes|escape('js') }}'));
+                }
+            }
+        });
+
+        if (asked && json['errors'].length) {
+            themeAlert('danger', json['errors'].join('<br>'));
+        } else if (asked && json['text']) {
+            themeAlert('success', json['text']);
+        }
+    }).fail(function() {
+        if (asked) {
+            themeAlert('danger', '{{ error_request|escape('js') }}');
+        }
+    }).always(function() {
+        if (asked) {
+            button.button('reset');
+        }
+    });
+}
+
+themeUpdates(false);
+
+$('#button-check').on('click', function() {
+    themeUpdates(true);
+});
+
+$('#theme-list').on('click', '[data-theme-update]', function() {
+    var button = $(this);
+
+    if (!confirm('{{ text_confirm_update|escape('js') }}')) {
+        return;
+    }
+
+    button.button('loading');
+
+    $.post('index.php?route=design/theme_installer.update&user_token={{ user_token }}', {extension: button.attr('data-theme-update')}, null, 'json').done(function(json) {
+        themeAlert(json['error'] ? 'danger' : 'success', json['error'] || json['success']);
+
+        if (json['success']) {
+            themeReload();
+        }
+    }).fail(function() {
+        themeAlert('danger', '{{ error_request|escape('js') }}');
+    }).always(function() {
+        button.button('reset');
+    });
+});
+
+$('#form-github').on('submit', function(e) {
+    e.preventDefault();
+
+    var form = $(this);
+    var button = form.find('button[type=submit]');
+    var feedback = $('#github-feedback').empty();
+    var failed = function(text) {
+        feedback.append($('<div>', {class: 'alert alert-danger mt-2 mb-0'}).html(text));
+    };
+
+    button.button('loading');
+
+    $.post('index.php?route=design/theme_installer.github&user_token={{ user_token }}', form.serialize(), null, 'json').done(function(json) {
+        if (json['error']) {
+            failed(json['error']);
+        }
+
+        if (json['success']) {
+            form[0].reset();
+            $('#modal-github').modal('hide');
+            themeAlert('success', json['success']);
+            themeReload();
+        }
+    }).fail(function() {
+        failed('{{ error_request|escape('js') }}');
+    }).always(function() {
+        button.button('reset');
+    });
+});
 
 $('#button-upload').on('click', function() {
     $('#form-theme-upload input[name=\'file\']').val('').trigger('click');

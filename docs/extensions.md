@@ -4,7 +4,7 @@ Plugins and themes are extensions. An extension is a `.fcmod.zip` file. f-commer
 
 ## Install an extension
 
-1. In **Extensions > Installer**, paste the public repository or release URL under **Add from GitHub**, then press **Install from GitHub**. f-commerce downloads, verifies, and installs the package in one flow.
+1. In **Extensions > Installer**, paste the repository or release URL under **Add from GitHub**, then press **Install from GitHub**. f-commerce downloads, verifies, and installs the package in one flow.
 2. For a local file, choose the `.fcmod.zip` under **Upload a package**. Once uploaded, press **Install** beside the package to deploy its files.
 3. Switch to **Manage extensions**, choose a category such as **Shipping**, then install and configure what the package adds.
 
@@ -12,7 +12,23 @@ A repository URL uses its latest stable release. If a release contains several p
 
 From the command line, `php fc package github https://github.com/owner/repository` runs the same package installation flow. Add `--manual-updates` to leave automatic updates disabled.
 
-Themes are quicker from **Design > Themes**: one upload installs the theme, and one press uses it in a store. See [themes](themes.md).
+Themes are quicker from **Design > Themes**: add one from GitHub or upload it, then one press uses it in a store. See [themes](themes.md).
+
+### Private GitHub repositories
+
+Public repositories need no account. For private ones, connect your own GitHub account, under **Private repositories** in **Extensions > Installer** or in **Design > Themes > Add from GitHub**:
+
+1. Press **Connect GitHub**. GitHub opens in a new tab. Keep the page of your shop open.
+2. Press **Create GitHub App**. GitHub makes a small app in your own account, for this shop only. It can read the contents of repositories and nothing else.
+3. Choose **Only select repositories**, pick the ones your shop needs, and press **Install**.
+
+The shop then lists the private repositories it can read. Press one to fill in its address. **Choose repositories** changes the choice later. Checks and updates, also the automatic ones, use the connection by themselves.
+
+If the repositories belong to an organization, open **The repositories belong to an organization** and type its name first.
+
+You can use a [fine-grained access token](https://github.com/settings/personal-access-tokens/new) instead: open **Use an access token** and paste it. Give it read access to **Contents** of the repositories. When it expires, updates stop until you paste a new one.
+
+What the shop keeps is encrypted in its database. The key for it is the file `system/storage/github-key.php`: keep it when you move the shop, or connect again. The app is yours: no other shop and no one at f-commerce can use it. **Disconnect** makes the shop forget it; delete the app itself on GitHub, under **Settings > Developer settings > GitHub Apps**.
 
 **Uninstall** (Extensions > Installer, the **Uninstall** button) removes the files again. **Delete** removes the package.
 
@@ -82,6 +98,8 @@ Every update must match a SHA-256 checksum, or it is not installed:
 
 - GitHub gives one for every file attached to a release. A `<name>.fcmod.zip.sha256` file in the release works too.
 - A JSON file must have a `sha256` field.
+
+The version that counts is the one in the `install.json` inside the package, not the tag of the release. So one repository can publish several packages that each have their own version.
 
 Only `https://` addresses are used.
 

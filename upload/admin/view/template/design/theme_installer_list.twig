@@ -22,6 +22,12 @@
             {% if theme.builtin %}{{ text_builtin }}{% elseif theme.link %}<a href="{{ theme.link }}" target="_blank" rel="noopener">{{ text_by|format(theme.author) }}</a>{% else %}{{ text_by|format(theme.author) }}{% endif %}
             &middot; {% if theme.templates %}{{ text_templates|format(theme.templates) }}{% else %}{{ text_no_templates }}{% endif %}{% if theme.stylesheet %} &middot; {{ text_stylesheet }}{% endif %}
           </p>
+          {% if theme.source %}
+            <p class="text-muted small mb-2"><a href="https://github.com/{{ theme.source }}" target="_blank" rel="noopener noreferrer">{{ theme.source }}</a></p>
+          {% endif %}
+          {% if theme.updates %}
+            <div class="theme-card-update" data-theme-updates="{{ theme.extension }}"></div>
+          {% endif %}
           {% if theme.active %}
             <p class="small mb-3">{{ text_active_in|format(theme.active|join(', ')) }}</p>
           {% endif %}

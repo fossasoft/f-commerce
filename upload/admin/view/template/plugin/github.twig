@@ -1,0 +1,155 @@
+{% if script %}<div class="fc-github" data-github-panel>{% endif %}
+  <div class="fc-github-head">
+    <div>
+      <h3>{{ github_text_private }}</h3>
+      {% if connected %}
+        <p><i class="fa-solid fa-circle-check"></i> {{ github_text_connected|format(login) }}</p>
+      {% elseif ended %}
+        <p>{{ github_text_ended|format(login) }}</p>
+      {% else %}
+        <p>{{ github_text_not_connected }}</p>
+      {% endif %}
+    </div>
+    {% if modify %}
+      {% if connected %}
+        <button type="button" class="btn btn-light btn-sm" data-github-disconnect>{{ github_button_disconnect }}</button>
+      {% else %}
+        <button type="button" class="btn btn-outline-primary btn-sm" data-github-connect><i class="fa-solid fa-link"></i> {{ ended ? github_button_reconnect : github_button_connect }}</button>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% if connected %}
+    <div class="fc-github-repositories" data-github-repositories hidden></div>
+    <p class="form-text" data-github-none hidden>{{ github_text_no_repositories }}</p>
+    {% if install_url %}<a href="{{ install_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-link btn-sm px-0">{{ github_button_repositories }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endif %}
+  {% elseif modify %}
+    <p class="form-text" data-github-waiting hidden>{{ github_text_waiting }}</p>
+    <details>
+      <summary>{{ github_text_organization }}</summary>
+      <p class="form-text">{{ github_help_organization }}</p>
+      <input type="text" data-github-organization class="form-control mt-2" placeholder="my-company" aria-label="{{ github_entry_organization }}" autocomplete="off" spellcheck="false" maxlength="39" pattern="[A-Za-z0-9-]+">
+    </details>
+    <details>
+      <summary>{{ github_text_use_token }}</summary>
+      <p class="form-text">{{ github_help_token }} <a href="https://github.com/settings/personal-access-tokens/new?name=f-commerce&amp;contents=read" target="_blank" rel="noopener noreferrer">{{ github_text_make_token }}</a></p>
+      <form class="fc-extension-form" data-github-token>
+        <input type="password" name="token" class="form-control" placeholder="github_pat_…" aria-label="{{ github_entry_token }}" autocomplete="off" spellcheck="false" maxlength="300" required>
+        <button type="submit" class="btn btn-outline-primary">{{ github_button_save_token }}</button>
+      </form>
+    </details>
+  {% endif %}
+  <div data-github-feedback role="status" aria-live="polite"></div>
+{% if script %}</div>
+<script>
+(function() {
+    var panel = $('[data-github-panel]');
+    var route = function(action) {
+        return 'index.php?route=plugin/github' + action + '&user_token={{ user_token|e('js') }}';
+    };
+    var say = function(type, text) {
+        panel.find('[data-github-feedback]').empty().append($('<div>', {class: 'alert alert-' + type + ' mt-2 mb-0'}).text(text));
+    };
+    var failed = function() {
+        say('danger', '{{ github_error_request|e('js') }}');
+    };
+    var repositories = function() {
+        var list = panel.find('[data-github-repositories]');
+        if (!list.length) return;
+        $.getJSON(route('.repositories')).done(function(json) {
+            var names = json.repositories || [];
+            list.empty().prop('hidden', !names.length);
+            panel.find('[data-github-none]').prop('hidden', names.length > 0);
+            names.forEach(function(name) {
+                list.append($('<button>', {type: 'button', class: 'btn btn-light btn-sm', 'data-github-repository': name}).text(name));
+            });
+        });
+    };
+    var refresh = function(type, text) {
+        return $.get(route('')).done(function(html) {
+            panel.html(html);
+            if (text) say(type, text);
+            repositories();
+        }).fail(failed);
+    };
+    var post = function(button, action, data, done) {
+        button.button('loading');
+        $.post(route(action), data || {}, null, 'json').done(function(json) {
+            if (json.error) say('danger', json.error); else done(json);
+        }).fail(failed).always(function() {
+            button.button('reset');
+        });
+    };
+
+    // GitHub opens in a new tab, in view/github.html. The tab asks for the form that goes to GitHub, and passes on what
+    // GitHub sends back. It has no login of its own.
+    var channel = new BroadcastChannel('fc-github');
+    var waiting = false;
+    var request = null;
+    var state = '';
+    var send = function() {
+        if (waiting && request) {
+            channel.postMessage(request);
+            waiting = false;
+            request = null;
+        }
+    };
+    channel.onmessage = function(event) {
+        var data = event.data || {};
+        if (data.ready) {
+            waiting = true;
+            send();
+        } else if (data.code && state && data.state === state) {
+            state = '';
+            $.post(route('.register'), {code: data.code, state: data.state}, null, 'json').done(function(json) {
+                channel.postMessage({next: json.next || '', text: json.error || ''});
+                refresh(json.error ? 'danger' : 'success', json.error || json.success);
+            }).fail(function() {
+                channel.postMessage({text: '{{ github_error_request|e('js') }}'});
+                failed();
+            });
+        } else if (data.installed) {
+            channel.postMessage({text: '{{ github_text_done|e('js') }}'});
+            refresh();
+        }
+    };
+
+    panel.on('click', '[data-github-connect]', function() {
+        var organization = panel.find('[data-github-organization]').val().trim();
+        if (organization && !/^[A-Za-z0-9-]+$/.test(organization)) {
+            say('danger', '{{ github_error_organization|e('js') }}');
+            return;
+        }
+        waiting = false;
+        request = null;
+        // The tab opens with the click itself, or the browser would block it
+        window.open('view/github.html#start', '_blank');
+        panel.find('[data-github-feedback]').empty();
+        post($(this), '.start', {}, function(json) {
+            state = json.state;
+            json.manifest.redirect_url = json.manifest.setup_url = new URL('view/github.html', location.href.split('?')[0]).href;
+            request = {action: 'https://github.com/' + (organization ? 'organizations/' + organization + '/' : '') + 'settings/apps/new?state=' + state, manifest: JSON.stringify(json.manifest)};
+            panel.find('[data-github-waiting]').prop('hidden', false);
+            send();
+        });
+    });
+    panel.on('submit', '[data-github-token]', function(event) {
+        event.preventDefault();
+        post($(this).find('button'), '.token', $(this).serialize(), function(json) {
+            refresh('success', json.success);
+        });
+    });
+    panel.on('click', '[data-github-disconnect]', function() {
+        if (!confirm('{{ github_text_confirm_disconnect|e('js') }}')) return;
+        post($(this), '.disconnect', {}, function(json) {
+            refresh('success', json.success);
+        });
+    });
+    panel.on('click', '[data-github-repository]', function() {
+        $('input[name=github_url]').val('https://github.com/' + $(this).attr('data-github-repository')).trigger('focus');
+    });
+
+    var modal = panel.closest('.modal');
+    if (modal.length) modal.one('shown.bs.modal', repositories); else repositories();
+})();
+</script>
+{% endif %}

@@ -3,7 +3,7 @@
 $_['heading_title']          = 'Themes';
 
 // Text
-$_['text_intro']             = 'A theme changes how your store looks. Upload a theme package (.fcmod.zip), then choose it for a store. Colours, corners and fonts of any theme can be changed in the Theme Builder.';
+$_['text_intro']             = 'A theme changes how your store looks. Add a theme from GitHub or upload its package (.fcmod.zip), then choose it for a store. Colours, corners and fonts of any theme can be changed in the Theme Builder.';
 $_['text_upload']            = 'Upload theme';
 $_['text_docs']              = 'How to make a theme';
 $_['text_customize']         = 'Customize';
@@ -42,3 +42,20 @@ $_['error_store']            = 'That store does not exist.';
 $_['error_builtin']          = 'The built-in theme cannot be removed.';
 $_['error_active']           = 'A store uses this theme. Choose another theme for it first.';
 $_['error_other']            = 'The package also holds %s other installed extensions. Uninstall them first, or remove the package from Extensions > Installer.';
+
+// GitHub
+$_['text_github'] = 'Add from GitHub';
+$_['text_check'] = 'Check for updates';
+$_['text_update'] = 'Update to %s';
+$_['text_no_updates'] = 'No newer versions were found.';
+$_['text_release_notes'] = 'Release notes';
+$_['text_confirm_update'] = 'Update this theme? Its files are backed up first and its settings are kept.';
+$_['text_auto_update'] = 'Apply new versions automatically';
+$_['entry_github'] = 'Repository or release URL';
+$_['button_install_theme'] = 'Install';
+$_['help_github'] = 'The repository must have a published release with a .fcmod.zip file.';
+$_['help_auto_update'] = 'Requires the scheduled command php fc package auto-update on your server.';
+$_['error_github'] = 'Use a GitHub repository or release URL.';
+$_['error_exists'] = 'This theme is already in the shop. Update it on its card, or see Extensions > Installer.';
+$_['error_not_theme_github'] = 'That package holds no theme. Install it from Extensions > Installer.';
+$_['error_request'] = 'The request failed. Try again.';

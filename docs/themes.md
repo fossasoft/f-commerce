@@ -6,13 +6,13 @@ To change only colours, corners or the font, you do not need a theme: use the [t
 
 ## Install a theme
 
-1. Go to **Design > Themes** and press **Upload theme**. Choose the `.fcmod.zip` file.
+1. Go to **Design > Themes**. Press **Add from GitHub** and paste the address of the theme's repository, or press **Upload theme** and choose the `.fcmod.zip` file. For a private repository, [connect GitHub](extensions.md#private-github-repositories) in the same window first.
 2. The theme shows in the list. Press **Use theme**. With more than one store, choose the store from the menu.
 3. Press **View store** to see it.
 
 **Settings** opens the theme's own settings page, where you can also choose that theme for a store. **Customize** opens the theme builder. The trash button removes the theme and its files; a theme that a store still uses cannot be removed, so choose another theme for that store first.
 
-Upload a newer version of the same theme to update it. The old files are backed up first, to `system/storage/update/extensions/`. A theme with an update source also updates from Extensions > Installer, like any extension. See [update an extension](extensions.md#update-an-extension).
+When a theme from GitHub has a newer version, **Update to x.y.z** shows on its card. The page looks by itself every few hours, and the button with the two arrows looks right away. For other themes, upload the newer version. The old files are backed up first, to `system/storage/update/extensions/`, and settings are kept. See [update an extension](extensions.md#update-an-extension).
 
 You can also install a theme the long way, like any extension: Extensions > Installer, then Extensions > Extensions > Themes. That list shows which store uses each theme. Choose the theme on its settings page, in Design > Themes, or in System > Settings > Store > Theme.
 
@@ -189,6 +189,6 @@ While you work, you can change the files in `extension/<code>/` on a test shop d
 
 ### Publish it
 
-Raise `version` in `install.json`, zip the theme as `<code>.fcmod.zip` and attach it to a GitHub release. Shops with `"update": "github:..."` in your `install.json` see the update in Extensions > Installer. See [publish updates on GitHub](extensions.md#publish-updates-on-github).
+Raise `version` in `install.json`, zip the theme as `<code>.fcmod.zip` and attach it to a GitHub release. Shops with `"update": "github:..."` in your `install.json` see the update in Design > Themes. See [publish updates on GitHub](extensions.md#publish-updates-on-github).
 
 When a new f-commerce version changes a template that your theme has a copy of, compare your copy with the new default and bring over the changes. The [changelog](https://docs.f-commerce.io/changelog) says which pages changed.

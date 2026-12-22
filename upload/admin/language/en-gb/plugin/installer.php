@@ -76,10 +76,14 @@ $_['text_update_confirm'] = 'Update this extension? Its files are backed up firs
 
 // GitHub
 $_['text_github'] = 'Package downloaded and verified. Installing its files…';
-$_['error_github_url'] = 'Use a public GitHub repository or release URL.';
+$_['error_github_url'] = 'Use a GitHub repository or release URL.';
 $_['error_github_release'] = 'That GitHub release could not be read.';
 $_['error_github_asset'] = 'The release has no matching .fcmod.zip file. If the repository publishes more than one package, paste the release download URL of the package.';
 $_['error_github_checksum'] = 'The release has no SHA-256 checksum, so it cannot be installed from here.';
 $_['error_github_size'] = 'The download is larger than this shop allows.';
 $_['error_github_identity'] = 'The package name does not match its install.json.';
 $_['error_github_unsafe'] = 'The download holds an unsafe path.';
+$_['error_github_private'] = 'GitHub has no such repository, or it has no published release. If the repository is private, connect GitHub first.';
+$_['error_github_no_access'] = 'The connected GitHub account finds no such repository, or it has no published release. Check that the connection can read this repository.';
+$_['error_github_ended'] = 'GitHub no longer accepts the connection. Check it under Private repositories.';
+$_['error_github_limit'] = 'GitHub allows no more requests from this server for now. Try again in an hour, or connect GitHub.';

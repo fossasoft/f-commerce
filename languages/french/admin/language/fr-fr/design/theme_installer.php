@@ -3,7 +3,7 @@
 $_['heading_title']          = 'Thèmes';
 
 // Text
-$_['text_intro']             = 'Un thème change l’apparence de votre boutique. Envoyez un paquet de thème (.fcmod.zip), puis choisissez-le pour une boutique. Les couleurs, les coins et les polices de chaque thème se règlent dans le Créateur de thème.';
+$_['text_intro']             = 'Un thème change l’apparence de votre boutique. Ajoutez un thème depuis GitHub ou envoyez son paquet (.fcmod.zip), puis choisissez-le pour une boutique. Les couleurs, les coins et les polices de chaque thème se règlent dans le Créateur de thème.';
 $_['text_upload']            = 'Envoyer un thème';
 $_['text_docs']              = 'Créer un thème';
 $_['text_customize']         = 'Personnaliser';
@@ -42,3 +42,20 @@ $_['error_store']            = 'Cette boutique n’existe pas.';
 $_['error_builtin']          = 'Le thème intégré ne peut pas être supprimé.';
 $_['error_active']           = 'Une boutique utilise ce thème. Choisissez d’abord un autre thème pour elle.';
 $_['error_other']            = 'Le paquet contient aussi %s autres extensions installées. Désinstallez-les d’abord, ou supprimez le paquet depuis Extensions > Installateur.';
+
+// GitHub
+$_['text_github'] = 'Ajouter depuis GitHub';
+$_['text_check'] = 'Rechercher des mises à jour';
+$_['text_update'] = 'Mettre à jour en %s';
+$_['text_no_updates'] = 'Aucune version plus récente.';
+$_['text_release_notes'] = 'Notes de version';
+$_['text_confirm_update'] = 'Mettre à jour ce thème ? Ses fichiers sont d’abord sauvegardés et ses réglages conservés.';
+$_['text_auto_update'] = 'Appliquer automatiquement les nouvelles versions';
+$_['entry_github'] = 'URL du dépôt ou de la version';
+$_['button_install_theme'] = 'Installer';
+$_['help_github'] = 'Le dépôt doit avoir une version publiée avec un fichier .fcmod.zip.';
+$_['help_auto_update'] = 'Nécessite la commande planifiée php fc package auto-update sur votre serveur.';
+$_['error_github'] = 'Utilisez l’URL d’un dépôt ou d’une version GitHub.';
+$_['error_exists'] = 'Ce thème est déjà dans la boutique. Mettez-le à jour sur sa carte, ou voyez Extensions > Installer.';
+$_['error_not_theme_github'] = 'Ce paquet ne contient pas de thème. Installez-le depuis Extensions > Installer.';
+$_['error_request'] = 'La requête a échoué. Réessayez.';

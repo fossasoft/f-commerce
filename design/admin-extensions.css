@@ -130,6 +130,63 @@
   flex-wrap: nowrap;
   justify-content: flex-end;
 }
+/* GitHub connection, under the GitHub address in the installer and in Design > Themes */
+.fc-github {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.fc-github [hidden] {
+  display: none !important;
+}
+.fc-github p {
+  margin: 0;
+  font-size: .8125rem;
+}
+.fc-github h3 {
+  margin: 0 0 2px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.fc-github > .btn-link {
+  justify-self: start;
+}
+.fc-github-head > div {
+  flex: 1 1 14rem;
+}
+.fc-github-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fc-github-head p {
+  color: var(--muted-foreground);
+}
+.fc-github-head .btn {
+  flex: none;
+}
+.fc-github-repositories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 9rem;
+  overflow-y: auto;
+}
+.fc-github summary {
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+  cursor: pointer;
+}
+.fc-github details .fc-extension-form {
+  margin-top: 8px;
+}
+.fc-github details .form-text {
+  margin-top: 6px;
+}
 #installer-feedback:empty {
   display: none;
 }
