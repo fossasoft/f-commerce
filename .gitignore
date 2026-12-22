@@ -53,8 +53,11 @@
 /.claude/
 /skills-lock.json
 
-# Docs site builder
-/tools/docs-site/node_modules/
+# Kept on our side: the code of docs.f-commerce.io, the renderer of the README pictures, plans
+/tools/docs-site/
+/tools/readme-art/
+/PLAN.md
+/fossasoft-github-avatar.png
 
 # Security audit notes
 /.audit/

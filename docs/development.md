@@ -127,17 +127,9 @@ The build signs with the private key in `~/.config/f-commerce/release-signing.pe
 
 Fetch the tags before building (`git fetch --tags`), or the list of removed files is incomplete.
 
-## The documentation site
+## The documentation
 
-[docs.f-commerce.io](https://docs.f-commerce.io) is built from `docs/*.md`, `CHANGELOG.md` and the git history:
-
-```sh
-cd tools/docs-site && npm install && node build.mjs
-```
-
-It writes the pages to `dist/docs-site/pages/`: one page for each document, the changelog, a release log for each version (notes, checksums, the commit, and every file changed, with links to GitHub) and a page of GitHub references. Add each new release to `tools/docs-site/releases.json` and to `CHANGELOG.md` first. Upload what is inside `dist/docs-site/` to the web folder of the docs site, after removing what was there.
-
-The pages have clean addresses, such as `/languages` and `/releases/v1.8.0`, so the site needs PHP. As in the Fossasoft starter kit, every address that is not a file goes to `index.php` (from `tools/docs-site/index.php`), which serves the page from `pages/` and moves old addresses such as `/languages.html` to the clean one with a 301. On nginx that is `try_files $uri $uri/ /index.php?$args;`. On Apache the `.htaccess` the build writes does it.
+The pages of [docs.f-commerce.io](https://docs.f-commerce.io) are made from `docs/*.md` and `CHANGELOG.md`. To correct or add something, change those files.
 
 ## Test on your machine
 
