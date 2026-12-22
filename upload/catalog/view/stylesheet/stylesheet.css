@@ -81,7 +81,7 @@ main h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);letter-spacing:-.025em;margin-
   #product-list.product-list .product-thumb{flex-direction:row}
   #product-list.product-list .image{flex:0 0 12rem}
   #product-list.product-list .content{border-top:0;border-inline-start:1px solid var(--border)}
-  #product-list.product-list .button{grid-template-columns:minmax(0,14rem) auto auto}
+  #product-list.product-list .button{grid-template-columns:minmax(0,14rem) max-content max-content;justify-content:start}
 }
 
 /* Product page */
@@ -106,5 +106,13 @@ main h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);letter-spacing:-.025em;margin-
 .shop-footer p{margin:0;color:var(--muted-foreground)}
 
 #cookie{position:fixed;inset-inline:1rem;bottom:1rem;z-index:1030;max-width:30rem;margin-inline:auto;padding:.5rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-lg);font-size:.875rem}
+@media(max-width:767.98px){
+  #checkout-cart .table-responsive>.table-bordered{min-width:0;width:100%}
+  #checkout-cart .table>:not(caption)>*>*{padding:.5rem .375rem;white-space:normal}
+  #checkout-cart .table thead th:first-child,#checkout-cart .table tbody td:first-child{display:none}
+  #checkout-cart .input-group{flex-wrap:nowrap;min-width:0}
+  #checkout-cart .input-group .form-control{width:2.75rem;min-width:2.75rem;padding-inline:.25rem}
+  #checkout-cart .table .btn{padding-inline:.4rem}
+}
 @media print{#top,.shop-header,.shop-nav,.shop-footer,#cookie{display:none!important}}
 .buy{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.5rem;max-width:28rem}

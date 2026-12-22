@@ -156,11 +156,16 @@ div.form-control{height:auto}
 .badge{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border:1px solid transparent;border-radius:var(--radius-sm);background:var(--secondary);color:var(--secondary-foreground);font-size:.75rem;font-weight:500;line-height:1rem;white-space:nowrap}
 
 /* Dropdown */
-.dropdown,.dropup{position:relative}
+.dropdown,.dropup,.dropend,.dropstart{position:relative}
+:has(> .dropdown-menu){position:relative}
 .dropdown-toggle{white-space:nowrap}
 .dropdown-menu{position:absolute;z-index:1000;display:none;min-width:11rem;margin:0;padding:.25rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);font-size:.875rem;text-align:start;list-style:none;box-shadow:var(--shadow-md)}
 .dropdown-menu.show{display:block}
-.dropdown-menu-end,.dropdown-menu-right{inset-inline:auto 0}
+.dropdown-menu-start{--bs-position:start}
+.dropdown-menu-end,.dropdown-menu-right{--bs-position:end;inset-inline:auto 0}
+.dropdown-menu[data-bs-popper]{inset-block-start:100%;inset-inline-start:0;margin-block-start:.125rem}
+.dropdown-menu-end[data-bs-popper],.dropdown-menu-right[data-bs-popper]{inset-inline:auto 0}
+.dropup .dropdown-menu[data-bs-popper]{inset-block:auto 100%;margin-block:0 .125rem}
 .dropdown-menu ul{margin:0;padding:0;list-style:none}
 .dropdown-item{display:flex;align-items:center;gap:.5rem;width:100%;padding:.375rem .5rem;border:0;border-radius:var(--radius-sm);background:transparent;color:inherit;text-align:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
 .dropdown-item:hover,.dropdown-item:focus,.dropdown-item.active{background:var(--accent);color:var(--accent-foreground);outline:0}
@@ -221,8 +226,20 @@ a.list-group-item:hover,.list-group-item.active{background:var(--accent);color:v
 .tooltip{position:absolute;z-index:1080;display:block;max-width:16rem;margin:0;font-size:.75rem;line-height:1.25;opacity:0;pointer-events:none}
 .tooltip.show{opacity:1}
 .tooltip-inner{padding:.375rem .625rem;border-radius:var(--radius-md);background:var(--primary);color:var(--primary-foreground);text-align:center}
+.tooltip .tooltip-arrow{position:absolute;display:block;width:.8rem;height:.4rem}
+.tooltip .tooltip-arrow::before{position:absolute;content:"";border-color:transparent;border-style:solid}
 .bs-tooltip-top,.bs-tooltip-auto[data-popper-placement^=top]{padding-bottom:.375rem}
+.bs-tooltip-top .tooltip-arrow,.bs-tooltip-auto[data-popper-placement^=top] .tooltip-arrow{bottom:-.4rem}
+.bs-tooltip-top .tooltip-arrow::before,.bs-tooltip-auto[data-popper-placement^=top] .tooltip-arrow::before{top:-1px;border-width:.4rem .4rem 0;border-top-color:var(--primary)}
 .bs-tooltip-bottom,.bs-tooltip-auto[data-popper-placement^=bottom]{padding-top:.375rem}
+.bs-tooltip-bottom .tooltip-arrow,.bs-tooltip-auto[data-popper-placement^=bottom] .tooltip-arrow{top:-.4rem}
+.bs-tooltip-bottom .tooltip-arrow::before,.bs-tooltip-auto[data-popper-placement^=bottom] .tooltip-arrow::before{bottom:-1px;border-width:0 .4rem .4rem;border-bottom-color:var(--primary)}
+.bs-tooltip-start,.bs-tooltip-auto[data-popper-placement^=left]{padding-right:.375rem}
+.bs-tooltip-start .tooltip-arrow,.bs-tooltip-auto[data-popper-placement^=left] .tooltip-arrow{right:-.4rem;width:.4rem;height:.8rem}
+.bs-tooltip-start .tooltip-arrow::before,.bs-tooltip-auto[data-popper-placement^=left] .tooltip-arrow::before{left:-1px;border-width:.4rem 0 .4rem .4rem;border-left-color:var(--primary)}
+.bs-tooltip-end,.bs-tooltip-auto[data-popper-placement^=right]{padding-left:.375rem}
+.bs-tooltip-end .tooltip-arrow,.bs-tooltip-auto[data-popper-placement^=right] .tooltip-arrow{left:-.4rem;width:.4rem;height:.8rem}
+.bs-tooltip-end .tooltip-arrow::before,.bs-tooltip-auto[data-popper-placement^=right] .tooltip-arrow::before{right:-1px;border-width:.4rem .4rem .4rem 0;border-right-color:var(--primary)}
 .popover{position:absolute;z-index:1070;max-width:18rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);box-shadow:var(--shadow-md)}
 .popover-header{margin:0;padding:.75rem .75rem 0}.popover-body{padding:.75rem}
 .progress{display:flex;height:.5rem;overflow:hidden;border-radius:1rem;background:var(--secondary)}

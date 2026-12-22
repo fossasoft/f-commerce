@@ -69,7 +69,8 @@
       <tfoot id="checkout-total">
         {% for total in totals %}
           <tr>
-            <td colspan="4" class="text-end"><strong>{{ total.title }}</strong></td>
+            <td colspan="4" class="text-end d-none d-md-table-cell"><strong>{{ total.title }}</strong></td>
+            <td colspan="3" class="text-end d-md-none"><strong>{{ total.title }}</strong></td>
             <td class="text-end">{{ total.text }}</td>
           </tr>
         {% endfor %}
