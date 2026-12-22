@@ -120,6 +120,17 @@
         {% endif %}
       </div>
 
+      {% if order.business %}
+        <div class="form-control-plaintext p-0 border rounded mb-3">
+          <div class="lead p-2"><strong>{{ text_business }}</strong>
+            {% for line in order.business %}
+              <br/>
+              {{ line.name }}: {{ line.value }}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
       <table class="table table-bordered">
         <thead>
           <tr>

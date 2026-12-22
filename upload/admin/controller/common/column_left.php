@@ -582,6 +582,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'setting/business')) {
+				$system[] = [
+					'name'     => $this->language->get('text_business'),
+					'href'     => $this->url->link('setting/business', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			// Users
 			$user = [];
 

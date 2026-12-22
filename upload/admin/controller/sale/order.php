@@ -1059,6 +1059,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$data['order_status_id'] = (int)$this->config->get('config_order_status_id');
 		}
 
+		$data['business'] = $order_id && !empty($order_info) ? $this->businessForm($order_id, $order_info['business']) : '';
+
 		$data['complete_status'] = in_array($data['order_status_id'], (array)$this->config->get('config_complete_status'));
 
 		// Additional tabs that are payment gateway specific
@@ -1337,7 +1339,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 	public function invoice(): void {
 		$this->load->language('sale/order');
 
+		$this->load->language('common/business', 'business');
+
 		$data['title'] = $this->language->get('text_invoice');
+		$data['text_business'] = $this->language->get('business_text_invoice');
 
 		$data['base'] = HTTP_SERVER;
 		$data['direction'] = $this->language->get('direction');
@@ -1564,6 +1569,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 					'shipping_address' => $shipping_address,
 					'shipping_method'  => ($order_info['shipping_method'] ? $order_info['shipping_method']['name'] : ''),
 					'payment_address'  => $payment_address,
+					'business'         => \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language),
 					'payment_method'   => $order_info['payment_method']['name'],
 					'product'          => $product_data,
 					'total'            => $total_data,
@@ -1871,6 +1877,102 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Business
+	 *
+	 * Save the business details of an order. Without a company name the order has a receipt.
+	 *
+	 * @return void
+	 */
+	public function business(): void {
+		$this->load->language('sale/order');
+
+		$json = [];
+
+		$order_id = (int)($this->request->get['order_id'] ?? 0);
+
+		$this->load->model('sale/order');
+
+		$order_info = $this->model_sale_order->getOrder($order_id);
+
+		if (!$this->user->hasPermission('modify', 'sale/order')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!$order_info) {
+			$json['error'] = $this->language->get('error_order');
+		}
+
+		if (!$json) {
+			$library = new \Fcommerce\System\Library\Business($this->registry);
+
+			$business = $order_info['business'];
+			$data = [];
+
+			foreach ($library::FIELDS as $field) {
+				$data[$field] = trim((string)($this->request->post[$field] ?? ''));
+			}
+
+			// The answer of VIES is about the number it was asked for. The tax stays as the order was placed.
+			$data['verified'] = !empty($business['verified']) && $business['vat_id'] === $data['vat_id'];
+			$data['exempt'] = !empty($business['exempt']);
+
+			if (!empty($this->request->post['check']) && $data['vat_id'] !== '') {
+				$vat = \Fcommerce\System\Library\Vat::split($data['vat_id'], $order_info['payment_iso_code_2'] ?: $order_info['shipping_iso_code_2']);
+
+				$result = \Fcommerce\System\Library\Vat::lookup($vat['country'], $vat['number']);
+
+				$this->load->language('common/business', 'business');
+
+				if ($result === null) {
+					$json['error'] = $this->language->get('business_error_lookup');
+				} elseif (!$result['valid']) {
+					$json['error'] = $this->language->get('business_error_unknown');
+				} else {
+					$data['verified'] = true;
+
+					$data['company'] = $data['company'] !== '' ? $data['company'] : htmlspecialchars($result['name'], ENT_COMPAT, 'UTF-8');
+					$data['address'] = $data['address'] !== '' ? $data['address'] : htmlspecialchars($result['address'], ENT_COMPAT, 'UTF-8');
+				}
+			}
+
+			if (!$json) {
+				$library->setOrder($order_id, $data);
+
+				$json['success'] = $this->language->get('text_success');
+				$json['html'] = $this->businessForm($order_id, $library->getOrder($order_id));
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * @param int                  $order_id
+	 * @param array<string, mixed> $business
+	 *
+	 * @return string
+	 */
+	private function businessForm(int $order_id, array $business): string {
+		$this->load->language('common/business', 'business');
+
+		$data['lines'] = \Fcommerce\System\Library\Business::lines($business, $this->language);
+		$data['verified'] = !empty($business['verified']);
+		$data['fields'] = [];
+
+		foreach (\Fcommerce\System\Library\Business::FIELDS as $field) {
+			$data['fields'][] = ['name' => $field, 'id' => str_replace('_', '-', $field), 'label' => $this->language->get('business_entry_' . $field), 'value' => $business[$field] ?? ''];
+		}
+
+		foreach (['invoice', 'receipt', 'verified', 'unverified', 'receipt_help'] as $key) {
+			$data['text_' . $key] = $this->language->get('business_text_' . $key);
+		}
+
+		$data['button_check'] = $this->language->get('business_button_check');
+		$data['save'] = $this->url->link('sale/order.business', 'user_token=' . $this->session->data['user_token'] . '&order_id=' . $order_id, true);
+
+		return $this->load->view('sale/order_business', $data);
 	}
 
 	/**

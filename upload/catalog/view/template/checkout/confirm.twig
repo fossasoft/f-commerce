@@ -52,6 +52,9 @@
 <div id="checkout-payment">
   {% if payment %}
     {{ payment }}
+  {% elseif business_missing %}
+    <div class="alert alert-info mb-3"><i class="fa-solid fa-circle-info"></i> {{ error_business }}</div>
+    <div class="text-end"><button type="button" id="button-business-check" class="btn btn-primary">{{ button_confirm }}</button></div>
   {% else %}
     <div class="text-end"><button type="button" class="btn btn-primary" disabled>{{ button_confirm }}</button></div>
   {% endif %}

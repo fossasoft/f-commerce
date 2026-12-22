@@ -13,7 +13,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Sales | Orders, subscriptions and returns |
 | Customers | Customers, groups, approvals and custom fields |
 | Marketing | **[SEO](seo.md)**: page addresses, titles and descriptions, redirects, and what search engines and AI assistants see. Affiliates, coupons and mail |
-| System | Settings, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
+| System | Settings, **[Invoices](invoices.md)**, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
 | Reports | Reports and who is online |
 
 Every admin page has the title **F-Commerce | page name** in the browser tab. A thin bar at the bottom of the screen shows while a page or a request is loading.

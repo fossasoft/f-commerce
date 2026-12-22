@@ -167,6 +167,12 @@ class Order extends Resource {
 			return is_array($method) ? ['name' => $this->plain($method['name'] ?? ''), 'code' => (string)($method['code'] ?? '')] : null;
 		};
 
+		$business = (new \Fcommerce\System\Library\Business($this->registry))->getOrder((int)$row['order_id']);
+
+		if ($business) {
+			$business = array_map(fn (string $value): string => $this->plain($value), array_intersect_key($business, array_flip(\Fcommerce\System\Library\Business::FIELDS))) + ['verified' => (bool)$business['verified'], 'exempt' => (bool)$business['exempt']];
+		}
+
 		return [
 			'id'               => (int)$row['order_id'],
 			'invoice'          => $row['invoice_no'] ? $row['invoice_prefix'] . $row['invoice_no'] : null,
@@ -181,6 +187,7 @@ class Order extends Resource {
 				'email'     => $this->plain($row['email']),
 				'telephone' => $this->plain($row['telephone'])
 			],
+			'business'         => $business ?: null,
 			'payment_address'  => $row['payment_address_id'] || $row['payment_firstname'] ? $address('payment') : null,
 			'shipping_address' => $row['shipping_firstname'] ? $address('shipping') : null,
 			'payment_method'   => $method((string)$row['payment_method']),

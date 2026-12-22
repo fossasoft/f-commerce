@@ -21,6 +21,14 @@
 {{ total.title }}: {{ total.value }}<br/>
 {% endfor %}
 <br/>
+{% if business %}
+{{ text_business }}<br/>
+<br/>
+{% for line in business %}
+{{ line.name }}: {{ line.value }}<br/>
+{% endfor %}
+<br/>
+{% endif %}
 {% if comment %}
 {{ text_comment }}<br/>
 <br/>

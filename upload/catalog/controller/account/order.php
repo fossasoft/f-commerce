@@ -228,6 +228,9 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				"/\n\n+/"
 			];
 
+			$data['business'] = \Fcommerce\System\Library\Business::lines((new \Fcommerce\System\Library\Business($this->registry))->getOrder($order_id), $this->language);
+			$data['text_business'] = $this->language->get('business_text_invoice');
+
 			$data['payment_address'] = str_replace($pattern_1, '<br/>', preg_replace($pattern_2, '<br/>', trim(str_replace($find, $replace, $format))));
 
 			if (isset($order_info['payment_method']['name'])) {

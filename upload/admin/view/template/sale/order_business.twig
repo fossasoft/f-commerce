@@ -1,0 +1,75 @@
+<div class="input-group">
+  <section class="form-control rounded-start" style="min-height: 64px;">
+    <div class="lead"><strong>{{ text_invoice }}</strong>
+      {% if lines %}
+        {% if verified %}<span class="badge bg-success">{{ text_verified }}</span>{% else %}<span class="badge bg-secondary">{{ text_unverified }}</span>{% endif %}
+        {% for line in lines %}
+          <br/>
+          {{ line.name }}: {{ line.value }}
+        {% endfor %}
+      {% else %}
+        <br/>
+        {{ text_receipt }}
+      {% endif %}
+    </div>
+  </section>
+  <button type="button" data-bs-toggle="modal" data-bs-target="#modal-business" class="btn btn-outline-primary"><i class="fa-solid fa-cog"></i></button>
+</div>
+<div id="modal-business" class="modal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ text_invoice }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-business">
+          {% for field in fields %}
+            <div class="mb-3">
+              <label for="input-business-{{ field.id }}" class="form-label">{{ field.label }}</label> <input type="text" name="{{ field.name }}" value="{{ field.value }}" id="input-business-{{ field.id }}" class="form-control"/>
+              {% if field.name == 'company' %}
+                <div class="form-text">{{ text_receipt_help }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+          <div id="error-business" class="invalid-feedback mb-3"></div>
+          <div class="text-end">
+            <button type="submit" name="check" value="1" class="btn btn-light">{{ button_check }}</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> {{ button_save }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#form-business').on('submit', function(e) {
+    e.preventDefault();
+
+    var button = e.originalEvent.submitter;
+
+    $.ajax({
+        url: {{ save|json_encode }},
+        type: 'post',
+        data: $(this).serialize() + (button && button.name ? '&check=1' : ''),
+        dataType: 'json',
+        beforeSend: function() {
+            $(button).button('loading');
+        },
+        complete: function() {
+            $(button).button('reset');
+        },
+        success: function(json) {
+            $('#error-business').text(json['error'] || '').toggleClass('d-block', !!json['error']);
+
+            if (json['success']) {
+                bootstrap.Modal.getOrCreateInstance('#modal-business').hide();
+
+                setTimeout(function() {
+                    $('#order-business').html(json['html']);
+                }, 350);
+            }
+        }
+    });
+});
+//--></script>

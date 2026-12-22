@@ -71,6 +71,19 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 			$status = false;
 		}
 
+		// Validate the business details, if the customer wants an invoice
+		$business = $this->config->get('business_status') ? ($this->session->data['business'] ?? []) : [];
+
+		$data['business_missing'] = $business && empty($business['complete']);
+
+		if ($data['business_missing']) {
+			$status = false;
+
+			$this->load->language('checkout/business', 'business');
+
+			$data['error_business'] = $this->language->get('business_error_complete');
+		}
+
 		// Order
 		if (isset($this->session->data['order_id'])) {
 			$order_id = $this->session->data['order_id'];
@@ -141,6 +154,7 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$order_data['payment_method'] = $this->session->data['payment_method'];
+			$order_data['business'] = $business ? ['exempt' => $this->tax->isExempt()] + $business : [];
 
 			// Shipping Details
 			if ($this->cart->hasShipping()) {

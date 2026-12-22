@@ -4,6 +4,22 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.7.0: Invoices
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.7.0) · [Changes since 2.6.0](https://github.com/fossasoft/f-commerce/compare/v2.6.0...v2.7.0)
+
+### Added
+
+- **Receipt or invoice at the checkout.** With company name, VAT number, address, tax office and business activity. [How it works](https://docs.f-commerce.io/invoices)
+- **VAT number look up.** VIES, the EU register, checks the number and fills in the company name and address.
+- **No tax for EU businesses.** For a valid number from another EU country, if you turn it on.
+- **Invoice details in the order.** On the order page, where you can change them, on the printed invoice, in emails, in the customer's account and in the REST API.
+- **System > Invoices.** Which details to ask for and how strict to be with VAT numbers.
+
+### Changed
+
+- The checkout offers an invoice after the update. Turn it off in System > Invoices.
+
 ## 2.6.0: Storefront
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.6.0) · [Changes since 2.5.0](https://github.com/fossasoft/f-commerce/compare/v2.5.0...v2.6.0)

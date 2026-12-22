@@ -47,6 +47,15 @@
           {% endif %}
         </div>
       {% endif %}
+      {% if business %}
+        <div class="form-control mb-3">
+          <strong class="lead">{{ text_business }}</strong>
+          {% for line in business %}
+            <br/>
+            {{ line.name }}: {{ line.value }}
+          {% endfor %}
+        </div>
+      {% endif %}
       <div class="row">
         {% if shipping_method %}
           <div class="col mb-3">

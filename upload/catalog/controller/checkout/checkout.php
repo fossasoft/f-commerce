@@ -63,6 +63,7 @@ class Checkout extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['payment_method'] = $this->load->controller('checkout/payment_method');
+		$data['business'] = $this->load->controller('checkout/business');
 		$data['confirm'] = $this->load->controller('checkout/confirm');
 
 		$data['column_left'] = $this->load->controller('common/column_left');

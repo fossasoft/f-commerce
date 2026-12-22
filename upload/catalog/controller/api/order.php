@@ -22,6 +22,11 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$call = '';
 		}
 
+		// An order without tax stays without tax when it is changed
+		if (!empty($this->request->post['order_id'])) {
+			$this->tax->setExempt(!empty((new \Fcommerce\System\Library\Business($this->registry))->getOrder((int)$this->request->post['order_id'])['exempt']));
+		}
+
 		// Allowed calls
 		switch ($call) {
 			case 'customer':

@@ -28,6 +28,8 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$this->deleteTotals($order_id);
 		$this->deleteHistories($order_id);
 
+		(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, []);
+
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'");
 	}
 
@@ -124,6 +126,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 
 			return [
 				'products'              => $this->getProducts($order_id),
+				'business'              => (new \Fcommerce\System\Library\Business($this->registry))->getOrder($order_id),
 				'custom_field'          => $order_query->row['custom_field'] ? json_decode($order_query->row['custom_field'], true) : [],
 				'payment_zone_code'     => $payment_zone_code,
 				'payment_iso_code_2'    => $payment_iso_code_2,

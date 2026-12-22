@@ -158,6 +158,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$data['order_id'] = $order_info['order_id'];
 		$data['date_added'] = date($this->language->get('date_format_short'), strtotime($order_info['date_added']));
+		$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language, $language_code);
+		$data['text_business'] = $this->language->get('business_text_invoice');
 		$data['payment_method'] = $order_info['payment_method']['name'] ?? '';
 		$data['shipping_method'] = $order_info['shipping_method']['name'] ?? '';
 		$data['email'] = $order_info['email'];
@@ -596,6 +598,9 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			foreach ($order_totals as $order_total) {
 				$data['totals'][] = ['value' => html_entity_decode($this->currency->format($order_total['value'], $order_info['currency_code'], $order_info['currency_value']), ENT_NOQUOTES, 'UTF-8')] + $order_total;
 			}
+
+			$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language);
+			$data['text_business'] = $this->language->get('business_text_invoice');
 
 			$data['comment'] = nl2br($order_info['comment']);
 

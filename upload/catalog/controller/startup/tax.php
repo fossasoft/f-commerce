@@ -27,5 +27,12 @@ class Tax extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$this->tax->setStoreAddress((int)$this->config->get('config_country_id'), (int)$this->config->get('config_zone_id'));
+
+		// Invoice to a business in another EU country: no tax when the goods go to another EU country too
+		if (!empty($this->session->data['business']['exempt'])) {
+			$address = $this->session->data['shipping_address'] ?? $this->session->data['payment_address'] ?? [];
+
+			$this->tax->setExempt($address && (int)$address['country_id'] != (int)$this->config->get('config_country_id') && \Fcommerce\System\Library\Vat::isEu((string)($address['iso_code_2'] ?? '')));
+		}
 	}
 }

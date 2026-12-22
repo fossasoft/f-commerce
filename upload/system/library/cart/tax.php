@@ -18,6 +18,10 @@ class Tax {
 	 * @var array<int, array<int, array<string, mixed>>>
 	 */
 	private array $tax_rates = [];
+	/**
+	 * @var bool
+	 */
+	private bool $exempt = false;
 
 	/**
 	 * Constructor
@@ -27,6 +31,28 @@ class Tax {
 	public function __construct(\Fcommerce\System\Engine\Registry $registry) {
 		$this->db = $registry->get('db');
 		$this->config = $registry->get('config');
+	}
+
+	/**
+	 * Set Exempt
+	 *
+	 * No tax at all, such as for a business in another EU country that accounts for the tax itself
+	 *
+	 * @param bool $exempt
+	 *
+	 * @return void
+	 */
+	public function setExempt(bool $exempt): void {
+		$this->exempt = $exempt;
+	}
+
+	/**
+	 * Is Exempt
+	 *
+	 * @return bool
+	 */
+	public function isExempt(): bool {
+		return $this->exempt;
 	}
 
 	/**
@@ -196,7 +222,7 @@ class Tax {
 	public function getRates(float $value, int $tax_class_id): array {
 		$tax_rate_data = [];
 
-		if (isset($this->tax_rates[$tax_class_id])) {
+		if (!$this->exempt && isset($this->tax_rates[$tax_class_id])) {
 			foreach ($this->tax_rates[$tax_class_id] as $tax_rate) {
 				if (isset($tax_rate_data[$tax_rate['tax_rate_id']])) {
 					$amount = $tax_rate_data[$tax_rate['tax_rate_id']]['amount'];

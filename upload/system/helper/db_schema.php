@@ -7725,6 +7725,106 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'customer_business',
+		'field' => [
+			[
+				'name' => 'customer_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name'    => 'company',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'vat_id',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'tax_office',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'activity',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'address',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			]
+		],
+		'primary' => [
+			'customer_id'
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'order_business',
+		'field' => [
+			[
+				'name' => 'order_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name'    => 'company',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'vat_id',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'tax_office',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'activity',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'address',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'verified',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'exempt',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			]
+		],
+		'primary' => [
+			'order_id'
+		],
+		'index' => [
+			[
+				'name' => 'vat_id',
+				'key'  => [
+					'vat_id'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'seo_url',
 		'field' => [
 			[

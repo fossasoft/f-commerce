@@ -184,6 +184,7 @@ class Customer extends \Fcommerce\System\Engine\Model {
 
 		$this->model_account_wishlist->deleteWishlists($customer_id);
 
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_business` WHERE `customer_id` = '" . (int)$customer_id . "'");
 		$this->deleteHistories($customer_id);
 		$this->deleteIps($customer_id);
 		$this->deleteAuthorizes($customer_id);

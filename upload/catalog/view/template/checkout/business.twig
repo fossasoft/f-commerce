@@ -1,0 +1,132 @@
+<fieldset id="business" class="mb-4">
+  <legend>{{ heading_title }}</legend>
+  <form id="form-business">
+    <div class="mb-3">
+      <div class="form-check form-check-inline">
+        <input type="radio" name="invoice" value="0" id="input-invoice-no" class="form-check-input"{% if not invoice %} checked{% endif %}/> <label for="input-invoice-no" class="form-check-label">{{ text_receipt }}</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input type="radio" name="invoice" value="1" id="input-invoice-yes" class="form-check-input"{% if invoice %} checked{% endif %}/> <label for="input-invoice-yes" class="form-check-label">{{ text_invoice }}</label>
+      </div>
+    </div>
+    <div id="business-fields" class="row row-cols-1 row-cols-md-2{% if not invoice %} d-none{% endif %}">
+      {% for field in fields %}
+        <div class="col mb-3{% if field.required %} required{% endif %}">
+          <label for="input-business-{{ field.id }}" class="form-label">{{ field.label }}</label>
+          {% if field.name == 'vat_id' and lookup %}
+            <div class="input-group">
+              <input type="text" name="vat_id" value="{{ field.value }}" id="input-business-vat-id" autocomplete="off" class="form-control"/>
+              <button type="button" id="button-vat" class="btn btn-light">{{ button_lookup }}</button>
+            </div>
+            <div id="business-found" class="form-text text-success"></div>
+          {% else %}
+            <input type="text" name="{{ field.name }}" value="{{ field.value }}" id="input-business-{{ field.id }}"{% if field.name == 'company' %} autocomplete="organization"{% endif %} class="form-control"/>
+          {% endif %}
+          <div id="error-business-{{ field.id }}" class="invalid-feedback"></div>
+        </div>
+      {% endfor %}
+    </div>
+  </form>
+</fieldset>
+<script type="text/javascript"><!--
+(function() {
+    var form = $('#form-business');
+    var last = form.serialize();
+
+    var errors = function(json) {
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').removeClass('d-block');
+
+        for (var key in json['error'] || {}) {
+            $('#input-business-' + key.replaceAll('_', '-')).addClass('is-invalid');
+            $('#error-business-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
+        }
+    };
+
+    // Saved as soon as something changes. "quiet" shows no errors yet: the customer is still filling it in.
+    var save = function(quiet) {
+        last = form.serialize();
+
+        chain.attach(function() {
+            return $.post('{{ save|e('js') }}'.replace(/&amp;/g, '&'), form.serialize(), function(json) {
+                if (!quiet || !json['error']) {
+                    errors(json);
+                }
+
+                if (json['reload']) {
+                    location.reload();
+                }
+            }, 'json');
+        });
+
+        chain.load('#checkout-confirm', '{{ confirm|e('js') }}'.replace(/&amp;/g, '&'));
+    };
+
+    form.on('change', 'input[name=\'invoice\']', function() {
+        $('#business-fields').toggleClass('d-none', this.value != '1');
+
+        errors({});
+        save(true);
+    });
+
+    form.on('change', '#business-fields input', function() {
+        var empty = form.find('.required input').filter(function() { return !$.trim(this.value); }).length;
+
+        save(empty > 0);
+    });
+
+    form.on('submit', function(e) {
+        e.preventDefault();
+
+        save(false);
+    });
+
+    $('#button-vat').on('click', function() {
+        var button = this;
+
+        chain.attach(function() {
+            return $.ajax({
+                url: '{{ lookup|e('js') }}'.replace(/&amp;/g, '&'),
+                type: 'post',
+                data: form.serialize(),
+                dataType: 'json',
+                beforeSend: function() {
+                    $(button).button('loading');
+                },
+                complete: function() {
+                    $(button).button('reset');
+                },
+                success: function(json) {
+                    $('#business-found').text(json['success'] || '');
+
+                    if (json['error']) {
+                        errors({error: {vat_id: json['error']}});
+
+                        return;
+                    }
+
+                    errors({});
+
+                    // Only empty fields, or what an earlier look up wrote
+                    ['company', 'address'].forEach(function(name) {
+                        var input = $('#input-business-' + name);
+
+                        if (json[name] && (!input.val() || input.data('found'))) {
+                            input.val(json[name]).data('found', true);
+                        }
+                    });
+
+                    save(form.find('.required input').filter(function() { return !$.trim(this.value); }).length > 0);
+                }
+            });
+        });
+    });
+
+    // "Confirm order" is only there when the details are complete: show what is missing when the customer looks for it
+    $(document).on('click', '#button-business-check', function() {
+        save(false);
+
+        document.getElementById('business').scrollIntoView({behavior: 'smooth', block: 'center'});
+    });
+})();
+//--></script>
