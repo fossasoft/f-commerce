@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.2.1: Image picker
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.2.1) · [Changes since 2.2.0](https://github.com/fossasoft/f-commerce/compare/v2.2.0...v2.2.1)
+
+### Changed
+
+- **Image picker.** Product, category, settings and the other image fields now show a compact preview with rounded Edit and Clear buttons. Clear is marked as a remove action. On a narrow screen the buttons stack.
+
 ## 2.2.0: Cash on delivery fee, shipping and payment rules
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.2.0) · [Changes since 2.1.0](https://github.com/fossasoft/f-commerce/compare/v2.1.0...v2.2.0)

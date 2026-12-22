@@ -126,3 +126,60 @@ html:not([data-bs-theme=dark]) .bg-danger.badge {
   border-radius: 10px;
   font-size: 16px;
 }
+
+/* Image picker: preview, then Edit and Clear as separate controls */
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) {
+  display: grid !important;
+  gap: 8px;
+  width: min(100%, 220px);
+  max-width: 220px !important;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  background: var(--card);
+  box-shadow: var(--admin-card-shadow, none);
+}
+
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) > img[data-fc-placeholder] {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--muted);
+}
+
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) > .d-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) > .d-grid > :not(.btn) {
+  grid-column: 1 / -1;
+}
+
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) .btn.rounded-0 {
+  width: 100%;
+  min-height: 36px;
+  border-radius: var(--admin-control-radius, 18px) !important;
+}
+
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) [data-fc-toggle='clear'] {
+  border-color: color-mix(in srgb, var(--destructive) 30%, var(--border));
+  background: var(--background);
+  color: var(--destructive);
+  box-shadow: none;
+}
+
+:is(.border.rounded, #image):has(> img[data-fc-placeholder]) [data-fc-toggle='clear']:hover {
+  background: color-mix(in srgb, var(--destructive) 8%, var(--background));
+  color: var(--destructive);
+}
+
+@media (max-width: 420px) {
+  :is(.border.rounded, #image):has(> img[data-fc-placeholder]) > .d-grid {
+    grid-template-columns: 1fr;
+  }
+}
