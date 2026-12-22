@@ -4,6 +4,26 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.3.1: security fixes
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.3.1) · [Changes since 1.3.0](https://github.com/fossasoft/f-commerce/compare/v1.3.0...v1.3.1)
+
+Fixes from a third Codex review of the 1.3.0 security work. **Every shop on 1.3.0 should update.**
+
+### Security fixes
+
+- **Orders:** an order being edited during checkout is now changed under the same lock as order confirmation, so its products and totals cannot change while it is being confirmed. If an error stops an order half way, the lock is always given back, so other customers are not kept waiting.
+- **Coupons, points and credit with "override":** an order status set with override still skips the stock check, but coupons, reward points and store credit are checked first, so order emails and statistics always see the status the order really gets.
+- **Two-factor codes:** every try is counted before the code is compared, so many tries sent at the same moment cannot get past the limit of 3.
+- **Returns:** an order placed from an account can only be returned by that customer, logged in. When two different products on the order match the form equally well, the return is refused instead of picking one.
+- **Moving the storage folder:** if a config file can only be written in place, the original is kept first and the result is read back. If anything fails, both files are put back and checked, and the old folder is kept. The next page no longer fails because PHP still had the old config file cached.
+
+### Fixed
+
+- **Subscriptions:** the renewal task skipped ordinary subscriptions with a fixed number of payments and subscriptions without an end. Each due renewal is now claimed (moved to its next date and counted) before it is charged, so it is never charged twice, and one that a stopped run did not reach is still due next time. Half-month plans work. One failed renewal no longer stops the others.
+- The admin password reset link works for email addresses with a `+` in them.
+- After a PHP error the admin went to `admin/error.html`, which does not exist. It now shows the shop's error page.
+
 ## 1.3.0: security update and captcha
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.3.0) · [Changes since 1.2.0](https://github.com/fossasoft/f-commerce/compare/v1.2.0...v1.3.0)

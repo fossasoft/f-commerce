@@ -160,16 +160,20 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
 		} elseif ($token_info['total'] > 2 || $this->model_user_user->getAuthorizeAttempts($this->user->getId()) > 2) {
 			$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
-		} elseif (empty($this->session->data['code']) || empty($this->session->data['code_time']) || (time() - (int)$this->session->data['code_time']) > 600 || !hash_equals((string)$this->session->data['code'], (string)$post_info['code'])) {
-			// Count the try first, in SQL, then read the total back
+		} else {
+			// Every try is counted before the code is compared, so tries sent at the same time all count
 			$this->model_user_user->addAuthorizeAttempt($token_info['user_authorize_id']);
 
-			if ($this->model_user_user->getAuthorizeAttempts($this->user->getId()) <= 2) {
-				$json['error'] = $this->language->get('error_code');
-			} else {
-				unset($this->session->data['code'], $this->session->data['code_time']);
+			$attempts = $this->model_user_user->getAuthorizeAttempts($this->user->getId());
 
-				$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
+			if ($attempts > 3 || empty($this->session->data['code']) || empty($this->session->data['code_time']) || (time() - (int)$this->session->data['code_time']) > 600 || !hash_equals((string)$this->session->data['code'], (string)$post_info['code'])) {
+				if ($attempts <= 2) {
+					$json['error'] = $this->language->get('error_code');
+				} else {
+					unset($this->session->data['code'], $this->session->data['code_time']);
+
+					$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
+				}
 			}
 		}
 

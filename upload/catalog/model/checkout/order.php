@@ -194,6 +194,29 @@ class Order extends \Fcommerce\System\Engine\Model {
 	 * $this->model_checkout_order->editOrder($order_id, $order_data);
 	 */
 	public function editOrder(int $order_id, array $data): void {
+		// Under the checkout lock, so the order cannot be confirmed while its products and totals are replaced
+		$this->lock();
+
+		try {
+			$this->replaceOrder($order_id, $data);
+		} catch (\Throwable $e) {
+			$this->releaseAll();
+
+			throw $e;
+		} finally {
+			$this->unlock();
+		}
+	}
+
+	/**
+	 * Replace Order: the body of editOrder, called inside the lock
+	 *
+	 * @param int                  $order_id
+	 * @param array<string, mixed> $data
+	 *
+	 * @return void
+	 */
+	private function replaceOrder(int $order_id, array $data): void {
 		$order_info = $this->getOrder($order_id);
 
 		if ($order_info) {
@@ -1015,6 +1038,11 @@ class Order extends \Fcommerce\System\Engine\Model {
 
 				// Update the DB with the new statuses
 				$this->model_checkout_order->editOrderStatusId($order_id, $order_status_id);
+			} catch (\Throwable $e) {
+				// The order guard's after event will not run: give back every hold on the lock now
+				$this->releaseAll();
+
+				throw $e;
 			} finally {
 				$this->unlock();
 			}
@@ -1061,6 +1089,20 @@ class Order extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Give the checkout lock back completely, whatever the depth: after an exception, when the events that would
+	 * give it back step by step no longer run. Long runs (cron) call it after each failed order.
+	 *
+	 * @return void
+	 */
+	public function releaseAll(): void {
+		if (self::$lock_depth > 0) {
+			self::$lock_depth = 0;
+
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape(DB_PREFIX . 'checkout') . "')");
+		}
+	}
+
+	/**
 	 * The status an order will really get: the fraud status when it would become active but stock, coupons,
 	 * reward points or store credit no longer cover it. Changes nothing. Call it inside the lock.
 	 *
@@ -1075,11 +1117,12 @@ class Order extends \Fcommerce\System\Engine\Model {
 
 		$active = array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'));
 
-		if ($override || in_array($current_status_id, $active) || !in_array($order_status_id, $active)) {
+		if (in_array($current_status_id, $active) || !in_array($order_status_id, $active)) {
 			return $order_status_id;
 		}
 
-		if (!$this->config->get('config_stock_checkout') && $this->stockShort($order_id, $this->getProducts($order_id))) {
+		// Like addHistory: override skips the stock check, but coupons, points and credit are still redeemed and checked
+		if (!$override && !$this->config->get('config_stock_checkout') && $this->stockShort($order_id, $this->getProducts($order_id))) {
 			return (int)$this->config->get('config_fraud_status_id');
 		}
 

@@ -240,6 +240,77 @@ class Subscription extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Claim Renewal
+	 *
+	 * Moves a due subscription on to its next payment date and counts the payment, in one statement that only
+	 * succeeds while the row is still as it was read. Only one run can claim a renewal, so it is never charged
+	 * twice, and a run that stops half way leaves the renewals it did not reach due for the next run.
+	 *
+	 * @param array<string, mixed> $subscription_info a row from getSubscriptions()
+	 *
+	 * @return bool false when it is not due, has no payments left, or another run claimed it first
+	 */
+	public function claimRenewal(array $subscription_info): bool {
+		$trial = $subscription_info['trial_status'] && (int)$subscription_info['trial_remaining'] > 0;
+
+		// Unlimited plans have duration 0. Finite plans count down the payments still to make.
+		if (!$trial && (int)$subscription_info['duration'] && (int)$subscription_info['remaining'] <= 0) {
+			return false;
+		}
+
+		$trial_remaining = (int)$subscription_info['trial_remaining'];
+		$remaining = (int)$subscription_info['remaining'];
+		$trial_status = (int)$subscription_info['trial_status'];
+
+		if ($trial) {
+			$trial_remaining--;
+
+			// The last trial payment: the plan's own price and cycle from now on
+			if ($trial_remaining <= 0) {
+				$trial_status = 0;
+			}
+		} elseif ((int)$subscription_info['duration']) {
+			$remaining--;
+		}
+
+		if ($trial_status) {
+			$cycle = (int)$subscription_info['trial_cycle'];
+			$frequency = (string)$subscription_info['trial_frequency'];
+		} else {
+			$cycle = (int)$subscription_info['cycle'];
+			$frequency = (string)$subscription_info['frequency'];
+		}
+
+		// Half a month is 15 days
+		if ($frequency == 'semi_month') {
+			$cycle *= 15;
+			$frequency = 'day';
+		}
+
+		if ($cycle < 1 || !in_array($frequency, ['day', 'week', 'month', 'year'], true)) {
+			return false;
+		}
+
+		$step = '+' . $cycle . ' ' . $frequency;
+
+		$from = strtotime((string)$subscription_info['date_next']) ?: time();
+		$next = strtotime($step, $from);
+
+		// A run missed for a long time charges once, then goes on from today
+		if (!$next || $next <= time()) {
+			$next = strtotime($step);
+		}
+
+		if (!$next || $next <= time()) {
+			return false;
+		}
+
+		$this->db->query("UPDATE `" . DB_PREFIX . "subscription` SET `date_next` = '" . $this->db->escape(date('Y-m-d', $next)) . "', `remaining` = '" . (int)$remaining . "', `trial_remaining` = '" . (int)$trial_remaining . "', `trial_status` = '" . (int)$trial_status . "', `date_modified` = NOW() WHERE `subscription_id` = '" . (int)$subscription_info['subscription_id'] . "' AND `date_next` = '" . $this->db->escape((string)$subscription_info['date_next']) . "' AND `remaining` = '" . (int)$subscription_info['remaining'] . "' AND `trial_remaining` = '" . (int)$subscription_info['trial_remaining'] . "'");
+
+		return $this->db->countAffected() == 1;
+	}
+
+	/**
 	 * Delete Subscription By Order ID
 	 *
 	 * Delete subscription by order record in the database.

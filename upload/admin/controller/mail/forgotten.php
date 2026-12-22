@@ -51,7 +51,7 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 
 			$data['text_greeting'] = sprintf($this->language->get('text_greeting'), $store_name);
 
-			$data['reset'] = $this->url->link('common/forgotten.reset', 'email=' . $user_info['email'] . '&code=' . $code, true);
+			$data['reset'] = $this->url->link('common/forgotten.reset', 'email=' . urlencode($user_info['email']) . '&code=' . $code, true);
 			$data['ip'] = fc_get_ip();
 
 			$data['store'] = $store_name;

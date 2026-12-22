@@ -377,17 +377,29 @@ class Security extends \Fcommerce\System\Engine\Controller {
 					// The temporary file ends in .php, so a web server runs it (it prints nothing) instead of showing it
 					$temp = dirname($config) . '/config-' . bin2hex(random_bytes(8)) . '.php';
 
-					if (str_contains($output, $base_new) && @file_put_contents($temp, $output) === strlen($output) && @rename($temp, $config)) {
-						$saved[$config] = $original;
-					} elseif (str_contains($output, $base_new) && @file_put_contents($config, $output) === strlen($output)) {
-						// Only the config file itself may be writable: write it in place, and check it was written whole
+					if (!str_contains($output, $base_new) || $original === '') {
+						$written = false;
+					} elseif (@file_put_contents($temp, $output) === strlen($output) && @rename($temp, $config)) {
 						$saved[$config] = $original;
 					} else {
-						$written = false;
+						// Only the config file itself may be writable: write it in place. The original is kept first,
+						// so a write that stops half way is put back too, and the result is read back to check it.
+						$saved[$config] = $original;
+
+						clearstatcache(true, $config);
+
+						if (@file_put_contents($config, $output) !== strlen($output) || @file_get_contents($config) !== $output) {
+							$written = false;
+						}
 					}
 
 					if (is_file($temp)) {
 						@unlink($temp);
+					}
+
+					// The next request must read the new file, not a copy PHP still keeps of the old one
+					if (function_exists('opcache_invalidate')) {
+						@opcache_invalidate($config, true);
 					}
 
 					if (!$written) {
@@ -395,15 +407,28 @@ class Security extends \Fcommerce\System\Engine\Controller {
 					}
 				}
 
-				// Put back a config file already changed, so both still point at the old folder
+				// Put back a config file already changed, so both still point at the old folder, and check it
 				if (!$written) {
-					foreach ($saved as $config => $original) {
-						file_put_contents($config, $original);
-					}
-				}
+					$broken = [];
 
-				if (!$written) {
-					$json['error'] = $this->language->get('error_writable');
+					foreach ($saved as $config => $original) {
+						clearstatcache(true, $config);
+
+						if (@file_put_contents($config, $original) !== strlen($original) || @file_get_contents($config) !== $original) {
+							$broken[] = $config;
+						}
+
+						if (function_exists('opcache_invalidate')) {
+							@opcache_invalidate($config, true);
+						}
+					}
+
+					if ($broken) {
+						// The new folder is a full copy, so the shop works whichever folder a config file names
+						$json['error'] = sprintf($this->language->get('error_storage_restore'), htmlspecialchars(implode(', ', $broken), ENT_QUOTES, 'UTF-8'), htmlspecialchars($base_old, ENT_QUOTES, 'UTF-8'));
+					} else {
+						$json['error'] = $this->language->get('error_writable');
+					}
 				}
 			}
 

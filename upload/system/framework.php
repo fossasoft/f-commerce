@@ -83,7 +83,7 @@ set_error_handler(function(int $code, string $message, string $file, int $line) 
 		echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
 	} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
 		if (!headers_sent()) {
-			header('Location: ' . $config->get('error_page'));
+			header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
 		}
 		exit();
 	}
@@ -116,7 +116,7 @@ set_exception_handler(function(\Throwable $e) use ($log, $config): void {
 	if ($config->get('error_display')) {
 		echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
 	} else {
-		header('Location: ' . $config->get('error_page'));
+		header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
 		exit();
 	}
 });

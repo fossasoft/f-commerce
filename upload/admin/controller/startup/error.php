@@ -64,7 +64,8 @@ class Error extends \Fcommerce\System\Engine\Controller {
 		if ($this->config->get('config_error_display')) {
 			echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
 		} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
-			header('Location: ' . $this->config->get('error_page'));
+			// error.html is in the shop's folder, not the admin's
+			header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $this->config->get('error_page'));
 			exit();
 		}
 
@@ -102,7 +103,8 @@ class Error extends \Fcommerce\System\Engine\Controller {
 		if ($this->config->get('config_error_display')) {
 			echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
 		} else {
-			header('Location: ' . $this->config->get('error_page'));
+			// error.html is in the shop's folder, not the admin's
+			header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $this->config->get('error_page'));
 			exit();
 		}
 	}

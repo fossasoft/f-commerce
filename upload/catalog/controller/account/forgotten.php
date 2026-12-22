@@ -186,7 +186,7 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 		$json = [];
 
 		if (isset($this->request->get['email'])) {
-			$email = urldecode((string)$this->request->get['email']);
+			$email = (string)$this->request->get['email'];
 		} else {
 			$email = '';
 		}

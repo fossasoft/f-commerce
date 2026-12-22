@@ -355,12 +355,15 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 
 				$plain = static fn ($text): string => fc_strtolower(trim(html_entity_decode((string)$text, ENT_QUOTES, 'UTF-8')));
 
-				if (!$order || $plain($order['email']) !== $plain($post_info['email']) || ($this->customer->isLogged() && (int)$order['customer_id'] != $this->customer->getId())) {
+				// An order placed from an account can only be returned by that customer, logged in. A guest order needs its email.
+				if (!$order || $plain($order['email']) !== $plain($post_info['email']) || ((int)$order['customer_id'] && (int)$order['customer_id'] != $this->customer->getId()) || (!(int)$order['customer_id'] && $this->customer->isLogged())) {
 					$json['error']['order_id'] = $this->language->get('error_order_match');
 				} elseif (!isset($json['error']['product']) && !isset($json['error']['model'])) {
-					// One order line: the one whose model and name both match, else the model, else the name
+					// One order line: the one whose model and name both match, else the model, else the name.
+					// When two different products match equally well, nothing is guessed.
 					$line = [];
 					$rank = 0;
+					$ambiguous = false;
 
 					foreach ($this->db->query("SELECT `product_id`, `name`, `model` FROM `" . DB_PREFIX . "order_product` WHERE `order_id` = '" . (int)$post_info['order_id'] . "'")->rows as $order_product) {
 						$score = ($plain($order_product['model']) === $plain($post_info['model']) ? 2 : 0) + ($plain($order_product['name']) === $plain($post_info['product']) ? 1 : 0);
@@ -368,10 +371,13 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 						if ($score > $rank) {
 							$line = $order_product;
 							$rank = $score;
+							$ambiguous = false;
+						} elseif ($score && $score == $rank && (int)$order_product['product_id'] != (int)$line['product_id']) {
+							$ambiguous = true;
 						}
 					}
 
-					if (!$line) {
+					if (!$line || $ambiguous) {
 						$json['error']['product'] = $this->language->get('error_product_match');
 					} elseif (!ctype_digit((string)$post_info['quantity']) || (int)$post_info['quantity'] < 1) {
 						$json['error']['product'] = $this->language->get('error_quantity_match');

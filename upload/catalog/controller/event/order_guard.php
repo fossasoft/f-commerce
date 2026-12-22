@@ -24,7 +24,13 @@ class OrderGuard extends \Fcommerce\System\Engine\Controller {
 		// Throws when the lock is busy: the order is left as it was
 		$this->model_checkout_order->lock();
 
-		$args[1] = $this->model_checkout_order->decideStatus((int)($args[0] ?? 0), (int)($args[1] ?? 0), !empty($args[4]));
+		try {
+			$args[1] = $this->model_checkout_order->decideStatus((int)($args[0] ?? 0), (int)($args[1] ?? 0), !empty($args[4]));
+		} catch (\Throwable $e) {
+			$this->model_checkout_order->releaseAll();
+
+			throw $e;
+		}
 	}
 
 	/**

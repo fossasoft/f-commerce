@@ -46,3 +46,4 @@ $_['error_writable_path']             = 'Attention: Le répertoire \'%s\' doit �
 $_['error_remove']                    = 'Attention: Le répertoire à supprimer n\'existe pas!';
 $_['error_storage_copy']              = 'Attention : certains fichiers n’ont pas pu être copiés dans le nouveau dossier de stockage, rien n’a donc été supprimé : %s';
 $_['error_storage_same']              = 'Attention : le nouveau dossier de stockage ne peut pas être l’actuel, ni se trouver dedans !';
+$_['error_storage_restore'] = "Attention : %s n'a pas pu être rétabli. Rien n'a été supprimé. Ouvrez-le et vérifiez que DIR_STORAGE vaut '%s'.";
