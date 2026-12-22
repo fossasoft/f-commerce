@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.11.1: ACS Courier in its own repository
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.11.1) · [Changes since 2.11.0](https://github.com/fossasoft/f-commerce/compare/v2.11.0...v2.11.1)
+
+### Changed
+
+- The source of ACS Courier is no longer in the f-commerce repository. It is in [its own](https://github.com/fossasoft/f-commerce-acs-courier), like every other extension. Nothing changes in your shop: ACS Courier was never part of the f-commerce download, and it updates as before.
+
 ## 2.11.0: More SEO texts, and every page as text for AI
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.11.0) · [Changes since 2.10.0](https://github.com/fossasoft/f-commerce/compare/v2.10.0...v2.11.0)

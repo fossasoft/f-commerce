@@ -1,9 +1,0 @@
-{
-  "name": "ACS Courier",
-  "code": "acs_courier",
-  "version": "1.0.2",
-  "author": "Fossasoft",
-  "link": "https://github.com/fossasoft/f-commerce-acs-courier",
-  "description": "Create ACS Courier vouchers from orders, print the labels and issue the daily pickup lists.",
-  "update": "github:fossasoft/f-commerce-acs-courier"
-}

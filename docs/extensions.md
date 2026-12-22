@@ -33,7 +33,7 @@ Weight has its own choices:
 
 Payment rules change the payment fee. For Cash On Delivery that fee starts from the cash-on-delivery fee. The **Payment Fee** order total must stay enabled for the fee to appear at checkout.
 
-The ACS Courier extension fills cash on delivery on a voucher when the order uses Cash On Delivery, or another payment method you tick under **Paid on delivery**. The amount is the order total, including the cash-on-delivery fee.
+The [ACS Courier](https://github.com/fossasoft/f-commerce-acs-courier) extension fills cash on delivery on a voucher when the order uses Cash On Delivery, or another payment method you tick under **Paid on delivery**. The amount is the order total, including the cash-on-delivery fee.
 
 ## Update an extension
 
