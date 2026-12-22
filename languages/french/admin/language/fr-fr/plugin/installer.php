@@ -73,3 +73,12 @@ $_['text_source_saved'] = 'Succès : la source des mises à jour est enregistré
 $_['text_release_notes'] = 'Notes de version';
 $_['button_update_extension'] = 'Mettre à jour vers';
 $_['text_update_confirm'] = 'Mettre à jour cette extension ? Ses fichiers sont d\'abord sauvegardés et ses paramètres conservés.';
+
+$_['text_github'] = 'Paquet téléchargé et vérifié. Installation des fichiers…';
+$_['error_github_url'] = 'Utilisez un dépôt GitHub public ou une URL de version.';
+$_['error_github_release'] = 'Cette version GitHub n\'a pas pu être lue.';
+$_['error_github_asset'] = 'La version n\'a pas de fichier .fcmod.zip correspondant. Si le dépôt publie plusieurs paquets, collez l\'URL de téléchargement du paquet.';
+$_['error_github_checksum'] = 'La version n\'a pas de somme SHA-256 : impossible de l\'installer d\'ici.';
+$_['error_github_size'] = 'Le téléchargement dépasse la taille autorisée par cette boutique.';
+$_['error_github_identity'] = 'Le nom du paquet ne correspond pas à son install.json.';
+$_['error_github_unsafe'] = 'Le téléchargement contient un chemin non sûr.';

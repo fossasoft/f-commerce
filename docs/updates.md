@@ -1,5 +1,7 @@
 # Updates
 
+**PHP requirement.** Upgrade both the web server and command-line PHP to 8.5 or newer before installing a release with this requirement. Older versions of the updater may copy the new files before checking the PHP version.
+
 f-commerce updates itself from its [GitHub releases](https://github.com/fossasoft/f-commerce/releases). Go to System > Maintenance > Updates.
 
 ## What an update changes
@@ -21,7 +23,7 @@ The update runs in five steps, each in its own request, so slow hosting does not
 | Step | What happens |
 |---|---|
 | Download | Checks the release signature first, then downloads the zip and checks its SHA-256 against the signed checksum. A file that does not match is deleted. A release without a signature or a checksum cannot be installed. |
-| Unpack and check | Unpacks to `storage/update/`, checks the version, refuses unsafe paths, and checks that the web server can write every file it will replace. It also lists core files that were changed on your shop. |
+| Unpack and check | Unpacks to `storage/update/`, checks the release version and its declared minimum PHP version, refuses unsafe paths, and checks that the web server can write every file it will replace. It also lists core files that were changed on your shop. |
 | Back up | Saves every file that will be replaced or removed to `storage/update/backup/f-commerce-<version>-<date>.zip`. Turns on maintenance mode. |
 | Copy | Copies the new files. Each file is written next to the old one and then renamed, so no visitor gets half a file. Removes files that older versions had and this one does not, but only when they are unchanged. |
 | Finish | Runs on the new code: adds new database tables and columns, runs the version's upgrade scripts, clears the caches and turns maintenance mode off. |

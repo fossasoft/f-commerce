@@ -31,11 +31,317 @@ class Update extends \Fcommerce\System\Engine\Model {
 			$source = 'github:' . trim((string)$info['github']);
 		}
 
-		return $this->validSource($source) ? $source : '';
+		return $this->validSource($source) ? $this->normalizeSource($source) : '';
 	}
 
 	public function editSource(int $extension_install_id, string $source): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "extension_install` SET `source` = '" . $this->db->escape($source) . "' WHERE `extension_install_id` = '" . (int)$extension_install_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "extension_install` SET `source` = '" . $this->db->escape($this->normalizeSource($source)) . "' WHERE `extension_install_id` = '" . (int)$extension_install_id . "'");
+	}
+
+	public function setAutoUpdate(int $id, string $source, bool $enabled): void {
+		$source = $this->normalizeSource($source);
+		$key = 'extension_auto_update_' . $id;
+
+		$this->load->model('setting/setting');
+		$this->model_setting_setting->editSetting($key, $enabled && str_starts_with($source, 'github:') ? [$key => $source] : []);
+	}
+
+	public function getAutoUpdates(): array {
+		$query = $this->db->query("SELECT ei.* FROM `" . DB_PREFIX . "extension_install` ei JOIN `" . DB_PREFIX . "setting` s ON s.`store_id` = 0 AND s.`code` = CONCAT('extension_auto_update_', ei.`extension_install_id`) AND s.`key` = s.`code` AND BINARY s.`value` = BINARY ei.`source` WHERE ei.`status` = 1 AND ei.`code` <> 'fcommerce' AND ei.`source` LIKE 'github:%' ORDER BY ei.`extension_install_id`");
+
+		return $query->rows;
+	}
+
+	public function autoUpdateEnabled(array $install): bool {
+		$key = 'extension_auto_update_' . (int)$install['extension_install_id'];
+		$this->load->model('setting/setting');
+		$setting = $this->model_setting_setting->getSetting($key);
+
+		return isset($setting[$key]) && $setting[$key] === $install['source'];
+	}
+
+	private function normalizeSource(string $source): string {
+		$github = $this->parseGithubUrl($source);
+
+		return isset($github['repo']) ? 'github:' . $github['repo'] : $source;
+	}
+
+	/**
+	 * Read a public GitHub repository or release URL. Source archives are refused.
+	 *
+	 * @return array{repo: string, tag: string, asset: string}|array{error: string}
+	 */
+	public function parseGithubUrl(string $input): array {
+		$input = trim($input);
+
+		if ($input === '') {
+			return ['error' => 'github_url'];
+		}
+
+		if (preg_match('#^github:([\w.-]+)/([\w.-]+)$#', $input, $match) || (!str_contains($input, '://') && preg_match('#^([\w.-]+)/([\w.-]+)$#', $input, $match))) {
+			return $this->githubTarget($match[1], $match[2], '', '');
+		}
+
+		$parts = parse_url($input);
+
+		if (!$parts || strtolower((string)($parts['scheme'] ?? '')) !== 'https' || !empty($parts['user']) || !empty($parts['pass'])) {
+			return ['error' => 'github_url'];
+		}
+
+		$host = strtolower((string)($parts['host'] ?? ''));
+
+		if (($host !== 'github.com' && $host !== 'www.github.com') || isset($parts['port']) && $parts['port'] !== 443) {
+			return ['error' => 'github_url'];
+		}
+
+		$segments = array_values(array_filter(explode('/', trim((string)($parts['path'] ?? ''), '/')), fn (string $part): bool => $part !== ''));
+
+		if (count($segments) < 2) {
+			return ['error' => 'github_url'];
+		}
+
+		$owner = $segments[0];
+		$repo = (string)preg_replace('/\.git$/', '', $segments[1]);
+		$rest = array_slice($segments, 2);
+
+		if ($rest === []) {
+			return $this->githubTarget($owner, $repo, '', '');
+		}
+
+		if (($rest[0] ?? '') !== 'releases') {
+			return ['error' => 'github_url'];
+		}
+
+		if (count($rest) === 1 || ($rest === ['releases', 'latest'])) {
+			return $this->githubTarget($owner, $repo, '', '');
+		}
+
+		if (($rest[1] ?? '') === 'tag' && count($rest) === 3) {
+			return $this->githubTarget($owner, $repo, rawurldecode($rest[2]), '');
+		}
+
+		if (count($rest) === 4 && $rest[1] === 'download') {
+			return $this->githubTarget($owner, $repo, rawurldecode($rest[2]), rawurldecode($rest[3]));
+		}
+
+		if (count($rest) === 4 && $rest[1] === 'latest' && $rest[2] === 'download') {
+			return $this->githubTarget($owner, $repo, '', rawurldecode($rest[3]));
+		}
+
+		return ['error' => 'github_url'];
+	}
+
+	/**
+	 * Download a published GitHub .fcmod.zip into the installer. Does not deploy files.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function addFromGithub(string $github_url): array {
+		if (!function_exists('curl_init')) {
+			return ['error' => 'curl'];
+		}
+
+		$parsed = $this->parseGithubUrl($github_url);
+
+		if (!empty($parsed['error'])) {
+			return $parsed;
+		}
+
+		$release = $this->githubRelease($parsed['repo'], $parsed['tag'], $parsed['asset'], '');
+
+		if (!empty($release['error'])) {
+			return $release;
+		}
+
+		if (!preg_match('/^[0-9a-f]{64}$/', (string)($release['sha256'] ?? ''))) {
+			return ['error' => 'github_checksum'];
+		}
+
+		$code = (string)$release['code'];
+		$source = 'github:' . $parsed['repo'];
+		$package = DIR_STORAGE . 'packages/' . $code . '.fcmod.zip';
+
+		$this->load->model('setting/extension');
+
+		if ($this->model_setting_extension->getInstallByCode($code)) {
+			return ['error' => 'installed'];
+		}
+
+		if (is_file($package)) {
+			return ['error' => 'file_exists'];
+		}
+
+		$work = DIR_STORAGE . 'update/extensions/';
+
+		if (!is_dir($work)) {
+			mkdir($work, 0755, true);
+		}
+
+		if (!is_file(DIR_STORAGE . 'update/.htaccess')) {
+			file_put_contents(DIR_STORAGE . 'update/.htaccess', "Require all denied\n");
+		}
+
+		$file = tempnam($work, 'github-');
+
+		if ($file === false) {
+			return ['error' => 'The package could not be stored.'];
+		}
+
+		$claimed = false;
+
+		try {
+			$this->fetch((string)$release['download'], $file, true);
+			$checksum = hash_file('sha256', $file);
+
+			if ($checksum === false || !hash_equals((string)$release['sha256'], $checksum)) {
+				return ['error' => 'github_checksum'];
+			}
+
+			$info = $this->inspectPackage($file, $code);
+
+			if (!is_dir(DIR_STORAGE . 'packages') && !@mkdir(DIR_STORAGE . 'packages', 0755, true) && !is_dir(DIR_STORAGE . 'packages')) {
+				return ['error' => 'The package could not be stored.'];
+			}
+
+			// Publish only if the destination does not exist. Another request may be adding the same package.
+			if (!@link($file, $package)) {
+				return ['error' => is_file($package) ? 'file_exists' : 'The package could not be stored.'];
+			}
+
+			$claimed = true;
+			$install_id = $this->model_setting_extension->addInstall([
+				'extension_id'          => 0,
+				'extension_download_id' => 0,
+				'name'                  => $info['name'],
+				'description'           => $info['description'],
+				'code'                  => $code,
+				'version'               => $info['version'],
+				'author'                => $info['author'],
+				'link'                  => $info['link'],
+				'source'                => $source
+			]);
+		} catch (\RuntimeException $error) {
+			if ($claimed) {
+				@unlink($package);
+
+				return ['error' => 'The package could not be registered.'];
+			}
+
+			return ['error' => $error->getMessage()];
+		} catch (\Throwable $error) {
+			if ($claimed) {
+				@unlink($package);
+			}
+
+			return ['error' => 'The package could not be registered.'];
+		} finally {
+			@unlink($file);
+		}
+
+		return [
+			'code'                  => $code,
+			'name'                  => (string)$info['name'],
+			'version'               => (string)$info['version'],
+			'source'                => $source,
+			'extension_install_id'  => $install_id
+		];
+	}
+
+	/**
+	 * Check a package file without extracting it.
+	 *
+	 * @return array<string, string>
+	 */
+	public function inspectPackage(string $file, string $code): array {
+		if (!preg_match('/\A[a-z0-9_]{1,128}\z/', $code) || $code === '.' || $code === '..') {
+			throw new \RuntimeException('github_identity');
+		}
+
+		$zip = new \ZipArchive();
+
+		if ($zip->open($file, \ZipArchive::RDONLY) !== true) {
+			throw new \RuntimeException('unzip');
+		}
+
+		try {
+			$manifest = $zip->statName('install.json');
+
+			if (!$manifest || $manifest['size'] > 65536) {
+				throw new \RuntimeException('install');
+			}
+
+			$info = json_decode((string)$zip->getFromIndex($manifest['index'], 65536), true);
+
+			if (!is_array($info)) {
+				throw new \RuntimeException('install');
+			}
+
+			$bytes = 0;
+
+			if ($zip->numFiles > 10000) {
+				throw new \RuntimeException('github_size');
+			}
+
+			for ($i = 0; $i < $zip->numFiles; $i++) {
+				$name = str_replace('\\', '/', (string)$zip->getNameIndex($i));
+				$stat = $zip->statIndex($i);
+
+				if (!$stat || $name === '' || $name[0] === '/' || in_array('..', explode('/', $name), true)) {
+					throw new \RuntimeException('github_unsafe');
+				}
+
+				$bytes += (int)($stat['size'] ?? 0);
+
+				if ($stat['size'] > 33554432 || $bytes > 268435456) {
+					throw new \RuntimeException('github_size');
+				}
+			}
+		} finally {
+			$zip->close();
+		}
+
+		foreach (['name', 'version', 'author', 'description', 'link', 'code'] as $key) {
+			$value = $info[$key] ?? '';
+
+			if (!is_string($value)) {
+				throw new \RuntimeException('install');
+			}
+
+			$info[$key] = trim($value);
+		}
+
+		if ($info['code'] !== '' && $info['code'] !== $code) {
+			throw new \RuntimeException('github_identity');
+		}
+
+		if ($info['name'] === '' || strlen($info['name']) > 128 || $info['author'] === '' || strlen($info['author']) > 128 || strlen($info['link']) > 255 || !preg_match('/\A[0-9][0-9A-Za-z.+_-]{0,127}\z/', $info['version'])) {
+			throw new \RuntimeException('install');
+		}
+
+		if (!str_starts_with($info['link'], 'https://') || !filter_var($info['link'], FILTER_VALIDATE_URL)) {
+			$info['link'] = '';
+		}
+
+		return $info;
+	}
+
+	/**
+	 * @return array{repo: string, tag: string, asset: string}|array{error: string}
+	 */
+	private function githubTarget(string $owner, string $repo, string $tag, string $asset): array {
+		if (!preg_match('/\A[\w.-]+\z/', $owner) || !preg_match('/\A[\w.-]+\z/', $repo) || $owner === '.' || $owner === '..' || $repo === '.' || $repo === '..') {
+			return ['error' => 'github_url'];
+		}
+
+		if ($tag !== '' && (!preg_match('/\A[^\/\\\\]+\z/', $tag) || str_contains($tag, '..'))) {
+			return ['error' => 'github_url'];
+		}
+
+		if ($asset !== '' && (!preg_match('/\A[a-z0-9_]{1,128}\.fcmod\.zip\z/', $asset))) {
+			return ['error' => 'github_asset'];
+		}
+
+		return ['repo' => $owner . '/' . $repo, 'tag' => $tag, 'asset' => $asset];
 	}
 
 	/**
@@ -44,7 +350,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 	 * @return array<string, mixed> version, download, sha256, notes, url, update (bool); or error
 	 */
 	public function check(array $install): array {
-		$source = (string)($install['source'] ?? '');
+		$source = $this->normalizeSource((string)($install['source'] ?? ''));
 
 		if ($source === '') {
 			return ['error' => 'no_source'];
@@ -69,6 +375,28 @@ class Update extends \Fcommerce\System\Engine\Model {
 	 * @return array{version: string, backup: string, modifications: int}
 	 */
 	public function update(array $install, array $release): array {
+		$id = (int)$install['extension_install_id'];
+		$lock = 'fc_extension_' . substr(hash('sha256', DB_DATABASE . DB_PREFIX . $id), 0, 40);
+
+		if (!(int)$this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 0) AS `ok`")->row['ok']) {
+			throw new \RuntimeException('This extension is already updating.');
+		}
+
+		try {
+			$this->load->model('setting/extension');
+			$current = $this->model_setting_extension->getInstall($id);
+
+			if (!$current || !$current['status'] || $current['source'] !== $install['source'] || $current['version'] !== $install['version']) {
+				throw new \RuntimeException('The extension changed while checking for updates. Check again.');
+			}
+
+			return $this->updatePackage($current, $release);
+		} finally {
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+		}
+	}
+
+	private function updatePackage(array $install, array $release): array {
 		$code = (string)$install['code'];
 
 		if ($code === 'fcommerce') {
@@ -95,12 +423,27 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 		$file = $work . $code . '.download.zip';
 
-		$this->fetch((string)$release['download'], $file);
+		$github = str_starts_with($this->normalizeSource((string)($install['source'] ?? '')), 'github:');
+		$this->fetch((string)$release['download'], $file, $github);
 
 		if (!hash_equals($release['sha256'], hash_file('sha256', $file))) {
 			unlink($file);
 
 			throw new \RuntimeException('The download does not match its SHA-256 checksum. It was deleted.');
+		}
+
+		if ($github) {
+			try {
+				$info = $this->inspectPackage($file, $code);
+
+				if (!version_compare($info['version'], (string)$install['version'], '>')) {
+					throw new \RuntimeException('The published package is not newer than the installed extension.');
+				}
+			} catch (\RuntimeException $error) {
+				unlink($file);
+
+				throw $error;
+			}
 		}
 
 		return $this->apply($install, $file);
@@ -325,41 +668,75 @@ class Update extends \Fcommerce\System\Engine\Model {
 	 * @return array<string, mixed>
 	 */
 	private function github(string $repo, string $code): array {
-		[$status, $body] = $this->get('https://api.github.com/repos/' . $repo . '/releases/latest', ['Accept: application/vnd.github+json']);
+		return $this->githubRelease($repo, '', '', $code);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function githubRelease(string $repo, string $tag, string $assetName, string $code): array {
+		if (!preg_match('#\A[\w.-]+/[\w.-]+\z#', $repo)) {
+			return ['error' => 'github_url'];
+		}
+
+		$path = $tag === '' ? '/releases/latest' : '/releases/tags/' . rawurlencode($tag);
+
+		[$status, $body] = $this->get('https://api.github.com/repos/' . $repo . $path, ['Accept: application/vnd.github+json'], true);
 
 		if ($status != 200) {
-			return ['error' => 'GitHub answered ' . ($status ?: 'nothing') . ' for ' . $repo . '.'];
+			return ['error' => $tag === '' && $assetName === '' && $code !== '' ? 'GitHub answered ' . ($status ?: 'nothing') . ' for ' . $repo . '.' : 'github_release'];
 		}
 
 		$release = json_decode($body, true);
 
-		if (!is_array($release) || empty($release['tag_name'])) {
-			return ['error' => 'GitHub sent an answer that could not be read.'];
+		if (!is_array($release) || empty($release['tag_name']) || !empty($release['draft'])) {
+			return ['error' => $code !== '' && $tag === '' ? 'GitHub sent an answer that could not be read.' : 'github_release'];
 		}
 
-		$asset = [];
-		$checksum = '';
+		$packages = [];
+		$checksums = [];
 
 		foreach ($release['assets'] ?? [] as $item) {
-			$name = (string)$item['name'];
+			$name = (string)($item['name'] ?? '');
 
-			if ($name == $code . '.fcmod.zip' || (!$asset && str_ends_with($name, '.fcmod.zip'))) {
-				$asset = $item;
-			} elseif ($name == $code . '.fcmod.zip.sha256' || (!$checksum && str_ends_with($name, '.fcmod.zip.sha256'))) {
-				$checksum = (string)$item['browser_download_url'];
+			if (str_ends_with($name, '.fcmod.zip')) {
+				$packages[$name] = $item;
+			} elseif (str_ends_with($name, '.fcmod.zip.sha256')) {
+				$checksums[$name] = (string)($item['browser_download_url'] ?? '');
 			}
 		}
 
+		$asset = [];
+
+		if ($assetName !== '') {
+			$asset = $packages[$assetName] ?? [];
+		} elseif ($code !== '') {
+			$asset = $packages[$code . '.fcmod.zip'] ?? [];
+		} elseif (count($packages) === 1) {
+			$asset = reset($packages) ?: [];
+		} elseif (count($packages) > 1) {
+			return ['error' => 'github_asset'];
+		}
+
 		if (!$asset) {
-			return ['error' => 'The latest release of ' . $repo . ' has no .fcmod.zip file.'];
+			return ['error' => $code !== '' ? 'The latest release of ' . $repo . ' has no .fcmod.zip file.' : 'github_asset'];
+		}
+
+		$name = (string)$asset['name'];
+		$picked = basename($name, '.fcmod.zip');
+		$download = (string)($asset['browser_download_url'] ?? '');
+
+		if (($code === '' && !preg_match('/\A[a-z0-9_]{1,128}\z/', $picked)) || !$this->githubDownloadUrl($download, $repo)) {
+			return ['error' => $code !== '' ? 'The latest release of ' . $repo . ' has no .fcmod.zip file.' : 'github_asset'];
 		}
 
 		$sha256 = '';
+		$checksum = $checksums[$name . '.sha256'] ?? '';
 
 		if (preg_match('/^sha256:([0-9a-f]{64})$/', (string)($asset['digest'] ?? ''), $match)) {
 			$sha256 = $match[1];
-		} elseif ($checksum) {
-			[$status, $body] = $this->get($checksum);
+		} elseif ($checksum !== '' && $this->githubDownloadUrl($checksum, $repo)) {
+			[$status, $body] = $this->get($checksum, [], true);
 
 			if ($status == 200 && preg_match('/\b([0-9a-f]{64})\b/', $body, $match)) {
 				$sha256 = $match[1];
@@ -367,12 +744,23 @@ class Update extends \Fcommerce\System\Engine\Model {
 		}
 
 		return [
+			'code'     => $picked,
 			'version'  => ltrim((string)$release['tag_name'], 'vV'),
-			'download' => (string)$asset['browser_download_url'],
+			'download' => $download,
 			'sha256'   => $sha256,
 			'notes'    => (string)($release['body'] ?? ''),
 			'url'      => (string)($release['html_url'] ?? '')
 		];
+	}
+
+	private function githubDownloadUrl(string $url, string $repo): bool {
+		return (bool)preg_match('#\Ahttps://github\.com/' . preg_quote($repo, '#') . '/releases/download/[^/]+/[^/]+\z#i', $url);
+	}
+
+	private function githubHost(string $url): bool {
+		$host = strtolower((string)parse_url($url, PHP_URL_HOST));
+
+		return in_array($host, ['github.com', 'api.github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'], true);
 	}
 
 	/**
@@ -443,54 +831,102 @@ class Update extends \Fcommerce\System\Engine\Model {
 	/**
 	 * @return array{0: int, 1: string}
 	 */
-	private function get(string $url, array $headers = []): array {
+	private function get(string $url, array $headers = [], bool $github = false): array {
+		if (!str_starts_with($url, 'https://') || ($github && !$this->githubHost($url))) {
+			return [0, ''];
+		}
+
+		$body = '';
 		$curl = curl_init($url);
 
 		curl_setopt_array($curl, [
-			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_RETURNTRANSFER => false,
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_MAXREDIRS      => 5,
 			CURLOPT_CONNECTTIMEOUT => 10,
 			CURLOPT_TIMEOUT        => 20,
 			CURLOPT_USERAGENT      => 'f-commerce/' . VERSION,
 			CURLOPT_HTTPHEADER     => $headers,
-			CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS
+			CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
+			CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+			CURLOPT_WRITEFUNCTION  => function ($curl, string $chunk) use (&$body): int {
+				if (strlen($body) + strlen($chunk) > 2097152) {
+					return 0;
+				}
+
+				$body .= $chunk;
+
+				return strlen($chunk);
+			}
 		]);
 
-		$body = curl_exec($curl);
+		curl_exec($curl);
 		$status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
+		$final = (string)curl_getinfo($curl, CURLINFO_EFFECTIVE_URL);
 
-		curl_close($curl);
+		unset($curl);
 
-		return [$status, is_string($body) ? $body : ''];
+		if ($github && !$this->githubHost($final)) {
+			return [0, ''];
+		}
+
+		return [$status, $body];
 	}
 
-	private function fetch(string $url, string $file): void {
+	private function fetch(string $url, string $file, bool $github = false): void {
+		if (!str_starts_with($url, 'https://') || ($github && !$this->githubHost($url))) {
+			throw new \RuntimeException('The download address is not secure.');
+		}
+
 		$handle = fopen($file, 'wb');
 
+		if ($handle === false) {
+			throw new \RuntimeException('The download failed: could not write the file.');
+		}
+
+		$limit = $this->downloadLimit();
+		$written = 0;
 		$curl = curl_init($url);
 
 		curl_setopt_array($curl, [
-			CURLOPT_FILE           => $handle,
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_MAXREDIRS      => 5,
 			CURLOPT_CONNECTTIMEOUT => 15,
 			CURLOPT_TIMEOUT        => 300,
 			CURLOPT_USERAGENT      => 'f-commerce/' . VERSION,
 			CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
-			CURLOPT_FAILONERROR    => true
+			CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+			CURLOPT_FAILONERROR    => true,
+			CURLOPT_WRITEFUNCTION  => function ($curl, string $chunk) use ($handle, $limit, &$written): int {
+				$written += strlen($chunk);
+
+				if ($written > $limit) {
+					return 0;
+				}
+
+				$done = fwrite($handle, $chunk);
+
+				return $done === false ? 0 : $done;
+			}
 		]);
 
 		$ok = curl_exec($curl);
 		$error = curl_error($curl);
+		$final = (string)curl_getinfo($curl, CURLINFO_EFFECTIVE_URL);
 
-		curl_close($curl);
+		unset($curl);
 		fclose($handle);
 
-		if (!$ok) {
+		if (!$ok || ($github && !$this->githubHost($final)) || !is_file($file) || filesize($file) > $limit) {
 			@unlink($file);
 
-			throw new \RuntimeException('The download failed: ' . $error);
+			throw new \RuntimeException($written > $limit ? 'github_size' : 'The download failed: ' . $error);
 		}
+	}
+
+	private function downloadLimit(): int {
+		$upload = ini_parse_quantity((string)ini_get('upload_max_filesize'));
+
+		return max(1048576, min(67108864, $upload ?: 67108864));
 	}
 }

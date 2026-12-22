@@ -297,6 +297,10 @@ class Update extends \Fcommerce\System\Engine\Model {
 		}
 
 		$new = $this->manifest($base . 'system/manifest.json');
+		if (isset($new['min_php']) && version_compare(PHP_VERSION, $new['min_php'], '<')) {
+			throw new \RuntimeException('This release requires PHP ' . $new['min_php'] . ' or newer. Upgrade PHP before updating f-commerce.');
+		}
+
 		$old = $this->manifest(DIR_SYSTEM . 'manifest.json');
 
 		$files = [];
@@ -887,8 +891,6 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$body = curl_exec($curl);
 		$status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-		curl_close($curl);
-
 		return [$status, is_string($body) ? $body : ''];
 	}
 
@@ -911,7 +913,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$ok = curl_exec($curl);
 		$error = curl_error($curl);
 
-		curl_close($curl);
+		unset($curl);
 		fclose($handle);
 
 		if (!$ok) {

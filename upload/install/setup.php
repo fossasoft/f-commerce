@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../system/requirements.php';
+
 /**
  * f-commerce setup.
  *
@@ -148,7 +150,7 @@ class Setup {
 	 */
 	public static function requirements(): array {
 		return [
-			'php'      => version_compare(PHP_VERSION, '8.1', '>='),
+			'php'      => version_compare(PHP_VERSION, FC_MIN_PHP_VERSION, '>='),
 			'database' => extension_loaded('mysqli') || extension_loaded('pdo_mysql'),
 			'gd'       => extension_loaded('gd'),
 			'curl'     => extension_loaded('curl'),
@@ -399,9 +401,9 @@ class Setup {
 
 		$db = self::connect($data);
 		$prefix = $data['db_prefix'];
-		$lock = $db->escape('fc_install_' . substr(md5($data['db_database'] . $prefix), 0, 16));
+		$lock = 'fc_install_' . substr(md5($data['db_database'] . $prefix), 0, 16);
 
-		if (!$db->query("SELECT GET_LOCK('" . $lock . "', 0) AS `ok`")->row['ok']) {
+		if (!$db->query("SELECT GET_LOCK('" . $db->escape($lock) . "', 0) AS `ok`")->row['ok']) {
 			throw new \RuntimeException('busy');
 		}
 
@@ -427,7 +429,7 @@ class Setup {
 
 			$db->query("DROP TABLE `" . $prefix . "fc_install`");
 		} finally {
-			$db->query("SELECT RELEASE_LOCK('" . $lock . "')");
+			$db->query("SELECT RELEASE_LOCK('" . $db->escape($lock) . "')");
 		}
 	}
 

@@ -27,6 +27,7 @@ class Dashboard extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/dashboard');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -64,6 +65,8 @@ class Dashboard extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/dashboard/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'       => $this->language->get($code . '_heading_title'),
 					'width'      => $this->config->get('dashboard_' . $code . '_width'),
 					'status'     => $this->config->get('dashboard_' . $code . '_status'),

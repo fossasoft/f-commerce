@@ -1,0 +1,218 @@
+{% macro field(t, v, name, width, type, required, extra) %}
+  <div class="col-md-{{ width }}">
+    <label for="input-acs-{{ name|replace({'_': '-'}) }}" class="form-label">{{ t['entry_' ~ name] }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+    <input type="{{ type }}" name="{{ name }}" value="{{ v[name]|default('')|escape('html') }}" id="input-acs-{{ name|replace({'_': '-'}) }}" class="form-control"{{ extra }}/>
+    <div id="error-acs-{{ name|replace({'_': '-'}) }}" class="invalid-feedback"></div>
+  </div>
+{% endmacro %}
+<div id="acs-alert" role="status"></div>
+{% if environment == 'test' %}
+  <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ t.text_test_mode }}</div>
+{% endif %}
+{% if not ready %}
+  <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ t.text_not_ready }} {% if v.order_id %}<a href="{{ settings }}">{{ t.text_open_settings }}</a>{% endif %}</div>
+{% endif %}
+<form id="form-acs-voucher" class="mb-4">
+  <fieldset>
+    <legend>{{ v.order_id ? t.text_new_voucher : t.text_new_custom }}</legend>
+    <input type="hidden" name="order_id" value="{{ v.order_id }}"/>
+    <input type="hidden" name="request_key" value="{{ request_key }}"/>
+    <div class="row g-3 mb-3">
+      {{ _self.field(t, v, 'name', 4, 'text', true, '') }}
+      {{ _self.field(t, v, 'company', 4, 'text', false, '') }}
+      {{ _self.field(t, v, 'phone', 2, 'tel', true, '') }}
+      {{ _self.field(t, v, 'email', 2, 'email', false, '') }}
+      <div class="col-md-4">
+        <label for="input-acs-address" class="form-label">{{ t.entry_address }} <span class="text-danger">*</span></label>
+        <input type="text" name="address" value="{{ v.address|default('')|escape('html') }}" id="input-acs-address" class="form-control"/>
+        <div id="error-acs-address" class="invalid-feedback"></div>
+        <div class="form-text">{{ t.help_address }}</div>
+      </div>
+      {{ _self.field(t, v, 'address_number', 1, 'text', false, '') }}
+      {{ _self.field(t, v, 'floor', 1, 'text', false, '') }}
+      {{ _self.field(t, v, 'zipcode', 2, 'text', true, '') }}
+      {{ _self.field(t, v, 'region', 2, 'text', true, '') }}
+      {{ _self.field(t, v, 'country', 2, 'text', true, ' maxlength="2"') }}
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-2">
+        <label for="input-acs-pickup-date" class="form-label">{{ t.entry_pickup_date }} <span class="text-danger">*</span></label>
+        <input type="date" name="pickup_date" value="{{ pickup_date }}" min="{{ today }}" id="input-acs-pickup-date" class="form-control"/>
+        <div id="error-acs-pickup-date" class="invalid-feedback"></div>
+      </div>
+      {{ _self.field(t, v, 'quantity', 1, 'number', true, ' min="1" max="99"') }}
+      {{ _self.field(t, v, 'weight', 2, 'number', true, ' min="0.5" step="any"') }}
+      {{ _self.field(t, v, 'length', 1, 'number', false, ' min="0" step="any"') }}
+      {{ _self.field(t, v, 'width', 1, 'number', false, ' min="0" step="any"') }}
+      {{ _self.field(t, v, 'height', 1, 'number', false, ' min="0" step="any"') }}
+      {{ _self.field(t, v, 'insurance', 2, 'number', false, ' min="0" step="0.01"') }}
+      <div class="col-md-2">
+        <label for="input-acs-reference" class="form-label">{{ t.entry_reference }}</label>
+        <input type="text" name="reference" value="{{ v.order_id ?: '' }}" id="input-acs-reference" class="form-control"/>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-2">
+        <label for="input-acs-cod" class="form-label">{{ t.entry_cod }}</label>
+        <div class="form-check form-switch form-switch-lg">
+          <input type="checkbox" name="cod" value="1" id="input-acs-cod" class="form-check-input"{% if v.cod|default(false) %} checked{% endif %}/>
+        </div>
+      </div>
+      {{ _self.field(t, v, 'cod_amount', 2, 'number', false, ' min="0" step="0.01"') }}
+      {{ _self.field(t, v, 'notes', 8, 'text', false, '') }}
+    </div>
+    {% if v.order_id and environment == 'live' %}
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label for="input-acs-order-status" class="form-label">{{ t.text_after }}: {{ t.entry_order_status }}</label>
+          <select id="input-acs-order-status" class="form-select">
+            {% for order_status in order_statuses %}
+              <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == order_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-8">
+          <label for="input-acs-notify" class="form-label">{{ t.text_customer }}</label>
+          <div class="form-check form-switch form-switch-lg">
+            <input type="checkbox" value="1" id="input-acs-notify" class="form-check-input"{% if notify %} checked{% endif %}/>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+    <div class="text-end">
+      <button type="submit" id="button-acs-create" class="btn btn-primary"{% if not ready %} disabled{% endif %}><i class="fa-solid fa-truck"></i> {{ t.button_create }}</button>
+    </div>
+  </fieldset>
+</form>
+<script type="text/javascript"><!--
+(function() {
+    var form = $('#form-acs-voucher');
+
+    // Answers go in as text, never as HTML
+    function message(type, text, link) {
+        var box = $('<div class="alert"></div>').addClass('alert-' + type).text(text);
+
+        if (link) {
+            box.append(' ', $('<a target="_blank" class="alert-link"></a>').attr('href', link).text('{{ t.button_print_label|escape('js') }}'));
+        }
+
+        $('#acs-alert').empty().append(box);
+    }
+
+    function failed() {
+        message('danger', '{{ t.text_failed|escape('js') }}');
+    }
+
+    function refresh() {
+        $('#acs-vouchers').parent().load('{{ list|escape('js') }}');
+    }
+
+    // The order page's own way of adding to the history: it changes the status and emails the customer
+    function history(comment) {
+        $.ajax({
+            url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=history_add&store_id=' + encodeURIComponent($('#input-store').val()) + '&language=' + encodeURIComponent($('#input-language').val()) + '&currency=' + encodeURIComponent($('#input-currency').val()) + '&order_id={{ v.order_id }}',
+            type: 'post',
+            dataType: 'json',
+            data: {
+                order_id: {{ v.order_id }},
+                order_status_id: $('#input-acs-order-status').val(),
+                notify: $('#input-acs-notify').prop('checked') ? 1 : 0,
+                override: 0,
+                comment: comment
+            },
+            success: function(json) {
+                if (json['error']) {
+                    $('#acs-alert').append($('<div class="alert alert-danger"></div>').text(typeof json['error'] == 'string' ? json['error'] : Object.values(json['error']).join(' ')));
+                }
+
+                $('#input-order-status').val($('#input-acs-order-status').val());
+                $('#history').load('index.php?route=sale/order.history&user_token={{ user_token|escape('js') }}&order_id={{ v.order_id }}');
+            },
+            error: failed
+        });
+    }
+
+    function create(again) {
+        $.ajax({
+            url: '{{ create|escape('js') }}',
+            type: 'post',
+            dataType: 'json',
+            data: form.serialize() + (again ? '&again=1' : ''),
+            beforeSend: function() {
+                $('#button-acs-create').button('loading');
+            },
+            complete: function() {
+                $('#button-acs-create').button('reset');
+            },
+            success: function(json) {
+                form.find('.is-invalid').removeClass('is-invalid');
+
+                if (json['request_key']) {
+                    form.find('[name=\'request_key\']').val(json['request_key']);
+                }
+
+                if (json['confirm']) {
+                    if (confirm(json['confirm'])) {
+                        // After this request has reset the button
+                        setTimeout(function() {
+                            create(true);
+                        }, 0);
+                    }
+
+                    return;
+                }
+
+                if (json['error']) {
+                    message('danger', json['error']['warning']);
+
+                    for (var key in json['error']) {
+                        $('#input-acs-' + key.replaceAll('_', '-')).addClass('is-invalid');
+                        $('#error-acs-' + key.replaceAll('_', '-')).text(json['error'][key]);
+                    }
+                }
+
+                if (json['success']) {
+                    message('success', json['success'], json['print']);
+                }
+
+                if (json['comment']) {
+                    history(json['comment']);
+                }
+
+                if (json['request_key']) {
+                    refresh();
+                }
+            },
+            error: function() {
+                failed();
+                refresh();
+            }
+        });
+    }
+
+    form.on('submit', function(e) {
+        e.preventDefault();
+
+        create(false);
+    });
+
+    $(document).on('click', '[data-acs-remove]', function() {
+        if (!confirm('{{ t.text_remove_confirm|escape('js') }}')) {
+            return;
+        }
+
+        $.ajax({
+            url: '{{ remove|escape('js') }}',
+            type: 'post',
+            dataType: 'json',
+            data: {acs_voucher_id: $(this).attr('data-acs-remove')},
+            success: function(json) {
+                message(json['error'] ? 'danger' : 'success', json['error'] ? json['error']['warning'] : json['success']);
+
+                refresh();
+            },
+            error: failed
+        });
+    });
+})();
+//--></script>

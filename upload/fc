@@ -7,6 +7,13 @@ if (PHP_SAPI !== 'cli') {
 	exit;
 }
 
+require_once __DIR__ . '/system/requirements.php';
+
+if (version_compare(PHP_VERSION, FC_MIN_PHP_VERSION, '<')) {
+	fwrite(STDERR, 'Error: f-commerce requires PHP ' . FC_MIN_PHP_VERSION . ' or newer.' . PHP_EOL);
+	exit(1);
+}
+
 // --path=<folder> runs the fc of another shop, so its own code answers
 $fc_root = __DIR__;
 

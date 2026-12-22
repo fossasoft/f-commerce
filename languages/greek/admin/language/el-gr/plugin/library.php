@@ -1,0 +1,24 @@
+<?php
+$_['text_extension_workspace'] = 'Διαχείριση επεκτάσεων';
+$_['text_manage_extensions'] = 'Διαχείριση επεκτάσεων';
+$_['text_install_packages'] = 'Εγκατάσταση πακέτων';
+$_['text_category_navigation'] = 'Κατηγορίες επεκτάσεων';
+$_['text_add_github'] = 'Προσθήκη από το GitHub';
+$_['entry_github_url'] = 'Διεύθυνση αποθετηρίου ή έκδοσης';
+$_['help_github_url'] = 'Το αποθετήριο πρέπει να έχει δημοσιευμένο αρχείο έκδοσης .fcmod.zip.';
+$_['text_upload_package'] = 'Μεταφόρτωση πακέτου';
+$_['entry_package_file'] = 'Αρχείο πακέτου (.fcmod.zip)';
+$_['help_package_install'] = 'Εγκαταστήστε πακέτα από εκδότες που εμπιστεύεστε και μετά ρυθμίστε τις προσθήκες στη Διαχείριση επεκτάσεων.';
+$_['text_package_installed'] = 'Εγκατεστημένο';
+$_['text_package_ready'] = 'Έτοιμο για εγκατάσταση';
+$_['button_package_details'] = 'Λεπτομέρειες';
+$_['text_package_website'] = 'Ιστότοπος';
+$_['error_extension_request'] = 'Το αίτημα απέτυχε. Δοκιμάστε ξανά.';
+$_['button_install_github'] = 'Εγκατάσταση από το GitHub';
+$_['text_auto_update'] = 'Αυτόματη εφαρμογή νέων εκδόσεων GitHub';
+$_['text_auto_update_on'] = 'Αυτόματη ενημέρωση ενεργή';
+$_['help_auto_update'] = 'Απαιτεί την προγραμματισμένη εντολή php fc package auto-update στον διακομιστή σας.';
+$_['entry_search_extensions'] = 'Αναζήτηση επεκτάσεων';
+$_['entry_search_packages'] = 'Αναζήτηση πακέτων';
+$_['text_extension_not_installed'] = 'Μη εγκατεστημένο';
+$_['text_extension_installed_disabled'] = 'Εγκατεστημένο · Ανενεργό';

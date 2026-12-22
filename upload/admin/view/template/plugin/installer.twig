@@ -2,308 +2,257 @@
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
-      <div class="float-end"><button type="button" id="button-upload" data-bs-toggle="tooltip" title="{{ button_upload }}" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button></div>
-      <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
         {% for breadcrumb in breadcrumbs %}
           <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
         {% endfor %}
       </ol>
+      <h1>{{ heading_title }}</h1>
     </div>
   </div>
-  <div class="container-fluid">
-    <div class="card">
-      <div class="card-header"><i class="fa-solid fa-puzzle-piece"></i> {{ heading_title }}</div>
-      <div class="card-body">
-        <fieldset>
-          <legend>{{ text_progress }}</legend>
-          <div class="row mb-3">
-            <label class="col-sm-2 col-form-label">{{ entry_progress }}</label>
-            <div class="col-sm-10 mt-2">
-              <div class="progress">
-                <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
-              </div>
-              <div id="progress-text"></div>
+  <div class="container-fluid fc-extension-workspace">
+    {% if manage_extensions %}
+      <nav class="fc-extension-nav" aria-label="{{ text_extension_workspace }}">
+        <a class="btn btn-outline-primary" href="{{ manage_extensions }}">{{ text_manage_extensions }}</a>
+        <span class="btn btn-primary" aria-current="page">{{ text_install_packages }}</span>
+      </nav>
+    {% endif %}
+    <div class="fc-extension-intake">
+      <section class="card">
+        <div class="card-body">
+          <h2>{{ text_add_github }}</h2>
+          <form id="form-github">
+            <label for="input-github" class="form-label">{{ entry_github_url }}</label>
+            <div class="fc-extension-form">
+              <input type="text" name="github_url" id="input-github" class="form-control" placeholder="https://github.com/owner/repository" required maxlength="512" spellcheck="false" aria-describedby="help-github">
+              <button type="submit" class="btn btn-primary">{{ button_install_github }}</button>
             </div>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>{{ text_installed }}</legend>
-          <div id="extension">{{ list }}</div>
-        </fieldset>
-      </div>
+            <div class="form-text" id="help-github">{{ help_github_url }}</div>
+            <label class="form-check mt-2">
+              <input type="checkbox" class="form-check-input" name="auto_update" value="1" checked>
+              <span class="form-check-label">{{ text_auto_update }}</span>
+            </label>
+            <div class="form-text">{{ help_auto_update }}</div>
+          </form>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-body">
+          <h2>{{ text_upload_package }}</h2>
+          <form id="form-upload" enctype="multipart/form-data">
+            <label for="input-package" class="form-label">{{ entry_package_file }}</label>
+            <div class="fc-extension-form">
+              <input type="file" id="input-package" name="file" accept=".zip" class="form-control" required>
+              <button type="submit" class="btn btn-outline-primary">{{ button_upload }}</button>
+            </div>
+          </form>
+        </div>
+      </section>
     </div>
+    <div id="installer-feedback" role="status" aria-live="polite"></div>
+    <section class="card">
+      <div class="card-body">
+        <h2>{{ text_install_packages }}</h2>
+        <p class="text-muted">{{ help_package_install }}</p>
+        <div class="fc-extension-search mb-3">
+          <label for="package-search" class="form-label">{{ entry_search_packages }}</label>
+          <input id="package-search" type="search" class="form-control" value="{{ search|e('html_attr') }}" maxlength="100" autocomplete="off" aria-controls="extension">
+        </div>
+        <div id="extension" data-list="index.php?route=plugin/installer.list&amp;user_token={{ user_token }}">{{ list }}</div>
+      </div>
+    </section>
   </div>
 </div>
-<script type="text/javascript"><!--
-$('#extension').on('click', 'thead a, .pagination a', function(e) {
-    e.preventDefault();
-
-    $('#extension').load(this.href);
-});
-
-// Upload
-$('#button-upload').on('click', function() {
-    var element = this;
-
-    if (!$('#button-upload').prop('disabled')) {
-        $('#form-upload').remove();
-
-        $('body').prepend('<form enctype="multipart/form-data" id="form-upload" style="display: none;"><input type="file" name="file"/></form>');
-
-        $('#form-upload input[name=\'file\']').trigger('click');
-
-        $('#form-upload input[name=\'file\']').on('change', function() {
-            if ((this.files[0].size / 1024) > {{ config_file_max_size }}) {
-                $(this).val('');
-
-                alert('{{ error_upload_size }}');
-            }
-
-            if (!this.files[0].name.endsWith('.fcmod.zip')) {
-                $(this).val('');
-
-                alert('{{ error_file_type }}');
-            }
+<script>
+(function() {
+    var list = $('#extension');
+    var listUrl = list.attr('data-list');
+    var search = $('#package-search');
+    var pending;
+    var requestId = 0;
+    var reload = function(url, filter) {
+        var id = ++requestId;
+        clearTimeout(pending);
+        list.attr('aria-busy', 'true');
+        $.get(url, filter).done(function(markup) {
+            if (id === requestId) list.html(markup);
+        }).fail(function() {
+            if (id === requestId) failed();
+        }).always(function() {
+            if (id === requestId) list.attr('aria-busy', 'false');
         });
-
-        if (typeof timer != 'undefined') {
-            clearInterval(timer);
-        }
-
-        timer = setInterval(function() {
-            if ($('#form-upload input[name=\'file\']').val() !== '') {
-                clearInterval(timer);
-
-                $.ajax({
-                    url: 'index.php?route=plugin/installer.upload&user_token={{ user_token }}',
-                    type: 'post',
-                    data: new FormData($('#form-upload')[0]),
-                    dataType: 'json',
-                    cache: false,
-                    contentType: false,
-                    processData: false,
-                    beforeSend: function() {
-                        $(element).button('loading');
-                    },
-                    complete: function() {
-                        $(element).button('reset');
-                    },
-                    success: function(json) {
-                        if (json['error']) {
-                            $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-                        }
-
-                        if (json['success']) {
-                            $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                            $('#extension').load('index.php?route=plugin/installer.list&user_token={{ user_token }}');
-                        }
-                    },
-                    error: function(xhr, ajaxOptions, thrownError) {
-                        console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-                    }
-                });
+    };
+    var searchPackages = function() {
+        reload(listUrl, {search: search.val().trim()});
+    };
+    search.on('input', function() {
+        ++requestId;
+        clearTimeout(pending);
+        pending = setTimeout(searchPackages, 220);
+    });
+    var route = function(action) {
+        return 'index.php?route=plugin/installer.' + action + '&user_token={{ user_token|e('js') }}';
+    };
+    var notice = function(type, message, target) {
+        (target || $('#installer-feedback')).empty().append($('<div>', {class: 'alert alert-' + type}).text(message));
+    };
+    var failed = function(target) {
+        notice('danger', '{{ error_extension_request|e('js') }}', target);
+    };
+    var submitting = false;
+    var request = function(button, options, done) {
+        if (submitting) return;
+        submitting = true;
+        button.button('loading');
+        $.ajax(options).done(function(json) {
+            if (json.error) {
+                notice('danger', json.error);
+            } else if (json.success) {
+                notice('success', json.success);
+                done();
+                searchPackages();
             }
-        }, 500);
-    }
-});
-
-// Install
-$('#extension').on('click', '.btn-success, .btn-warning', function(e) {
-    e.preventDefault();
-
-    var element = this;
-
-    $(element).button('loading');
-
-    var next = $(element).attr('href');
-
-    $('#progress-bar').removeClass('bg-danger bg-success').css('width', '0%');
-    $('#progress-text').html('');
-
-    var installer = function() {
-        return $.ajax({
-            url: next,
-            dataType: 'json',
-            success: function(json) {
-                console.log(json);
-
-                $('.alert-dismissible').remove();
-
-                if (json['error']) {
-                    $('#progress-bar').addClass('bg-danger');
-                    $('#progress-text').html('<div class="text-danger">' + json['error'] + '</div>');
-
-                    $(element).button('reset');
-                }
-
-                if (json['text']) {
-                    $('#progress-bar').addClass('bg-success');
-                    $('#progress-text').html('<div class="text-success">' + json['text'] + '</div>');
-                }
-
-                if (json['success']) {
-                    $('#progress-bar').addClass('bg-success').css('width', '100%');
-                    $('#progress-text').html('<div class="text-success">' + json['success'] + '</div>');
-
-                    $(element).button('reset');
-
-                    $('#extension').load('index.php?route=plugin/installer.list&user_token={{ user_token }}');
-                }
-
-                if (json['next']) {
-                    next = json['next'];
-
-                    chain.attach(installer);
-                }
-            },
-            error: function(xhr, ajaxOptions, thrownError) {
-                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-
-                $(element).button('reset');
-            }
+        }).fail(function() {
+            failed();
+        }).always(function() {
+            submitting = false;
+            button.button('reset');
         });
     };
 
-    chain.attach(installer);
-});
-
-// Delete
-$('#extension').on('click', '.btn-danger', function(e) {
-    e.preventDefault();
-
-    var element = this;
-
-    if (confirm('{{ text_confirm }}')) {
-        $.ajax({
-            url: $(element).attr('href'),
-            dataType: 'json',
-            beforeSend: function() {
-                $(element).button('loading');
-            },
-            complete: function() {
-                $(element).button('reset');
-            },
-            success: function(json) {
-                console.log(json);
-
-                $('.alert-dismissible').remove();
-
-                if (json['error']) {
-                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-                }
-
-                if (json['success']) {
-                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                    $('#extension').load('index.php?route=plugin/installer.list&user_token={{ user_token }}');
-                }
-            },
-            error: function(xhr, ajaxOptions, thrownError) {
-                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-            }
-        });
-    }
-});
-
-$('.tab-content .btn-danger').on('click', function() {
-    var element = this;
-
-    if (confirm('{{ text_confirm }}')) {
-        $.ajax({
-            url: $(element).attr('value'),
-            dataType: 'json',
-            beforeSend: function() {
-                $(element).button('loading');
-            },
-            complete: function() {
-                $(element).button('reset');
-            },
-            success: function(json) {
-                $('.alert-dismissible').remove();
-
-                if (json['error']) {
-                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-                }
-
-                if (json['success']) {
-                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                    $('#' + $(element).attr('data-fc-target')).val('');
-                }
-            },
-            error: function(xhr, ajaxOptions, thrownError) {
-                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-            }
-        });
-    }
-});
-// Updates from each extension's own source
-function extensionAlert(type, message) {
-    $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-check-circle' : 'fa-circle-exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-}
-
-$('#extension').on('click', '[data-ext-check]', function() {
-    var button = $(this);
-    var id = button.attr('data-ext-check');
-    var result = button.closest('td').find('.update-result');
-
-    button.button('loading');
-
-    $.getJSON('index.php?route=plugin/installer.check&user_token={{ user_token }}&extension_install_id=' + id).done(function(json) {
-        if (json['error']) {
-            result.html('<span class="text-danger">' + json['error'] + '</span>');
-        } else if (json['version'] && json['verified']) {
-            result.html('<span class="text-warning">' + json['text'] + '</span> ' + (json['url'] ? '<a href="' + json['url'] + '" target="_blank" rel="noopener">{{ text_release_notes|e('js') }}</a> ' : '') + '<button type="button" data-ext-update="' + id + '" class="btn btn-primary btn-sm mt-1"><i class="fa-solid fa-download"></i> {{ button_update_extension|e('js') }} ' + json['version'] + '</button>');
-        } else {
-            result.html('<span class="' + (json['version'] ? 'text-danger' : 'text-success') + '">' + json['text'] + '</span>');
-        }
-    }).always(function() {
-        button.button('reset');
+    list.on('click', 'thead a, .pagination a', function(event) {
+        event.preventDefault();
+        reload(this.href);
     });
-});
 
-$('#extension').on('click', '[data-ext-update]', function() {
-    if (!confirm('{{ text_update_confirm|e('js') }}')) {
-        return;
-    }
-
-    var button = $(this);
-
-    button.button('loading');
-
-    $.post('index.php?route=plugin/installer.update&user_token={{ user_token }}', {extension_install_id: button.attr('data-ext-update')}, function(json) {
-        button.button('reset');
-
-        if (json['error']) {
-            extensionAlert('danger', json['error']);
+    var installSteps = async function(next) {
+        while (next) {
+            var json = await $.getJSON(next.replaceAll('&amp;', '&'));
+            if (json.error) {
+                notice('danger', json.error);
+                return;
+            }
+            if (json.text) notice('info', json.text);
+            if (json.success) notice('success', json.success);
+            next = json.next;
         }
+    };
 
-        if (json['success']) {
-            extensionAlert('success', json['success']);
-            $('#extension').load('index.php?route=plugin/installer.list&user_token={{ user_token }}');
+    $('#form-github').on('submit', async function(event) {
+        event.preventDefault();
+        if (submitting) return;
+        submitting = true;
+        var form = $(this);
+        var button = form.find('button[type=submit]');
+        button.button('loading');
+        try {
+            var json = await $.post(route('github'), form.serialize(), null, 'json');
+            if (json.error) {
+                notice('danger', json.error);
+                return;
+            }
+            notice('info', json.success);
+            await installSteps(json.next);
+            form[0].reset();
+        } catch (error) {
+            failed();
+        } finally {
+            searchPackages();
+            submitting = false;
+            button.button('reset');
         }
-    }, 'json');
-});
+    });
 
-$('#extension').on('submit', '[data-ext-source]', function(e) {
-    e.preventDefault();
-
-    var form = $(this);
-
-    $.post('index.php?route=plugin/installer.source&user_token={{ user_token }}', {extension_install_id: form.attr('data-ext-source'), source: form.find('[name=source]').val()}, function(json) {
-        if (json['error']) {
-            extensionAlert('danger', json['error']);
+    $('#form-upload').on('submit', function(event) {
+        event.preventDefault();
+        var form = $(this);
+        var file = $('#input-package')[0].files[0];
+        if (!file || !file.name.endsWith('.fcmod.zip')) {
+            notice('danger', '{{ error_file_type|e('js') }}');
+            return;
         }
+        request(form.find('button[type=submit]'), {
+            url: route('upload'), type: 'POST', data: new FormData(this),
+            dataType: 'json', contentType: false, processData: false
+        }, function() {
+            form[0].reset();
+        });
+    });
 
-        if (json['success']) {
-            extensionAlert('success', json['success']);
-            form.closest('.modal').modal('hide');
-            $('.modal-backdrop').remove();
-            $('#extension').load('index.php?route=plugin/installer.list&user_token={{ user_token }}');
+    list.on('click', '[data-package-action]', async function(event) {
+        event.preventDefault();
+        var action = $(this);
+        if (action.attr('data-package-action') !== 'install' && !confirm('{{ text_confirm|e('js') }}')) return;
+        if (submitting) return;
+
+        submitting = true;
+        action.button('loading');
+        try {
+            await installSteps(this.href);
+        } catch (error) {
+            failed();
+        } finally {
+            searchPackages();
+            submitting = false;
+            action.button('reset');
         }
-    }, 'json');
-});
-//--></script>
+    });
+
+    list.on('click', '[data-ext-check]', function() {
+        var button = $(this);
+        var id = button.attr('data-ext-check');
+        var result = button.closest('[data-updates]').find('.update-result').empty();
+        button.button('loading');
+        $.getJSON(route('check'), {extension_install_id: id}).done(function(json) {
+            if (json.error) {
+                notice('danger', json.error, result);
+                return;
+            }
+            result.append($('<div>').text(json.text));
+            if (json.version && json.verified) {
+                if (typeof json.url === 'string' && json.url.startsWith('https://')) {
+                    result.append($('<a>', {href: json.url, target: '_blank', rel: 'noopener noreferrer', class: 'btn btn-link btn-sm'}).text('{{ text_release_notes|e('js') }}'));
+                }
+                result.append($('<button>', {type: 'button', 'data-ext-update': id, class: 'btn btn-primary btn-sm'}).text('{{ button_update_extension|e('js') }} ' + json.version));
+            }
+        }).fail(function() {
+            failed(result);
+        }).always(function() {
+            button.button('reset');
+        });
+    });
+
+    list.on('click', '[data-ext-update]', function() {
+        if (submitting || !confirm('{{ text_update_confirm|e('js') }}')) return;
+        var button = $(this);
+        request(button, {
+            url: route('update'), type: 'POST', dataType: 'json',
+            data: {extension_install_id: button.attr('data-ext-update')}
+        }, function() {});
+    });
+
+    list.on('submit', '[data-ext-source]', function(event) {
+        event.preventDefault();
+        var form = $(this);
+        var result = form.find('[data-source-feedback]');
+        if (submitting) return;
+        submitting = true;
+        var button = form.find('button[type=submit]');
+        button.button('loading');
+        $.post(route('source'), {extension_install_id: form.attr('data-ext-source'), source: form.find('[name=source]').val(), auto_update: form.find('[name=auto_update]').is(':checked') ? '1' : '0'}, function(json) {
+            if (json.error) notice('danger', json.error, result);
+            if (json.success) {
+                form.closest('.modal').modal('hide');
+                notice('success', json.success);
+                searchPackages();
+            }
+        }, 'json').fail(function() {
+            failed(result);
+        }).always(function() {
+            submitting = false;
+            button.button('reset');
+        });
+    });
+})();
+</script>
 {{ footer }}

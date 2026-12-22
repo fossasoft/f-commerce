@@ -2,158 +2,126 @@
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
-      <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
         {% for breadcrumb in breadcrumbs %}
           <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
         {% endfor %}
       </ol>
+      <h1>{{ heading_title }}</h1>
     </div>
   </div>
-  <div class="container-fluid">
+  <div class="container-fluid fc-extension-workspace">
+    {% if installer %}
+      <nav class="fc-extension-nav" aria-label="{{ text_extension_workspace }}">
+        <span class="btn btn-primary" aria-current="page">{{ text_manage_extensions }}</span>
+        <a class="btn btn-outline-primary" href="{{ installer }}">{{ text_install_packages }}</a>
+      </nav>
+    {% endif %}
     <div class="card">
-      <div class="card-header"><i class="fa-solid fa-puzzle-piece"></i> {{ text_list }}</div>
       <div class="card-body">
-        <fieldset>
-          <legend>{{ text_type }}</legend>
-          <div class="card bg-light">
-            <div class="card-body">
-              <div class="input-group">
-                <select name="type" id="input-type" class="form-select">
-                  {% for category in categories %}
-                    <option value="{{ category.href }}"{% if type == category.code %} selected{% endif %}>{{ category.text }}</option>
-                  {% endfor %}
-                </select>
-                <div class="input-group-text"><i class="fa-solid fa-filter"></i>&nbsp;{{ text_filter }}</div>
-              </div>
-            </div>
+        {% if categories %}
+          <div class="fc-extension-search mb-3">
+            <label for="extension-search" class="form-label">{{ entry_search_extensions }}</label>
+            <input id="extension-search" type="search" class="form-control" autocomplete="off" aria-controls="extension-search-results" data-entries="{{ search_entries|json_encode|e('html_attr') }}">
           </div>
-        </fieldset>
-        <div id="extension">{{ extension }}</div>
+          <div id="extension-search-results" hidden>
+            <div id="extension-search-empty" role="status" hidden>
+              {% include '@application/common/empty_state.twig' with {icon: 'fa-magnifying-glass', title: text_admin_empty_matches, hint: text_admin_empty_search_hint} %}
+            </div>
+            <ul class="fc-extension-search-results"></ul>
+          </div>
+          <nav class="fc-extension-categories" aria-label="{{ text_category_navigation }}">
+            {% for category in categories %}
+              <a href="{{ category.href }}" class="fc-extension-category{% if type == category.code %} is-current{% endif %}"{% if type == category.code %} aria-current="page"{% endif %}>
+                {{ category.text }} <span class="badge bg-secondary">{{ category.count }}</span>
+              </a>
+            {% endfor %}
+          </nav>
+          <div id="extension" data-list="{{ extension_list }}">{{ extension }}</div>
+        {% else %}
+          {% include '@application/common/empty_state.twig' with {icon: 'fa-puzzle-piece'} %}
+        {% endif %}
       </div>
     </div>
   </div>
 </div>
-<script type="text/javascript"><!--
-$('#input-type').on('change', function() {
-    $.ajax({
-        url: $(this).val(),
-        dataType: 'html',
-        beforeSend: function() {
-            $('.fa-filter').addClass('fa-circle-notch fa-spin');
-            $('.fa-filter').removeClass('fa-filter');
-            $('#input-type').prop('disabled', true);
-        },
-        complete: function() {
-            $('.fa-circle-notch').addClass('fa-filter');
-            $('.fa-circle-notch').removeClass('fa-circle-notch fa-spin');
-            $('#input-type').prop('disabled', false);
-        },
-        success: function(html) {
-            $('#extension').html(html);
-        },
-        error: function(xhr, ajaxOptions, thrownError) {
-            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-        }
-    });
-});
+<script>
+(function() {
+    var search = document.getElementById('extension-search');
+    if (!search) return;
 
-// Download dropdown
-$('#extension').on('click', '.dropdown-item', function(e) {
-    e.preventDefault();
+    var entries = JSON.parse(search.dataset.entries);
+    var results = document.getElementById('extension-search-results');
+    var list = results.querySelector('ul');
+    var empty = document.getElementById('extension-search-empty');
+    var category = document.querySelector('.fc-extension-categories');
+    var extensions = document.getElementById('extension');
 
-    var element = this;
-
-    $.ajax({
-        url: $(element).attr('href'),
-        dataType: 'json',
-        success: function(json) {
-            $('.alert-dismissible').remove();
-
-            if (json['error']) {
-                $('#extension').before('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div></div>');
-            }
-
-            if (json['success']) {
-                $('#extension').before('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + '  <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                $('#extension').load($('#input-type').val());
-            }
-        },
-        error: function(xhr, ajaxOptions, thrownError) {
-            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-        }
-    });
-});
-
-// Install
-$('#extension').on('click', '.btn-success', function(e) {
-    e.preventDefault();
-
-    var element = this;
-
-    $.ajax({
-        url: $(element).attr('href'),
-        dataType: 'json',
-        beforeSend: function() {
-            $(element).button('loading');
-        },
-        complete: function() {
-            $(element).button('loading');
-        },
-        success: function(json) {
-            $('.alert-dismissible').remove();
-
-            if (json['error']) {
-                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-            }
-
-            if (json['success']) {
-                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                $('#input-type').trigger('change');
-            }
-        },
-        error: function(xhr, ajaxOptions, thrownError) {
-            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-        }
-    });
-});
-
-// Uninstall / Delete
-$('#extension').on('click', '.btn-danger, .btn-outline-danger', function(e) {
-    e.preventDefault();
-
-    if (confirm('{{ text_confirm }}')) {
-        var element = this;
-
-        $.ajax({
-            url: $(element).attr('href'),
-            dataType: 'json',
-            beforeSend: function() {
-                $(element).button('loading');
-            },
-            complete: function() {
-                $(element).button('reset');
-            },
-            success: function(json) {
-                $('.alert-dismissible').remove();
-
-                if (json['error']) {
-                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-                }
-
-                if (json['success']) {
-                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                    $('#input-type').trigger('change');
-                }
-            },
-            error: function(xhr, ajaxOptions, thrownError) {
-                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-            }
-        });
+    function normalize(value) {
+        return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replaceAll('_', ' ');
     }
+
+    function filter() {
+        var query = normalize(search.value.trim());
+        results.hidden = !query;
+        category.hidden = !!query;
+        extensions.hidden = !!query;
+        list.replaceChildren();
+        empty.hidden = true;
+        if (!query) return;
+
+        var terms = query.split(/\s+/);
+        for (var entry of entries) {
+            var text = normalize(entry.name + ' ' + entry.code + ' ' + entry.category);
+            if (!terms.every(term => text.includes(term))) continue;
+
+            var item = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = entry.href;
+            link.textContent = entry.name;
+            var label = document.createElement('span');
+            label.textContent = entry.category;
+            link.append(label);
+            item.append(link);
+            list.append(item);
+        }
+        empty.hidden = list.childElementCount > 0;
+    }
+
+    search.addEventListener('input', filter);
+    list.addEventListener('click', function(event) {
+        if (event.target.closest('a')) {
+            search.value = '';
+            filter();
+        }
+    });
+    filter();
+})();
+$('#extension').on('click', 'a.btn-success, a.btn-outline-danger, a.btn-danger, a.dropdown-item', function(event) {
+    event.preventDefault();
+
+    var action = $(this);
+    if (action.is('.btn-danger, .btn-outline-danger') && !confirm('{{ text_confirm|e('js') }}')) {
+        return;
+    }
+
+    var list = $('#extension');
+    var notify = function(type, message) {
+        $('#alert').prepend($('<div>', {class: 'alert alert-' + type, role: 'status'}).text(message));
+    };
+    action.button('loading');
+    $.getJSON(this.href).done(function(result) {
+        if (result.error) {
+            notify('danger', result.error);
+        } else if (result.success) {
+            notify('success', result.success);
+            list.load(list.attr('data-list'));
+        }
+    }).fail(function() {
+        notify('danger', '{{ error_extension_request|e('js') }}');
+    }).always(function() {
+        action.button('reset');
+    });
 });
-//--></script>
+</script>
 {{ footer }}

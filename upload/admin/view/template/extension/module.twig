@@ -12,8 +12,8 @@
       <tbody>
         {% if extensions %}
           {% for extension in extensions %}
-            <tr{% if not extension.module and not extension.status %} class="table-active opacity-50"{% endif %}>
-              <td><b>{{ extension.name }}</b></td>
+            <tr id="{{ extension.row_id|e('html_attr') }}">
+              <td><b><span class="fc-extension-icon" aria-hidden="true">{% if extension.icon %}<img src="{{ extension.icon|e('html_attr') }}" alt="" width="24" height="24" decoding="async">{% else %}<i class="fa-solid fa-puzzle-piece"></i>{% endif %}</span>{{ extension.name }} <span class="badge bg-secondary">{{ extension.installed ? text_package_installed : text_extension_not_installed }}</span></b></td>
               <td class="text-end text-nowrap">
                 {% if extension.installed %}
                   {% if extension.module %}
@@ -25,22 +25,22 @@
                   <button type="button" class="btn btn-primary" disabled="disabled"><i class="fa-solid fa-pencil"></i></button>
                 {% endif %}
                 {% if not extension.installed %}
-                  <a href="{{ extension.install }}" data-bs-toggle="tooltip" title="{{ button_install }}" class="btn btn-success"><i class="fa-solid fa-plus-circle"></i></a>
+                  <a href="{{ extension.install }}" data-bs-toggle="tooltip" title="{{ button_install }}" class="btn btn-success btn-sm">{{ button_install }}</a>
                 {% else %}
-                  <a href="{{ extension.uninstall }}" data-bs-toggle="tooltip" title="{{ button_uninstall }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></a>
+                  <a href="{{ extension.uninstall }}" data-bs-toggle="tooltip" title="{{ button_uninstall }}" class="btn btn-outline-danger btn-sm">{{ button_uninstall }}</a>
                 {% endif %}
               </td>
             </tr>
             {% for module in extension.module %}
-              <tr{% if not module.status %} class="table-active opacity-50"{% endif %}>
-                <td>&nbsp;&nbsp;&nbsp;<i class="fa-solid fa-folder-open"></i>&nbsp;&nbsp;&nbsp;{{ module.name }}</td>
+              <tr>
+                <td>&nbsp;&nbsp;&nbsp;<i class="fa-solid fa-folder-open"></i>&nbsp;&nbsp;&nbsp;{{ module.name }} <span class="badge bg-secondary">{{ module.status ? text_enabled : text_disabled }}</span></td>
                 <td class="text-end text-nowrap"><a href="{{ module.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-outline-primary"><i class="fa-solid fa-pencil"></i></a> <a href="{{ module.delete }}" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"></i></a></td>
               </tr>
             {% endfor %}
           {% endfor %}
         {% else %}
           <tr>
-            <td class="text-center" colspan="2">{{ text_no_results }}</td>
+            <td class="text-center" colspan="2">{% include '@application/common/empty_state.twig' with {icon: 'fa-puzzle-piece', compact: true} %}</td>
           </tr>
         {% endif %}
       </tbody>

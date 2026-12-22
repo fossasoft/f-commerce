@@ -329,3 +329,19 @@ $_['datepicker']                    = 'en-gb';
 //$_['datepicker']                  = 'zh-cn';
 //$_['datepicker']                  = 'zh-hk';
 //$_['datepicker']                  = 'zh-tw';
+
+// Empty states
+$_['text_admin_empty'] = 'Nothing to display';
+$_['text_admin_empty_matches'] = 'No matches found';
+$_['text_admin_empty_search_hint'] = 'Try another search or clear the filters.';
+$_['text_admin_empty_products'] = 'No products to display';
+$_['text_admin_empty_products_hint'] = 'Add a product to get started, or clear the filters to view the full catalog.';
+$_['text_admin_empty_orders'] = 'No orders to display';
+$_['text_admin_empty_orders_hint'] = 'Orders will appear here as they come in. Adjust the filters to see other orders.';
+$_['text_admin_empty_customers'] = 'No customers to display';
+$_['text_admin_empty_customers_hint'] = 'Customer accounts will appear here. Adjust the filters to find existing accounts.';
+$_['text_admin_empty_packages'] = 'No extension packages installed';
+$_['text_admin_empty_packages_hint'] = 'Install a package from GitHub or upload a package file.';
+$_['text_admin_empty_reports'] = 'No data to report';
+$_['text_admin_empty_reports_hint'] = 'Try a different date range or adjust the report filters.';
+$_['text_admin_empty_activity'] = 'No recent activity';

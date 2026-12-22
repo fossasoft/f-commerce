@@ -1,22 +1,38 @@
 # Extensions
 
-Plugins and themes are extensions. An extension is a `.fcmod.zip` file. f-commerce has **no public marketplace**: you install extensions by hand, from people you trust, and each one can tell the shop where its updates come from.
+Plugins and themes are extensions. An extension is a `.fcmod.zip` file. f-commerce has **no public marketplace**: you choose packages from publishers you trust, and each package can tell the shop where its updates come from.
 
 ## Install an extension
 
-1. Go to Extensions > Installer and press the upload button. Choose the `.fcmod.zip` file.
-2. The extension shows in the list. Press **Install** (the green button) to copy its files.
-3. Go to Extensions > Extensions, choose the type (module, payment, shipping, theme…), and install and set up what the extension adds.
+1. In **Extensions > Installer**, paste the public repository or release URL under **Add from GitHub**, then press **Install from GitHub**. f-commerce downloads, verifies, and installs the package in one flow.
+2. For a local file, choose the `.fcmod.zip` under **Upload a package**. Once uploaded, press **Install** beside the package to deploy its files.
+3. Switch to **Manage extensions**, choose a category such as **Shipping**, then install and configure what the package adds.
+
+A repository URL uses its latest stable release. If a release contains several packages, paste the URL of the individual `.fcmod.zip` release asset. Use repositories from publishers you trust. f-commerce verifies the release asset's SHA-256 checksum and remembers the repository for updates.
+
+From the command line, `php fc package github https://github.com/owner/repository` runs the same package installation flow. Add `--manual-updates` to leave automatic updates disabled.
 
 Themes are quicker from **Design > Themes**: one upload installs the theme, and one press uses it in a store. See [themes](themes.md).
 
-**Uninstall** (Extensions > Installer, the yellow button) removes the files again. **Delete** removes the package.
+**Uninstall** (Extensions > Installer, the **Uninstall** button) removes the files again. **Delete** removes the package.
 
 The built-in extension, "Default Extensions" (code `fcommerce`), holds the payment, shipping, module and report extensions that come with f-commerce. It updates together with [f-commerce](updates.md).
 
 ## Update an extension
 
-There are two ways. Both keep the extension's settings, because settings are stored by the extension's code, not in its files. Both back up the old files first, to `system/storage/update/extensions/`.
+Updates keep the extension's settings and back up the old files to `system/storage/update/extensions/`.
+
+### Automatic GitHub updates
+
+The GitHub install form offers automatic updates. To change it later, open the package's **Details** in **Extensions > Installer**, change **Apply new GitHub releases automatically**, and save. This applies only to installed packages whose GitHub repository matches the approved source. Local or JSON-source packages still update manually.
+
+Schedule this command once per shop with the web files' owner and the shop's PHP 8.5+ CLI. For example, add this entry to that account's crontab, adapting both paths:
+
+```cron
+17 3 * * * cd /path/to/shop && /usr/bin/php fc package auto-update
+```
+
+The command applies newer stable releases with verified checksums and exits nonzero if any update fails. Run it from the command line once to check the setup before scheduling it. The manual **Check** button still works.
 
 ### Upload a newer package
 
@@ -26,7 +42,7 @@ Upload the newer `.fcmod.zip` in Extensions > Installer, the same way as the fir
 
 When an extension has an update source, the Installer list shows it in the **Updates** column with a **Check** button. When a newer version is out, an **Update to x.y.z** button appears.
 
-The update source comes from the extension's `install.json`, or you set it yourself: press the info button (ⓘ) and fill in **Update source**. What you set by hand wins over the package.
+The update source comes from the extension's `install.json`, or you set it yourself: open **Details** and fill in **Update source**. You can paste a GitHub repository URL there as well. What you set by hand wins over the package.
 
 | Source | Example | Where the update comes from |
 |---|---|---|
@@ -49,6 +65,7 @@ An extension is a zip with an `install.json` at the top, named `<code>.fcmod.zip
 ```
 gift_wrap.fcmod.zip
 ├── install.json
+├── icon.png          optional package icon
 ├── admin/
 │   ├── controller/module/gift_wrap.php
 │   ├── language/en-gb/module/gift_wrap.php
@@ -64,6 +81,8 @@ gift_wrap.fcmod.zip
 ```
 
 Everything except `image/`, `system/storage/` and `fcmod/` is copied to `extension/gift_wrap/`. Classes use the namespace `Fcommerce\Admin\Controller\Extension\GiftWrap\Module` (and so on for catalog, models and other types). Routes look like `extension/gift_wrap/module/gift_wrap`. The built-in extension in `extension/fcommerce/` has an example of every type.
+
+For a custom icon, put `icon.png` or `icon.webp` next to `install.json`. Use a square image up to 256 × 256 pixels and 32 KiB. f-commerce shows a default icon when the package has no usable image.
 
 ### install.json
 

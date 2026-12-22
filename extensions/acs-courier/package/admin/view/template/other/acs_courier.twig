@@ -1,0 +1,228 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-other" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-truck"></i> {{ heading_title }}</div>
+      <div class="card-body">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link active">{{ text_settings }}</a></li>
+          <li class="nav-item"><a href="#tab-vouchers" data-bs-toggle="tab" class="nav-link">{{ text_vouchers }}</a></li>
+          <li class="nav-item"><a href="#tab-pickup" data-bs-toggle="tab" class="nav-link">{{ text_pickup }}</a></li>
+        </ul>
+        <div class="tab-content">
+          <div id="tab-settings" class="tab-pane active">
+            <form id="form-other" action="{{ save }}" method="post" data-fc-toggle="ajax" autocomplete="off">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="other_acs_courier_status" value="0"/>
+                    <input type="checkbox" name="other_acs_courier_status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-environment" class="col-sm-2 col-form-label">{{ entry_environment }}</label>
+                <div class="col-sm-10">
+                  <select name="other_acs_courier_environment" id="input-environment" class="form-select">
+                    {% for item in environments %}
+                      <option value="{{ item.code }}"{% if item.code == environment %} selected{% endif %}>{{ item.text }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text">{{ help_environment }}</div>
+                </div>
+              </div>
+              {% for item in environments %}
+                <fieldset data-acs-environment="{{ item.code }}"{% if item.code != environment %} class="d-none"{% endif %}>
+                  <legend>{{ text_credentials }}: {{ item.text }}</legend>
+                  {% for field in item.fields %}
+                    <div class="row mb-3 required">
+                      <label for="input-{{ field.id }}" class="col-sm-2 col-form-label">{{ field.label }}</label>
+                      <div class="col-sm-10">
+                        <input type="{{ field.secret ? 'password' : 'text' }}" name="{{ field.name }}" value="{{ field.value|escape('html') }}"{% if field.secret and field.saved %} placeholder="{{ text_saved }}"{% endif %} id="input-{{ field.id }}" class="form-control" autocomplete="{{ field.secret ? 'new-password' : 'off' }}"/>
+                        <div id="error-{{ field.id }}" class="invalid-feedback"></div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </fieldset>
+              {% endfor %}
+              <fieldset>
+                <legend>{{ text_defaults }}</legend>
+                <div class="row mb-3">
+                  <label for="input-sender" class="col-sm-2 col-form-label">{{ entry_sender }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="other_acs_courier_sender" value="{{ sender|escape('html') }}" id="input-sender" class="form-control"/>
+                    <div class="form-text">{{ help_sender }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-weight" class="col-sm-2 col-form-label">{{ entry_default_weight }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="other_acs_courier_weight" value="{{ weight }}" id="input-weight" class="form-control"/>
+                    <div id="error-weight" class="invalid-feedback"></div>
+                    <div class="form-text">{{ help_default_weight }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-print-type" class="col-sm-2 col-form-label">{{ entry_print_type }}</label>
+                  <div class="col-sm-10">
+                    <select name="other_acs_courier_print_type" id="input-print-type" class="form-select">
+                      <option value="1"{% if print_type == 1 %} selected{% endif %}>{{ text_thermal }}</option>
+                      <option value="2"{% if print_type == 2 %} selected{% endif %}>{{ text_a4 }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-2 col-form-label">{{ entry_cod_payments }}</label>
+                  <div class="col-sm-10">
+                    {% for payment in payments %}
+                      <div class="form-check">
+                        <input type="checkbox" name="other_acs_courier_cod[]" value="{{ payment.code }}" id="input-cod-{{ payment.code }}" class="form-check-input"{% if payment.checked %} checked{% endif %}/>
+                        <label for="input-cod-{{ payment.code }}" class="form-check-label">{{ payment.name }}</label>
+                      </div>
+                    {% endfor %}
+                    <div class="form-text">{{ help_cod_payments }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-order-status" class="col-sm-2 col-form-label">{{ entry_order_status }}</label>
+                  <div class="col-sm-10">
+                    <select name="other_acs_courier_order_status_id" id="input-order-status" class="form-select">
+                      <option value="0">{{ text_no_change }}</option>
+                      {% for order_status in order_statuses %}
+                        <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == order_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                      {% endfor %}
+                    </select>
+                    <div class="form-text">{{ help_order_status }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-2 col-form-label">{{ entry_notify }}</label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="other_acs_courier_notify" value="0"/>
+                      <input type="checkbox" name="other_acs_courier_notify" value="1" id="input-notify" class="form-check-input"{% if notify %} checked{% endif %}/>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+            </form>
+          </div>
+          <div id="tab-vouchers" class="tab-pane">{{ voucher_form }}{{ voucher_list }}</div>
+          <div id="tab-pickup" class="tab-pane">
+            <p>{{ text_pickup_help }}</p>
+            <div id="acs-pickup-alert" role="status"></div>
+            <div class="row g-3 align-items-end mb-3">
+              <div class="col-md-3">
+                <label for="input-pickup-day" class="form-label">{{ entry_pickup_date }}</label>
+                <input type="date" value="{{ pickup_date }}" id="input-pickup-day" class="form-control"/>
+              </div>
+              <div class="col-md-9">
+                <button type="button" id="button-pickup-lists" class="btn btn-light"><i class="fa-solid fa-magnifying-glass"></i> {{ button_show_lists }}</button>
+                <button type="button" id="button-pickup-issue" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i> {{ button_issue }}</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table id="acs-pickup-lists" class="table table-bordered d-none">
+                <thead>
+                  <tr>
+                    <th>{{ column_number }}</th>
+                    <th>{{ column_date }}</th>
+                    <th>{{ column_user }}</th>
+                    <th>{{ column_count }}</th>
+                    <th class="text-end">{{ column_action }}</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-environment').on('change', function() {
+    $('[data-acs-environment]').addClass('d-none').filter('[data-acs-environment="' + this.value + '"]').removeClass('d-none');
+});
+
+(function() {
+    function message(type, text, link) {
+        var box = $('<div class="alert"></div>').addClass('alert-' + type).text(text);
+
+        if (link) {
+            box.append(' ', $('<a target="_blank" class="alert-link"></a>').attr('href', link).text('{{ button_print_list|escape('js') }}'));
+        }
+
+        $('#acs-pickup-alert').empty().append(box);
+    }
+
+    function request(button, options, success) {
+        $.ajax($.extend({
+            dataType: 'json',
+            beforeSend: function() {
+                $(button).button('loading');
+            },
+            complete: function() {
+                $(button).button('reset');
+            },
+            success: function(json) {
+                if (json['error']) {
+                    message('danger', json['error']['warning']);
+                } else {
+                    success(json);
+                }
+            },
+            error: function() {
+                message('danger', '{{ text_failed|escape('js') }}');
+            }
+        }, options));
+    }
+
+    $('#button-pickup-lists').on('click', function() {
+        request(this, {url: '{{ pickup_lists|escape('js') }}', data: {date: $('#input-pickup-day').val()}}, function(json) {
+            var body = $('#acs-pickup-lists tbody').empty();
+
+            $('#acs-pickup-alert').empty();
+            $('#acs-pickup-lists').toggleClass('d-none', !json['lists'].length);
+
+            if (!json['lists'].length) {
+                message('info', '{{ text_no_lists|escape('js') }}');
+            }
+
+            $.each(json['lists'], function(i, list) {
+                $('<tr></tr>').append(
+                    $('<td></td>').text(list['number']),
+                    $('<td></td>').text(list['date'].replace('T', ' ')),
+                    $('<td></td>').text(list['user']),
+                    $('<td></td>').text(list['vouchers']),
+                    $('<td class="text-end"></td>').append($('<a target="_blank" class="btn btn-light btn-sm"></a>').attr('href', list['print']).text('{{ button_print_list|escape('js') }}'))
+                ).appendTo(body);
+            });
+        });
+    });
+
+    $('#button-pickup-issue').on('click', function() {
+        if (confirm('{{ text_issue_confirm|escape('js') }}')) {
+            request(this, {url: '{{ pickup_issue|escape('js') }}', type: 'post', data: {date: $('#input-pickup-day').val()}}, function(json) {
+                message('success', json['success'], json['print']);
+            });
+        }
+    });
+})();
+//--></script>
+{{ footer }}

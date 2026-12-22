@@ -9,6 +9,58 @@ namespace Fcommerce\Admin\Model\Setting;
  */
 class Extension extends \Fcommerce\System\Engine\Model {
 	/**
+	 * Read a small raster icon from the package without extracting any files.
+	 */
+	public function getIcon(string $code): string {
+		static $icons = [];
+
+		if (isset($icons[$code])) {
+			return $icons[$code];
+		}
+
+		$icons[$code] = '';
+
+		if (!preg_match('/\A[a-z0-9_]{1,128}\z/', $code) || !class_exists(\ZipArchive::class)) {
+			return '';
+		}
+
+		$file = DIR_STORAGE . 'packages/' . $code . '.fcmod.zip';
+
+		if (!is_file($file)) {
+			return '';
+		}
+
+		$zip = new \ZipArchive();
+
+		if ($zip->open($file, \ZipArchive::RDONLY) !== true) {
+			return '';
+		}
+
+		try {
+			foreach (['icon.png' => 'image/png', 'icon.webp' => 'image/webp'] as $name => $mime) {
+				$entry = $zip->statName($name);
+
+				if (!$entry || $entry['size'] < 1 || $entry['size'] > 32768) {
+					continue;
+				}
+
+				$image = $zip->getFromIndex($entry['index'], 32768);
+				$info = $image ? @getimagesizefromstring($image) : false;
+
+				if ($info && $info['mime'] === $mime && $info[0] <= 256 && $info[1] <= 256) {
+					$icons[$code] = 'data:' . $mime . ';base64,' . base64_encode($image);
+
+					break;
+				}
+			}
+		} finally {
+			$zip->close();
+		}
+
+		return $icons[$code];
+	}
+
+	/**
 	 * Get Extensions
 	 *
 	 * Get the record of the extension records in the database.
@@ -300,9 +352,7 @@ class Extension extends \Fcommerce\System\Engine\Model {
 	public function getInstalls(array $data = []): array {
 		$sql = "SELECT * FROM `" . DB_PREFIX . "extension_install`";
 
-		if (!empty($data['filter_extension_download_id'])) {
-			$sql .= " WHERE `extension_download_id` = '" . (int)$data['filter_extension_download_id'] . "'";
-		}
+		$sql .= $this->installFilters($data);
 
 		$sort_data = [
 			'name',
@@ -365,13 +415,25 @@ class Extension extends \Fcommerce\System\Engine\Model {
 	public function getTotalInstalls(array $data = []): int {
 		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "extension_install`";
 
-		if (!empty($data['filter_extension_download_id'])) {
-			$sql .= " WHERE `extension_download_id` = '" . (int)$data['filter_extension_download_id'] . "'";
-		}
+		$sql .= $this->installFilters($data);
 
 		$query = $this->db->query($sql);
 
 		return (int)$query->row['total'];
+	}
+
+	private function installFilters(array $data): string {
+		$filters = [];
+
+		if (!empty($data['filter_extension_download_id'])) {
+			$filters[] = "`extension_download_id` = " . (int)$data['filter_extension_download_id'];
+		}
+
+		if (($data['filter_search'] ?? '') !== '') {
+			$filters[] = "LOCATE(LOWER('" . $this->db->escape($data['filter_search']) . "'), LOWER(CONCAT_WS(' ', `name`, `code`, `author`, `source`))) > 0";
+		}
+
+		return $filters ? ' WHERE ' . implode(' AND ', $filters) : '';
 	}
 
 	/**

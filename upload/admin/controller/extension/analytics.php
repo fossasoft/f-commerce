@@ -22,6 +22,7 @@ class Analytics extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/analytics');
+		$this->load->language('plugin/library');
 
 		// Promotion
 		$available = [];
@@ -87,6 +88,8 @@ class Analytics extends \Fcommerce\System\Engine\Controller {
 				}
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title'),
 					'install'   => $this->url->link('extension/analytics.install', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),
 					'uninstall' => $this->url->link('extension/analytics.uninstall', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),

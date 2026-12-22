@@ -43,11 +43,13 @@ Prefer calling the admin's controllers and models over writing SQL: then the com
 
 ## The design system
 
-The shop, the admin and the installer share one stylesheet, `shadcn.css`, made from:
+The shop, the admin and the installer each get a copy of the generated `shadcn.css`, built from:
 
 - `design/tokens.css`: colours, radius, fonts and shadows as CSS variables, for light and dark
 - `design/components.css`: buttons, cards, tables, forms, the admin and the tools pages
 - `design/icons.css`: Lucide icons drawn for the Font Awesome class names the templates use
+
+The admin build also includes `design/admin.css` for the admin theme and component variants. The admin page frame lives in `upload/admin/view/stylesheet/stylesheet.css`.
 
 ```sh
 node design/build.mjs                         # writes shadcn.css to the shop, admin and installer
@@ -94,6 +96,8 @@ If the files change, update the list of the built-in extension's files in `exten
 
 ## Build a release
 
+Publish a new version on GitHub after each completed f-commerce change. Use a patch for fixes, a minor version for backwards-compatible features, and a major version for breaking changes. Verify the signed package and the update path before updating the demo.
+
 1. Set the version in `upload/index.php` and `upload/admin/index.php` (`define('VERSION', ...)`).
 2. Add the version's upgrade script if it needs one.
 3. Run `./build.sh`. It builds the CSS, packs the built-in extension, writes `system/manifest.json` into the release and makes:
@@ -137,4 +141,4 @@ The pages have clean addresses, such as `/languages` and `/releases/v1.8.0`, so 
 
 ## Test on your machine
 
-Any PHP 8.1+ with Apache and MariaDB works. Install with the command line installer and `--demo 1` for demo products. The REST API explorer in the admin is the fastest way to try the API.
+Use PHP 8.5 or newer with Apache and MariaDB. Install with the command line installer and `--demo 1` for demo products. The REST API explorer in the admin is the fastest way to try the API.

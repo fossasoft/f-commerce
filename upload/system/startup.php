@@ -6,9 +6,11 @@ error_reporting(E_ALL);
 ini_set('display_errors', defined('FC_DEBUG') && FC_DEBUG ? '1' : '0');
 ini_set('log_errors', '1');
 
-// Check Version
-if (version_compare(PHP_VERSION, '8.1', '<')) {
-	exit('PHP8.1+ Required');
+require_once __DIR__ . '/requirements.php';
+
+if (version_compare(PHP_VERSION, FC_MIN_PHP_VERSION, '<')) {
+	http_response_code(503);
+	exit('f-commerce requires PHP ' . FC_MIN_PHP_VERSION . ' or newer.');
 }
 
 if (!ini_get('date.timezone')) {

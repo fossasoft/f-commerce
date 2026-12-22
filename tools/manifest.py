@@ -11,6 +11,11 @@ import hashlib, json, os, subprocess, sys
 
 stage, version = sys.argv[1], sys.argv[2]
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(root, 'composer.json')) as handle:
+    php_requirement = json.load(handle)['require']['php']
+if not php_requirement.startswith('>='):
+    raise ValueError('The PHP requirement must specify a minimum version with >=')
+min_php = php_requirement[2:].strip()
 
 
 def sha(data):
@@ -42,6 +47,6 @@ for tag in tags:
             hashes.append(sha(blob))
 
 with open(os.path.join(stage, 'system', 'manifest.json'), 'w') as handle:
-    json.dump({'version': version, 'files': files, 'removed': removed}, handle, separators=(',', ':'), sort_keys=True)
+    json.dump({'version': version, 'min_php': min_php, 'files': files, 'removed': removed}, handle, separators=(',', ':'), sort_keys=True)
 
 print(f'manifest: {len(files)} files, {len(removed)} removed since earlier releases')

@@ -22,6 +22,7 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/shipping');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -59,6 +60,8 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/shipping/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'       => $this->language->get($code . '_heading_title'),
 					'status'     => $this->config->get('shipping_' . $code . '_status'),
 					'sort_order' => $this->config->get('shipping_' . $code . '_sort_order'),

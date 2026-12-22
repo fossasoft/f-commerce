@@ -49,7 +49,7 @@
           {% endfor %}
         {% else %}
           <tr>
-            <td class="text-center" colspan="7">{{ text_no_results }}</td>
+            <td class="text-center" colspan="7">{% include '@application/common/empty_state.twig' with {icon: 'fa-tag', title: text_admin_empty_products, hint: text_admin_empty_products_hint} %}</td>
           </tr>
         {% endif %}
       </tbody>

@@ -23,6 +23,7 @@ class Other extends \Fcommerce\System\Engine\Controller {
 	public function getList(): string {
 		// Had top load again because the method is called directly.
 		$this->load->language('extension/other');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -60,6 +61,8 @@ class Other extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/other/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title'),
 					'status'    => $this->config->get('other_' . $code . '_status'),
 					'install'   => $this->url->link('extension/other.install', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),

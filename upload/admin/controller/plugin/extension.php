@@ -13,6 +13,7 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function index(): void {
 		$this->load->language('plugin/extension');
+		$this->load->language('plugin/library');
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -28,42 +29,55 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 			'href' => $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'])
 		];
 
-		if (isset($this->request->get['type'])) {
-			$data['type'] = $this->request->get['type'];
-		} else {
-			$data['type'] = '';
+		$token = 'user_token=' . $this->session->data['user_token'];
+		$type = $this->request->get['type'] ?? '';
+		$data['type'] = '';
+		$data['categories'] = [];
+		$data['extension'] = '';
+		$data['search_entries'] = [];
+
+		if ($this->user->hasPermission('access', 'plugin/installer')) {
+			$data['installer'] = $this->url->link('plugin/installer', $token);
 		}
 
-		$data['categories'] = [];
+		$preferred = ['shipping', 'payment', 'module', 'theme', 'total'];
+		$available = array_map(fn (string $file): string => basename($file, '.php'), glob(DIR_APPLICATION . 'controller/extension/*.php'));
 
-		// Extension
-		$this->load->model('setting/extension');
+		foreach (array_intersect(array_unique(array_merge($preferred, $available)), $available) as $code) {
+			if (!$this->user->hasPermission('access', 'extension/' . $code)) {
+				continue;
+			}
 
-		$files = glob(DIR_APPLICATION . 'controller/extension/*.php');
+			$this->load->language('extension/' . $code, $code);
 
-		foreach ($files as $file) {
-			$extension = basename($file, '.php');
+			$files = glob(DIR_EXTENSION . '*/admin/controller/' . $code . '/*.php');
+			$data['categories'][$code] = [
+				'code'  => $code,
+				'text'  => $this->language->get($code . '_heading_title'),
+				'count' => count($files),
+				'href'  => $this->url->link('plugin/extension', $token . '&type=' . $code)
+			];
 
-			$this->load->language('extension/' . $extension, $extension);
+			foreach ($files as $file) {
+				$package = explode('/', substr($file, strlen(DIR_EXTENSION)), 2)[0];
+				$extension = basename($file, '.php');
+				$prefix = 'extension_search_' . $package . '_' . $code . '_' . $extension;
+				$language = $this->load->language('extension/' . $package . '/' . $code . '/' . $extension, $prefix);
 
-			if ($this->user->hasPermission('access', 'extension/' . $extension)) {
-				$data['categories'][] = [
-					'code' => $extension,
-					'text' => $this->language->get($extension . '_heading_title') . ' (' . count(glob(DIR_EXTENSION . '*/admin/controller/' . $extension . '/*.php')) . ')',
-					'href' => $this->url->link('extension/' . $extension, 'user_token=' . $this->session->data['user_token'])
+				$data['search_entries'][] = [
+					'name'     => html_entity_decode(strip_tags($language[$prefix . '_heading_title'] ?? $extension), ENT_QUOTES, 'UTF-8'),
+					'code'     => $extension,
+					'category' => $data['categories'][$code]['text'],
+					'href'     => html_entity_decode($data['categories'][$code]['href'], ENT_QUOTES, 'UTF-8') . '#ext-' . rawurlencode($package . '-' . $extension)
 				];
 			}
 		}
 
-		if (isset($this->request->get['type'])) {
-			$data['extension'] = $this->load->controller('extension/' . basename($this->request->get['type']) . '.getList');
-		} elseif ($data['categories']) {
-			$data['extension'] = $this->load->controller('extension/' . $data['categories'][0]['code'] . '.getList');
-		} else {
-			$data['extension'] = '';
+		if ($data['categories']) {
+			$data['type'] = is_string($type) && isset($data['categories'][$type]) ? $type : array_key_first($data['categories']);
+			$data['extension_list'] = $this->url->link('extension/' . $data['type'], $token);
+			$data['extension'] = $this->load->controller('extension/' . $data['type'] . '.getList');
 		}
-
-		$data['user_token'] = $this->session->data['user_token'];
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');

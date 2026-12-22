@@ -23,6 +23,7 @@ class Captcha extends \Fcommerce\System\Engine\Controller {
 	public function getList(): string {
 		// Had top load again because the method is called directly.
 		$this->load->language('extension/captcha');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -60,6 +61,8 @@ class Captcha extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/captcha/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title') . ($code == $this->config->get('config_captcha') ? $this->language->get('text_default') : ''),
 					'status'    => $this->config->get('captcha_' . $code . '_status'),
 					'install'   => $this->url->link('extension/captcha.install', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),

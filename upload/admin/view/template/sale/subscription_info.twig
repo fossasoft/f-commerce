@@ -151,7 +151,7 @@
                 {% endfor %}
               {% else %}
                 <tr>
-                  <td colspan="5" class="text-center">{{ text_no_results }}</td>
+                  <td colspan="5" class="text-center">{% include '@application/common/empty_state.twig' with {icon: 'fa-cart-shopping', compact: true} %}</td>
                 </tr>
               {% endif %}
             </tbody>
@@ -741,7 +741,7 @@ $('#form-product-add').on('submit', function(e) {
                     }
                 } else {
                     html += '<tr>';
-                    html += '  <td colspan="5" class="text-center">{{ text_no_results|escape('js') }}</td>';
+                    html += '  <td colspan="5" class="text-center">{{ include('@application/common/empty_state.twig', {icon: 'fa-cart-shopping', compact: true})|e('js') }}</td>';
                     html += '</tr>';
                 }
 

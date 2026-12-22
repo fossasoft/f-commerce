@@ -140,3 +140,19 @@ $_['error_upload_999']              = 'Avertissement: Aucun code d\'erreur dispo
 $_['error_upload_size']             = 'Avertissement: Le fichier téléversé dépasse la taille maximale autorisée de %s Mo!';
 $_['ckeditor'] = 'fr';
 $_['datepicker'] = 'fr';
+
+// Empty states
+$_['text_admin_empty'] = 'Aucun élément à afficher';
+$_['text_admin_empty_matches'] = 'Aucun élément correspondant';
+$_['text_admin_empty_search_hint'] = 'Essayez une autre recherche ou effacez les filtres.';
+$_['text_admin_empty_products'] = 'Aucun produit à afficher';
+$_['text_admin_empty_products_hint'] = 'Ajoutez un produit ou effacez les filtres pour afficher tout le catalogue.';
+$_['text_admin_empty_orders'] = 'Aucune commande à afficher';
+$_['text_admin_empty_orders_hint'] = 'Les commandes apparaîtront ici au fur et à mesure. Ajustez les filtres pour afficher les autres commandes.';
+$_['text_admin_empty_customers'] = 'Aucun client à afficher';
+$_['text_admin_empty_customers_hint'] = 'Les comptes clients apparaîtront ici. Ajustez les filtres pour retrouver les comptes existants.';
+$_['text_admin_empty_packages'] = 'Aucun paquet d’extension installé';
+$_['text_admin_empty_packages_hint'] = 'Installez un paquet depuis GitHub ou téléversez un fichier de paquet.';
+$_['text_admin_empty_reports'] = 'Aucune donnée à afficher';
+$_['text_admin_empty_reports_hint'] = 'Essayez une autre période ou ajustez les filtres du rapport.';
+$_['text_admin_empty_activity'] = 'Aucune activité récente';

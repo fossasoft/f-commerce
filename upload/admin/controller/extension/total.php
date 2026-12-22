@@ -22,6 +22,7 @@ class Total extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/total');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -59,6 +60,8 @@ class Total extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/total/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'       => $this->language->get($code . '_heading_title'),
 					'status'     => $this->config->get('total_' . $code . '_status'),
 					'sort_order' => $this->config->get('total_' . $code . '_sort_order'),

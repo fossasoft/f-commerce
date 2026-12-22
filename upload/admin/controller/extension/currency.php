@@ -22,6 +22,7 @@ class Currency extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/currency');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -59,6 +60,8 @@ class Currency extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/currency/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title') . ($code == $this->config->get('config_currency') ? $this->language->get('text_default') : ''),
 					'status'    => $this->config->get('currency_' . $code . '_status'),
 					'install'   => $this->url->link('extension/currency.install', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),

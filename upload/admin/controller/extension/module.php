@@ -22,6 +22,7 @@ class Module extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/module');
+		$this->load->language('plugin/library');
 
 		$data['text_layout'] = sprintf($this->language->get('text_layout'), $this->url->link('design/layout', 'user_token=' . $this->session->data['user_token']));
 
@@ -89,6 +90,8 @@ class Module extends \Fcommerce\System\Engine\Controller {
 				}
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title'),
 					'status'    => $status,
 					'module'    => $module_data,

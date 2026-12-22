@@ -13,6 +13,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function index(): void {
 		$this->load->language('plugin/installer');
+		$this->load->language('plugin/library');
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -28,14 +29,12 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			'href' => $this->url->link('plugin/installer', 'user_token=' . $this->session->data['user_token'])
 		];
 
-		// Use the configuration option to get the max file size
-		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), ini_get('upload_max_filesize'));
-
-		$data['config_file_max_size'] = ((int)preg_filter('/[^0-9]/', '', ini_get('upload_max_filesize')) * 1024 * 1024);
-
-		$data['upload'] = $this->url->link('tool/installer.upload', 'user_token=' . $this->session->data['user_token']);
+		if ($this->user->hasPermission('access', 'plugin/extension')) {
+			$data['manage_extensions'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token']);
+		}
 
 		$data['list'] = $this->getList();
+		$data['search'] = is_string($this->request->get['search'] ?? null) ? html_entity_decode($this->request->get['search'], ENT_QUOTES, 'UTF-8') : '';
 
 		if (isset($this->request->get['filter_extension_download_id'])) {
 			$data['filter_extension_download_id'] = (int)$this->request->get['filter_extension_download_id'];
@@ -70,6 +69,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('plugin/installer');
+		$this->load->language('plugin/library');
 
 		if (isset($this->request->get['filter_extension_download_id'])) {
 			$filter_extension_download_id = (int)$this->request->get['filter_extension_download_id'];
@@ -94,6 +94,11 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 		} else {
 			$page = 1;
 		}
+
+		$search = $this->request->get['search'] ?? '';
+		$search = is_string($search) ? mb_substr(trim(html_entity_decode($search, ENT_QUOTES, 'UTF-8')), 0, 100, 'UTF-8') : '';
+		$search_url = $search !== '' ? '&search=' . rawurlencode($search) : '';
+		$data['empty_search'] = $search !== '';
 
 		// Extension
 		$this->load->model('setting/extension');
@@ -156,11 +161,14 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 
 		$filter_data = [
 			'filter_extension_download_id' => $filter_extension_download_id,
+			'filter_search'                => $search,
 			'sort'                         => $sort,
 			'order'                        => $order,
 			'start'                        => ($page - 1) * $this->config->get('config_pagination_admin'),
 			'limit'                        => $this->config->get('config_pagination_admin')
 		];
+
+		$this->load->model('plugin/update');
 
 		$results = $this->model_setting_extension->getInstalls($filter_data);
 
@@ -178,11 +186,13 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				'uninstall'  => $this->url->link('plugin/installer.uninstall', 'user_token=' . $this->session->data['user_token'] . '&extension_install_id=' . $result['extension_install_id']),
 				'delete'     => $this->url->link('plugin/installer.delete', 'user_token=' . $this->session->data['user_token'] . '&extension_install_id=' . $result['extension_install_id']),
 				'source'     => htmlspecialchars((string)($result['source'] ?? ''), ENT_QUOTES, 'UTF-8'),
+				'icon'       => $this->model_setting_extension->getIcon($result['code']),
+				'auto_update' => $this->model_plugin_update->autoUpdateEnabled($result),
 				'core'       => $result['code'] == 'fcommerce'
 			] + $result;
 		}
 
-		$url = '';
+		$url = $search_url;
 
 		if (isset($this->request->get['filter_extension_id'])) {
 			$url .= '&filter_extension_id=' . $this->request->get['filter_extension_id'];
@@ -204,7 +214,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			'total' => $extension_total,
 			'page'  => $page,
 			'limit' => $this->config->get('config_pagination_admin'),
-			'url'   => $this->url->link('plugin/installer.list', 'user_token=' . $this->session->data['user_token'] . '&page={page}')
+			'url'   => $this->url->link('plugin/installer.list', 'user_token=' . $this->session->data['user_token'] . $search_url . '&sort=' . rawurlencode($sort) . '&order=' . rawurlencode($order) . '&page={page}')
 		]);
 
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($extension_total) ? (($page - 1) * $this->config->get('config_pagination_admin')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination_admin')) > ($extension_total - $this->config->get('config_pagination_admin'))) ? $extension_total : ((($page - 1) * $this->config->get('config_pagination_admin')) + $this->config->get('config_pagination_admin')), $extension_total, ceil($extension_total / $this->config->get('config_pagination_admin')));
@@ -447,6 +457,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 		$this->load->language('plugin/installer');
 
 		$json = [];
+		$automatic = ($this->request->post['automatic'] ?? '') === '1';
 
 		$this->load->model('setting/extension');
 		$this->load->model('plugin/update');
@@ -455,7 +466,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'plugin/installer')) {
 			$json['error'] = $this->language->get('error_permission');
-		} elseif (!$install || !$install['status']) {
+		} elseif (!$install || !$install['status'] || ($automatic && !$this->model_plugin_update->autoUpdateEnabled($install))) {
 			$json['error'] = $this->language->get('error_extension');
 		}
 
@@ -470,12 +481,19 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				}
 
 				if (!$release['update']) {
-					throw new \RuntimeException(sprintf($this->language->get('text_update_none'), $install['version']));
+					$message = sprintf($this->language->get('text_update_none'), $install['version']);
+
+					if (!$automatic) {
+						throw new \RuntimeException($message);
+					}
+
+					$json['success'] = $message;
+				} else {
+					$result = $this->model_plugin_update->update($install, $release);
+					$json['updated'] = true;
+					$json['refresh'] = (bool)$result['modifications'];
+					$json['success'] = sprintf($this->language->get('text_updated'), htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8')) . ($result['modifications'] ? ' ' . $this->language->get('text_refresh') : '');
 				}
-
-				$result = $this->model_plugin_update->update($install, $release);
-
-				$json['success'] = sprintf($this->language->get('text_updated'), htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8')) . ($result['modifications'] ? ' ' . $this->language->get('text_refresh') : '');
 			} catch (\Throwable $e) {
 				$json['error'] = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
 			}
@@ -499,24 +517,94 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 		$this->load->model('plugin/update');
 
 		$install = $this->model_setting_extension->getInstall((int)($this->request->post['extension_install_id'] ?? 0));
-		$source = trim(html_entity_decode((string)($this->request->post['source'] ?? ''), ENT_QUOTES, 'UTF-8'));
+		$value = $this->request->post['source'] ?? '';
+		$source = is_string($value) ? trim(html_entity_decode($value, ENT_QUOTES, 'UTF-8')) : '';
 
 		if (!$this->user->hasPermission('modify', 'plugin/installer')) {
 			$json['error'] = $this->language->get('error_permission');
 		} elseif (!$install || $install['code'] == 'fcommerce') {
 			$json['error'] = $this->language->get('error_extension');
-		} elseif (!$this->model_plugin_update->validSource($source)) {
+		} elseif (!is_string($value) || !$this->model_plugin_update->validSource($source)) {
 			$json['error'] = $this->language->get('error_source');
 		}
 
 		if (!$json) {
-			$this->model_plugin_update->editSource((int)$install['extension_install_id'], $source);
+			$id = (int)$install['extension_install_id'];
+			$this->model_plugin_update->editSource($id, $source);
+			$this->model_plugin_update->setAutoUpdate($id, $source, ($this->request->post['auto_update'] ?? '') === '1');
 
 			$json['success'] = $this->language->get('text_source_saved');
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Add a published GitHub release package and return the first installation step.
+	 *
+	 * @return void
+	 */
+	public function github(): void {
+		$this->load->language('plugin/installer');
+
+		$json = [];
+
+		$this->load->model('plugin/update');
+
+		$url = $this->request->post['github_url'] ?? '';
+		$url = is_string($url) ? trim(html_entity_decode($url, ENT_QUOTES, 'UTF-8')) : '';
+
+		if (!$this->user->hasPermission('modify', 'plugin/installer')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (($this->request->server['REQUEST_METHOD'] ?? '') != 'POST') {
+			$json['error'] = $this->language->get('error_github_url');
+		} elseif (!function_exists('curl_init')) {
+			$json['error'] = $this->language->get('error_curl');
+		} elseif ($url === '' || strlen($url) > 512) {
+			$json['error'] = $this->language->get('error_github_url');
+		}
+
+		if (!$json) {
+			@set_time_limit(600);
+
+			$result = $this->model_plugin_update->addFromGithub($url);
+
+			if (!empty($result['error'])) {
+				$json['error'] = $this->githubError((string)$result['error']);
+			} else {
+				$json['success'] = $this->language->get('text_github');
+				$json['code'] = (string)$result['code'];
+				$json['name'] = (string)$result['name'];
+				$json['version'] = (string)$result['version'];
+				$json['source'] = (string)$result['source'];
+				$json['extension_install_id'] = (int)$result['extension_install_id'];
+				$this->model_plugin_update->setAutoUpdate($json['extension_install_id'], $json['source'], ($this->request->post['auto_update'] ?? '') === '1');
+				$json['next'] = $this->url->link('plugin/installer.install', 'user_token=' . $this->session->data['user_token'] . '&extension_install_id=' . $json['extension_install_id'], true);
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	private function githubError(string $error): string {
+		$keys = [
+			'github_url'       => 'error_github_url',
+			'github_release'   => 'error_github_release',
+			'github_asset'     => 'error_github_asset',
+			'github_checksum'  => 'error_github_checksum',
+			'github_size'      => 'error_github_size',
+			'github_identity'  => 'error_github_identity',
+			'github_unsafe'    => 'error_github_unsafe',
+			'installed'        => 'error_installed',
+			'file_exists'      => 'error_file_exists',
+			'install'          => 'error_install',
+			'unzip'            => 'error_unzip',
+			'curl'             => 'error_curl'
+		];
+
+		return isset($keys[$error]) ? $this->language->get($keys[$error]) : htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
 	}
 
 	/**
@@ -969,6 +1057,8 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$this->model_setting_extension->deleteInstall($extension_install_id);
+			$this->load->model('plugin/update');
+			$this->model_plugin_update->setAutoUpdate($extension_install_id, '', false);
 
 			$json['success'] = $this->language->get('text_success');
 		}

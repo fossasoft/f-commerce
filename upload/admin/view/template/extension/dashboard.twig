@@ -13,8 +13,8 @@
       <tbody>
         {% if extensions %}
           {% for extension in extensions %}
-            <tr{% if not extension.status %} class="table-active opacity-50"{% endif %}>
-              <td>{{ extension.name }}</td>
+            <tr id="{{ extension.row_id|e('html_attr') }}">
+              <td><span class="fc-extension-icon" aria-hidden="true">{% if extension.icon %}<img src="{{ extension.icon|e('html_attr') }}" alt="" width="24" height="24" decoding="async">{% else %}<i class="fa-solid fa-puzzle-piece"></i>{% endif %}</span>{{ extension.name }} <span class="badge bg-secondary">{{ extension.installed ? (extension.status ? text_enabled : text_extension_installed_disabled) : text_extension_not_installed }}</span></td>
               <td class="text-end">{{ extension.width }}</td>
               <td class="text-end">{{ extension.sort_order }}</td>
               <td class="text-end text-nowrap">{% if extension.installed %}
@@ -23,15 +23,15 @@
                 <button type="button" class="btn btn-primary" disabled="disabled"><i class="fa-solid fa-pencil"></i></button>
               {% endif %}
               {% if not extension.installed %}
-                <a href="{{ extension.install }}" data-bs-toggle="tooltip" title="{{ button_install }}" class="btn btn-success"><i class="fa-solid fa-plus-circle"></i></a>
+                <a href="{{ extension.install }}" data-bs-toggle="tooltip" title="{{ button_install }}" class="btn btn-success btn-sm">{{ button_install }}</a>
               {% else %}
-                <a href="{{ extension.uninstall }}" data-bs-toggle="tooltip" title="{{ button_uninstall }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></a>
+                <a href="{{ extension.uninstall }}" data-bs-toggle="tooltip" title="{{ button_uninstall }}" class="btn btn-outline-danger btn-sm">{{ button_uninstall }}</a>
               {% endif %}</td>
             </tr>
           {% endfor %}
         {% else %}
           <tr>
-            <td class="text-center" colspan="3">{{ text_no_results }}</td>
+            <td class="text-center" colspan="3">{% include '@application/common/empty_state.twig' with {icon: 'fa-puzzle-piece', compact: true} %}</td>
           </tr>
         {% endif %}
       </tbody>

@@ -4,6 +4,26 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.0.0: Admin, extensions and PHP 8.5
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.0.0) · [Changes since 1.12.0](https://github.com/fossasoft/f-commerce/compare/v1.12.0...v2.0.0)
+
+### Breaking change
+
+- **PHP 8.5 or newer is required.** Switch both web and command-line PHP before updating. See [Updates](docs/updates.md).
+
+### Added
+
+- A refreshed admin with clearer navigation and tabs, redesigned controls, and empty tables with icons and relevant guidance.
+- Extension and package search, extension status labels, and custom icons.
+- Direct installation from GitHub releases and opt-in scheduled package updates. See [Extensions](docs/extensions.md).
+- [ACS Courier](https://github.com/fossasoft/f-commerce-acs-courier) is available as a separate extension for vouchers, labels and pickup lists.
+
+### Fixed
+
+- PHP 8.5 deprecations in cURL and PDO, plus database lock handling in the PDO installer.
+- The updater checks the minimum PHP version declared in new release packages before copying files.
+
 ## 1.12.0: no more old pictures
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.12.0) · [Changes since 1.11.0](https://github.com/fossasoft/f-commerce/compare/v1.11.0...v1.12.0)

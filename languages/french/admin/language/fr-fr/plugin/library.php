@@ -1,0 +1,24 @@
+<?php
+$_['text_extension_workspace'] = 'Gestion des extensions';
+$_['text_manage_extensions'] = 'Gérer les extensions';
+$_['text_install_packages'] = 'Installer des paquets';
+$_['text_category_navigation'] = 'Catégories des extensions';
+$_['text_add_github'] = 'Ajouter depuis GitHub';
+$_['entry_github_url'] = 'URL du dépôt ou de la version';
+$_['help_github_url'] = 'Le dépôt doit proposer un fichier .fcmod.zip dans une version publiée.';
+$_['text_upload_package'] = 'Téléverser un paquet';
+$_['entry_package_file'] = 'Fichier du paquet (.fcmod.zip)';
+$_['help_package_install'] = 'Installez les paquets des éditeurs auxquels vous faites confiance, puis configurez leurs ajouts dans Gérer les extensions.';
+$_['text_package_installed'] = 'Installé';
+$_['text_package_ready'] = 'Prêt à installer';
+$_['button_package_details'] = 'Détails';
+$_['text_package_website'] = 'Site web';
+$_['error_extension_request'] = 'La requête a échoué. Réessayez.';
+$_['button_install_github'] = 'Installer depuis GitHub';
+$_['text_auto_update'] = 'Appliquer automatiquement les nouvelles versions GitHub';
+$_['text_auto_update_on'] = 'Mise à jour automatique activée';
+$_['help_auto_update'] = 'Nécessite la commande planifiée php fc package auto-update sur votre serveur.';
+$_['entry_search_extensions'] = 'Rechercher des extensions';
+$_['entry_search_packages'] = 'Rechercher des paquets';
+$_['text_extension_not_installed'] = 'Non installé';
+$_['text_extension_installed_disabled'] = 'Installé · Désactivé';

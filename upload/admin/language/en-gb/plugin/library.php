@@ -1,0 +1,24 @@
+<?php
+$_['text_extension_workspace'] = 'Extension management';
+$_['text_manage_extensions'] = 'Manage extensions';
+$_['text_install_packages'] = 'Install packages';
+$_['text_category_navigation'] = 'Extension categories';
+$_['text_add_github'] = 'Add from GitHub';
+$_['entry_github_url'] = 'Repository or release URL';
+$_['help_github_url'] = 'The repository must have a published .fcmod.zip release asset.';
+$_['text_upload_package'] = 'Upload a package';
+$_['entry_package_file'] = 'Package file (.fcmod.zip)';
+$_['help_package_install'] = 'Install packages from publishers you trust, then configure what they add under Manage extensions.';
+$_['text_package_installed'] = 'Installed';
+$_['text_package_ready'] = 'Ready to install';
+$_['button_package_details'] = 'Details';
+$_['text_package_website'] = 'Website';
+$_['error_extension_request'] = 'The request failed. Try again.';
+$_['button_install_github'] = 'Install from GitHub';
+$_['text_auto_update'] = 'Apply new GitHub releases automatically';
+$_['text_auto_update_on'] = 'Auto-update enabled';
+$_['help_auto_update'] = 'Requires the scheduled command php fc package auto-update on your server.';
+$_['entry_search_extensions'] = 'Search extensions';
+$_['entry_search_packages'] = 'Search packages';
+$_['text_extension_not_installed'] = 'Not installed';
+$_['text_extension_installed_disabled'] = 'Installed · Disabled';

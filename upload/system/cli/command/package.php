@@ -19,6 +19,8 @@ class Package extends \Fcommerce\System\Cli\Command {
 			'commands' => [
 				'list'      => ['List the packages that were added.'],
 				'add'       => ['Add a package file. A newer version of an installed package updates it.', '<file.fcmod.zip>', ['--install' => 'Install it right away.']],
+				'github'    => ['Install a published GitHub extension package.', '<github-url>', ['--manual-updates' => 'Keep updates manual.']],
+				'auto-update' => ['Apply verified updates for installed packages with GitHub automatic updates enabled.'],
 				'install'   => ['Copy a package\'s files into place and add its modifications.', '<package>'],
 				'uninstall' => ['Remove a package\'s files. The package stays in the list.', '<package>', ['--yes' => 'Do not ask first.']],
 				'delete'    => ['Remove an uninstalled package from the list and delete its file.', '<package>', ['--yes' => 'Do not ask first.']],
@@ -68,6 +70,49 @@ class Package extends \Fcommerce\System\Cli\Command {
 				$this->install();
 			}
 		}
+	}
+
+	public function github(): void {
+		$kernel = $this->kernel();
+		$json = $kernel->follow('plugin/installer.github', [], [
+			'github_url'  => $this->arg(0, 'github-url'),
+			'auto_update' => $this->flag('manual-updates') ? '0' : '1'
+		], function (string $text): void {
+			$this->out()->progress($text);
+		});
+
+		$this->out()->success(Output::plain($json['success'] ?? 'Installed.'));
+	}
+
+	public function autoUpdate(): int {
+		$this->can('modify', 'plugin/installer');
+
+		$kernel = $this->kernel();
+		$failed = false;
+		$refresh = false;
+
+		foreach ($kernel->model('plugin/update')->getAutoUpdates() as $install) {
+			try {
+				$result = $kernel->controller('plugin/installer.update', [], [
+					'extension_install_id' => (int)$install['extension_install_id'],
+					'automatic'            => '1'
+				]);
+
+				if (!empty($result['updated'])) {
+					$this->out()->success($install['code'] . ': ' . Output::plain($result['success']));
+					$refresh = $refresh || !empty($result['refresh']);
+				}
+			} catch (Error $error) {
+				$this->out()->warning($install['code'] . ': ' . $error->getMessage());
+				$failed = true;
+			}
+		}
+
+		if ($refresh) {
+			$kernel->controller('plugin/modification.refresh');
+		}
+
+		return $failed ? 1 : 0;
 	}
 
 	public function install(): void {

@@ -30,6 +30,14 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['icons'] = 'view/stylesheet/fonts/fontawesome/css/all.min.css';
 		$data['stylesheet'] = 'view/stylesheet/stylesheet.css';
 
+		foreach (['bootstrap', 'stylesheet'] as $style) {
+			$path = DIR_APPLICATION . $data[$style];
+
+			if (is_file($path)) {
+				$data[$style] .= '?v=' . filemtime($path);
+			}
+		}
+
 		// Hard coding scripts so they can be replaced via the event's system.
 		$data['jquery'] = 'view/javascript/jquery/jquery-3.7.1.min.js';
 

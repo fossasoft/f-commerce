@@ -1,0 +1,131 @@
+/* Admin extension management */
+.fc-extension-workspace {
+  display: grid;
+  gap: 20px;
+}
+.fc-extension-workspace h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.fc-extension-nav, .fc-extension-categories, .fc-extension-form, .fc-extension-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fc-extension-categories {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.fc-extension-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: none;
+}
+.fc-extension-category:hover {
+  background: var(--muted);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.fc-extension-category.is-current {
+  border-color: var(--border);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.fc-extension-intake {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 16px;
+}
+.fc-extension-form .form-control {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+.fc-extension-package-name, .fc-extension-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.fc-extension-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  justify-content: center;
+  vertical-align: middle;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+}
+#extension fieldset .fc-extension-icon {
+  margin-inline-end: 8px;
+}
+.fc-extension-icon img {
+  object-fit: contain;
+}
+.fc-extension-source {
+  display: block;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+.fc-extension-actions {
+  justify-content: flex-end;
+}
+#installer-feedback:empty {
+  display: none;
+}
+@media (max-width: 575px) {
+  .fc-extension-packages {
+    min-width: 34rem;
+  }
+}
+.fc-extension-workspace [hidden] {
+  display: none;
+}
+.fc-extension-search {
+  max-width: 24rem;
+}
+.fc-extension-search-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.fc-extension-search-results a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+.fc-extension-search-results a:hover, .fc-extension-search-results a:focus-visible {
+  background: var(--muted);
+}
+.fc-extension-search-results a span {
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+}
+#extension tr:target {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  scroll-margin-top: 5rem;
+}
+.fc-extension-icon:has(img) {
+  width: 52px;
+  height: 36px;
+  background: white;
+}
+.fc-extension-icon img {
+  width: 44px;
+  height: 26px;
+}

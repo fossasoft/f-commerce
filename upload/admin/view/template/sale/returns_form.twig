@@ -381,7 +381,7 @@ $('#form-product').on('submit', function(e) {
         html += '<td>' + escapeHtml($('#input-model').val()) + '</td>';
         html += '<td class="text-end">' + escapeHtml($('#input-quantity').val()) + '</td>';
     } else {
-        html += '<td colspan="3" class="text-center">{{ text_no_results }}</td>';
+        html += '<td colspan="3" class="text-center">{{ include('@application/common/empty_state.twig', {icon: 'fa-cart-shopping', compact: true})|e('js') }}</td>';
     }
 
     html += '</tr>';

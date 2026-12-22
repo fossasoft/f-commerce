@@ -14,7 +14,7 @@ The documentation is also in [docs/](docs/README.md).
 
 ## What you need
 
-- PHP 8.1 or newer, with curl, gd, mbstring, openssl, zip, and mysqli or pdo_mysql
+- PHP 8.5 or newer, with curl, gd, mbstring, openssl, zip, and mysqli or pdo_mysql
 - MySQL 5.7+ or MariaDB 10.3+, and an empty database
 - Apache or nginx
 

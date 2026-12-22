@@ -27,6 +27,7 @@ class Feed extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/feed');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -64,6 +65,8 @@ class Feed extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/feed/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title'),
 					'status'    => $this->config->get('feed_' . $code . '_status'),
 					'install'   => $this->url->link('extension/feed.install', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),

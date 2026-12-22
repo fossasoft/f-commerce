@@ -19,7 +19,7 @@
           {% endfor %}
         {% else %}
           <tr>
-            <td class="text-center" colspan="3">{{ text_no_results }}</td>
+            <td class="text-center" colspan="3">{% include '@application/common/empty_state.twig' with {icon: 'fa-table-list'} %}</td>
           </tr>
         {% endif %}
       </tbody>

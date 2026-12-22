@@ -9,7 +9,7 @@
         </li>
       {% endfor %}
     {% else %}
-      <li class="list-group-item text-center">{{ text_no_results }}</li>
+      <li class="list-group-item text-center">{% include '@application/common/empty_state.twig' with {icon: 'fa-clock-rotate-left', title: text_admin_empty_activity, compact: true} %}</li>
     {% endif %}
   </ul>
 </div>

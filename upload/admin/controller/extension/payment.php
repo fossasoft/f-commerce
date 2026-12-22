@@ -22,6 +22,7 @@ class Payment extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/payment');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -67,6 +68,8 @@ class Payment extends \Fcommerce\System\Engine\Controller {
 				}
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'       => $this->language->get($code . '_heading_title'),
 					'link'       => $link,
 					'status'     => $this->config->get('payment_' . $code . '_status'),

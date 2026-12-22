@@ -304,8 +304,6 @@ class Captcha {
 		$body = curl_exec($curl);
 		$status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-		curl_close($curl);
-
 		if (!is_string($body) || $status != 200) {
 			return null;
 		}

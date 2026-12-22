@@ -32,6 +32,10 @@ function fail(string $message): never {
 	exit(1);
 }
 
+if (!Setup::requirements()['php']) {
+	fail('f-commerce requires PHP ' . FC_MIN_PHP_VERSION . ' or newer.');
+}
+
 $option = [
 	'url'         => '',
 	'name'        => '',

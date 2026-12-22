@@ -36,6 +36,7 @@
   <header id="header">
       {% if logged %}
         <button type="button" id="button-menu" aria-label="{{ text_menu }}" aria-controls="column-left" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+        <a href="{{ home }}" class="brand header-brand" aria-label="f-commerce"><img src="view/image/f-commerce-mark.svg" width="26" height="26" alt=""/> <span>f-commerce</span></a>
         <ul class="nav">
           <li><button type="button" id="button-theme" aria-label="{{ text_appearance }}" title="{{ text_appearance }}"><i class="fa-solid fa-moon is-light"></i><i class="fa-solid fa-sun is-dark"></i></button></li>
           <li id="nav-notification" class="nav-item dropdown">

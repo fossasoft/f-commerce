@@ -22,6 +22,7 @@ class Fraud extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function getList(): string {
 		$this->load->language('extension/fraud');
+		$this->load->language('plugin/library');
 
 		$available = [];
 
@@ -59,6 +60,8 @@ class Fraud extends \Fcommerce\System\Engine\Controller {
 				$this->load->language('extension/' . $extension . '/fraud/' . $code, $code);
 
 				$data['extensions'][] = [
+					'row_id'     => 'ext-' . $extension . '-' . $code,
+					'icon'       => $this->model_setting_extension->getIcon($extension),
 					'name'      => $this->language->get($code . '_heading_title'),
 					'status'    => $this->config->get('fraud_' . $code . '_status'),
 					'install'   => $this->url->link('extension/fraud.install', 'user_token=' . $this->session->data['user_token'] . '&extension=' . $extension . '&code=' . $code),

@@ -1,0 +1,5 @@
+<div class="fc-empty-state{% if compact %} fc-empty-state-compact{% endif %}">
+  <span class="fc-empty-icon" aria-hidden="true"><i class="fa-solid {{ icon|default('fa-table-list')|e('html_attr') }}"></i></span>
+  <span class="fc-empty-title">{{ title|default(text_admin_empty)|e }}</span>
+  {% if hint %}<span class="fc-empty-hint">{{ hint|e }}</span>{% endif %}
+</div>

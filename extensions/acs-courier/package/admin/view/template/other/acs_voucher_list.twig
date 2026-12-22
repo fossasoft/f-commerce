@@ -1,0 +1,52 @@
+<div>
+<div id="acs-vouchers">
+  <h5>{{ t.text_list }}</h5>
+  {% if vouchers %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th>{{ t.column_voucher }}</th>
+            {% if not order_id %}<th>{{ t.column_order }}</th>{% endif %}
+            <th>{{ t.column_recipient }}</th>
+            <th>{{ t.column_cod }}</th>
+            <th>{{ t.column_pickup_date }}</th>
+            <th>{{ t.column_date }}</th>
+            <th class="text-end">{{ t.column_action }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for voucher in vouchers %}
+            <tr>
+              <td>
+                {% if not voucher.status %}
+                  <span class="text-danger">{{ t.text_unconfirmed }}</span>
+                {% elseif voucher.environment == 'live' %}
+                  <a href="{{ voucher.track|escape('html') }}" target="_blank" rel="noopener noreferrer">{{ voucher.voucher_no|escape('html') }}</a>
+                {% else %}
+                  {{ voucher.voucher_no|escape('html') }}
+                {% endif %}
+                {% if voucher.environment != 'live' %}<span class="badge bg-warning">{{ t.text_test }}</span>{% endif %}
+              </td>
+              {% if not order_id %}<td>{% if voucher.order %}<a href="{{ voucher.order }}">{{ voucher.order_id }}</a>{% endif %}</td>{% endif %}
+              <td>{{ voucher.name|escape('html') }}<br/><small class="text-muted">{{ voucher.zipcode|escape('html') }} {{ voucher.region|escape('html') }}</small></td>
+              <td>{{ voucher.cod }}</td>
+              <td>{{ voucher.pickup_date }}</td>
+              <td>{{ voucher.date }}</td>
+              <td class="text-end text-nowrap">
+                {% if voucher.status %}
+                  <a href="{{ voucher.thermal }}" target="_blank" class="btn btn-light btn-sm"><i class="fa-solid fa-print"></i> {{ t.text_thermal }}</a>
+                  <a href="{{ voucher.a4 }}" target="_blank" class="btn btn-light btn-sm"><i class="fa-solid fa-print"></i> {{ t.text_a4 }}</a>
+                {% endif %}
+                <button type="button" data-acs-remove="{{ voucher.acs_voucher_id }}" title="{{ t.button_remove }}" aria-label="{{ t.button_remove }}" class="btn btn-danger btn-sm"><i class="fa-regular fa-trash-can"></i></button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">{{ t.text_none }}</p>
+  {% endif %}
+</div>
+</div>

@@ -47,6 +47,7 @@ class Twig {
 	public function addPath(string $namespace, string $directory = ''): void {
 		if (!$directory) {
 			$this->directory = $namespace;
+			$this->loader->setPaths([$namespace], 'application');
 		} else {
 			$this->path[$namespace] = $directory;
 		}

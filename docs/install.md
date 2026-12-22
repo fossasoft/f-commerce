@@ -2,9 +2,11 @@
 
 ## What you need
 
-- PHP 8.1 or newer, with curl, gd, mbstring, openssl, zip, and mysqli or pdo_mysql
+- PHP 8.5 or newer, with curl, gd, mbstring, openssl, zip, and mysqli or pdo_mysql
 - MySQL 5.7+ or MariaDB 10.3+, and an empty database
 - Apache or nginx
+
+For production, keep PHP's built-in OPcache enabled (`opcache.enable=1`) so PHP can reuse compiled code. Keep `opcache.validate_timestamps=1` so one-click updates can load the new files. PHP 8.5 loads OPcache automatically. Remove any `zend_extension=opcache` line carried over from an older PHP configuration.
 
 ## In the browser
 
