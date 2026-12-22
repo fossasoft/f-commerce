@@ -19,7 +19,7 @@ The packs are on each [release](https://github.com/fossasoft/f-commerce/releases
 The language is now on. It brings:
 
 - the shop and the admin in that language, with its flag;
-- its texts for order statuses, stock statuses, countries, zones, customer groups, length and weight units and the other built-in lists. Lists that you have already changed keep your text.
+- its texts for order statuses, stock statuses, countries, zones, customer groups, length and weight units and the other built-in lists, and for the demo products if the shop has them. Lists and products that you have already changed keep your text.
 
 Products, categories, information pages and the rest of your own content have a tab for each language. Fill in the new tab: until you do, the new language shows the text that was copied from English.
 

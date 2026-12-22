@@ -4,6 +4,21 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.8.0: Fossasoft demo shop
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.8.0) · [Changes since 1.7.0](https://github.com/fossasoft/f-commerce/compare/v1.7.0...v1.8.0)
+
+### Changed
+
+- **New demo products.** The demo shop (the installer's demo products, or `--demo 1`) now sells Fossasoft goods instead of old computers and phones: the Small Fossa Box, the Big Fossa Box, the Fossa Shirt, Hoodie, Cap and Mug, a sticker pack and a notebook, in three categories (Boxes, Apparel, Accessories) under the brand Fossasoft. All pictures are new.
+- The demo shows what a shop can do: a size option on the shirt, hoodie and big box, a sale price on the hoodie, a lower price for three or more big boxes, reward points, product details, related products, a homepage slideshow and a category banner.
+- The Greek and French language packs translate the demo products, categories and banners too.
+- The old demo pictures and the logos of other companies are gone from the release, and the release zip is about 4 MB smaller.
+
+### Upgrade notes
+
+- Updates never touch `image/catalog/`, so a shop that still shows the old demo products keeps their pictures. Nothing else changes for existing shops.
+
 ## 1.7.0: English install, language packs
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.7.0) · [Changes since 1.6.0](https://github.com/fossasoft/f-commerce/compare/v1.6.0...v1.7.0)

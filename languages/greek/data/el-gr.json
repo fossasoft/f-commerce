@@ -3,23 +3,45 @@
   {
    "set": {
     "name": [
-     "No. of Cores",
-     "Αριθμός πυρήνων"
+     "Material",
+     "Υλικό"
     ]
    },
    "where": {
-    "attribute_id": "2"
+    "attribute_id": 1
    }
   },
   {
    "set": {
     "name": [
-     "Clockspeed",
-     "Συχνότητα"
+     "Dimensions",
+     "Διαστάσεις"
     ]
    },
    "where": {
-    "attribute_id": "3"
+    "attribute_id": 2
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Contents",
+     "Περιεχόμενο"
+    ]
+   },
+   "where": {
+    "attribute_id": 3
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Care",
+     "Φροντίδα"
+    ]
+   },
+   "where": {
+    "attribute_id": 4
    }
   }
  ],
@@ -27,250 +49,121 @@
   {
    "set": {
     "name": [
-     "Memory",
-     "Μνήμη"
+     "Details",
+     "Λεπτομέρειες"
     ]
    },
    "where": {
-    "attribute_group_id": "3"
+    "attribute_group_id": 1
+   }
+  }
+ ],
+ "banner_image": [
+  {
+   "set": {
+    "title": [
+     "The Fossa Box",
+     "Το Κουτί Fossa"
+    ]
+   },
+   "where": {
+    "banner_id": 7,
+    "image": "catalog/demo/banner-boxes.jpg"
    }
   },
   {
    "set": {
-    "name": [
-     "Technical",
-     "Τεχνικά"
+    "title": [
+     "Fossa apparel",
+     "Ρούχα Fossa"
     ]
    },
    "where": {
-    "attribute_group_id": "4"
+    "banner_id": 7,
+    "image": "catalog/demo/banner-apparel.jpg"
    }
   },
   {
    "set": {
-    "name": [
-     "Motherboard",
-     "Μητρική"
+    "title": [
+     "Fossa accessories",
+     "Αξεσουάρ Fossa"
     ]
    },
    "where": {
-    "attribute_group_id": "5"
-   }
-  },
-  {
-   "set": {
-    "name": [
-     "Processor",
-     "Επεξεργαστής"
-    ]
-   },
-   "where": {
-    "attribute_group_id": "6"
+    "banner_id": 6,
+    "image": "catalog/demo/banner-category.jpg"
    }
   }
  ],
  "category_description": [
   {
    "set": {
+    "description": [
+     "&lt;p&gt;Gift boxes packed with Fossasoft goods. Pick the small one for a treat, or the big one for the full set.&lt;/p&gt;",
+     "&lt;p&gt;Κουτιά δώρου γεμάτα προϊόντα Fossasoft. Διαλέξτε το μικρό για ένα κέρασμα ή το μεγάλο για όλη τη σειρά.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "Gift boxes packed with Fossasoft goods. Pick the small one for a treat, or the big one for the full set.",
+     "Κουτιά δώρου γεμάτα προϊόντα Fossasoft. Διαλέξτε το μικρό για ένα κέρασμα ή το μεγάλο για όλη τη σειρά."
+    ],
     "meta_title": [
-     "Monitors",
-     "Οθόνες"
+     "Boxes",
+     "Κουτιά"
     ],
     "name": [
-     "Monitors",
-     "Οθόνες"
+     "Boxes",
+     "Κουτιά"
     ]
    },
    "where": {
-    "category_id": "28"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Cameras",
-     "Κάμερες"
-    ],
-    "name": [
-     "Cameras",
-     "Κάμερες"
-    ]
-   },
-   "where": {
-    "category_id": "33"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Web Cameras",
-     "Κάμερες web"
-    ],
-    "name": [
-     "Web Cameras",
-     "Κάμερες web"
-    ]
-   },
-   "where": {
-    "category_id": "32"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Scanners",
-     "Σαρωτές"
-    ],
-    "name": [
-     "Scanners",
-     "Σαρωτές"
-    ]
-   },
-   "where": {
-    "category_id": "31"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Printers",
-     "Εκτυπωτές"
-    ],
-    "name": [
-     "Printers",
-     "Εκτυπωτές"
-    ]
-   },
-   "where": {
-    "category_id": "30"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Mice and Trackballs",
-     "Ποντίκια"
-    ],
-    "name": [
-     "Mice and Trackballs",
-     "Ποντίκια"
-    ]
-   },
-   "where": {
-    "category_id": "29"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Software",
-     "Λογισμικό"
-    ],
-    "name": [
-     "Software",
-     "Λογισμικό"
-    ]
-   },
-   "where": {
-    "category_id": "17"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Components",
-     "Εξαρτήματα"
-    ],
-    "name": [
-     "Components",
-     "Εξαρτήματα"
-    ]
-   },
-   "where": {
-    "category_id": "25"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Phones &amp; PDAs",
-     "Τηλέφωνα &amp; PDA"
-    ],
-    "name": [
-     "Phones &amp; PDAs",
-     "Τηλέφωνα &amp; PDA"
-    ]
-   },
-   "where": {
-    "category_id": "24"
+    "category_id": 60
    }
   },
   {
    "set": {
     "description": [
-     "&lt;p&gt;\r\n\tExample of category description text&lt;/p&gt;\r\n",
-     "&lt;p&gt;\r\n\tΠαράδειγμα κειμένου περιγραφής κατηγορίας&lt;/p&gt;\r\n"
+     "&lt;p&gt;Shirts, hoodies and caps with the Fossasoft moon and fossa.&lt;/p&gt;",
+     "&lt;p&gt;Μπλουζάκια, φούτερ και καπέλα με το φεγγάρι και το φόσα της Fossasoft.&lt;/p&gt;"
     ],
     "meta_description": [
-     "Example of category description",
-     "Παράδειγμα περιγραφής κατηγορίας"
+     "Shirts, hoodies and caps with the Fossasoft moon and fossa.",
+     "Μπλουζάκια, φούτερ και καπέλα με το φεγγάρι και το φόσα της Fossasoft."
     ],
     "meta_title": [
-     "Desktops",
-     "Επιτραπέζιοι"
+     "Apparel",
+     "Ρούχα"
     ],
     "name": [
-     "Desktops",
-     "Επιτραπέζιοι"
+     "Apparel",
+     "Ρούχα"
     ]
    },
    "where": {
-    "category_id": "20"
+    "category_id": 61
    }
   },
   {
    "set": {
+    "description": [
+     "&lt;p&gt;Mugs, notebooks and stickers for your desk.&lt;/p&gt;",
+     "&lt;p&gt;Κούπες, σημειωματάρια και αυτοκόλλητα για το γραφείο σας.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "Mugs, notebooks and stickers for your desk.",
+     "Κούπες, σημειωματάρια και αυτοκόλλητα για το γραφείο σας."
+    ],
     "meta_title": [
-     "MP3 Players",
-     "Συσκευές MP3"
+     "Accessories",
+     "Αξεσουάρ"
     ],
     "name": [
-     "MP3 Players",
-     "Συσκευές MP3"
+     "Accessories",
+     "Αξεσουάρ"
     ]
    },
    "where": {
-    "category_id": "34"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Laptops &amp; Notebooks",
-     "Φορητοί υπολογιστές"
-    ],
-    "name": [
-     "Laptops &amp; Notebooks",
-     "Φορητοί υπολογιστές"
-    ]
-   },
-   "where": {
-    "category_id": "18"
-   }
-  },
-  {
-   "set": {
-    "meta_title": [
-     "Tablets",
-     "Tablet"
-    ],
-    "name": [
-     "Tablets",
-     "Tablet"
-    ]
-   },
-   "where": {
-    "category_id": "57"
+    "category_id": 62
    }
   }
  ],
@@ -3964,6 +3857,442 @@
    },
    "where": {
     "order_status_id": "14"
+   }
+  }
+ ],
+ "product_attribute": [
+  {
+   "set": {
+    "text": [
+     "Cardboard box, enamel pin, metal keychain",
+     "Carton, καρφίτσα με σμάλτο, μεταλλικό μπρελόκ"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 50
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "15 × 15 × 15 cm",
+     "15 × 15 × 15 εκ."
+    ]
+   },
+   "where": {
+    "attribute_id": 2,
+    "product_id": 50
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Sticker sheet, enamel pin, keychain",
+     "Φύλλο αυτοκόλλητων, καρφίτσα, μπρελόκ"
+    ]
+   },
+   "where": {
+    "attribute_id": 3,
+    "product_id": 50
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Cardboard box, cotton, ceramic, paper",
+     "Χαρτόνι, βαμβάκι, κεραμικό, χαρτί"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 51
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "35 × 25 × 12 cm",
+     "35 × 25 × 12 εκ."
+    ]
+   },
+   "where": {
+    "attribute_id": 2,
+    "product_id": 51
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Fossa Shirt, Fossa Mug, Fossa Notebook, sticker pack",
+     "Μπλουζάκι Fossa, Κούπα Fossa, Σημειωματάριο Fossa, αυτοκόλλητα"
+    ]
+   },
+   "where": {
+    "attribute_id": 3,
+    "product_id": 51
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "100% organic cotton, 180 g/m²",
+     "100% οργανικό βαμβάκι, 180 γρ./μ²"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 52
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Wash at 30 °C inside out",
+     "Πλύσιμο στους 30 °C από την ανάποδη"
+    ]
+   },
+   "where": {
+    "attribute_id": 4,
+    "product_id": 52
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "80% cotton, 20% polyester",
+     "80% βαμβάκι, 20% πολυεστέρας"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 53
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Wash at 30 °C inside out",
+     "Πλύσιμο στους 30 °C από την ανάποδη"
+    ]
+   },
+   "where": {
+    "attribute_id": 4,
+    "product_id": 53
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Ceramic",
+     "Κεραμικό"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 54
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "330 ml",
+     "330 ml"
+    ]
+   },
+   "where": {
+    "attribute_id": 2,
+    "product_id": 54
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Dishwasher safe",
+     "Πλένεται στο πλυντήριο πιάτων"
+    ]
+   },
+   "where": {
+    "attribute_id": 4,
+    "product_id": 54
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "100% cotton",
+     "100% βαμβάκι"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 55
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Waterproof vinyl",
+     "Αδιάβροχο βινύλιο"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 56
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "3 stickers",
+     "3 αυτοκόλλητα"
+    ]
+   },
+   "where": {
+    "attribute_id": 3,
+    "product_id": 56
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "Hardcover, 100 g/m² paper",
+     "Σκληρό εξώφυλλο, χαρτί 100 γρ./μ²"
+    ]
+   },
+   "where": {
+    "attribute_id": 1,
+    "product_id": 57
+   }
+  },
+  {
+   "set": {
+    "text": [
+     "A5, 160 pages",
+     "A5, 160 σελίδες"
+    ]
+   },
+   "where": {
+    "attribute_id": 2,
+    "product_id": 57
+   }
+  }
+ ],
+ "product_description": [
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;A small black gift box with the Fossasoft moon and fossa on the lid.&lt;/p&gt;\n&lt;p&gt;Inside: a sheet of vinyl stickers, an enamel pin and a metal keychain. A small thank-you for someone who builds things.&lt;/p&gt;",
+     "&lt;p&gt;Ένα μικρό μαύρο κουτί δώρου με το φεγγάρι και το φόσα της Fossasoft στο καπάκι.&lt;/p&gt;\n&lt;p&gt;Μέσα: ένα φύλλο αυτοκόλλητα βινυλίου, μια μεταλλική καρφίτσα με σμάλτο και ένα μπρελόκ. Ένα μικρό ευχαριστώ για όποιον φτιάχνει πράγματα.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "A small black gift box with the Fossasoft moon and fossa on the lid.",
+     "Ένα μικρό μαύρο κουτί δώρου με το φεγγάρι και το φόσα της Fossasoft στο καπάκι."
+    ],
+    "meta_title": [
+     "Small Fossa Box",
+     "Μικρό Κουτί Fossa"
+    ],
+    "name": [
+     "Small Fossa Box",
+     "Μικρό Κουτί Fossa"
+    ],
+    "tag": [
+     "box, gift, stickers, pin",
+     "κουτί, δώρο, αυτοκόλλητα, καρφίτσα"
+    ]
+   },
+   "where": {
+    "product_id": 50
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;The full Fossasoft set in one black box: the Fossa Shirt, the Fossa Mug, the Fossa Notebook and a sticker pack.&lt;/p&gt;\n&lt;p&gt;Choose the shirt size when you order. Buy three or more boxes and each costs less.&lt;/p&gt;",
+     "&lt;p&gt;Όλη η σειρά Fossasoft σε ένα μαύρο κουτί: το Μπλουζάκι Fossa, η Κούπα Fossa, το Σημειωματάριο Fossa και ένα πακέτο αυτοκόλλητα.&lt;/p&gt;\n&lt;p&gt;Διαλέξτε το μέγεθος του μπλουζακιού στην παραγγελία. Από τρία κουτιά και πάνω, το καθένα κοστίζει λιγότερο.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "The full Fossasoft set in one black box: the Fossa Shirt, the Fossa Mug, the Fossa Notebook and a sticker pack.",
+     "Όλη η σειρά Fossasoft σε ένα μαύρο κουτί: το Μπλουζάκι Fossa, η Κούπα Fossa, το Σημειωματάριο Fossa και ένα πακέτο αυτοκόλλητα."
+    ],
+    "meta_title": [
+     "Big Fossa Box",
+     "Μεγάλο Κουτί Fossa"
+    ],
+    "name": [
+     "Big Fossa Box",
+     "Μεγάλο Κουτί Fossa"
+    ],
+    "tag": [
+     "box, gift, shirt, mug, notebook",
+     "κουτί, δώρο, μπλουζάκι, κούπα, σημειωματάριο"
+    ]
+   },
+   "where": {
+    "product_id": 51
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;A soft black t-shirt in heavy organic cotton, with the Fossasoft moon and fossa printed large on the chest and &quot;fossasoft&quot; under the collar.&lt;/p&gt;\n&lt;p&gt;Regular fit. Choose small, medium or large.&lt;/p&gt;",
+     "&lt;p&gt;Ένα μαλακό μαύρο μπλουζάκι από χοντρό οργανικό βαμβάκι, με το φεγγάρι και το φόσα της Fossasoft τυπωμένα μεγάλα στο στήθος και το &quot;fossasoft&quot; κάτω από τον γιακά.&lt;/p&gt;\n&lt;p&gt;Κανονική γραμμή. Διαλέξτε small, medium ή large.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "A soft black t-shirt in heavy organic cotton, with the Fossasoft moon and fossa printed large on the chest and \"fossasoft\" under the collar.",
+     "Ένα μαλακό μαύρο μπλουζάκι από χοντρό οργανικό βαμβάκι, με το φεγγάρι και το φόσα της Fossasoft τυπωμένα μεγάλα στο στήθος και το \"fossasoft\" κάτω από τον γιακά."
+    ],
+    "meta_title": [
+     "Fossa Shirt",
+     "Μπλουζάκι Fossa"
+    ],
+    "name": [
+     "Fossa Shirt",
+     "Μπλουζάκι Fossa"
+    ],
+    "tag": [
+     "t-shirt, shirt, cotton",
+     "μπλουζάκι, βαμβάκι"
+    ]
+   },
+   "where": {
+    "product_id": 52
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;A warm black hoodie with a white Fossasoft moon and fossa on the chest, a front pocket and a lined hood.&lt;/p&gt;\n&lt;p&gt;On offer for a short time.&lt;/p&gt;",
+     "&lt;p&gt;Ένα ζεστό μαύρο φούτερ με λευκό φεγγάρι και φόσα της Fossasoft στο στήθος, μπροστινή τσέπη και φοδραρισμένη κουκούλα.&lt;/p&gt;\n&lt;p&gt;Σε προσφορά για λίγο καιρό.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "A warm black hoodie with a white Fossasoft moon and fossa on the chest, a front pocket and a lined hood.",
+     "Ένα ζεστό μαύρο φούτερ με λευκό φεγγάρι και φόσα της Fossasoft στο στήθος, μπροστινή τσέπη και φοδραρισμένη κουκούλα."
+    ],
+    "meta_title": [
+     "Fossa Hoodie",
+     "Φούτερ Fossa"
+    ],
+    "name": [
+     "Fossa Hoodie",
+     "Φούτερ Fossa"
+    ],
+    "tag": [
+     "hoodie, sweatshirt",
+     "φούτερ, κουκούλα"
+    ]
+   },
+   "where": {
+    "product_id": 53
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;A matte black ceramic mug with the Fossasoft moon and fossa. Holds 330 ml of coffee for a long night of code.&lt;/p&gt;",
+     "&lt;p&gt;Μια ματ μαύρη κεραμική κούπα με το φεγγάρι και το φόσα της Fossasoft. Χωράει 330 ml καφέ για μια μεγάλη νύχτα κώδικα.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "A matte black ceramic mug with the Fossasoft moon and fossa. Holds 330 ml of coffee for a long night of code.",
+     "Μια ματ μαύρη κεραμική κούπα με το φεγγάρι και το φόσα της Fossasoft. Χωράει 330 ml καφέ για μια μεγάλη νύχτα κώδικα."
+    ],
+    "meta_title": [
+     "Fossa Mug",
+     "Κούπα Fossa"
+    ],
+    "name": [
+     "Fossa Mug",
+     "Κούπα Fossa"
+    ],
+    "tag": [
+     "mug, coffee",
+     "κούπα, καφές"
+    ]
+   },
+   "where": {
+    "product_id": 54
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;A black cotton cap with the Fossasoft moon and fossa embroidered in white. One size, with an adjustable strap.&lt;/p&gt;",
+     "&lt;p&gt;Ένα μαύρο βαμβακερό καπέλο με το φεγγάρι και το φόσα της Fossasoft κεντημένα σε λευκό. Ένα μέγεθος, με ρυθμιζόμενο λουράκι.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "A black cotton cap with the Fossasoft moon and fossa embroidered in white. One size, with an adjustable strap.",
+     "Ένα μαύρο βαμβακερό καπέλο με το φεγγάρι και το φόσα της Fossasoft κεντημένα σε λευκό. Ένα μέγεθος, με ρυθμιζόμενο λουράκι."
+    ],
+    "meta_title": [
+     "Fossa Cap",
+     "Καπέλο Fossa"
+    ],
+    "name": [
+     "Fossa Cap",
+     "Καπέλο Fossa"
+    ],
+    "tag": [
+     "cap, hat",
+     "καπέλο"
+    ]
+   },
+   "where": {
+    "product_id": 55
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;Three die-cut vinyl stickers: the moon and fossa, the fossa on its own and the &quot;fossasoft&quot; word mark. Made for laptops and water bottles.&lt;/p&gt;",
+     "&lt;p&gt;Τρία κομμένα αυτοκόλλητα βινυλίου: το φεγγάρι με το φόσα, το φόσα μόνο του και η λέξη &quot;fossasoft&quot;. Για laptop και παγούρια.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "Three die-cut vinyl stickers: the moon and fossa, the fossa on its own and the \"fossasoft\" word mark. Made for laptops and water bottles.",
+     "Τρία κομμένα αυτοκόλλητα βινυλίου: το φεγγάρι με το φόσα, το φόσα μόνο του και η λέξη \"fossasoft\". Για laptop και παγούρια."
+    ],
+    "meta_title": [
+     "Fossa Sticker Pack",
+     "Αυτοκόλλητα Fossa"
+    ],
+    "name": [
+     "Fossa Sticker Pack",
+     "Αυτοκόλλητα Fossa"
+    ],
+    "tag": [
+     "stickers, laptop",
+     "αυτοκόλλητα, laptop"
+    ]
+   },
+   "where": {
+    "product_id": 56
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;An A5 black hardcover notebook with the Fossasoft moon and fossa pressed in white on the cover. 160 dotted pages for plans, sketches and to-do lists.&lt;/p&gt;",
+     "&lt;p&gt;Ένα μαύρο σημειωματάριο A5 με σκληρό εξώφυλλο και το φεγγάρι με το φόσα της Fossasoft τυπωμένα σε λευκό. 160 σελίδες με τελείες για σχέδια, σκίτσα και λίστες.&lt;/p&gt;"
+    ],
+    "meta_description": [
+     "An A5 black hardcover notebook with the Fossasoft moon and fossa pressed in white on the cover. 160 dotted pages for plans, sketches and to-do lists.",
+     "Ένα μαύρο σημειωματάριο A5 με σκληρό εξώφυλλο και το φεγγάρι με το φόσα της Fossasoft τυπωμένα σε λευκό. 160 σελίδες με τελείες για σχέδια, σκίτσα και λίστες."
+    ],
+    "meta_title": [
+     "Fossa Notebook",
+     "Σημειωματάριο Fossa"
+    ],
+    "name": [
+     "Fossa Notebook",
+     "Σημειωματάριο Fossa"
+    ],
+    "tag": [
+     "notebook, paper",
+     "σημειωματάριο, χαρτί"
+    ]
+   },
+   "where": {
+    "product_id": 57
    }
   }
  ],
