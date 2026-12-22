@@ -14,6 +14,8 @@ class Search extends \Fcommerce\System\Engine\Controller {
 	public function index(): void {
 		$this->load->language('product/search');
 
+		$this->load->model('catalog/listing');
+
 		if (isset($this->request->get['search'])) {
 			$filter_search = (string)$this->request->get['search'];
 		} else {
@@ -83,7 +85,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 			'href' => $this->url->link('common/home', 'language=' . $this->config->get('config_language'))
 		];
 
-		$url = '';
+		$url = $this->model_catalog_listing->getQuery();
 
 		if (isset($this->request->get['search'])) {
 			$url .= '&search=' . urlencode(html_entity_decode($this->request->get['search'], ENT_QUOTES, 'UTF-8'));
@@ -174,7 +176,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 				'order'               => $order,
 				'start'               => ($page - 1) * $limit,
 				'limit'               => $limit
-			];
+			] + $this->model_catalog_listing->getFilters();
 
 			// Product
 			$this->load->model('catalog/product');
@@ -228,7 +230,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 				$data['products'][] = $this->load->controller('product/thumb', $product_data);
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['search'])) {
 				$url .= '&search=' . urlencode(html_entity_decode($this->request->get['search'], ENT_QUOTES, 'UTF-8'));
@@ -312,7 +314,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 				'href'  => $this->url->link('product/search', 'language=' . $this->config->get('config_language') . '&sort=p.model&order=DESC' . $url)
 			];
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['search'])) {
 				$url .= '&search=' . urlencode(html_entity_decode($this->request->get['search'], ENT_QUOTES, 'UTF-8'));
@@ -356,7 +358,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['search'])) {
 				$url .= '&search=' . urlencode(html_entity_decode($this->request->get['search'], ENT_QUOTES, 'UTF-8'));
@@ -396,6 +398,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 				'total' => $product_total,
 				'page'  => $page,
 				'limit' => $limit,
+				'more'  => true,
 				'url'   => $this->url->link('product/search', 'language=' . $this->config->get('config_language') . $url . '&page={page}')
 			]);
 
@@ -428,6 +431,8 @@ class Search extends \Fcommerce\System\Engine\Controller {
 		$data['description'] = $filter_description;
 		$data['category_id'] = $filter_category_id;
 		$data['sub_category'] = $filter_sub_category;
+
+		$data += $this->model_catalog_listing->getView();
 
 		$data['sort'] = $sort;
 		$data['order'] = $order;

@@ -1,32 +1,58 @@
-<div class="card">
-  <div class="card-header"><i class="fa-solid fa-filter"></i> {{ heading_title }}</div>
-  <div class="list-group list-group-flush">
-    {% for filter_group in filter_groups %}
-      <a class="list-group-item">{{ filter_group.name }}</a>
-      <div class="list-group-item">
-        <div id="filter-group-{{ filter_group.filter_group_id }}">
-          {% for filter in filter_group.filter %}
-            <div class="form-check">
-              <input type="checkbox" name="filter[]" value="{{ filter.filter_id }}" id="input-filter-{{ filter.filter_id }}" class="form-check-input"{% if filter.filter_id in filter_category %} checked{% endif %}/>
-              <label for="input-filter-{{ filter.filter_id }}" class="form-check-label">{{ filter.name }}</label>
-            </div>
-          {% endfor %}
+<form action="{{ action }}" method="get" class="fc-filter" data-fc-filter>
+  {% for input in hidden %}<input type="hidden" name="{{ input.name|e }}" value="{{ input.value|e }}"/>{% endfor %}
+  <div class="fc-filter-head">
+    <strong>{{ heading_title }}</strong>
+    {% if chosen %}<a href="{{ clear }}" data-fc-go>{{ button_clear }}</a>{% endif %}
+  </div>
+  {% if stock_show or sale_show %}
+    <fieldset>
+      {% if stock_show %}
+        <div class="form-check">
+          <input type="checkbox" name="stock" value="1" id="input-filter-stock" class="form-check-input"{% if stock %} checked{% endif %}/> <label for="input-filter-stock" class="form-check-label">{{ text_stock }}</label>
         </div>
+      {% endif %}
+      {% if sale_show %}
+        <div class="form-check">
+          <input type="checkbox" name="sale" value="1" id="input-filter-sale" class="form-check-input"{% if sale %} checked{% endif %}/> <label for="input-filter-sale" class="form-check-label">{{ text_sale }}</label>
+        </div>
+      {% endif %}
+    </fieldset>
+  {% endif %}
+  {% if price %}
+    <fieldset>
+      <legend>{{ text_price }}</legend>
+      <div class="fc-filter-price">
+        <input type="number" min="0" step="any" value="{{ price.from }}" placeholder="{{ price.min }}" aria-label="{{ text_from }}" class="form-control" data-fc-price="from"/>
+        <span aria-hidden="true">–</span>
+        <input type="number" min="0" step="any" value="{{ price.to }}" placeholder="{{ price.max }}" aria-label="{{ text_to }}" class="form-control" data-fc-price="to"/>
       </div>
-    {% endfor %}
-  </div>
-  <div class="card-footer text-right">
-    <button type="button" id="button-filter" class="btn btn-primary"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
-  </div>
-</div>
-<script type="text/javascript"><!--
-$('#button-filter').on('click', function() {
-    filter = [];
-
-    $('input[name^=\'filter\']:checked').each(function(element) {
-        filter.push(this.value);
-    });
-
-    location = '{{ action|escape('js') }}&filter=' + filter.join(',');
-});
-//--></script>
+    </fieldset>
+  {% endif %}
+  {% if manufacturers %}
+    <fieldset>
+      <legend>{{ text_brand }}</legend>
+      <div class="fc-filter-list">
+        {% for manufacturer in manufacturers %}
+          <div class="form-check">
+            <input type="checkbox" name="brand[]" value="{{ manufacturer.manufacturer_id }}" id="input-filter-brand-{{ manufacturer.manufacturer_id }}" class="form-check-input"{% if manufacturer.checked %} checked{% endif %}/>
+            <label for="input-filter-brand-{{ manufacturer.manufacturer_id }}" class="form-check-label">{{ manufacturer.name }}{% if counts %} <small>{{ manufacturer.total }}</small>{% endif %}</label>
+          </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endif %}
+  {% for filter_group in filter_groups %}
+    <fieldset id="filter-group-{{ filter_group.filter_group_id }}">
+      <legend>{{ filter_group.name }}</legend>
+      <div class="fc-filter-list">
+        {% for filter in filter_group.filter %}
+          <div class="form-check">
+            <input type="checkbox" name="filter[]" value="{{ filter.filter_id }}" id="input-filter-{{ filter.filter_id }}" class="form-check-input"{% if filter.checked %} checked{% endif %}/>
+            <label for="input-filter-{{ filter.filter_id }}" class="form-check-label">{{ filter.name }}{% if counts %} <small>{{ filter.total }}</small>{% endif %}</label>
+          </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <noscript><button type="submit" class="btn btn-primary w-100">{{ button_filter }}</button></noscript>
+</form>

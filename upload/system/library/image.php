@@ -157,7 +157,12 @@ class Image {
 			} elseif ($extension == 'gif') {
 				imagegif($this->image, $file);
 			} elseif ($extension == 'webp') {
-				imagewebp($this->image, $file);
+				// WebP needs true colours: a PNG with a palette fails otherwise
+				if (!imageistruecolor($this->image)) {
+					imagepalettetotruecolor($this->image);
+				}
+
+				imagewebp($this->image, $file, min($quality, 84));
 			}
 
 			$this->image = null;

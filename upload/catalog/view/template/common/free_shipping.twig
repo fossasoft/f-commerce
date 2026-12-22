@@ -1,0 +1,6 @@
+{% if shipping %}
+  <div class="fc-shipping{% if shipping.free %} is-free{% endif %}">
+    <p><i class="fa-solid fa-truck"></i> {{ shipping.text }}</p>
+    <div class="fc-meter"><span style="width: {{ shipping.percent }}%"></span></div>
+  </div>
+{% endif %}

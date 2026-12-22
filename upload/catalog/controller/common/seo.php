@@ -82,7 +82,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 			$filtered = false;
 
 			if ($this->config->get('seo_noindex_filter')) {
-				foreach (['filter', 'sort', 'order', 'limit', 'search', 'tag', 'author', 'price', 'brand', 'stock'] as $name) {
+				foreach (['filter', 'sort', 'order', 'limit', 'search', 'tag', 'author', 'price', 'brand', 'stock', 'sale'] as $name) {
 					$filtered = $filtered || !empty($this->request->get[$name]);
 				}
 			}

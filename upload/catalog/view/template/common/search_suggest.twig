@@ -1,0 +1,18 @@
+{% if products or categories or manufacturers %}
+  {% if categories or manufacturers %}
+    <div class="suggest-links">
+      {% for category in categories %}<a href="{{ category.href }}"><i class="fa-solid fa-folder"></i> {{ category.name }}</a>{% endfor %}
+      {% for manufacturer in manufacturers %}<a href="{{ manufacturer.href }}"><i class="fa-solid fa-tag"></i> {{ manufacturer.name }}</a>{% endfor %}
+    </div>
+  {% endif %}
+  {% for product in products %}
+    <a href="{{ product.href }}" class="suggest-product">
+      <img src="{{ product.thumb }}" alt=""/>
+      <span>{{ product.name }}<small>{{ product.model }}</small></span>
+      {% if product.price %}<span class="suggest-price">{% if product.special %}<strong>{{ product.special }}</strong> <del>{{ product.price }}</del>{% else %}<strong>{{ product.price }}</strong>{% endif %}</span>{% endif %}
+    </a>
+  {% endfor %}
+  {% if text_all %}<a href="{{ all }}" class="suggest-all">{{ text_all }}</a>{% endif %}
+{% else %}
+  <p>{{ text_nothing }}</p>
+{% endif %}

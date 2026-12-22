@@ -260,6 +260,11 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 			$data['product_id'] = $product_id;
 
+			// Sale, new, free shipping...
+			$this->load->model('catalog/badge');
+
+			$data['badges'] = $this->model_catalog_badge->getBadges($product_info);
+
 			$manufacturer_info = $this->model_catalog_manufacturer->getManufacturer($product_info['manufacturer_id']);
 
 			if ($manufacturer_info) {

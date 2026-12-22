@@ -29,6 +29,151 @@ class Product extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * What a customer pays for one, before tax: the sale price, the customer group's price, or the normal price
+	 *
+	 * @return string SQL
+	 */
+	protected function priceSql(): string {
+		$special = substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
+		$discount = substr($this->statement['discount'], 0, (int)strrpos($this->statement['discount'], ' AS '));
+
+		return "COALESCE(" . $special . ", " . $discount . ", `p`.`price`)";
+	}
+
+	/**
+	 * The conditions of a product list that a visitor can choose: brands, price, stock and sale
+	 *
+	 * @param array<string, mixed> $data
+	 *
+	 * @return string SQL that starts with AND, or an empty string
+	 */
+	protected function filterSql(array $data): string {
+		$sql = '';
+
+		if (!empty($data['filter_manufacturer_id'])) {
+			$sql .= " AND `p`.`manufacturer_id` = '" . (int)$data['filter_manufacturer_id'] . "'";
+		}
+
+		if (!empty($data['filter_manufacturers'])) {
+			$sql .= " AND `p`.`manufacturer_id` IN (" . implode(',', array_map('intval', (array)$data['filter_manufacturers'])) . ")";
+		}
+
+		if (!empty($data['filter_product_ids'])) {
+			$sql .= " AND `p`.`product_id` IN (" . implode(',', array_map('intval', (array)$data['filter_product_ids'])) . ")";
+		}
+
+		if (!empty($data['filter_not_product_ids'])) {
+			$sql .= " AND `p`.`product_id` NOT IN (" . implode(',', array_map('intval', (array)$data['filter_not_product_ids'])) . ")";
+		}
+
+		if (!empty($data['filter_stock'])) {
+			$sql .= " AND `p`.`quantity` > '0'";
+		}
+
+		if (!empty($data['filter_special'])) {
+			$sql .= " AND EXISTS " . substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
+		}
+
+		$min = (float)($data['filter_price_min'] ?? 0);
+		$max = (float)($data['filter_price_max'] ?? 0);
+
+		if ($min > 0 || $max > 0) {
+			$price = $this->displayPriceSql();
+
+			// Shown prices are rounded: a product shown as 10.00 belongs to "up to 10"
+			if ($min > 0) {
+				$sql .= " AND " . $price . " >= '" . ($min - 0.005) . "'";
+			}
+
+			if ($max > 0) {
+				$sql .= " AND " . $price . " < '" . ($max + 0.005) . "'";
+			}
+		}
+
+		return $sql;
+	}
+
+	/**
+	 * The price as the shop shows it, in the shop's own currency: with tax when prices are shown with tax
+	 *
+	 * @return string SQL
+	 */
+	protected function displayPriceSql(): string {
+		$price = $this->priceSql();
+
+		if (!$this->config->get('config_tax')) {
+			return $price;
+		}
+
+		$cases = '';
+
+		foreach ($this->db->query("SELECT `tax_class_id` FROM `" . DB_PREFIX . "tax_class`")->rows as $row) {
+			$fixed = $this->tax->calculate(0, (int)$row['tax_class_id'], true);
+			$rate = $this->tax->calculate(1, (int)$row['tax_class_id'], true) - $fixed;
+
+			if ($rate != 1.0 || $fixed != 0.0) {
+				$cases .= " WHEN '" . (int)$row['tax_class_id'] . "' THEN " . $price . " * " . sprintf('%.6F', $rate) . " + " . sprintf('%.6F', $fixed);
+			}
+		}
+
+		return $cases ? "(CASE `p`.`tax_class_id`" . $cases . " ELSE " . $price . " END)" : $price;
+	}
+
+	/**
+	 * Adds the prices as numbers to product records: price_value, and special_value when it is on sale
+	 *
+	 * @param array<int, array<string, mixed>> $rows
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	protected function withPrices(array $rows): array {
+		foreach ($rows as $key => $row) {
+			$rows[$key]['price'] = (float)($row['discount'] ?? 0) ?: (float)$row['price'];
+			$rows[$key]['price_value'] = $rows[$key]['price'];
+			$rows[$key]['special_value'] = (float)($row['special'] ?? 0);
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * What the products of a list have in common: brands with their number of products, the lowest and highest price, and
+	 * whether some are on sale or sold out
+	 *
+	 * @param array<string, mixed> $data the same filters as getProducts()
+	 *
+	 * @return array{total: int, price_min: float, price_max: float, special: int, stock: int, manufacturers: array<int, array<string, mixed>>}
+	 */
+	public function getFacets(array $data): array {
+		$special = substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
+
+		$inner = str_replace("SELECT COUNT(DISTINCT `p`.`product_id`) AS `total`", "SELECT DISTINCT `p`.`product_id`, `p`.`manufacturer_id`, `p`.`quantity`, " . $this->displayPriceSql() . " AS `amount`, " . $special . " AS `sale`", $this->totalSql($data));
+
+		$key = 'product.facet.' . md5($inner);
+
+		$facets = $this->cache->get($key);
+
+		if ($facets) {
+			return $facets;
+		}
+
+		$row = $this->db->query("SELECT COUNT(*) AS `total`, MIN(`amount`) AS `price_min`, MAX(`amount`) AS `price_max`, SUM(`sale` IS NOT NULL) AS `special`, SUM(`quantity` > 0) AS `stock` FROM (" . $inner . ") `x`")->row;
+
+		$facets = [
+			'total'         => (int)$row['total'],
+			'price_min'     => round((float)$row['price_min'], 2),
+			'price_max'     => round((float)$row['price_max'], 2),
+			'special'       => (int)$row['special'],
+			'stock'         => (int)$row['stock'],
+			'manufacturers' => $this->db->query("SELECT `m`.`manufacturer_id`, `m`.`name`, COUNT(*) AS `total` FROM (" . $inner . ") `x` INNER JOIN `" . DB_PREFIX . "manufacturer` `m` ON (`m`.`manufacturer_id` = `x`.`manufacturer_id`) GROUP BY `m`.`manufacturer_id` ORDER BY `m`.`sort_order`, LCASE(`m`.`name`)")->rows
+		];
+
+		$this->cache->set($key, $facets);
+
+		return $facets;
+	}
+
+	/**
 	 * Edit Product Quantity
 	 *
 	 * Edit product quantity record in the database.
@@ -72,6 +217,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$product_data['variant'] = $query->row['variant'] ? json_decode($query->row['variant'], true) : [];
 			$product_data['override'] = $query->row['override'] ? json_decode($query->row['override'], true) : [];
 			$product_data['price'] = (float)($query->row['discount'] ?: $query->row['price']);
+			$product_data['price_value'] = $product_data['price'];
+			$product_data['special_value'] = (float)$query->row['special'];
 			$product_data['rating'] = (float)$query->row['rating'];
 			$product_data['reviews'] = (int)$query->row['reviews'] ? $query->row['reviews'] : 0;
 
@@ -205,9 +352,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= ")";
 		}
 
-		if (!empty($data['filter_manufacturer_id'])) {
-			$sql .= " AND `p`.`manufacturer_id` = '" . (int)$data['filter_manufacturer_id'] . "'";
-		}
+		$sql .= $this->filterSql($data);
 
 		$sql .= " GROUP BY `p`.`product_id`";
 
@@ -221,7 +366,12 @@ class Product extends \Fcommerce\System\Engine\Model {
 			'p.date_added'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && $data['sort'] == 'relevance' && !empty($data['filter_search'])) {
+			// Names that start with the words first, then names that have them together
+			$search = $this->db->escape(str_replace(['%', '_'], ['\\%', '\\_'], trim((string)$data['filter_search'])));
+
+			$sql .= " ORDER BY (`p`.`quantity` > 0) DESC, (`pd`.`name` LIKE '" . $search . "%') DESC, (`pd`.`name` LIKE '%" . $search . "%') DESC, `p`.`sort_order`";
+		} elseif (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
 			if ($data['sort'] == 'pd.name' || $data['sort'] == 'p.model') {
 				$sql .= " ORDER BY LCASE(" . $data['sort'] . ")";
 			} elseif ($data['sort'] == 'p.price') {
@@ -261,7 +411,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 		if (!$product_data) {
 			$query = $this->db->query($sql);
 
-			$product_data = $query->rows;
+			$product_data = $this->withPrices($query->rows);
 
 			$this->cache->set('product.' . $key, $product_data);
 		}
@@ -285,6 +435,19 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $product_total = $this->model_catalog_product->getTotalProducts();
 	 */
 	public function getTotalProducts(array $data = []): int {
+		$query = $this->db->query($this->totalSql($data));
+
+		return (int)$query->row['total'];
+	}
+
+	/**
+	 * The query that counts the products of a list
+	 *
+	 * @param array<string, mixed> $data
+	 *
+	 * @return string SQL
+	 */
+	protected function totalSql(array $data): string {
 		$sql = "SELECT COUNT(DISTINCT `p`.`product_id`) AS `total`";
 
 		if (!empty($data['filter_category_id'])) {
@@ -393,13 +556,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= ")";
 		}
 
-		if (!empty($data['filter_manufacturer_id'])) {
-			$sql .= " AND `p`.`manufacturer_id` = '" . (int)$data['filter_manufacturer_id'] . "'";
-		}
+		$sql .= $this->filterSql($data);
 
-		$query = $this->db->query($sql);
-
-		return (int)$query->row['total'];
+		return $sql;
 	}
 
 	/**
@@ -767,7 +926,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 		if (!$product_data) {
 			$query = $this->db->query($sql);
 
-			$product_data = $query->rows;
+			$product_data = $this->withPrices($query->rows);
 
 			$this->cache->set('product.' . $key, $product_data);
 		}
@@ -791,68 +950,15 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_catalog_product->getSpecials();
 	 */
 	public function getSpecials(array $data = []): array {
-		$sql = "SELECT *, `p`.`price`, `ps`.`price` as `special`, " . $this->statement['discount'] . ", " . $this->statement['reward'] . ", " . $this->statement['review'] . " FROM (SELECT DISTINCT * FROM `" . DB_PREFIX . "product_discount` WHERE `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `quantity` = '1' AND `special` = '1' AND ((`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW())) GROUP BY `product_id` ORDER BY `priority` ASC) `ps` LEFT JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`ps`.`product_id` = `p2s`.`product_id`) LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p2s`.`product_id` = `p`.`product_id`) LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()";
-
-		$sort_data = [
-			'pd.name',
-			'p.model',
-			'p.price',
-			'rating',
-			'p.sort_order'
-		];
-
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
-			if ($data['sort'] == 'pd.name' || $data['sort'] == 'p.model') {
-				$sql .= " ORDER BY LCASE(" . $data['sort'] . ")";
-			} elseif ($data['sort'] == 'p.price') {
-				$sql .= " ORDER BY (CASE WHEN `special` IS NOT NULL THEN `special` WHEN `discount` IS NOT NULL THEN `discount` ELSE `p`.`price` END)";
-			} else {
-				$sql .= " ORDER BY " . $data['sort'];
-			}
-		} else {
-			$sql .= " ORDER BY `p`.`sort_order`";
-		}
-
-		if (isset($data['order']) && ($data['order'] == 'DESC')) {
-			$sql .= " DESC, LCASE(`pd`.`name`) DESC";
-		} else {
-			$sql .= " ASC, LCASE(`pd`.`name`) ASC";
-		}
-
-		if (isset($data['start']) || isset($data['limit'])) {
-			$start = isset($data['start']) ? (int)$data['start'] : 0;
-			$limit = isset($data['limit']) ? (int)$data['limit'] : 20;
-
-			if ($start < 0) {
-				$start = 0;
-			}
-
-			if ($limit < 1) {
-				$limit = 20;
-			}
-
-			$sql .= " LIMIT " . $start . "," . $limit;
-		}
-
-		$key = md5($sql);
-
-		$product_data = $this->cache->get('product.' . $key);
-
-		if (!$product_data) {
-			$query = $this->db->query($sql);
-
-			$product_data = $query->rows;
-
-			$this->cache->set('product.' . $key, $product_data);
-		}
-
-		return (array)$product_data;
+		return $this->getProducts(['filter_special' => true] + $data);
 	}
 
 	/**
 	 * Get Total Specials
 	 *
 	 * Get the total number of total product special records in the database.
+	 *
+	 * @param array<string, mixed> $data array of filters
 	 *
 	 * @return int total number of special records
 	 *
@@ -862,15 +968,10 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 *
 	 * $special_total = $this->model_catalog_product->getTotalSpecials();
 	 */
-	public function getTotalSpecials(): int {
-		$query = $this->db->query("SELECT COUNT(`ps`.`product_id`) AS `total` FROM (SELECT DISTINCT * FROM `" . DB_PREFIX . "product_discount` WHERE `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `quantity` = '1' AND `special` = '1' AND ((`date_end` = '0000-00-00' OR `date_end` > NOW()) AND (`date_start` = '0000-00-00' OR `date_start` < NOW())) GROUP BY `product_id`) `ps` LEFT JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`ps`.`product_id` = `p2s`.`product_id`) LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p2s`.`product_id` = `p`.`product_id`) WHERE `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()");
-
-		if (isset($query->row['total'])) {
-			return (int)$query->row['total'];
-		} else {
-			return 0;
-		}
+	public function getTotalSpecials(array $data = []): int {
+		return $this->getTotalProducts(['filter_special' => true] + $data);
 	}
+
 
 	/**
 	 * Add Report

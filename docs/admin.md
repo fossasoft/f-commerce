@@ -8,7 +8,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Catalog | Products, categories, options, filters, attributes, manufacturers, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. **Shipping Rules** and **Payment Rules** change a method's cost from the cart, coupon or address. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
-| Design | **Themes** to install and switch store themes, **Theme Builder** for the shop's look, layouts, the theme editor for single templates, translations, banners and SEO URLs |
+| Design | **Themes** to install and switch store themes, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, layouts, the theme editor for single templates, translations, banners and SEO URLs |
 | File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
 | Customers | Customers, groups, approvals and custom fields |

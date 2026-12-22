@@ -1,0 +1,49 @@
+<header>
+  <h2>{{ text_panel }}{% if count %} <span class="cart-count">{{ count }}</span>{% endif %}</h2>
+  <button type="button" class="btn-close" aria-label="{{ text_close }}" data-fc-close></button>
+</header>
+{% if products %}
+  <div class="fc-drawer-body">
+    {% include '@application/common/free_shipping.twig' %}
+    <ul class="cart-lines">
+      {% for product in products %}
+        <li>
+          {% if product.thumb %}<a href="{{ product.href }}" class="cart-line-image" tabindex="-1"><img src="{{ product.thumb }}" alt=""/></a>{% endif %}
+          <div>
+            <a href="{{ product.href }}">{{ product.name }}</a>
+            {% for option in product.option %}<small>{{ option.name }}: {{ option.value }}</small>{% endfor %}
+            {% if product.subscription %}<small>{{ text_subscription }}: {{ product.subscription }}</small>{% endif %}
+            {% if not product.stock_status %}<small class="text-danger">{{ text_no_stock }}</small>{% endif %}
+            <div class="cart-line-foot">
+              <div class="fc-stepper" data-fc-cart-key="{{ product.cart_id }}" data-fc-cart-edit="{{ edit }}" data-fc-cart-remove="{{ remove }}">
+                <button type="button" data-fc-step="-1" aria-label="{{ text_less }}"><i class="fa-solid fa-minus"></i></button>
+                <input type="text" inputmode="numeric" value="{{ product.quantity }}" aria-label="{{ text_quantity }}"/>
+                <button type="button" data-fc-step="1" aria-label="{{ text_more }}"><i class="fa-solid fa-plus"></i></button>
+              </div>
+              <button type="button" class="btn-link" data-fc-cart-delete="{{ product.cart_id }}" data-fc-url="{{ remove }}">{{ button_remove }}</button>
+              <span class="cart-line-total">{{ product.total }}</span>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {{ suggestions }}
+  </div>
+  <footer>
+    {% if totals %}
+      <dl class="cart-totals">
+        {% for total in totals %}
+          <div{% if loop.last %} class="is-last"{% endif %}><dt>{{ total.title }}</dt><dd>{{ total.text }}</dd></div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+    <a href="{{ checkout }}" class="btn btn-primary btn-lg w-100">{{ text_checkout }}</a>
+    <a href="{{ cart }}" class="btn btn-light w-100 mt-2">{{ text_cart }}</a>
+  </footer>
+{% else %}
+  <div class="fc-drawer-body fc-drawer-empty">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <p>{{ text_no_results }}</p>
+    <button type="button" class="btn btn-primary" data-fc-close>{{ text_shopping }}</button>
+  </div>
+{% endif %}

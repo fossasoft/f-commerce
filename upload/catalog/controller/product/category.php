@@ -14,16 +14,12 @@ class Category extends \Fcommerce\System\Engine\Controller {
 	public function index(): ?\Fcommerce\System\Engine\Action {
 		$this->load->language('product/category');
 
+		$this->load->model('catalog/listing');
+
 		if (isset($this->request->get['path'])) {
 			$path = (string)$this->request->get['path'];
 		} else {
 			$path = '';
-		}
-
-		if (isset($this->request->get['filter'])) {
-			$filter = $this->request->get['filter'];
-		} else {
-			$filter = '';
 		}
 
 		if (isset($this->request->get['sort'])) {
@@ -104,14 +100,10 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['path'])) {
 				$url .= '&path=' . $this->request->get['path'];
-			}
-
-			if (isset($this->request->get['filter'])) {
-				$url .= '&filter=' . $this->request->get['filter'];
 			}
 
 			if (isset($this->request->get['sort'])) {
@@ -152,11 +144,7 @@ class Category extends \Fcommerce\System\Engine\Controller {
 			$data['description'] = html_entity_decode($category_info['description'], ENT_QUOTES, 'UTF-8');
 			$data['compare'] = $this->url->link('product/compare', 'language=' . $this->config->get('config_language'));
 
-			$url = '';
-
-			if (isset($this->request->get['filter'])) {
-				$url .= '&filter=' . $this->request->get['filter'];
-			}
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['sort'])) {
 				$url .= '&sort=' . $this->request->get['sort'];
@@ -189,14 +177,10 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['path'])) {
 				$url .= '&path=' . $this->request->get['path'];
-			}
-
-			if (isset($this->request->get['filter'])) {
-				$url .= '&filter=' . $this->request->get['filter'];
 			}
 
 			if (isset($this->request->get['sort'])) {
@@ -220,13 +204,12 @@ class Category extends \Fcommerce\System\Engine\Controller {
 
 			$filter_data = [
 				'filter_category_id'  => $category_id,
-				'filter_sub_category' => false,
-				'filter_filter'       => $filter,
+				'filter_sub_category' => (bool)$this->config->get('storefront_list_children'),
 				'sort'                => $sort,
 				'order'               => $order,
 				'start'               => ($page - 1) * $limit,
 				'limit'               => $limit
-			];
+			] + $this->model_catalog_listing->getFilters();
 
 			$results = $this->model_catalog_product->getProducts($filter_data);
 
@@ -274,14 +257,10 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				$data['products'][] = $this->load->controller('product/thumb', $product_data);
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['path'])) {
 				$url .= '&path=' . $this->request->get['path'];
-			}
-
-			if (isset($this->request->get['filter'])) {
-				$url .= '&filter=' . $this->request->get['filter'];
 			}
 
 			if (isset($this->request->get['limit'])) {
@@ -346,14 +325,10 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				'href'  => $this->url->link('product/category', 'language=' . $this->config->get('config_language') . '&sort=p.model&order=DESC' . $url)
 			];
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['path'])) {
 				$url .= '&path=' . $this->request->get['path'];
-			}
-
-			if (isset($this->request->get['filter'])) {
-				$url .= '&filter=' . $this->request->get['filter'];
 			}
 
 			if (isset($this->request->get['sort'])) {
@@ -378,14 +353,10 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery();
 
 			if (isset($this->request->get['path'])) {
 				$url .= '&path=' . $this->request->get['path'];
-			}
-
-			if (isset($this->request->get['filter'])) {
-				$url .= '&filter=' . $this->request->get['filter'];
 			}
 
 			if (isset($this->request->get['sort'])) {
@@ -406,6 +377,7 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				'total' => $product_total,
 				'page'  => $page,
 				'limit' => $limit,
+				'more'  => true,
 				'url'   => $this->url->link('product/category', 'language=' . $this->config->get('config_language') . $url . '&page={page}')
 			]);
 
@@ -425,6 +397,8 @@ class Category extends \Fcommerce\System\Engine\Controller {
 			if ($limit && ceil($product_total / $limit) > $page) {
 				$this->document->addLink($this->url->link('product/category', 'language=' . $this->config->get('config_language') . '&path=' . $this->request->get['path'] . '&page=' . ($page + 1)), 'next');
 			}
+
+			$data += $this->model_catalog_listing->getView();
 
 			$data['sort'] = $sort;
 			$data['order'] = $order;

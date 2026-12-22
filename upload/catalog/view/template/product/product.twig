@@ -53,6 +53,7 @@
                 <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_reviews }}</a> / <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_write }}</a></p>
             </div>
           {% endif %}
+          {% if badges %}<ul class="badges">{% for badge in badges %}<li class="badge-{{ badge.code }}">{{ badge.text }}</li>{% endfor %}</ul>{% endif %}
           {% if price %}
             <ul class="list-unstyled">
               {% if not special %}
@@ -313,8 +314,6 @@ $('#form-product').on('submit', function(e) {
             $('#button-cart').button('reset');
         },
         success: function(json) {
-            console.log(json);
-
             $('#form-product').find('.is-invalid').removeClass('is-invalid');
             $('#form-product').find('.invalid-feedback').removeClass('d-block');
 
@@ -326,7 +325,9 @@ $('#form-product').on('submit', function(e) {
             }
 
             if (json['success']) {
-                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                if (!fc.added(json)) {
+                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                }
 
                 $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
             }

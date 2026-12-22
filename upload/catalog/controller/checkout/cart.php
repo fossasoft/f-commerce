@@ -177,6 +177,11 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		// Free shipping
+		$this->load->model('checkout/free_shipping');
+
+		$data['shipping'] = $products ? $this->model_checkout_free_shipping->getProgress() : [];
+
 		$data['modules'] = [];
 
 		// Extensions
@@ -287,6 +292,9 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 			$json['success'] = sprintf($this->language->get('text_success'), $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_info['product_id']), $product_info['name'], $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language')));
 
+			// For the cart panel, and for extensions that count "add to cart": see the fc:added event in common.js
+			$json['added'] = $this->getAdded($product_info, $quantity);
+
 			// Unset all shipping and payment methods
 			unset($this->session->data['order_id']);
 			unset($this->session->data['shipping_method']);
@@ -299,6 +307,39 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * What was added to the cart, with the prices as the shop shows them
+	 *
+	 * @param array<string, mixed> $product_info
+	 * @param int                  $quantity
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function getAdded(array $product_info, int $quantity): array {
+		$price = (float)$product_info['special'] ?: (float)$product_info['price'];
+		$currency = $this->session->data['currency'];
+
+		if ($this->config->get('config_customer_price') && !$this->customer->isLogged()) {
+			$price = 0;
+		}
+
+		$this->load->model('catalog/manufacturer');
+
+		$manufacturer_info = $product_info['manufacturer_id'] ? $this->model_catalog_manufacturer->getManufacturer((int)$product_info['manufacturer_id']) : [];
+
+		return [
+			'product_id' => (int)$product_info['product_id'],
+			'name'       => html_entity_decode($product_info['name'], ENT_QUOTES, 'UTF-8'),
+			'model'      => html_entity_decode($product_info['model'], ENT_QUOTES, 'UTF-8'),
+			'brand'      => html_entity_decode((string)($manufacturer_info['name'] ?? ''), ENT_QUOTES, 'UTF-8'),
+			'quantity'   => $quantity,
+			'price'      => round((float)$this->currency->format((float)$this->tax->calculate($price, $product_info['tax_class_id'], $this->config->get('config_tax')), $currency, 0, false), 2),
+			'currency'   => $currency,
+			'action'     => $this->config->get('storefront_after_add') ?: 'message',
+			'popup'      => $this->url->link('common/cart.added', 'language=' . $this->config->get('config_language') . '&item=' . $product_info['product_id'], true)
+		];
 	}
 
 	/**

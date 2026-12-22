@@ -14,6 +14,8 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 	public function index(): void {
 		$this->load->language('product/manufacturer');
 
+		$this->load->model('catalog/listing');
+
 		$this->load->model('catalog/manufacturer');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -69,6 +71,8 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 	public function info(): ?\Fcommerce\System\Engine\Action {
 		$this->load->language('product/manufacturer');
 
+		$this->load->model('catalog/listing');
+
 		if (isset($this->request->get['manufacturer_id'])) {
 			$manufacturer_id = (int)$this->request->get['manufacturer_id'];
 		} else {
@@ -118,7 +122,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				'href' => $this->url->link('product/manufacturer', 'language=' . $this->config->get('config_language'))
 			];
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery(['brand']);
 
 			if (isset($this->request->get['sort'])) {
 				$url .= '&sort=' . $this->request->get['sort'];
@@ -156,7 +160,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				'order'                  => $order,
 				'start'                  => ($page - 1) * $limit,
 				'limit'                  => $limit
-			];
+			] + $this->model_catalog_listing->getFilters();
 
 			// Product
 			$this->load->model('catalog/product');
@@ -210,7 +214,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				$data['products'][] = $this->load->controller('product/thumb', $product_data);
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery(['brand']);
 
 			if (isset($this->request->get['limit'])) {
 				$url .= '&limit=' . $this->request->get['limit'];
@@ -274,7 +278,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				'href'  => $this->url->link('product/manufacturer.info', 'language=' . $this->config->get('config_language') . '&manufacturer_id=' . $this->request->get['manufacturer_id'] . '&sort=p.model&order=DESC' . $url)
 			];
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery(['brand']);
 
 			if (isset($this->request->get['sort'])) {
 				$url .= '&sort=' . $this->request->get['sort'];
@@ -298,7 +302,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
-			$url = '';
+			$url = $this->model_catalog_listing->getQuery(['brand']);
 
 			if (isset($this->request->get['sort'])) {
 				$url .= '&sort=' . $this->request->get['sort'];
@@ -318,6 +322,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				'total' => $product_total,
 				'page'  => $page,
 				'limit' => $limit,
+				'more'  => true,
 				'url'   => $this->url->link('product/manufacturer.info', 'language=' . $this->config->get('config_language') . '&manufacturer_id=' . $this->request->get['manufacturer_id'] . $url . '&page={page}')
 			]);
 
@@ -337,6 +342,8 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 			if ($limit && ceil($product_total / $limit) > $page) {
 				$this->document->addLink($this->url->link('product/manufacturer.info', 'language=' . $this->config->get('config_language') . '&manufacturer_id=' . $this->request->get['manufacturer_id'] . '&page=' . ($page + 1)), 'next');
 			}
+
+			$data += $this->model_catalog_listing->getView();
 
 			$data['sort'] = $sort;
 			$data['order'] = $order;

@@ -1,0 +1,22 @@
+<section class="cart-suggest">
+  <h3>{{ text_suggest }}</h3>
+  <ul>
+    {% for product in products %}
+      <li>
+        <a href="{{ product.href }}" class="cart-line-image" tabindex="-1"><img src="{{ product.thumb }}" alt=""/></a>
+        <div>
+          <a href="{{ product.href }}">{{ product.name }}</a>
+          {% if product.price %}<div class="price">{% if product.special %}<span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>{% else %}<span class="price-new">{{ product.price }}</span>{% endif %}</div>{% endif %}
+        </div>
+        {% if product.choose %}
+          <a href="{{ product.href }}" class="btn btn-light btn-sm">{{ button_choose }}</a>
+        {% else %}
+          <form action="{{ cart_add }}" method="post" data-fc-toggle="ajax" data-fc-load="{{ cart_load }}" data-fc-target="#cart" data-fc-quiet>
+            <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.minimum }}"/>
+            <button type="submit" class="btn btn-light btn-sm">{{ button_add }}</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>

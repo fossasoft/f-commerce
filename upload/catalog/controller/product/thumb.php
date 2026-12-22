@@ -38,6 +38,11 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 
 		$data['review_status'] = (int)$this->config->get('config_review_status');
 
+		// Sale, new, free shipping...
+		$this->load->model('catalog/badge');
+
+		$data['badges'] = $this->model_catalog_badge->getBadges($data);
+
 		return $this->load->view('product/thumb', $data);
 	}
 }

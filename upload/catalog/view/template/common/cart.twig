@@ -1,3 +1,4 @@
+{% if mode == 'dropdown' %}
 <div class="dropdown">
   <button type="button" data-bs-toggle="dropdown" class="dropdown-toggle" aria-label="{{ text_items }}"><i class="fa-solid fa-cart-shopping"></i> <span class="d-none d-md-inline">{{ text_items }}</span></button>
   <ul class="dropdown-menu dropdown-menu-end p-2">
@@ -57,3 +58,6 @@
     {% endif %}
   </ul>
 </div>
+{% else %}
+  <a href="{{ cart }}" class="cart-button" data-fc-cart="{{ panel }}" aria-label="{{ text_items }}" title="{{ text_items }}"><i class="fa-solid fa-cart-shopping"></i>{% if count %}<span class="cart-count">{{ count }}</span>{% endif %}{% if total %} <span class="d-none d-md-inline">{{ total }}</span>{% endif %}</a>
+{% endif %}

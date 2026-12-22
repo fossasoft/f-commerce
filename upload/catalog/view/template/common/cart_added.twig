@@ -1,0 +1,16 @@
+<header>
+  <h2><i class="fa-solid fa-circle-check text-success"></i> {{ text_added }}</h2>
+  <button type="button" class="btn-close" aria-label="{{ text_close }}" data-fc-close></button>
+</header>
+<div class="fc-dialog-body">
+  <div class="cart-added">
+    {% if thumb %}<img src="{{ thumb }}" alt=""/>{% endif %}
+    <strong>{{ name }}</strong>
+  </div>
+  {% include '@application/common/free_shipping.twig' %}
+  {{ suggestions }}
+</div>
+<footer>
+  <button type="button" class="btn btn-light" data-fc-close>{{ text_shopping }}</button>
+  <a href="{{ checkout }}" class="btn btn-primary">{{ text_checkout }}</a>
+</footer>

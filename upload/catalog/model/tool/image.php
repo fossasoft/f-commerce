@@ -15,12 +15,13 @@ class Image extends \Fcommerce\System\Engine\Model {
 	 * @param int    $width
 	 * @param int    $height
 	 * @param string $default
+	 * @param bool   $webp     false keeps the picture's own format, for programs that read no WebP
 	 *
 	 * @throws \Exception
 	 *
 	 * @return string
 	 */
-	public function resize(string $filename, int $width, int $height, string $default = ''): string {
+	public function resize(string $filename, int $width, int $height, string $default = '', bool $webp = true): string {
 		$filename = html_entity_decode($filename, ENT_QUOTES, 'UTF-8');
 
 		if (!is_file(DIR_IMAGE . $filename) || substr(str_replace('\\', '/', realpath(DIR_IMAGE . $filename)), 0, strlen(DIR_IMAGE)) != DIR_IMAGE) {
@@ -28,6 +29,12 @@ class Image extends \Fcommerce\System\Engine\Model {
 		}
 
 		$extension = pathinfo($filename, PATHINFO_EXTENSION);
+		$original = $extension;
+
+		// Design > Storefront: smaller files for the same picture. Animated GIFs stay as they are.
+		if ($webp && $this->config->get('storefront_webp') && in_array(strtolower($extension), ['jpg', 'jpeg', 'png']) && function_exists('imagewebp')) {
+			$extension .= '.webp';
+		}
 
 		$image_old = $filename;
 		$image_new = 'cache/' . fc_substr($filename, 0, fc_strrpos($filename, '.')) . '-' . (int)$width . 'x' . (int)$height . '.' . $extension;
@@ -61,7 +68,7 @@ class Image extends \Fcommerce\System\Engine\Model {
 				}
 			}
 
-			if ($width_orig != $width || $height_orig != $height) {
+			if ($width_orig != $width || $height_orig != $height || $extension != $original) {
 				$image = new \Fcommerce\System\Library\Image(DIR_IMAGE . $image_old);
 				$image->resize($width, $height, $default);
 				$image->save(DIR_IMAGE . $image_new);

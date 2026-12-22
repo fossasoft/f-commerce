@@ -47,6 +47,7 @@
       </div>
       <hr/>
       <h2>{{ text_search }}</h2>
+      <div id="product-results" data-fc-list="{{ list_ajax }}">
       {% if products %}
         <div id="display-control" class="row">
           <div class="col-md-3">
@@ -63,7 +64,7 @@
           <div class="col-md-4 offset-md-1 col-6">
             <div class="input-group mb-3">
               <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
-              <select id="input-sort" class="form-select" onchange="location = this.value;">
+              <select id="input-sort" class="form-select" data-fc-go>
                 {% for sorts in sorts %}
                   <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
                 {% endfor %}
@@ -73,7 +74,7 @@
           <div class="col-md-3 col-6">
             <div class="input-group mb-3">
               <label for="input-limit" class="input-group-text">{{ text_limit }}</label>
-              <select id="input-limit" class="form-select" onchange="location = this.value;">
+              <select id="input-limit" class="form-select" data-fc-go>
                 {% for limits in limits %}
                   <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
                 {% endfor %}
@@ -81,18 +82,22 @@
             </div>
           </div>
         </div>
+        <button type="button" class="btn btn-light w-100 mb-3 d-md-none" data-fc-filter-open hidden><i class="fa-solid fa-filter"></i> {{ list_text_filter }}</button>
         <div id="product-list" class="row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-4">
           {% for product in products %}
             <div class="col mb-3">{{ product }}</div>
           {% endfor %}
         </div>
-        <div class="row">
+        <div class="row list-foot">
           <div class="col-sm-6 text-start">{{ pagination }}</div>
           <div class="col-sm-6 text-end">{{ results }}</div>
         </div>
+      {% elseif list_filtered %}
+        <div class="list-none"><p>{{ list_text_none }}</p><a href="{{ list_clear }}" class="btn btn-light" data-fc-go>{{ list_button_clear }}</a></div>
       {% else %}
         <p>{{ text_no_results }}</p>
       {% endif %}
+      </div>
       {{ content_bottom }}
     </div>
     {{ column_right }}

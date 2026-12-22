@@ -11,7 +11,8 @@ namespace Fcommerce\Catalog\Controller\Common;
  *     'total' => 10,
  *     'page'  => 1,
  *     'limit' => 10,
- *     'url'   => ''
+ *     'url'   => '',
+ *     'more'  => true // a product list, which may show "Load more"
  * ];
  *
  * @package Fcommerce\Catalog\Controller\Common
@@ -108,6 +109,19 @@ class Pagination extends \Fcommerce\System\Engine\Controller {
 		} else {
 			$data['next'] = '';
 			$data['last'] = '';
+		}
+
+		// Design > Storefront: product lists may go on with a button, or while scrolling
+		$mode = !empty($setting['more']) ? (string)$this->config->get('storefront_list_more') : '';
+
+		if (in_array($mode, ['button', 'scroll'])) {
+			$this->load->language('product/listing');
+
+			$data['more'] = $mode;
+			$data['text_shown'] = sprintf($this->language->get('text_shown'), min($total, $page * $limit), $total);
+			$data['percent'] = $total ? (int)min(100, round($page * $limit / $total * 100)) : 100;
+		} else {
+			$data['more'] = '';
 		}
 
 		if ($num_pages > 1 || $back) {

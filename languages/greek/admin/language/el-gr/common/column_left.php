@@ -92,3 +92,4 @@ $_['text_update'] = 'Ενημερώσεις';
 $_['text_file_manager']        = 'Διαχείριση αρχείων';
 $_['text_shipping_rule']       = 'Κανόνες αποστολής';
 $_['text_payment_rule']        = 'Κανόνες πληρωμής';
+$_['text_storefront'] = 'Βιτρίνα';

@@ -1,3 +1,11 @@
+{% if more %}
+  <div class="list-more" data-fc-more="{{ more }}">
+    {% if prev %}<p data-fc-more-previous><a href="{{ prev }}">{{ button_previous }}</a></p>{% endif %}
+    <p class="text-muted mb-2">{{ text_shown }}</p>
+    <div class="fc-meter"><span style="width: {{ percent }}%"></span></div>
+    {% if next %}<a href="{{ next }}" rel="next" class="btn btn-light btn-lg" data-fc-more-next>{{ button_more }}</a>{% endif %}
+  </div>
+{% else %}
 <ul class="pagination">
   {% if first %}
     <li class="page-item"><a href="{{ first }}" class="page-link">|&lt;</a></li>
@@ -19,3 +27,4 @@
     <li class="page-item"><a href="{{ last }}" class="page-link">&gt;|</a></li>
   {% endif %}
 </ul>
+{% endif %}

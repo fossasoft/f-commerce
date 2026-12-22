@@ -307,6 +307,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'design/storefront')) {
+				$design[] = [
+					'name'     => $this->language->get('text_storefront'),
+					'href'     => $this->url->link('design/storefront', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'design/layout')) {
 				$design[] = [
 					'name'     => $this->language->get('text_layout'),

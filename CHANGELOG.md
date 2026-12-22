@@ -4,6 +4,34 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.6.0: Storefront
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.6.0) · [Changes since 2.5.0](https://github.com/fossasoft/f-commerce/compare/v2.5.0...v2.6.0)
+
+### Added
+
+- **Design > Storefront.** Settings for everything below. [How it works](https://docs.f-commerce.io/storefront)
+- **Cart panel.** The cart slides in from the side, with quantities, totals and suggestions. The menu under the button is still there as a choice.
+- **After "Add to cart".** The panel, a pop-up with suggestions, or a short message.
+- **Free shipping bar.** How much is left for free shipping, in the cart panel, the pop-up and the cart page.
+- **Search while typing.** Products, categories and brands.
+- **Filters.** Price, brand, in stock and on sale, next to the category's own filters, on category, search, brand and offer pages.
+- **Lists without loading the page.** Filters, order and pages change the list at once. "Load more" and loading while scrolling are choices.
+- **Subcategories.** A category can also show the products of the categories under it.
+- **Badges.** Sale percentage, new, free shipping, free cash on delivery, few left and sold out.
+- **WebP pictures.** Smaller product pictures.
+
+### Changed
+
+- The cart opens as a panel after the update. To keep the menu, choose it in Design > Storefront.
+- The Filter module is added to category pages if it was not installed.
+
+### Fixed
+
+- Special offers set as a percentage or an amount off showed that number as the price on the offers page.
+- Lists of products show the customer group's price, as the product page does.
+- The Filter module's status could not be turned off.
+
 ## 2.5.0: SEO
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.5.0) · [Changes since 2.4.3](https://github.com/fossasoft/f-commerce/compare/v2.4.3...v2.5.0)

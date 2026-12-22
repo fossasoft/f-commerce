@@ -62,6 +62,7 @@ All options are listed at the top of `install/cli_install.php`.
 
 - **Themes** (Design > Themes): upload a theme package, choose it for each store, update or remove it. Each release has the Starter theme, an example to copy. [Make a theme](docs/themes.md#make-a-theme)
 - **Theme builder** (Design > Theme Builder): presets, colours for light and dark, corners, font, page width, dark mode and custom CSS, with a live preview. [More](docs/theme-builder.md)
+- **Storefront** (Design > Storefront): a slide-out cart with suggestions and a free shipping bar, search while typing, filters by price, brand and stock without loading the page, badges and WebP pictures. [More](docs/storefront.md)
 - **SEO** (Marketing > SEO): clean page addresses with 301s from old ones, titles and descriptions for every page in one list, redirects, structured data, `hreflang`, Open Graph, sitemaps, `robots.txt` and `llms.txt`. [More](docs/seo.md)
 - **Updates** (System > Maintenance > Updates): f-commerce updates itself from GitHub releases. Each download is checked against its SHA-256, files are backed up first and can be restored. Only the core is updated, never your plugins, themes or settings. [More](docs/updates.md)
 - **Extensions** are installed by hand from a `.fcmod.zip` file. There is no public marketplace. Each plugin or theme can update from its own GitHub releases or a JSON file, or by uploading a newer package. [More](docs/extensions.md)

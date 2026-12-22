@@ -14,6 +14,8 @@ class Special extends \Fcommerce\System\Engine\Controller {
 	public function index(): void {
 		$this->load->language('product/special');
 
+		$this->load->model('catalog/listing');
+
 		if (isset($this->request->get['sort'])) {
 			$sort = $this->request->get['sort'];
 		} else {
@@ -47,7 +49,7 @@ class Special extends \Fcommerce\System\Engine\Controller {
 			'href' => $this->url->link('common/home', 'language=' . $this->config->get('config_language'))
 		];
 
-		$url = '';
+		$url = $this->model_catalog_listing->getQuery(['sale']);
 
 		if (isset($this->request->get['sort'])) {
 			$url .= '&sort=' . $this->request->get['sort'];
@@ -82,7 +84,7 @@ class Special extends \Fcommerce\System\Engine\Controller {
 			'order' => $order,
 			'start' => ($page - 1) * $limit,
 			'limit' => $limit
-		];
+		] + $this->model_catalog_listing->getFilters();
 
 		$this->load->model('catalog/product');
 
@@ -135,7 +137,7 @@ class Special extends \Fcommerce\System\Engine\Controller {
 			$data['products'][] = $this->load->controller('product/thumb', $product_data);
 		}
 
-		$url = '';
+		$url = $this->model_catalog_listing->getQuery(['sale']);
 
 		if (isset($this->request->get['limit'])) {
 			$url .= '&limit=' . $this->request->get['limit'];
@@ -199,7 +201,7 @@ class Special extends \Fcommerce\System\Engine\Controller {
 			'href'  => $this->url->link('product/special', 'language=' . $this->config->get('config_language') . '&sort=p.model&order=DESC' . $url)
 		];
 
-		$url = '';
+		$url = $this->model_catalog_listing->getQuery(['sale']);
 
 		if (isset($this->request->get['sort'])) {
 			$url .= '&sort=' . $this->request->get['sort'];
@@ -223,7 +225,7 @@ class Special extends \Fcommerce\System\Engine\Controller {
 			];
 		}
 
-		$url = '';
+		$url = $this->model_catalog_listing->getQuery(['sale']);
 
 		if (isset($this->request->get['sort'])) {
 			$url .= '&sort=' . $this->request->get['sort'];
@@ -237,12 +239,13 @@ class Special extends \Fcommerce\System\Engine\Controller {
 			$url .= '&limit=' . $this->request->get['limit'];
 		}
 
-		$product_total = $this->model_catalog_product->getTotalSpecials();
+		$product_total = $this->model_catalog_product->getTotalSpecials($filter_data);
 
 		$data['pagination'] = $this->load->controller('common/pagination', [
 			'total' => $product_total,
 			'page'  => $page,
 			'limit' => $limit,
+			'more'  => true,
 			'url'   => $this->url->link('product/special', 'language=' . $this->config->get('config_language') . $url . '&page={page}')
 		]);
 
@@ -262,6 +265,8 @@ class Special extends \Fcommerce\System\Engine\Controller {
 		if ($limit && ceil($product_total / $limit) > $page) {
 			$this->document->addLink($this->url->link('product/special', 'language=' . $this->config->get('config_language') . '&page=' . ($page + 1)), 'next');
 		}
+
+		$data += $this->model_catalog_listing->getView();
 
 		$data['sort'] = $sort;
 		$data['order'] = $order;
