@@ -27,7 +27,7 @@ php install/cli_install.php --url https://shop.example/ --name "My shop" \
   --db_username shop --db_database shop --language en-gb
 ```
 
-Passwords come from the environment, so they do not show in the process list.
+Passwords come from the environment, so they do not show in the process list. `php fc install` takes the same options, see [command line](cli.md).
 
 | Option | Default | |
 |---|---|---|
@@ -60,7 +60,7 @@ Passwords come from the environment, so they do not show in the process list.
   location ^~ /system/ { deny all; }
   location ~ /\.(?!well-known) { deny all; }
   location ~* \.(twig|tpl|sql|log|ini|lock|md|sh|bak|dist|zip)$ { deny all; }
-  location ~* ^/(cron\.php|config\.php|admin/config\.php) { deny all; }
+  location ~* ^/(cron\.php|config\.php|admin/config\.php|fc)$ { deny all; }
   location ~* ^/image/.*\.(php\d?|phtml|phar|html?|svgz?)$ { deny all; }
   location / { try_files $uri $uri/ @shop; }
   location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }

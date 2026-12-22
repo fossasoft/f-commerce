@@ -7,6 +7,13 @@ if (PHP_SAPI !== 'cli') {
 
 define('FC_CRON', true);
 
+// php cron.php --task=<code> runs that one task now, whether it is due or turned on (php fc cron run <code>)
+foreach (array_slice($argv ?? [], 1) as $word) {
+	if (preg_match('/^--task=([a-z0-9_]{1,64})$/D', $word, $match)) {
+		define('FC_CRON_TASK', $match[1]);
+	}
+}
+
 // Configuration
 if (!is_file(__DIR__ . '/config.php')) {
 	exit('CRON is unable to load configuration from file config.php');

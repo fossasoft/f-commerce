@@ -29,6 +29,7 @@
 8. Install extensions only from people you trust, and read what they do.
 9. Back up the database regularly, and before every update.
 10. For the REST API: one key per app, only the scopes it needs, an IP list and an expiry date.
+11. Now and then, and after anything strange, run `php fc core verify-checksums`. It lists changed core files and PHP files that are not part of f-commerce. See [command line](cli.md).
 
 ## Settings in config.php
 

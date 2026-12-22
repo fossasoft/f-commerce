@@ -165,6 +165,7 @@ const docs = {
 	'extensions.md': ['extensions.html', 'Extensions', 'Install plugins and themes by hand, keep them up to date, and build your own.'],
 	'updates.md': ['updates.html', 'Updates', 'Update f-commerce from GitHub releases, with checksums, backups and restore.'],
 	'captcha.md': ['captcha.html', 'Captcha', 'Google reCAPTCHA and Cloudflare Turnstile for shop forms and the admin login.'],
+	'cli.md': ['cli.html', 'Command line', 'php fc: updates, backups, users, settings, extensions and shop data from the command line.'],
 	'security.md': ['security.html', 'Security', 'What f-commerce does to keep your shop safe, and what you should do.'],
 	'rest-api.md': ['rest-api.html', 'REST API', 'Keys, scopes, endpoints, filters, errors, the explorer and the OpenAPI file.'],
 	'development.md': ['development.html', 'Development', 'Code layout, the design system, building a release and writing upgrade scripts.'],

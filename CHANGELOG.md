@@ -4,6 +4,37 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.4.0: command line
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.4.0) · [Changes since 1.3.1](https://github.com/fossasoft/f-commerce/compare/v1.3.1...v1.4.0)
+
+### Added
+
+- **`php fc`, the f-commerce command line**, for looking after a shop over SSH and in scripts. See [command line](docs/cli.md).
+  - `core`: version, check for updates, update, database update, and `verify-checksums`, which compares the core files with the release and lists PHP files that do not belong.
+  - `db`: tables, size, queries, export and import (in the backup format of the admin).
+  - `cache flush`, `maintenance on|off|status`, `cron list|run|enable|disable`.
+  - `setting list|get|set|delete` and `search-replace`, which also finds HTML-escaped and JSON-escaped copies of the text.
+  - `user`: list, create, update, delete, reset passwords (a strong one is made when none is given) and unlock locked out users.
+  - `captcha`: status, keys, pages, on and off. `php fc captcha disable --admin-only` gets you back into a locked admin.
+  - `package` (add, install, update, check, uninstall, delete) and `extension` (install, uninstall, enable, disable).
+  - `theme`: export and import Theme Builder settings, presets and reset.
+  - `product`, `order` and `customer`, with the same fields as the REST API. `order status` moves stock, coupons, points and credit like the admin's order page.
+  - `install`: the command line installer.
+  - Every command has help (`php fc help <command>`), and output as a table, JSON, CSV, YAML, ids or a count.
+  - Commands go through the admin's own controllers and models, so its checks apply: rights, password rules and the backup format. `--user` runs a command as a user with fewer rights.
+- `cron.php --task=<code>` runs one task now.
+
+### Fixed
+
+- Admin user passwords had no minimum length when the "user password length" setting was empty: the minimum is now 8.
+- The admin user form showed "%s" and "%d" instead of the password rules when a password was too short.
+- Updates now copy root files without an extension (the new `fc` file). The 1.4.0 upgrade copies `fc` when you update from 1.3.x.
+
+### Security
+
+- The `.htaccess` and nginx rules also keep the web server from sending the `fc` file.
+
 ## 1.3.1: security fixes
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.3.1) · [Changes since 1.3.0](https://github.com/fossasoft/f-commerce/compare/v1.3.0...v1.3.1)

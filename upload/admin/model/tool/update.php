@@ -598,8 +598,8 @@ class Update extends \Fcommerce\System\Engine\Model {
 		$rest = $top === false ? '' : substr($path, strlen($top) + 1);
 
 		if ($top === false) {
-			// Files in the shop root: index.php, cron.php, error.html, .htaccess.txt. Not the licence and readme files.
-			return preg_match('/^[\w-]+\.(php|html)$/', $path) || $path == '.htaccess.txt' ? DIR_FCOMMERCE . $path : null;
+			// Files in the shop root: index.php, cron.php, error.html, .htaccess.txt and the command line (fc). Not the licence and readme files.
+			return preg_match('/^[\w-]+\.(php|html)$/', $path) || $path == '.htaccess.txt' || $path == 'fc' ? DIR_FCOMMERCE . $path : null;
 		}
 
 		switch ($top) {

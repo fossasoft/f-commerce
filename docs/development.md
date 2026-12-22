@@ -6,11 +6,13 @@
 upload/                 what gets installed
   admin/                the admin (may be renamed on a shop)
     rest.php            the REST API entry point
+  fc                    the command line entry point (php fc)
   catalog/              the shop
   extension/fcommerce/  the built-in extension: payment, shipping, modules, reports
   install/              the installer (browser and command line)
   system/
-    config/             default.php, admin.php, catalog.php, rest.php
+    config/             default.php, admin.php, catalog.php, rest.php, cli.php
+    cli/                the command line: kernel.php starts the admin, command/ has one class per command
     engine/             the framework
     helper/db_schema.php  every table, and fc_db_sync() that adds missing tables and columns
     library/            libraries, such as theme_builder.php
@@ -23,6 +25,17 @@ build.sh                builds the release zip
 ```
 
 Class names map to files: `Fcommerce\Admin\Controller\Tool\Rest` is `admin/controller/tool/rest.php`, and `ThemeBuilder` is `theme_builder.php`. Routes are paths: `tool/rest`, and `tool/rest.save` calls the method `save`.
+
+### Command line commands
+
+Each command group is a class in `system/cli/command/` listed in `Application::GROUPS`. `describe()` returns its help, and each subcommand is a public method (`reset-password` calls `resetPassword()`). Inside a command:
+
+- `$this->kernel()->model('setting/setting')` loads an admin model.
+- `$this->kernel()->controller('tool/backup.upload', $get, $post, $files)` calls an admin controller that answers in JSON, as the admin's pages do with `fetch()`. An `error` in the answer becomes an `Error`. `follow()` also follows `next` steps.
+- `$this->can('modify', 'catalog/product')` stops when the user the command runs as lacks a right.
+- `$this->out()` prints messages, rows (`rows()`) and records (`item()`) in the format chosen with `--format`.
+
+Prefer calling the admin's controllers and models over writing SQL: then the command line keeps every check the admin makes.
 
 ## The design system
 

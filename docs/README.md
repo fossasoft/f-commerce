@@ -12,6 +12,7 @@ f-commerce is free, open source shop software that you install on your own hosti
 - [Updates](updates.md): update f-commerce itself from GitHub releases, backups and restore
 - [Captcha](captcha.md): Google reCAPTCHA and Cloudflare Turnstile for shop forms and the admin login
 - [Security](security.md): what f-commerce does for you, and what you should do
+- [Command line](cli.md): `php fc` for updates, backups, users, settings, extensions and shop data over SSH
 
 ## For developers
 

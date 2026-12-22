@@ -28,6 +28,8 @@ The update runs in five steps, each in its own request, so slow hosting does not
 
 If a step fails before files are copied, nothing has changed and the update is thrown away. If it fails after, the page offers to finish the update, and the backup is there to restore.
 
+From the command line, `php fc core check-update` and `php fc core update` do the same, and `php fc core verify-checksums` compares your core files with the release. See [command line](cli.md#core-version-and-updates).
+
 ## Restore a backup
 
 The Backups table lists the backups updates made. **Restore** puts back the files of that version and removes the files the update added. You can also download a backup or delete it.

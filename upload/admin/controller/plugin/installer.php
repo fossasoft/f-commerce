@@ -295,7 +295,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				}
 
 				try {
-					if (!move_uploaded_file($temp_file, $work . $code . '.upload.zip')) {
+					if (!fc_move_upload($temp_file, $work . $code . '.upload.zip')) {
 						throw new \RuntimeException($this->language->get('error_upload'));
 					}
 
@@ -336,7 +336,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 
 		// 5. Validate if the file can be opened and there is install.json that can be read.
 		if (!$json) {
-			move_uploaded_file($this->request->files['file']['tmp_name'], $file);
+			fc_move_upload($this->request->files['file']['tmp_name'], $file);
 
 			// Unzip the files
 			$zip = new \ZipArchive();

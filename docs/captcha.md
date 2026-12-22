@@ -44,6 +44,8 @@ define('FC_ADMIN_CAPTCHA', false);
 
 Log in, fix the keys, and remove the line again. It turns the captcha off on the admin pages only.
 
+With SSH access, `php fc captcha disable --admin-only` does the same without editing files. See [command line](cli.md#captcha-google-recaptcha-and-cloudflare-turnstile).
+
 ## Testing on your own computer
 
 Both providers publish test keys that always pass:

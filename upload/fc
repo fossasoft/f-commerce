@@ -1,0 +1,36 @@
+#!/usr/bin/env php
+<?php
+// f-commerce command line. From the shop folder: php fc help
+// Documentation: docs/cli.md
+if (PHP_SAPI !== 'cli') {
+	http_response_code(404);
+	exit;
+}
+
+// --path=<folder> runs the fc of another shop, so its own code answers
+$fc_root = __DIR__;
+
+foreach (array_slice($argv, 1) as $fc_word) {
+	if (str_starts_with($fc_word, '--path=') && is_file(rtrim(substr($fc_word, 7), '/') . '/system/cli/application.php')) {
+		$fc_root = rtrim((string)realpath(substr($fc_word, 7)), '/');
+	}
+}
+
+if (!is_file($fc_root . '/system/cli/application.php')) {
+	fwrite(STDERR, "Error: this f-commerce has no command line (system/cli is missing).\n");
+	exit(1);
+}
+
+spl_autoload_register(static function(string $class) use ($fc_root): void {
+	$prefix = 'Fcommerce\\System\\Cli\\';
+
+	if (str_starts_with($class, $prefix)) {
+		$file = $fc_root . '/system/cli/' . strtolower(preg_replace('~([a-z])([A-Z]|[0-9])~', '\1_\2', str_replace('\\', '/', substr($class, strlen($prefix))))) . '.php';
+
+		if (is_file($file)) {
+			require_once $file;
+		}
+	}
+});
+
+exit(\Fcommerce\System\Cli\Application::main($argv));

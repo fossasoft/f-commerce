@@ -28,6 +28,11 @@ $config->load(strtolower(APPLICATION));
 if (defined('FC_REST')) {
 	$config->load('rest');
 }
+
+// The command line (php fc) runs the admin without a session, login or pages, see system/cli/
+if (defined('FC_CLI')) {
+	$config->load('cli');
+}
 $registry->set('config', $config);
 
 // define('FC_DEBUG', true); in config.php shows errors while developing
@@ -45,81 +50,84 @@ date_default_timezone_set($config->get('date_timezone'));
 $log = new \Fcommerce\System\Library\Log($config->get('error_filename'));
 $registry->set('log', $log);
 
-// Error Handler
-set_error_handler(function(int $code, string $message, string $file, int $line) use ($log, $config) {
-	// PHP 8 compatible check for the @ suppression operator
-	if (!(error_reporting() & $code)) {
-		// Return false to let the standard PHP internal error handler take over (or do nothing)
-		return false;
-	}
+// The command line reports errors itself (system/cli/kernel.php)
+if (!defined('FC_CLI')) {
+	// Error Handler
+	set_error_handler(function(int $code, string $message, string $file, int $line) use ($log, $config) {
+		// PHP 8 compatible check for the @ suppression operator
+		if (!(error_reporting() & $code)) {
+			// Return false to let the standard PHP internal error handler take over (or do nothing)
+			return false;
+		}
 
-	switch ($code) {
-		case E_NOTICE:
-		case E_USER_NOTICE:
-			$error = 'Notice';
-			break;
-		case E_WARNING:
-		case E_USER_WARNING:
-			$error = 'Warning';
-			break;
-		case E_ERROR:
-		case E_USER_ERROR:
-			$error = 'Fatal Error';
-			break;
-		case E_DEPRECATED:
-		case E_USER_DEPRECATED:
-			$error = 'Deprecated';
-			break;
-		default:
-			$error = 'Unknown';
-			break;
-	}
+		switch ($code) {
+			case E_NOTICE:
+			case E_USER_NOTICE:
+				$error = 'Notice';
+				break;
+			case E_WARNING:
+			case E_USER_WARNING:
+				$error = 'Warning';
+				break;
+			case E_ERROR:
+			case E_USER_ERROR:
+				$error = 'Fatal Error';
+				break;
+			case E_DEPRECATED:
+			case E_USER_DEPRECATED:
+				$error = 'Deprecated';
+				break;
+			default:
+				$error = 'Unknown';
+				break;
+		}
 
-	if ($config->get('error_log')) {
-		$log->write('PHP ' . $error . ':  ' . $message . ' in ' . $file . ' on line ' . $line);
-	}
+		if ($config->get('error_log')) {
+			$log->write('PHP ' . $error . ':  ' . $message . ' in ' . $file . ' on line ' . $line);
+		}
 
-	if ($config->get('error_display')) {
-		echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
-	} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
-		if (!headers_sent()) {
+		if ($config->get('error_display')) {
+			echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
+		} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
+			if (!headers_sent()) {
+				header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
+			}
+			exit();
+		}
+
+		return true;
+	});
+
+	// Exception Handler
+	set_exception_handler(function(\Throwable $e) use ($log, $config): void {
+		$output  = 'Error: ' . $e->getMessage() . "\n";
+		$output .= 'File: ' . $e->getFile() . "\n";
+		$output .= 'Line: ' . $e->getLine() . "\n\n";
+
+		foreach ($e->getTrace() as $key => $trace) {
+			$output .= 'Backtrace: ' . $key . "\n";
+			$output .= 'File: ' . ($trace['file'] ?? 'unknown') . "\n";
+			$output .= 'Line: ' . ($trace['line'] ?? 'unknown') . "\n";
+
+			if (isset($trace['class'])) {
+				$output .= 'Class: ' . $trace['class'] . "\n";
+			}
+
+			$output .= 'Function: ' . $trace['function'] . "\n\n";
+		}
+
+		if ($config->get('error_log')) {
+			$log->write(trim($output));
+		}
+
+		if ($config->get('error_display')) {
+			echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
+		} else {
 			header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
+			exit();
 		}
-		exit();
-	}
-
-	return true;
-});
-
-// Exception Handler
-set_exception_handler(function(\Throwable $e) use ($log, $config): void {
-	$output  = 'Error: ' . $e->getMessage() . "\n";
-	$output .= 'File: ' . $e->getFile() . "\n";
-	$output .= 'Line: ' . $e->getLine() . "\n\n";
-
-	foreach ($e->getTrace() as $key => $trace) {
-		$output .= 'Backtrace: ' . $key . "\n";
-		$output .= 'File: ' . ($trace['file'] ?? 'unknown') . "\n";
-		$output .= 'Line: ' . ($trace['line'] ?? 'unknown') . "\n";
-
-		if (isset($trace['class'])) {
-			$output .= 'Class: ' . $trace['class'] . "\n";
-		}
-
-		$output .= 'Function: ' . $trace['function'] . "\n\n";
-	}
-
-	if ($config->get('error_log')) {
-		$log->write(trim($output));
-	}
-
-	if ($config->get('error_display')) {
-		echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
-	} else {
-		header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
-		exit();
-	}
-});
+	});
+}
 
 // Event
 $event = new \Fcommerce\System\Engine\Event($registry);
@@ -239,6 +247,11 @@ $registry->set('document', new \Fcommerce\System\Library\Document());
 $action = '';
 $args = [];
 
+// The command line keeps its session in memory: nothing is saved between commands
+if (defined('FC_CLI')) {
+	$registry->set('session', new \Fcommerce\System\Cli\Session());
+}
+
 // Action error object to execute if any other actions cannot be executed.
 $error = new \Fcommerce\System\Engine\Action($config->get('action_error'));
 
@@ -263,6 +276,11 @@ foreach ($config->get('action_pre_action') as $pre_action) {
 
 		break;
 	}
+}
+
+// The command line only needs the application started: it calls controllers and models itself
+if (defined('FC_CLI')) {
+	return $registry;
 }
 
 // Route

@@ -403,7 +403,7 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			move_uploaded_file($this->request->files['upload']['tmp_name'], DIR_STORAGE . 'backup/' . $filename);
+			fc_move_upload($this->request->files['upload']['tmp_name'], DIR_STORAGE . 'backup/' . $filename);
 
 			$json['success'] = $this->language->get('text_success');
 		}

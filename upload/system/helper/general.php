@@ -306,3 +306,24 @@ function fc_glob(string $pattern, int $flags = 0): array {
 
 	return $matches;
 }
+
+/**
+ * Move an uploaded file into place. The command line (php fc) hands over a copy of a local file instead of an
+ * upload, so there move_uploaded_file() would refuse it: only there, and only for files in the temp folder, a
+ * plain rename is used.
+ *
+ * @param string $from the temporary file
+ * @param string $to
+ *
+ * @return bool
+ */
+function fc_move_upload(string $from, string $to): bool {
+	if (PHP_SAPI === 'cli' && defined('FC_CLI')) {
+		$temp = realpath(sys_get_temp_dir());
+		$real = realpath($from);
+
+		return $temp && $real && str_starts_with($real, $temp . DIRECTORY_SEPARATOR) && is_file($real) && rename($real, $to);
+	}
+
+	return move_uploaded_file($from, $to);
+}

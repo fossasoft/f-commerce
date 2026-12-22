@@ -27,8 +27,11 @@ class Cron extends \Fcommerce\System\Engine\Controller {
 			$this->load->model('setting/cron');
 
 			// Every task, subscriptions included, runs only when it is turned on and due
+			// cron.php --task=<code>: only that task, now
+			$only = defined('FC_CRON_TASK') ? (string)FC_CRON_TASK : '';
+
 			foreach ($this->model_setting_cron->getCrons() as $result) {
-				if ($result['status'] && (strtotime('+1 ' . $result['cycle'], strtotime($result['date_modified'])) < (time() + 10))) {
+				if ($only !== '' ? $result['code'] === $only : $result['status'] && (strtotime('+1 ' . $result['cycle'], strtotime($result['date_modified'])) < (time() + 10))) {
 					$this->model_setting_cron->editCron($result['cron_id']);
 
 					$this->load->controller($result['action'], $result['cron_id'], $result['code'], $result['cycle'], $result['date_added'], $result['date_modified']);
