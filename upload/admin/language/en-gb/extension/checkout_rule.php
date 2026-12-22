@@ -1,0 +1,93 @@
+<?php
+// Text
+$_['text_condition_cart_value']        = 'Cart value';
+$_['text_condition_cart_weight']       = 'Cart weight';
+$_['text_condition_cart_contains']     = 'Cart contains';
+$_['text_condition_coupon']            = 'Coupon is used';
+$_['text_operator_greater_than']       = 'Greater than';
+$_['text_operator_greater_equal']      = 'Greater than or equal';
+$_['text_operator_less_than']          = 'Less than';
+$_['text_operator_less_equal']         = 'Less than or equal';
+$_['text_operator_equal']              = 'Equal';
+$_['text_pricing_fixed_cost']          = 'Set a fixed cost';
+$_['text_pricing_fixed_extra_cost']    = 'Add a fixed amount';
+$_['text_pricing_percentage_extra']    = 'Add a percentage';
+$_['text_pricing_percentage_less']     = 'Subtract a percentage';
+$_['text_pricing_weight_based_fixed']  = 'Amount per weight unit';
+$_['text_pricing_extra_weight']        = 'Price per extra kilo';
+$_['text_pricing_extra_cost_per_item'] = 'Extra cost per item';
+$_['text_sign_greater_than']           = 'over';
+$_['text_sign_greater_equal']          = 'from';
+$_['text_sign_less_than']              = 'under';
+$_['text_sign_less_equal']             = 'up to';
+$_['text_sign_equal']                  = 'exactly';
+$_['text_free']                        = 'Free';
+$_['text_everywhere']                  = 'Everywhere';
+$_['text_all_methods']                 = 'All methods';
+$_['text_categories']                  = 'categories (%s)';
+$_['text_products']                    = 'products (%s)';
+$_['text_any_coupon']                  = 'any coupon';
+$_['text_up_to']                       = 'up to %s';
+$_['text_per_weight']                  = '+%s per %s';
+$_['text_per_extra_weight']            = '+%s per %s over %s';
+$_['text_per_item']                    = '+%s per item';
+$_['text_per_item_after']              = '+%s per item after the first %s';
+$_['text_intro']                       = 'Rules change the cost at checkout. They run from first to last: drag a card to change the order.';
+$_['text_empty']                       = 'No rules yet';
+$_['text_empty_hint']                  = 'Add a rule to change the cost by cart value, weight, products or coupon.';
+$_['text_add']                         = 'Add rule';
+$_['text_edit']                        = 'Edit rule';
+$_['text_delete']                      = 'Delete rule';
+$_['text_delete_confirm']              = 'Delete "%s"? This cannot be undone.';
+$_['text_move']                        = 'Move %s. Use the arrow keys.';
+$_['text_moved']                       = '%s is now number %s.';
+$_['text_status_of']                   = 'Status of %s';
+$_['text_when']                        = 'When';
+$_['text_price']                       = 'Cost';
+$_['text_where']                       = 'Where';
+$_['text_badge']                       = 'Badge';
+$_['text_no_icon']                     = 'No icon';
+$_['text_preview']                     = 'Free shipping';
+$_['text_no_match']                    = 'Nothing matches.';
+$_['text_bar']                         = 'Free shipping bar in the cart';
+
+// Entry
+$_['entry_name']                       = 'Name';
+$_['entry_description']                = 'Description';
+$_['entry_operator']                   = 'Operator';
+$_['entry_amount']                     = 'Amount';
+$_['entry_product_codes']              = 'Products';
+$_['entry_coupon']                     = 'Coupon';
+$_['entry_category']                   = 'Categories';
+$_['entry_geo_zone']                   = 'Geo Zones';
+$_['entry_pricing']                    = 'Price change';
+$_['entry_pricing_amount']             = 'Price amount';
+$_['entry_apply_after']                = 'Apply after';
+$_['entry_weight_after']               = 'Included weight';
+$_['entry_weight_max']                 = 'Up to weight';
+$_['entry_status']                     = 'Status';
+$_['entry_search']                     = 'Search';
+$_['entry_tax']                        = 'Compare prices as the shop shows them, with tax';
+$_['entry_badge']                      = 'Badge text';
+$_['entry_badge_color']                = 'Colour';
+$_['entry_badge_icon']                 = 'Icon';
+
+// Help
+$_['help_product_codes']               = 'Product IDs, models or SKUs, with commas or one on each line.';
+$_['help_coupon']                      = 'Leave it empty for any coupon.';
+$_['help_category']                    = 'The rule applies when the cart has a product from these categories or from the list below.';
+$_['help_geo_zone']                    = 'Tick none for every address.';
+$_['help_method']                      = 'Tick none for all methods.';
+$_['help_apply_after']                 = 'This many items are free of the extra cost.';
+$_['help_weight_after']                = 'Each started kilo above this weight is charged.';
+$_['help_weight_max']                  = 'Heavier orders do not get this rule. For example, free shipping from 50, up to 5 kg. Leave it empty for any weight.';
+$_['help_bar']                         = 'Shows customers how much is left. It follows the Free Shipping method and your rules with a cost of 0.';
+$_['help_badge']                       = 'Shows on the product page and in the cart when this rule makes it free: a set cost of 0, for every geo zone.';
+
+// Error
+$_['error_name']                       = 'The name must be between 1 and 128 characters!';
+$_['error_condition']                  = 'Choose a valid condition!';
+$_['error_number']                     = 'Enter a number, 0 or more!';
+$_['error_contains']                   = 'Choose a category or enter a product!';
+$_['error_pricing']                    = 'Choose a valid cost change!';
+$_['error_badge']                      = 'A badge can have up to 64 characters!';

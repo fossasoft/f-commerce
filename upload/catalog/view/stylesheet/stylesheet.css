@@ -122,6 +122,8 @@ main h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);letter-spacing:-.025em;margin-
 .badges li{padding:.1875rem .5rem;border-radius:var(--radius-sm);background:var(--primary);color:var(--primary-foreground);font-size:.6875rem;font-weight:600;line-height:1.3}
 .badges .badge-sale{background:var(--destructive);color:var(--destructive-foreground)}
 .badges .badge-free-shipping,.badges .badge-free-cod{background:var(--success);color:var(--success-foreground)}
+.badges .badge-rule{padding-inline:.375rem;background:color-mix(in srgb,var(--badge) 12%,var(--background));color:var(--badge);font-size:.8125rem}
+.badges:has(+#output-cart){margin-bottom:1rem}
 .badges .badge-low{background:var(--warning);color:var(--warning-foreground)}
 .badges .badge-sold-out{background:var(--muted);color:var(--muted-foreground)}
 .product-thumb .image{position:relative}

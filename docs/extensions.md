@@ -22,7 +22,19 @@ The built-in extension, "Default Extensions" (code `fcommerce`), holds the payme
 
 **Cash On Delivery** (Extensions > Extensions > Payments) has a **Cash on delivery fee**. The fee is added to the order when the customer pays on delivery. Leave it at 0 for no fee.
 
-**Shipping Rules** and **Payment Rules** are in the Extensions menu. A rule matches a cart value, cart weight, products or categories, or a coupon. It can apply to chosen geo zones and methods, or to all of them. The price change can set a fixed cost, add or subtract an amount or a percentage, charge by weight, or add a cost per item. Rules run in priority order.
+**Shipping rules** and **payment rules** are in **Extensions > Extensions**, under the methods of **Shipping** and **Payments**. Each rule is a card that says when it applies, what it does to the cost, and where.
+
+- **Add rule** opens the form. Choose when the rule applies: cart value, cart weight, products or categories in the cart, or a coupon. Then choose the cost: a fixed cost, an amount or a percentage more or less, by weight, or per item.
+- Tick geo zones and methods to limit the rule to them. Tick none for all.
+- Rules run from the first card to the last. Drag a card to change the order, or use the arrow keys on its handle.
+- The switch on a card turns the rule on or off.
+- **Compare prices as the shop shows them, with tax** decides what a cart value means. New rules have it on when the shop shows prices with tax. Rules made before 2.12.0 compare the sub-total before tax, as they did.
+
+### Badges and the free shipping bar
+
+A rule with a fixed cost of 0 and no geo zones can have a **badge**: a short text in each language, with a colour and an icon. It shows in the cart when the cart matches, and on the page of a product that matches on its own.
+
+The **free shipping bar** in the cart follows these rules too. With a rule for free shipping from 60, the cart shows how much is left. The switch above the shipping rules turns the bar on or off for the default store. [Storefront](storefront.md) has the same switch for each store.
 
 Weight has its own choices:
 

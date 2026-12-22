@@ -1,169 +1,291 @@
-{{ header }}{{ column_left }}
-<div id="content">
-  <div class="page-header">
-    <div class="container-fluid">
-      <div class="float-end">
-        <button type="submit" form="form-rule" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
-        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
-      </div>
-      <h1>{{ heading_title }}</h1>
-      <ol class="breadcrumb">
-        {% for breadcrumb in breadcrumbs %}
-          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
-        {% endfor %}
-      </ol>
+{% macro checklist(id, name, items, key, selected, search, empty_text) %}
+  <div class="fc-checklist" id="input-{{ id }}">
+    {% if items|length > 6 %}<input type="search" class="form-control" placeholder="{{ search }}" aria-label="{{ search }}" autocomplete="off"/>{% endif %}
+    <div>
+      {% for item in items %}
+        <div class="form-check">
+          <input type="checkbox" name="{{ name }}[]" value="{{ item[key] }}" id="input-{{ id }}-{{ item[key] }}" class="form-check-input"{% if item[key] in selected %} checked{% endif %}/>
+          <label for="input-{{ id }}-{{ item[key] }}" class="form-check-label">{{ item.name }}</label>
+        </div>
+      {% endfor %}
+      <p hidden>{{ empty_text }}</p>
     </div>
   </div>
-  <div class="container-fluid">
-    <div class="card">
-      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
-      <div class="card-body">
-        <form id="form-rule" action="{{ save }}" method="post" data-fc-toggle="ajax">
-          <input type="hidden" name="rule_id" value="{{ rule_id }}"/>
-          <div class="row mb-3 required">
-            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
-            <div class="col-sm-10">
-              <input type="text" name="name" value="{{ name }}" id="input-name" class="form-control"/>
-              <div id="error-name" class="invalid-feedback"></div>
-            </div>
+{% endmacro %}
+{% import _self as fields %}
+<div id="modal-rule" class="modal" tabindex="-1" aria-labelledby="modal-rule-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form id="form-rule" action="{{ save }}" method="post" class="modal-content" novalidate>
+      <input type="hidden" name="rule_id" value="{{ rule_id }}"/>
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-rule-title">{{ rule_id ? rule_text_edit : rule_text_add }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+      </div>
+      <div class="modal-body fc-rule-form">
+        <div class="alert alert-danger" role="alert" hidden></div>
+        <div class="row g-3">
+          <div class="col-md-8 required">
+            <label for="input-name" class="form-label">{{ rule_entry_name }}</label>
+            <input type="text" name="name" value="{{ name }}" id="input-name" maxlength="128" class="form-control"/>
+            <div id="error-name" class="invalid-feedback"></div>
           </div>
-          <div class="row mb-3">
-            <label for="input-description" class="col-sm-2 col-form-label">{{ entry_description }}</label>
-            <div class="col-sm-10"><input type="text" name="description" value="{{ description }}" id="input-description" class="form-control"/></div>
+          <div class="col-md-4">
+            <label for="input-status" class="form-label">{{ rule_entry_status }}</label>
+            <select name="status" id="input-status" class="form-select">
+              <option value="1">{{ text_enabled }}</option>
+              <option value="0"{% if not status %} selected{% endif %}>{{ text_disabled }}</option>
+            </select>
           </div>
-          <div class="row mb-3">
-            <label for="input-condition" class="col-sm-2 col-form-label">{{ entry_condition }}</label>
-            <div class="col-sm-10">
-              <select name="condition_type" id="input-condition" class="form-select">
-                {% for condition in conditions %}
-                  <option value="{{ condition }}"{% if condition == condition_type %} selected{% endif %}>{{ attribute(_context, 'text_condition_' ~ condition) }}</option>
-                {% endfor %}
-              </select>
-            </div>
+          <div class="col-12">
+            <label for="input-description" class="form-label">{{ rule_entry_description }}</label>
+            <input type="text" name="description" value="{{ description }}" id="input-description" maxlength="255" class="form-control"/>
           </div>
-          <div class="row mb-3">
-            <label for="input-operator" class="col-sm-2 col-form-label">{{ entry_operator }}</label>
-            <div class="col-sm-4">
+        </div>
+        <fieldset>
+          <legend>{{ rule_text_when }}</legend>
+          <div class="fc-rule-conditions">
+            {% for condition, icon in conditions %}
+              <label><input type="radio" name="condition_type" value="{{ condition }}"{% if condition == condition_type %} checked{% endif %}/><i class="fa-solid {{ icon }}" aria-hidden="true"></i> {{ attribute(_context, 'rule_text_condition_' ~ condition) }}</label>
+            {% endfor %}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6" data-condition="cart_value cart_weight">
+              <label for="input-operator" class="form-label">{{ rule_entry_operator }}</label>
               <select name="operator" id="input-operator" class="form-select">
-                {% for item in operators %}
-                  <option value="{{ item }}"{% if item == operator %} selected{% endif %}>{{ attribute(_context, 'text_operator_' ~ item) }}</option>
-                {% endfor %}
+                {% for item in operators %}<option value="{{ item }}"{% if item == operator %} selected{% endif %}>{{ attribute(_context, 'rule_text_operator_' ~ item) }}</option>{% endfor %}
               </select>
             </div>
-            <div class="col-sm-6"><input type="text" name="amount" value="{{ amount }}" placeholder="{{ entry_amount }}" class="form-control"/></div>
-          </div>
-          {% if unit %}
-            <div class="row mb-3">
-              <label for="input-weight-max" class="col-sm-2 col-form-label">{{ entry_weight_max }}</label>
-              <div class="col-sm-10">
-                <div class="input-group">
-                  <input type="text" name="weight_max" value="{{ weight_max }}" id="input-weight-max" inputmode="decimal" class="form-control"/>
-                  <span class="input-group-text">{{ unit }}</span>
-                </div>
-                <div class="form-text">{{ help_weight_max }}</div>
+            <div class="col-md-6" data-condition="cart_value cart_weight">
+              <label for="input-amount" class="form-label">{{ rule_entry_amount }}</label>
+              <div class="input-group">
+                <input type="text" name="amount" value="{{ amount }}" id="input-amount" inputmode="decimal" placeholder="0" class="form-control"/>
+                <span class="input-group-text" data-condition="cart_value">{{ currency }}</span>
+                <span class="input-group-text" data-condition="cart_weight">{{ unit }}</span>
+              </div>
+              <div id="error-amount" class="invalid-feedback"></div>
+            </div>
+            <div class="col-12" data-condition="cart_value">
+              <div class="form-check">
+                <input type="checkbox" name="tax" value="1" id="input-tax" class="form-check-input"{% if tax %} checked{% endif %}/>
+                <label for="input-tax" class="form-check-label">{{ rule_entry_tax }}</label>
               </div>
             </div>
-          {% endif %}
-          <div class="row mb-3">
-            <label for="input-products" class="col-sm-2 col-form-label">{{ entry_product_codes }}</label>
-            <div class="col-sm-10">
-              <input type="text" name="product_codes" value="{{ product_codes }}" id="input-products" class="form-control"/>
-              <div class="form-text">{{ help_product_codes }}</div>
+            <div class="col-12" data-condition="cart_contains">
+              <span class="form-label">{{ rule_entry_category }}</span>
+              {{ fields.checklist('category', 'category', categories, 'category_id', rule_category, rule_entry_search, rule_text_no_match) }}
+              <div class="form-text">{{ rule_help_category }}</div>
+              <div id="error-category" class="invalid-feedback"></div>
             </div>
-          </div>
-          <div class="row mb-3">
-            <label for="input-coupon" class="col-sm-2 col-form-label">{{ entry_coupon }}</label>
-            <div class="col-sm-10">
-              <input type="text" name="coupon_code" value="{{ coupon_code }}" id="input-coupon" class="form-control"/>
-              <div class="form-text">{{ help_coupon }}</div>
+            <div class="col-12" data-condition="cart_contains">
+              <label for="input-product-codes" class="form-label">{{ rule_entry_product_codes }}</label>
+              <textarea name="product_codes" rows="2" id="input-product-codes" class="form-control">{{ product_codes }}</textarea>
+              <div class="form-text">{{ rule_help_product_codes }}</div>
             </div>
-          </div>
-          <div class="row mb-3">
-            <label class="col-sm-2 col-form-label">{{ entry_category }}</label>
-            <div class="col-sm-10">
-              <div class="form-control" style="height: 150px; overflow: auto;">
-                {% for category in categories %}
-                  <div class="form-check">
-                    <input type="checkbox" name="category[]" value="{{ category.category_id }}" id="input-category-{{ category.category_id }}" class="form-check-input"{% if category.category_id in rule_category %} checked{% endif %}/>
-                    <label for="input-category-{{ category.category_id }}" class="form-check-label">{{ category.name }}</label>
-                  </div>
-                {% endfor %}
+            <div class="col-12" data-condition="coupon">
+              <label for="input-coupon-code" class="form-label">{{ rule_entry_coupon }}</label>
+              <input type="text" name="coupon_code" value="{{ coupon_code }}" id="input-coupon-code" maxlength="64" class="form-control"/>
+              <div class="form-text">{{ rule_help_coupon }}</div>
+            </div>
+            <div class="col-12">
+              <label for="input-weight-max" class="form-label">{{ rule_entry_weight_max }}</label>
+              <div class="input-group">
+                <input type="text" name="weight_max" value="{{ weight_max }}" id="input-weight-max" inputmode="decimal" class="form-control"/>
+                <span class="input-group-text">{{ unit }}</span>
               </div>
-              <div class="form-text">{{ help_category }}</div>
+              <div class="form-text">{{ rule_help_weight_max }}</div>
+              <div id="error-weight-max" class="invalid-feedback"></div>
             </div>
           </div>
-          <div class="row mb-3">
-            <label class="col-sm-2 col-form-label">{{ entry_geo_zone }}</label>
-            <div class="col-sm-10">
-              <div class="form-control" style="height: 120px; overflow: auto;">
-                {% for geo_zone in geo_zones %}
-                  <div class="form-check">
-                    <input type="checkbox" name="geo_zone[]" value="{{ geo_zone.geo_zone_id }}" id="input-geo-{{ geo_zone.geo_zone_id }}" class="form-check-input"{% if geo_zone.geo_zone_id in rule_geo_zone %} checked{% endif %}/>
-                    <label for="input-geo-{{ geo_zone.geo_zone_id }}" class="form-check-label">{{ geo_zone.name }}</label>
-                  </div>
-                {% endfor %}
+        </fieldset>
+        <fieldset>
+          <legend>{{ rule_text_price }}</legend>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="input-pricing-type" class="form-label">{{ rule_entry_pricing }}</label>
+              <select name="pricing_type" id="input-pricing-type" class="form-select">
+                {% for pricing in pricings %}<option value="{{ pricing }}"{% if pricing == pricing_type %} selected{% endif %}>{{ attribute(_context, 'rule_text_pricing_' ~ pricing) }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="input-pricing-amount" class="form-label">{{ rule_entry_pricing_amount }}</label>
+              <div class="input-group">
+                <input type="text" name="pricing_amount" value="{{ pricing_amount }}" id="input-pricing-amount" inputmode="decimal" placeholder="0" class="form-control"/>
+                <span class="input-group-text" id="rule-pricing-unit" data-currency="{{ currency }}"></span>
               </div>
-              <div class="form-text">{{ help_geo_zone }}</div>
+              <div id="error-pricing-amount" class="invalid-feedback"></div>
+            </div>
+            <div class="col-12" data-pricing="extra_cost_per_item">
+              <label for="input-apply-after" class="form-label">{{ rule_entry_apply_after }}</label>
+              <input type="text" name="apply_after" value="{{ apply_after }}" id="input-apply-after" inputmode="numeric" placeholder="0" class="form-control"/>
+              <div class="form-text">{{ rule_help_apply_after }}</div>
+              <div id="error-apply-after" class="invalid-feedback"></div>
+            </div>
+            <div class="col-12" data-pricing="extra_weight">
+              <label for="input-weight-after" class="form-label">{{ rule_entry_weight_after }}</label>
+              <div class="input-group">
+                <input type="text" name="weight_after" value="{{ weight_after }}" id="input-weight-after" inputmode="decimal" placeholder="0" class="form-control"/>
+                <span class="input-group-text">{{ unit }}</span>
+              </div>
+              <div class="form-text">{{ rule_help_weight_after }}</div>
+              <div id="error-weight-after" class="invalid-feedback"></div>
             </div>
           </div>
-          <div class="row mb-3">
-            <label class="col-sm-2 col-form-label">{{ entry_method }}</label>
-            <div class="col-sm-10">
-              {% for method in methods %}
-                <div class="form-check">
-                  <input type="checkbox" name="method[]" value="{{ method.code }}" id="input-method-{{ method.code }}" class="form-check-input"{% if method.code in rule_method %} checked{% endif %}/>
-                  <label for="input-method-{{ method.code }}" class="form-check-label">{{ method.name }}</label>
+        </fieldset>
+        <fieldset>
+          <legend>{{ rule_text_where }}</legend>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <span class="form-label">{{ rule_entry_geo_zone }}</span>
+              {{ fields.checklist('geo-zone', 'geo_zone', geo_zones, 'geo_zone_id', rule_geo_zone, rule_entry_search, rule_text_no_match) }}
+              <div class="form-text">{{ rule_help_geo_zone }}</div>
+            </div>
+            <div class="col-md-6">
+              <span class="form-label">{{ rule_entry_method }}</span>
+              {{ fields.checklist('method', 'method', methods, 'code', rule_method, rule_entry_search, rule_text_no_match) }}
+              <div class="form-text">{{ rule_help_method }}</div>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset id="rule-badge">
+          <legend>{{ rule_text_badge }}</legend>
+          <p class="form-text">{{ rule_help_badge }}</p>
+          <div class="row g-3">
+            <div class="col-12">
+              <span class="form-label">{{ rule_entry_badge }}</span>
+              {% for language in languages %}
+                <div class="input-group mb-2">
+                  <span class="input-group-text"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/></span>
+                  <input type="text" name="badge[{{ language.language_id }}]" value="{{ badge[language.language_id] }}" maxlength="64" aria-label="{{ rule_entry_badge }}: {{ language.name }}" class="form-control"/>
                 </div>
               {% endfor %}
-              <div class="form-text">{{ help_method }}</div>
+              <div id="error-badge" class="invalid-feedback"></div>
             </div>
-          </div>
-          <div class="row mb-3">
-            <label for="input-pricing" class="col-sm-2 col-form-label">{{ entry_pricing }}</label>
-            <div class="col-sm-6">
-              <select name="pricing_type" id="input-pricing" class="form-select">
-                {% for pricing in pricings %}
-                  <option value="{{ pricing }}"{% if pricing == pricing_type %} selected{% endif %}>{{ attribute(_context, 'text_pricing_' ~ pricing) }}</option>
-                {% endfor %}
+            <div class="col-6 col-md-4">
+              <label for="input-badge-color" class="form-label">{{ rule_entry_badge_color }}</label>
+              <input type="color" name="badge_color" value="{{ badge_color|e('html_attr') }}" id="input-badge-color" class="form-control form-control-color w-100"/>
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="input-badge-icon" class="form-label">{{ rule_entry_badge_icon }}</label>
+              <select name="badge_icon" id="input-badge-icon" class="form-select">
+                <option value="">{{ rule_text_no_icon }}</option>
+                {% for icon in icons %}<option value="{{ icon }}"{% if icon == badge_icon %} selected{% endif %}>{{ icon|replace({'-': ' '})|capitalize }}</option>{% endfor %}
               </select>
             </div>
-            <div class="col-sm-4"><input type="text" name="pricing_amount" value="{{ pricing_amount }}" placeholder="{{ entry_pricing_amount }}" class="form-control"/></div>
+            <div class="col-md-4 d-flex align-items-end"><span class="fc-rule-badge" id="rule-badge-preview" data-empty="{{ rule_text_preview }}" aria-hidden="true"></span></div>
           </div>
-          <div class="row mb-3">
-            <label for="input-apply-after" class="col-sm-2 col-form-label">{{ entry_apply_after }}</label>
-            <div class="col-sm-10">
-              <input type="text" name="apply_after" value="{{ apply_after }}" id="input-apply-after" class="form-control"/>
-              <div class="form-text">{{ help_apply_after }}</div>
-            </div>
-          </div>
-          {% if unit %}
-            <div class="row mb-3">
-              <label for="input-weight-after" class="col-sm-2 col-form-label">{{ entry_weight_after }}</label>
-              <div class="col-sm-10">
-                <div class="input-group">
-                  <input type="text" name="weight_after" value="{{ weight_after }}" id="input-weight-after" inputmode="decimal" class="form-control"/>
-                  <span class="input-group-text">{{ unit }}</span>
-                </div>
-                <div class="form-text">{{ help_weight_after }}</div>
-              </div>
-            </div>
-          {% endif %}
-          <div class="row mb-3">
-            <label for="input-priority" class="col-sm-2 col-form-label">{{ entry_priority }}</label>
-            <div class="col-sm-10"><input type="text" name="priority" value="{{ priority }}" id="input-priority" class="form-control"/></div>
-          </div>
-          <div class="row mb-3">
-            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
-            <div class="col-sm-10">
-              <div class="form-check form-switch form-switch-lg">
-                <input type="hidden" name="status" value="0"/>
-                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
-              </div>
-            </div>
-          </div>
-        </form>
+        </fieldset>
       </div>
-    </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="submit" class="btn btn-primary">{{ button_save }}</button>
+      </div>
+    </form>
   </div>
 </div>
-{{ footer }}
+<script type="text/javascript"><!--
+(function() {
+    var modal = $('#modal-rule');
+    var form = $('#form-rule');
+
+    // Only the fields that the condition and the cost change use
+    function show() {
+        var condition = form.find('[name=condition_type]:checked').val();
+        var pricing = $('#input-pricing-type').val();
+
+        form.find('[data-condition]').each(function() {
+            this.hidden = !this.dataset.condition.split(' ').includes(condition);
+        });
+
+        form.find('[data-pricing]').each(function() {
+            this.hidden = this.dataset.pricing != pricing;
+        });
+
+        var unit = document.getElementById('rule-pricing-unit');
+
+        unit.textContent = pricing.startsWith('percentage') ? '%' : unit.dataset.currency;
+    }
+
+    function badge() {
+        var icon = $('#input-badge-icon').val();
+        var text = form.find('[name^="badge["]').map(function() { return this.value.trim() || null; }).get()[0];
+        var preview = $('#rule-badge-preview');
+
+        preview.text(' ' + (text || preview.attr('data-empty'))).css('--badge', $('#input-badge-color').val());
+
+        if (icon) {
+            preview.prepend($('<i>', {class: 'fa-solid fa-' + icon}));
+        }
+    }
+
+    form.on('change', '[name=condition_type], #input-pricing-type', show).on('input change', '#rule-badge input, #rule-badge select', badge);
+
+    show();
+    badge();
+
+    // Search without accents, and Greek names with Latin letters
+    var greek = {α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o'};
+
+    function plain(text) {
+        return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[α-ω]/g, letter => greek[letter]);
+    }
+
+    form.on('input', '.fc-checklist input[type=search]', function() {
+        var query = plain(this.value.trim());
+        var items = $(this).next();
+        var found = 0;
+
+        items.children('.form-check').each(function() {
+            this.hidden = !plain(this.textContent).includes(query);
+            found += this.hidden ? 0 : 1;
+        });
+
+        items.children('p').prop('hidden', found > 0);
+    }).on('keydown', '.fc-checklist input[type=search]', function(event) {
+        if (event.key == 'Enter') {
+            event.preventDefault();
+        }
+    });
+
+    form.on('submit', function(event) {
+        event.preventDefault();
+
+        var button = form.find('button[type=submit]');
+        var alert = form.find('.alert');
+
+        button.button('loading');
+        alert.prop('hidden', true);
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').removeClass('d-block');
+
+        $.post(form.attr('action'), form.serialize(), null, 'json').done(function(json) {
+            if (!json['error']) {
+                modal.trigger('rule:saved', json['success']);
+
+                return;
+            }
+
+            for (var key in json['error']) {
+                if (key == 'warning') {
+                    alert.html(json['error'][key]).prop('hidden', false);
+
+                    continue;
+                }
+
+                var id = key.replaceAll('_', '-');
+
+                $('#input-' + id).addClass('is-invalid');
+                $('#error-' + id).html(json['error'][key]).addClass('d-block');
+            }
+
+            var first = form.find('.alert:not([hidden]), .is-invalid').first();
+
+            first.trigger('focus');
+            first[0]?.scrollIntoView({block: 'center'});
+        }).fail(function() {
+            alert.text('{{ error_extension_request|e('js') }}').prop('hidden', false);
+        }).always(function() {
+            button.button('reset');
+        });
+    });
+})();
+//--></script>

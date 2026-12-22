@@ -186,6 +186,11 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$data['shipping'] = $products ? $this->model_checkout_free_shipping->getProgress() : [];
 
+		// Badges of the shipping and payment rules
+		$this->load->model('catalog/badge');
+
+		$data['badges'] = $products ? $this->model_catalog_badge->getRuleBadges() : [];
+
 		$data['modules'] = [];
 
 		// Extensions

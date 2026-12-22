@@ -34,6 +34,7 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 		$data['type'] = '';
 		$data['categories'] = [];
 		$data['extension'] = '';
+		$data['rules'] = '';
 		$data['search_entries'] = [];
 
 		if ($this->user->hasPermission('access', 'plugin/installer')) {
@@ -42,6 +43,9 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 
 		$preferred = ['shipping', 'payment', 'module', 'theme', 'total'];
 		$available = array_map(fn (string $file): string => basename($file, '.php'), glob(DIR_APPLICATION . 'controller/extension/*.php'));
+
+		// These show under the shipping and payment methods
+		$available = array_diff($available, ['shipping_rule', 'payment_rule']);
 
 		foreach (array_intersect(array_unique(array_merge($preferred, $available)), $available) as $code) {
 			if (!$this->user->hasPermission('access', 'extension/' . $code)) {
@@ -73,10 +77,28 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		foreach (['shipping', 'payment'] as $code) {
+			if (isset($data['categories'][$code]) && $this->user->hasPermission('access', 'extension/' . $code . '_rule')) {
+				$language = $this->load->language('extension/' . $code . '_rule', 'extension_search_rule');
+
+				$data['search_entries'][] = [
+					'name'     => $language['extension_search_rule_heading_title'],
+					'code'     => $code . '_rule',
+					'category' => $data['categories'][$code]['text'],
+					'href'     => html_entity_decode($data['categories'][$code]['href'], ENT_QUOTES, 'UTF-8') . '#rules'
+				];
+			}
+		}
+
 		if ($data['categories']) {
 			$data['type'] = is_string($type) && isset($data['categories'][$type]) ? $type : array_key_first($data['categories']);
 			$data['extension_list'] = $this->url->link('extension/' . $data['type'], $token);
 			$data['extension'] = $this->load->controller('extension/' . $data['type'] . '.getList');
+
+			// Shipping and payment rules
+			if (in_array($data['type'], ['shipping', 'payment']) && $this->user->hasPermission('access', 'extension/' . $data['type'] . '_rule')) {
+				$data['rules'] = $this->load->controller('extension/' . $data['type'] . '_rule.getList');
+			}
 		}
 
 		$data['header'] = $this->load->controller('common/header');

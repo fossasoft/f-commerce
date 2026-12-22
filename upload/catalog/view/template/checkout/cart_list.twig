@@ -13,6 +13,7 @@
   {% endif %}
   <h1>{{ heading_title }}{% if weight %} ({{ weight }}){% endif %}</h1>
   {% include '@application/common/free_shipping.twig' %}
+  {% if badges %}<ul class="badges">{% for badge in badges %}<li class="badge-{{ badge.code }}"{% if badge.color %} style="--badge: {{ badge.color|e('html_attr') }}"{% endif %}>{% if badge.icon %}<i class="fa-solid fa-{{ badge.icon|e('html_attr') }}" aria-hidden="true"></i> {% endif %}{{ badge.text }}</li>{% endfor %}</ul>{% endif %}
   <div id="output-cart" class="table-responsive">
     <table class="table table-bordered">
       <thead>

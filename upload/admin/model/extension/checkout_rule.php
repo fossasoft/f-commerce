@@ -33,6 +33,7 @@ class CheckoutRule extends \Fcommerce\System\Engine\Model {
 		$rule['geo_zone'] = $this->ids($table . '_geo_zone', $id, $rule_id, 'geo_zone_id');
 		$rule['method'] = $this->codes($table . '_method', $id, $rule_id);
 		$rule['category'] = $this->ids($table . '_category', $id, $rule_id, 'category_id');
+		$rule['badge'] = array_column($this->db->query("SELECT `language_id`, `text` FROM `" . DB_PREFIX . $table . "_badge` WHERE `" . $id . "` = '" . $rule_id . "'")->rows, 'text', 'language_id');
 
 		return $rule;
 	}
@@ -44,7 +45,10 @@ class CheckoutRule extends \Fcommerce\System\Engine\Model {
 		$table = $this->table($type);
 		$id = $table . '_id';
 
-		$this->db->query("INSERT INTO `" . DB_PREFIX . $table . "` SET " . $this->fields($data) . ", `date_added` = NOW(), `date_modified` = NOW()");
+		// A new rule runs last
+		$priority = (int)$this->db->query("SELECT MAX(`priority`) AS `last` FROM `" . DB_PREFIX . $table . "`")->row['last'] + 1;
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . $table . "` SET " . $this->fields($data) . ", `priority` = '" . $priority . "', `date_added` = NOW(), `date_modified` = NOW()");
 
 		$rule_id = $this->db->getLastId();
 		$this->saveLinks($type, $rule_id, $data);
@@ -63,11 +67,29 @@ class CheckoutRule extends \Fcommerce\System\Engine\Model {
 		$this->saveLinks($type, $rule_id, $data);
 	}
 
+	/**
+	 * @param array<int, int> $rule_ids in the order they run
+	 */
+	public function editOrder(string $type, array $rule_ids): void {
+		$table = $this->table($type);
+
+		foreach (array_values($rule_ids) as $key => $rule_id) {
+			$this->db->query("UPDATE `" . DB_PREFIX . $table . "` SET `priority` = '" . ($key + 1) . "' WHERE `" . $table . "_id` = '" . (int)$rule_id . "'");
+		}
+	}
+
+	public function editStatus(string $type, int $rule_id, bool $status): void {
+		$table = $this->table($type);
+
+		$this->db->query("UPDATE `" . DB_PREFIX . $table . "` SET `status` = '" . (int)$status . "', `date_modified` = NOW() WHERE `" . $table . "_id` = '" . $rule_id . "'");
+	}
+
 	public function deleteRule(string $type, int $rule_id): void {
 		$table = $this->table($type);
 		$id = $table . '_id';
 
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "` WHERE `" . $id . "` = '" . $rule_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_badge` WHERE `" . $id . "` = '" . $rule_id . "'");
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_geo_zone` WHERE `" . $id . "` = '" . $rule_id . "'");
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_method` WHERE `" . $id . "` = '" . $rule_id . "'");
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_category` WHERE `" . $id . "` = '" . $rule_id . "'");
@@ -77,7 +99,7 @@ class CheckoutRule extends \Fcommerce\System\Engine\Model {
 	 * @param array<string, mixed> $data
 	 */
 	private function fields(array $data): string {
-		return "`name` = '" . $this->db->escape((string)$data['name']) . "', `description` = '" . $this->db->escape((string)$data['description']) . "', `condition_type` = '" . $this->db->escape((string)$data['condition_type']) . "', `operator` = '" . $this->db->escape((string)$data['operator']) . "', `amount` = '" . (float)$data['amount'] . "', `product_codes` = '" . $this->db->escape((string)$data['product_codes']) . "', `coupon_code` = '" . $this->db->escape((string)$data['coupon_code']) . "', `pricing_type` = '" . $this->db->escape((string)$data['pricing_type']) . "', `pricing_amount` = '" . (float)$data['pricing_amount'] . "', `apply_after` = '" . (int)$data['apply_after'] . "', `weight_after` = '" . max(0, (float)($data['weight_after'] ?? 0)) . "', `weight_max` = '" . max(0, (float)($data['weight_max'] ?? 0)) . "', `priority` = '" . (int)$data['priority'] . "', `status` = '" . (int)!empty($data['status']) . "'";
+		return "`name` = '" . $this->db->escape((string)$data['name']) . "', `description` = '" . $this->db->escape((string)$data['description']) . "', `condition_type` = '" . $this->db->escape((string)$data['condition_type']) . "', `operator` = '" . $this->db->escape((string)$data['operator']) . "', `amount` = '" . (float)$data['amount'] . "', `product_codes` = '" . $this->db->escape((string)$data['product_codes']) . "', `coupon_code` = '" . $this->db->escape((string)$data['coupon_code']) . "', `pricing_type` = '" . $this->db->escape((string)$data['pricing_type']) . "', `pricing_amount` = '" . (float)$data['pricing_amount'] . "', `apply_after` = '" . (int)$data['apply_after'] . "', `weight_after` = '" . max(0, (float)($data['weight_after'] ?? 0)) . "', `weight_max` = '" . max(0, (float)($data['weight_max'] ?? 0)) . "', `tax` = '" . (int)!empty($data['tax']) . "', `badge_color` = '" . $this->db->escape((string)($data['badge_color'] ?? '')) . "', `badge_icon` = '" . $this->db->escape((string)($data['badge_icon'] ?? '')) . "', `status` = '" . (int)!empty($data['status']) . "'";
 	}
 
 	/**
@@ -90,6 +112,14 @@ class CheckoutRule extends \Fcommerce\System\Engine\Model {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_geo_zone` WHERE `" . $id . "` = '" . $rule_id . "'");
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_method` WHERE `" . $id . "` = '" . $rule_id . "'");
 		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_category` WHERE `" . $id . "` = '" . $rule_id . "'");
+
+		$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "_badge` WHERE `" . $id . "` = '" . $rule_id . "'");
+
+		foreach ((array)($data['badge'] ?? []) as $language_id => $text) {
+			if ((string)$text !== '') {
+				$this->db->query("INSERT INTO `" . DB_PREFIX . $table . "_badge` SET `" . $id . "` = '" . $rule_id . "', `language_id` = '" . (int)$language_id . "', `text` = '" . $this->db->escape((string)$text) . "'");
+			}
+		}
 
 		foreach ((array)($data['geo_zone'] ?? []) as $geo_zone_id) {
 			$this->db->query("INSERT INTO `" . DB_PREFIX . $table . "_geo_zone` SET `" . $id . "` = '" . $rule_id . "', `geo_zone_id` = '" . (int)$geo_zone_id . "'");

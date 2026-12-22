@@ -8658,6 +8658,7 @@ function fc_db_schema() {
 			['name' => 'condition_type', 'type' => 'varchar(32)', 'not_null' => true],
 			['name' => 'operator', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
 			['name' => 'amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
+			['name' => 'tax', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
 			['name' => 'product_codes', 'type' => 'text', 'not_null' => true],
 			['name' => 'coupon_code', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
 			['name' => 'pricing_type', 'type' => 'varchar(32)', 'not_null' => true],
@@ -8665,6 +8666,8 @@ function fc_db_schema() {
 			['name' => 'apply_after', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
 			['name' => 'weight_after', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
 			['name' => 'weight_max', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
+			['name' => 'badge_color', 'type' => 'varchar(7)', 'not_null' => true, 'default' => ''],
+			['name' => 'badge_icon', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
 			['name' => 'priority', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
 			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
 			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
@@ -8676,6 +8679,19 @@ function fc_db_schema() {
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
 	];
+	$tables[] = [
+		'name'  => 'shipping_rule_badge',
+		'field' => [
+			['name' => 'shipping_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'text', 'type' => 'varchar(255)', 'not_null' => true]
+		],
+		'primary' => ['shipping_rule_id', 'language_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	$tables[] = [
 		'name'  => 'shipping_rule_geo_zone',
 		'field' => [
@@ -8721,6 +8737,7 @@ function fc_db_schema() {
 			['name' => 'condition_type', 'type' => 'varchar(32)', 'not_null' => true],
 			['name' => 'operator', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
 			['name' => 'amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
+			['name' => 'tax', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
 			['name' => 'product_codes', 'type' => 'text', 'not_null' => true],
 			['name' => 'coupon_code', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
 			['name' => 'pricing_type', 'type' => 'varchar(32)', 'not_null' => true],
@@ -8728,6 +8745,8 @@ function fc_db_schema() {
 			['name' => 'apply_after', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
 			['name' => 'weight_after', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
 			['name' => 'weight_max', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
+			['name' => 'badge_color', 'type' => 'varchar(7)', 'not_null' => true, 'default' => ''],
+			['name' => 'badge_icon', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
 			['name' => 'priority', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
 			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
 			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
@@ -8739,6 +8758,19 @@ function fc_db_schema() {
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
 	];
+	$tables[] = [
+		'name'  => 'payment_rule_badge',
+		'field' => [
+			['name' => 'payment_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'text', 'type' => 'varchar(255)', 'not_null' => true]
+		],
+		'primary' => ['payment_rule_id', 'language_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	$tables[] = [
 		'name'  => 'payment_rule_geo_zone',
 		'field' => [

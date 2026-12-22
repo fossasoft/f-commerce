@@ -1,36 +1,240 @@
-<form id="form-rule" method="post" data-fc-toggle="ajax" data-fc-load="{{ action }}" data-fc-target="#rule">
-  <div class="table-responsive">
-    <table class="table table-bordered table-hover">
-      <thead>
-        <tr>
-          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
-          <th>{{ column_name }}</th>
-          <th>{{ column_condition }}</th>
-          <th>{{ column_pricing }}</th>
-          <th class="text-end">{{ column_priority }}</th>
-          <th>{{ column_status }}</th>
-          <th class="text-end">{{ column_action }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% if rules %}
-          {% for rule in rules %}
-            <tr>
-              <td class="text-center"><input type="checkbox" name="selected[]" value="{{ rule.rule_id }}" class="form-check-input"/></td>
-              <td>{{ rule.name }}</td>
-              <td>{{ rule.condition }}</td>
-              <td>{{ rule.pricing }}</td>
-              <td class="text-end">{{ rule.priority }}</td>
-              <td>{{ rule.status }}</td>
-              <td class="text-end"><a href="{{ rule.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
-            </tr>
-          {% endfor %}
-        {% else %}
-          <tr>
-            <td class="text-center" colspan="7">{% include '@application/common/empty_state.twig' with {icon: 'fa-list'} %}</td>
-          </tr>
-        {% endif %}
-      </tbody>
-    </table>
+<div class="fc-rules-head">
+  <div>
+    <h2>{{ rule_heading_title }}</h2>
+    <p>{{ rule_text_intro }}</p>
   </div>
-</form>
+  {% if modify %}<button type="button" class="btn btn-primary" data-rule-form="{{ add }}"><i class="fa-solid fa-plus"></i> {{ rule_text_add }}</button>{% endif %}
+</div>
+{% if bar %}
+  <div class="fc-rules-bar">
+    <div>
+      <label for="input-rule-bar">{{ rule_text_bar }}</label>
+      <p id="help-rule-bar">{{ rule_help_bar }}</p>
+    </div>
+    <div class="form-check form-switch"><input type="checkbox" id="input-rule-bar" class="form-check-input" role="switch" aria-describedby="help-rule-bar" data-rule-bar="{{ bar }}"{% if bar_status %} checked{% endif %}{% if not modify %} disabled{% endif %}/></div>
+  </div>
+{% endif %}
+{% if rules %}
+  <ol class="fc-rules" data-list="{{ list }}" data-order="{{ order }}" data-status="{{ status }}" data-delete="{{ delete }}">
+    {% for rule in rules %}
+      <li class="fc-rule{% if not rule.status %} is-off{% endif %}" data-rule-id="{{ rule.rule_id }}" data-name="{{ rule.name }}">
+        <div class="fc-rule-head">
+          <span class="fc-rule-number">{{ loop.index }}</span>
+          <h3>{{ rule.name }}</h3>
+          {% if modify and rules|length > 1 %}<button type="button" class="fc-rule-grip" aria-label="{{ rule_text_move|format(rule.name) }}"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>{% endif %}
+        </div>
+        {% if rule.description %}<p class="fc-rule-description">{{ rule.description }}</p>{% endif %}
+        <dl>
+          <div><dt>{{ rule_text_when }}</dt><dd>{{ rule.condition }}</dd></div>
+          <div><dt>{{ rule_text_price }}</dt><dd><strong>{{ rule.pricing }}</strong></dd></div>
+          <div><dt>{{ rule_text_where }}</dt><dd>{{ rule.geo_zone }}</dd></div>
+          <div><dt>{{ rule_entry_method }}</dt><dd>{{ rule.method }}</dd></div>
+          {% if rule.badge %}<div><dt>{{ rule_text_badge }}</dt><dd><span class="fc-rule-badge" style="--badge: {{ rule.badge_color|e('html_attr') }}">{% if rule.badge_icon %}<i class="fa-solid fa-{{ rule.badge_icon|e('html_attr') }}" aria-hidden="true"></i> {% endif %}{{ rule.badge }}</span></dd></div>{% endif %}
+        </dl>
+        <div class="fc-rule-foot">
+          <div class="form-check form-switch">
+            <input type="checkbox" id="input-rule-status-{{ rule.rule_id }}" class="form-check-input" role="switch" aria-label="{{ rule_text_status_of|format(rule.name) }}" data-rule-status{% if rule.status %} checked{% endif %}{% if not modify %} disabled{% endif %}/>
+            <label for="input-rule-status-{{ rule.rule_id }}" class="form-check-label" aria-hidden="true">{{ rule.status ? text_enabled : text_disabled }}</label>
+          </div>
+          {% if modify %}
+            <div>
+              <button type="button" class="btn btn-light btn-sm" data-rule-form="{{ rule.edit }}" aria-label="{{ button_edit }}: {{ rule.name }}" title="{{ button_edit }}" data-bs-toggle="tooltip"><i class="fa-solid fa-pencil"></i></button>
+              <button type="button" class="btn btn-light btn-sm" data-rule-delete aria-label="{{ button_delete }}: {{ rule.name }}" title="{{ button_delete }}" data-bs-toggle="tooltip"><i class="fa-regular fa-trash-can"></i></button>
+            </div>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <div data-list="{{ list }}">{% include '@application/common/empty_state.twig' with {icon: 'fa-list-check', title: rule_text_empty, hint: rule_text_empty_hint} %}</div>
+{% endif %}
+<div class="visually-hidden" role="status" id="rule-announce"></div>
+<div id="modal-rule-delete" class="modal" tabindex="-1" aria-labelledby="modal-rule-delete-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-rule-delete-title">{{ rule_text_delete }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+      </div>
+      <div class="modal-body"><p class="mb-0" data-text="{{ rule_text_delete_confirm|e('html_attr') }}"></p></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="btn btn-danger" id="button-rule-delete">{{ button_delete }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var root = document.getElementById('rules');
+    var list = root.querySelector('.fc-rules');
+    var url = root.querySelector('[data-list]').dataset.list;
+    var failed = '{{ error_extension_request|e('js') }}';
+
+    function notice(type, message) {
+        $('#alert').prepend($('<div>', {class: 'alert alert-' + type + ' alert-dismissible'}).html('<i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button>'));
+    }
+
+    function reload(done) {
+        $(root).load(url, done);
+    }
+
+    function send(action, data, done) {
+        $.post(action, data, null, 'json').done(function(json) {
+            if (json['error']) {
+                notice('danger', json['error']);
+                reload();
+            } else {
+                notice('success', json['success']);
+                done && done();
+            }
+        }).fail(function() {
+            notice('danger', failed);
+            reload();
+        });
+    }
+
+    // The window to add or edit a rule
+    $(root).off('.rule').on('click.rule', '[data-rule-form]', function() {
+        var button = $(this);
+
+        button.button('loading');
+
+        $.get(this.dataset.ruleForm, null, null, 'html').done(function(html) {
+            $('#modal-rule').remove();
+            $('body').append(html);
+
+            var modal = $('#modal-rule');
+
+            modal.on('rule:saved', function(event, message) {
+                bootstrap.Modal.getInstance(this).hide();
+                notice('success', message);
+                reload();
+            }).on('hidden.bs.modal', function() {
+                modal.remove();
+
+                if (button[0].isConnected) {
+                    button.trigger('focus');
+                }
+            });
+
+            bootstrap.Modal.getOrCreateInstance(modal[0]).show();
+        }).fail(function() {
+            notice('danger', failed);
+        }).always(function() {
+            button.button('reset');
+        });
+    });
+
+    $('#input-rule-bar').on('change', function() {
+        send(this.dataset.ruleBar, {status: this.checked ? 1 : 0});
+    });
+
+    if (!list) {
+        return;
+    }
+
+    $(list).on('change', '[data-rule-status]', function() {
+        send(list.dataset.status, {rule_id: $(this).closest('li').attr('data-rule-id'), status: this.checked ? 1 : 0}, reload);
+    });
+
+    // Delete
+    var pending = 0;
+    var confirm = document.getElementById('modal-rule-delete');
+
+    $(list).on('click', '[data-rule-delete]', function() {
+        var card = this.closest('li');
+        var text = confirm.querySelector('.modal-body p');
+
+        pending = card.dataset.ruleId;
+        text.textContent = text.dataset.text.replace('%s', card.dataset.name);
+        bootstrap.Modal.getOrCreateInstance(confirm).show();
+    });
+
+    $('#button-rule-delete').on('click', function() {
+        $(confirm).one('hidden.bs.modal', function() {
+            send(list.dataset.delete, {rule_id: pending}, reload);
+        });
+
+        bootstrap.Modal.getInstance(confirm).hide();
+    });
+
+    // Order: drag a card, or use the arrow keys on its handle
+    var dragged = null;
+    var before = '';
+
+    function ids() {
+        return Array.from(list.children).map(card => card.dataset.ruleId);
+    }
+
+    function number() {
+        Array.from(list.children).forEach(function(card, i) {
+            card.querySelector('.fc-rule-number').textContent = i + 1;
+        });
+    }
+
+    function save() {
+        if (ids().join() != before) {
+            before = ids().join();
+            send(list.dataset.order, {rule: ids()});
+        }
+    }
+
+    before = ids().join();
+
+    {% if modify and rules|length > 1 %}
+    Array.from(list.children).forEach(function(card) {
+        card.draggable = true;
+    });
+    {% endif %}
+
+    $(list).on('dragstart', 'li', function(event) {
+        dragged = this;
+        event.originalEvent.dataTransfer.effectAllowed = 'move';
+        event.originalEvent.dataTransfer.setData('text/plain', this.dataset.name);
+        requestAnimationFrame(() => this.classList.add('is-dragged'));
+    }).on('dragover', 'li', function(event) {
+        if (!dragged) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (this != dragged) {
+            var cards = Array.from(list.children);
+
+            this[cards.indexOf(dragged) < cards.indexOf(this) ? 'after' : 'before'](dragged);
+            number();
+        }
+    }).on('drop', function(event) {
+        event.preventDefault();
+    }).on('dragend', 'li', function() {
+        this.classList.remove('is-dragged');
+        dragged = null;
+        save();
+    }).on('keydown', '.fc-rule-grip', function(event) {
+        var card = this.closest('li');
+        var back = event.key == 'ArrowUp' || event.key == 'ArrowLeft';
+        var other = back ? card.previousElementSibling : card.nextElementSibling;
+
+        if (!back && event.key != 'ArrowDown' && event.key != 'ArrowRight') {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (other) {
+            other[back ? 'before' : 'after'](card);
+            this.focus();
+            number();
+            document.getElementById('rule-announce').textContent = '{{ rule_text_moved|e('js') }}'.replace('%s', card.dataset.name).replace('%s', ids().indexOf(card.dataset.ruleId) + 1);
+        }
+    }).on('keyup focusout', '.fc-rule-grip', function(event) {
+        if (event.type == 'focusout' || event.key.startsWith('Arrow')) {
+            clearTimeout(list.timer);
+            list.timer = setTimeout(save, 600);
+        }
+    });
+})();
+//--></script>

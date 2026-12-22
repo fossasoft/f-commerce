@@ -87,5 +87,3 @@ $_['text_themes']        = 'Thèmes';
 $_['text_rest'] = 'API REST';
 $_['text_update'] = 'Mises à jour';
 $_['text_file_manager']        = 'Gestionnaire de fichiers';
-$_['text_shipping_rule']       = 'Règles de livraison';
-$_['text_payment_rule']        = 'Règles de paiement';

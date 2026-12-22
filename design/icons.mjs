@@ -22,7 +22,8 @@ const map = {
 	'paper-plane': 'send', 'terminal': 'terminal', 'arrows-rotate': 'refresh-cw', 'shield-halved': 'shield-check', 'box-archive': 'archive', 'clock-rotate-left': 'history',
 	'circle': 'circle', 'circle-arrow-up': 'circle-arrow-up', 'file-export': 'file-output', 'file-import': 'file-input', 'rotate-left': 'rotate-ccw', 'tablet-screen-button': 'tablet',
 	'mobile-screen-button': 'smartphone', 'arrow-up-right-from-square': 'external-link', 'display': 'monitor', 'database': 'database',
-	'clock': 'clock', 'arrow-down-short-wide': 'arrow-down-wide-narrow', 'sun': 'sun', 'moon': 'moon', 'store': 'store', 'link': 'link', 'image': 'image'
+	'clock': 'clock', 'arrow-down-short-wide': 'arrow-down-wide-narrow', 'sun': 'sun', 'moon': 'moon', 'store': 'store', 'link': 'link', 'image': 'image',
+	'grip-vertical': 'grip-vertical', 'weight-hanging': 'weight', 'box-open': 'package-open', 'box': 'package', 'ticket': 'ticket', 'gift': 'gift', 'wallet': 'wallet', 'money-bill': 'banknote', 'coins': 'coins', 'percent': 'percent'
 };
 const names = [];
 let css = '';

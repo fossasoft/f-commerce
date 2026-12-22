@@ -4,6 +4,22 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.12.0: Shipping and payment rules as cards
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.12.0) · [Changes since 2.11.1](https://github.com/fossasoft/f-commerce/compare/v2.11.1...v2.12.0)
+
+### Added
+
+- **Badges for rules.** A rule that makes shipping or payment free can show a badge on the product page and in the cart, with a text in each language, a colour and an icon. [How it works](https://docs.f-commerce.io/extensions#badges-and-the-free-shipping-bar)
+- **The free shipping bar follows your shipping rules**, not only the Free Shipping method. A product, weight or coupon rule that makes shipping free fills it. Its switch is also above the shipping rules.
+- **Compare with tax.** A cart value rule can use the prices that customers see. Your existing rules keep comparing before tax.
+
+### Changed
+
+- **Shipping and payment rules moved.** They are in Extensions > Extensions, under the shipping and the payment methods, and no longer in the menu.
+- **Rules are cards.** Each says when it applies, what it does to the cost and where. Drag the cards to change their order, turn a rule on or off with its switch, and add or edit it in a window.
+- The form shows only the fields that the rule uses, has search for categories and zones, and shows methods by their names. It accepts 4,50 as well as 4.50.
+
 ## 2.11.1: ACS Courier in its own repository
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.11.1) · [Changes since 2.11.0](https://github.com/fossasoft/f-commerce/compare/v2.11.0...v2.11.1)

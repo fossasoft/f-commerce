@@ -230,22 +230,6 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
-			if ($this->user->hasPermission('access', 'extension/shipping_rule')) {
-				$plugins[] = [
-					'name'     => $this->language->get('text_shipping_rule'),
-					'href'     => $this->url->link('extension/shipping_rule', 'user_token=' . $this->session->data['user_token']),
-					'children' => []
-				];
-			}
-
-			if ($this->user->hasPermission('access', 'extension/payment_rule')) {
-				$plugins[] = [
-					'name'     => $this->language->get('text_payment_rule'),
-					'href'     => $this->url->link('extension/payment_rule', 'user_token=' . $this->session->data['user_token']),
-					'children' => []
-				];
-			}
-
 			if ($this->user->hasPermission('access', 'plugin/modification')) {
 				$plugins[] = [
 					'name'     => $this->language->get('text_modification'),

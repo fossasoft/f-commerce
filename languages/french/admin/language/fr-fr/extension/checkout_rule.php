@@ -1,0 +1,93 @@
+<?php
+// Text
+$_['text_condition_cart_value']        = 'Valeur du panier';
+$_['text_condition_cart_weight']       = 'Poids du panier';
+$_['text_condition_cart_contains']     = 'Le panier contient';
+$_['text_condition_coupon']            = 'Un coupon est utilisé';
+$_['text_operator_greater_than']       = 'Supérieur à';
+$_['text_operator_greater_equal']      = 'Supérieur ou égal';
+$_['text_operator_less_than']          = 'Inférieur à';
+$_['text_operator_less_equal']         = 'Inférieur ou égal';
+$_['text_operator_equal']              = 'Égal';
+$_['text_pricing_fixed_cost']          = 'Définir un coût fixe';
+$_['text_pricing_fixed_extra_cost']    = 'Ajouter un montant fixe';
+$_['text_pricing_percentage_extra']    = 'Ajouter un pourcentage';
+$_['text_pricing_percentage_less']     = 'Soustraire un pourcentage';
+$_['text_pricing_weight_based_fixed']  = 'Montant par unité de poids';
+$_['text_pricing_extra_cost_per_item'] = 'Coût supplémentaire par article';
+$_['text_sign_greater_than']           = 'plus de';
+$_['text_sign_greater_equal']          = 'à partir de';
+$_['text_sign_less_than']              = 'moins de';
+$_['text_sign_less_equal']             = 'jusqu’à';
+$_['text_sign_equal']                  = 'exactement';
+$_['text_free']                        = 'Gratuit';
+$_['text_everywhere']                  = 'Partout';
+$_['text_all_methods']                 = 'Tous les modes';
+$_['text_categories']                  = 'catégories (%s)';
+$_['text_products']                    = 'produits (%s)';
+$_['text_any_coupon']                  = 'tout bon de réduction';
+$_['text_up_to']                       = 'jusqu’à %s';
+$_['text_per_weight']                  = '+%s par %s';
+$_['text_per_extra_weight']            = '+%s par %s au-delà de %s';
+$_['text_per_item']                    = '+%s par article';
+$_['text_per_item_after']              = '+%s par article après les %s premiers';
+$_['text_intro']                       = 'Les règles changent le coût à la commande. Elles s’appliquent de la première à la dernière : faites glisser une carte pour changer l’ordre.';
+$_['text_empty']                       = 'Aucune règle';
+$_['text_empty_hint']                  = 'Ajoutez une règle pour changer le coût selon la valeur, le poids, les produits ou le bon de réduction.';
+$_['text_add']                         = 'Ajouter une règle';
+$_['text_edit']                        = 'Modifier la règle';
+$_['text_delete']                      = 'Supprimer la règle';
+$_['text_delete_confirm']              = 'Supprimer « %s » ? Cette action est définitive.';
+$_['text_move']                        = 'Déplacer %s. Utilisez les flèches.';
+$_['text_moved']                       = '%s est maintenant en position %s.';
+$_['text_status_of']                   = 'Statut de %s';
+$_['text_when']                        = 'Quand';
+$_['text_price']                       = 'Coût';
+$_['text_where']                       = 'Où';
+$_['text_badge']                       = 'Badge';
+$_['text_no_icon']                     = 'Sans icône';
+$_['text_preview']                     = 'Livraison gratuite';
+$_['text_no_match']                    = 'Aucun résultat.';
+$_['text_bar']                         = 'Barre de livraison gratuite dans le panier';
+$_['text_pricing_extra_weight']        = 'Prix par kilo supplémentaire';
+
+// Entry
+$_['entry_name']                       = 'Nom';
+$_['entry_description']                = 'Description';
+$_['entry_operator']                   = 'Opérateur';
+$_['entry_amount']                     = 'Montant';
+$_['entry_product_codes']              = 'Produits';
+$_['entry_coupon']                     = 'Coupon';
+$_['entry_category']                   = 'Catégories';
+$_['entry_geo_zone']                   = 'Zones géographiques';
+$_['entry_pricing']                    = 'Changement de prix';
+$_['entry_pricing_amount']             = 'Montant du prix';
+$_['entry_apply_after']                = 'Appliquer après';
+$_['entry_status']                     = 'Statut';
+$_['entry_search']                     = 'Rechercher';
+$_['entry_tax']                        = 'Comparer les prix affichés dans la boutique, taxes comprises';
+$_['entry_badge']                      = 'Texte du badge';
+$_['entry_badge_color']                = 'Couleur';
+$_['entry_badge_icon']                 = 'Icône';
+$_['entry_weight_after']               = 'Poids inclus';
+$_['entry_weight_max']                 = 'Jusqu’au poids';
+
+// Help
+$_['help_product_codes']               = 'Numéros de produit, modèles ou SKU, séparés par des virgules ou un par ligne.';
+$_['help_coupon']                      = 'Laissez vide pour tout bon de réduction.';
+$_['help_category']                    = 'La règle s’applique quand le panier contient un produit de ces catégories ou de la liste ci-dessous.';
+$_['help_geo_zone']                    = 'Ne cochez rien pour toutes les adresses.';
+$_['help_method']                      = 'Ne cochez rien pour tous les modes.';
+$_['help_apply_after']                 = 'Ce nombre d’articles est sans coût supplémentaire.';
+$_['help_bar']                         = 'Montre aux clients le montant restant. Elle suit la livraison gratuite et vos règles avec un coût de 0.';
+$_['help_badge']                       = 'S’affiche sur la page du produit et dans le panier quand la règle rend le coût gratuit : coût fixe de 0, pour toutes les zones.';
+$_['help_weight_after']                = 'Chaque kilo entamé au-delà de ce poids est facturé.';
+$_['help_weight_max']                  = 'Les commandes plus lourdes n’ont pas cette règle. Laissez vide pour tout poids.';
+
+// Error
+$_['error_name']                       = 'Le nom doit contenir entre 1 et 128 caractères !';
+$_['error_condition']                  = 'Choisissez une condition valide !';
+$_['error_number']                     = 'Entrez un nombre, 0 ou plus !';
+$_['error_contains']                   = 'Choisissez une catégorie ou entrez un produit !';
+$_['error_pricing']                    = 'Choisissez un changement de coût valide !';
+$_['error_badge']                      = 'Un badge peut avoir 64 caractères au maximum !';

@@ -70,4 +70,35 @@ class Badge extends \Fcommerce\System\Engine\Model {
 
 		return $badges;
 	}
+
+	/**
+	 * Badges of the shipping and payment rules, for the product page or the cart. Set in Extensions > Shipping and Payments.
+	 *
+	 * @param array<string, mixed>                     $product a record from getProduct(), or empty for the cart
+	 * @param array<int, array{code: string, text: string}> $badges  the badges to add them to
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	public function getRuleBadges(array $product = [], array $badges = []): array {
+		if (!$this->customer->isLogged() && $this->config->get('config_customer_price')) {
+			return $badges;
+		}
+
+		if (isset($product['quantity']) && (int)$product['quantity'] <= 0 && (int)($product['subtract'] ?? 1)) {
+			return $badges;
+		}
+
+		$rules = $this->load->library('checkout/rule', $this->registry);
+
+		foreach (['shipping' => 'free-shipping', 'payment' => 'free-cod'] as $type => $code) {
+			$found = $rules->badges($type, $product);
+
+			// The rule's own text takes the place of the general one
+			if ($found) {
+				$badges = array_merge(array_filter($badges, fn (array $badge): bool => $badge['code'] != $code), $found);
+			}
+		}
+
+		return array_values($badges);
+	}
 }

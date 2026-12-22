@@ -1,51 +1,13 @@
 <?php
-$_['heading_title'] = 'Κανόνες πληρωμής';
-$_['text_list'] = 'Λίστα κανόνων πληρωμής';
-$_['text_form'] = 'Κανόνας πληρωμής';
-$_['text_success'] = 'Επιτυχία: Οι κανόνες πληρωμής ενημερώθηκαν!';
-$_['text_condition_cart_value'] = 'Αξία καλαθιού';
-$_['text_condition_cart_weight'] = 'Βάρος καλαθιού';
-$_['text_condition_cart_contains'] = 'Το καλάθι περιέχει';
-$_['text_condition_coupon'] = 'Χρησιμοποιείται κουπόνι';
-$_['text_operator_greater_than'] = 'Μεγαλύτερο από';
-$_['text_operator_greater_equal'] = 'Μεγαλύτερο ή ίσο';
-$_['text_operator_less_than'] = 'Μικρότερο από';
-$_['text_operator_less_equal'] = 'Μικρότερο ή ίσο';
-$_['text_operator_equal'] = 'Ίσο';
-$_['text_pricing_fixed_cost'] = 'Ορισμός σταθερού κόστους';
-$_['text_pricing_fixed_extra_cost'] = 'Προσθήκη σταθερού ποσού';
-$_['text_pricing_percentage_extra'] = 'Προσθήκη ποσοστού';
-$_['text_pricing_percentage_less'] = 'Αφαίρεση ποσοστού';
-$_['text_pricing_weight_based_fixed'] = 'Ποσό ανά μονάδα βάρους';
-$_['text_pricing_extra_cost_per_item'] = 'Επιπλέον κόστος ανά τεμάχιο';
-$_['text_pricing_fixed_cost_extra'] = 'Σταθερό επιπλέον κόστος αν ταιριάζει το καλάθι';
-$_['column_name'] = 'Κανόνας';
-$_['column_condition'] = 'Συνθήκη';
-$_['column_pricing'] = 'Αλλαγή τιμής';
-$_['column_priority'] = 'Προτεραιότητα';
-$_['column_status'] = 'Κατάσταση';
-$_['column_action'] = 'Ενέργεια';
-$_['entry_name'] = 'Όνομα';
-$_['entry_description'] = 'Περιγραφή';
-$_['entry_condition'] = 'Συνθήκη';
-$_['entry_operator'] = 'Τελεστής';
-$_['entry_amount'] = 'Ποσό';
-$_['entry_product_codes'] = 'Προϊόντα';
-$_['entry_coupon'] = 'Κουπόνι';
-$_['entry_category'] = 'Κατηγορίες';
-$_['entry_geo_zone'] = 'Γεωγραφικές ζώνες';
-$_['entry_method'] = 'Τρόποι πληρωμής';
-$_['entry_pricing'] = 'Αλλαγή τιμής';
-$_['entry_pricing_amount'] = 'Ποσό τιμής';
-$_['entry_apply_after'] = 'Εφαρμογή μετά';
-$_['entry_priority'] = 'Προτεραιότητα';
-$_['entry_status'] = 'Κατάσταση';
-$_['help_product_codes'] = 'Κωδικοί προϊόντων, μοντέλα ή SKU, χωρισμένα με κόμμα. Χρησιμοποιείται όταν η συνθήκη είναι Το καλάθι περιέχει.';
-$_['help_coupon'] = 'Αφήστε κενό για οποιοδήποτε κουπόνι. Χρησιμοποιείται όταν η συνθήκη είναι Χρησιμοποιείται κουπόνι.';
-$_['help_category'] = 'Χρησιμοποιείται όταν η συνθήκη είναι Το καλάθι περιέχει. Αφήστε κενό για να ταιριάζει μόνο η λίστα προϊόντων.';
-$_['help_geo_zone'] = 'Αφήστε όλα ξεμαρκαρισμένα για να ισχύει ο κανόνας σε κάθε διεύθυνση.';
-$_['help_method'] = 'Αφήστε όλα ξεμαρκαρισμένα για να ισχύει ο κανόνας σε κάθε τρόπο πληρωμής.';
-$_['help_apply_after'] = 'Για επιπλέον κόστος ανά τεμάχιο: χρεώστε μόνο τα τεμάχια που ταιριάζουν μετά από αυτόν τον αριθμό.';
+// Heading
+$_['heading_title']    = 'Κανόνες πληρωμής';
+
+// Text
+$_['text_success']     = 'Επιτυχία: Οι κανόνες πληρωμής ενημερώθηκαν!';
+$_['text_preview']     = 'Χωρίς επιπλέον κόστος';
+
+// Entry
+$_['entry_method']     = 'Τρόποι πληρωμής';
+
+// Error
 $_['error_permission'] = 'Προσοχή: Δεν έχετε δικαίωμα να αλλάξετε τους κανόνες πληρωμής!';
-$_['error_name'] = 'Το όνομα πρέπει να έχει από 1 έως 128 χαρακτήρες!';
-$_['error_condition'] = 'Επιλέξτε έγκυρη συνθήκη!';

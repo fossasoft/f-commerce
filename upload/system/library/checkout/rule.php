@@ -8,6 +8,10 @@ namespace Fcommerce\System\Library\Checkout;
  */
 class Rule {
 	private object $registry;
+	/**
+	 * @var array<string, array<int, array<string, mixed>>> the active rules of each type, read once
+	 */
+	private array $rules = [];
 
 	public function __construct(object $registry) {
 		$this->registry = $registry;
@@ -59,18 +63,139 @@ class Rule {
 	}
 
 	/**
+	 * Does an active rule make this cart free, whatever the address?
+	 */
+	public function isFree(string $type): bool {
+		if (!$this->cart->hasProducts()) {
+			return false;
+		}
+
+		$context = $this->context();
+
+		foreach ($this->freeRules($type) as $rule) {
+			if ($this->fits($rule, $context)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Cart values that bring free shipping at any address
+	 *
+	 * @return array<int, array{amount: float, tax: bool, weight: float}>
+	 */
+	public function freeAmounts(): array {
+		$amounts = [];
+
+		foreach ($this->freeRules('shipping') as $rule) {
+			if ($rule['condition_type'] == 'cart_value' && in_array($rule['operator'], ['greater_than', 'greater_equal'], true)) {
+				$amounts[] = [
+					'amount' => (float)$rule['amount'] + ($rule['operator'] == 'greater_than' ? 0.01 : 0),
+					'tax'    => !empty($rule['tax']),
+					'weight' => (float)$rule['weight_max']
+				];
+			}
+		}
+
+		return $amounts;
+	}
+
+	/**
+	 * Badges of the rules that make the shipping or the payment free
+	 *
+	 * @param string               $type    shipping or payment
+	 * @param array<string, mixed> $product one product on its own, or empty for the cart
+	 *
+	 * @return array<int, array{code: string, text: string, color: string, icon: string}>
+	 */
+	public function badges(string $type, array $product = []): array {
+		if ($product ? $type == 'shipping' && empty($product['shipping']) : !$this->cart->hasProducts() || ($type == 'shipping' && !$this->cart->hasShipping())) {
+			return [];
+		}
+
+		$badges = [];
+		$context = $this->context($product);
+
+		foreach ($this->freeRules($type) as $rule) {
+			if ($rule['badge'] !== '' && $this->fits($rule, $context)) {
+				$badges[$rule['badge']] = [
+					'code'  => 'rule',
+					'text'  => $rule['badge'],
+					'color' => preg_match('/^#[0-9a-f]{6}$/i', (string)$rule['badge_color']) ? $rule['badge_color'] : '#15803d',
+					'icon'  => preg_replace('/[^a-z0-9\-]/', '', (string)$rule['badge_icon'])
+				];
+			}
+		}
+
+		return array_values($badges);
+	}
+
+	/**
+	 * Rules that set the cost to 0 for every address, with at least one method the shop offers
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function freeRules(string $type): array {
+		return array_filter($this->rules($type), function(array $rule) use ($type): bool {
+			if ($rule['pricing_type'] != 'fixed_cost' || (float)$rule['pricing_amount'] > 0 || $rule['geo_zones']) {
+				return false;
+			}
+
+			return !$rule['methods'] || array_filter($rule['methods'], fn (string $code): bool => (bool)$this->config->get($type . '_' . $code . '_status'));
+		});
+	}
+
+	/**
+	 * What the rules look at: the cart, or one product as if it were alone in it
+	 *
+	 * @param array<string, mixed> $product
+	 *
+	 * @return array{products: array<int, array<string, mixed>>, net: float, gross: float, weight: float, coupon: string}
+	 */
+	private function context(array $product = []): array {
+		if ($product) {
+			$special = (float)($product['special_value'] ?? 0);
+			$net = $special > 0 ? $special : (float)($product['price_value'] ?? 0);
+			$products = [['quantity' => 1] + $product];
+
+			return [
+				'products' => $products,
+				'net'      => $net,
+				'gross'    => (float)$this->tax->calculate($net, (int)($product['tax_class_id'] ?? 0), $this->config->get('config_tax')),
+				'weight'   => $this->weigh($products),
+				'coupon'   => ''
+			];
+		}
+
+		$products = $this->cart->getProducts();
+
+		return [
+			'products' => $products,
+			'net'      => (float)$this->cart->getSubTotal(),
+			'gross'    => (float)$this->cart->getTotal(),
+			'weight'   => $this->weigh($products),
+			'coupon'   => (string)($this->session->data['coupon'] ?? '')
+		];
+	}
+
+	/**
 	 * @param array<string, mixed> $address
 	 */
 	public function price(string $type, string $method, float $base, array $address): float {
 		$cost = $base;
 		$fixed = false;
+		$context = null;
 
 		foreach ($this->rules($type) as $rule) {
-			if (!$this->matches($rule, $type, $method, $address)) {
+			$context ??= $this->context();
+
+			if (!$this->matches($rule, $method, $address, $context)) {
 				continue;
 			}
 
-			$change = $this->modification($rule, $cost);
+			$change = $this->modification($rule, $cost, $context);
 
 			if (in_array($rule['pricing_type'], ['fixed_cost', 'fixed_price'], true)) {
 				$cost = $change;
@@ -91,6 +216,13 @@ class Rule {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rules(string $type): array {
+		return $this->rules[$type] ??= $this->read($type);
+	}
+
+	/**
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function read(string $type): array {
 		$table = $type === 'payment' ? 'payment_rule' : 'shipping_rule';
 		$id = $table . '_id';
 
@@ -105,6 +237,7 @@ class Rule {
 			$row['geo_zones'] = $this->ids($table . '_geo_zone', $id, (int)$row[$id], 'geo_zone_id');
 			$row['methods'] = $this->codes($table . '_method', $id, (int)$row[$id]);
 			$row['categories'] = $this->ids($table . '_category', $id, (int)$row[$id], 'category_id');
+			$row['badge'] = $this->badge($table, $id, (int)$row[$id]);
 			$rules[] = $row;
 		}
 
@@ -114,8 +247,9 @@ class Rule {
 	/**
 	 * @param array<string, mixed> $rule
 	 * @param array<string, mixed> $address
+	 * @param array<string, mixed> $context
 	 */
-	private function matches(array $rule, string $type, string $method, array $address): bool {
+	private function matches(array $rule, string $method, array $address, array $context): bool {
 		if ($rule['methods'] && !in_array($method, $rule['methods'], true)) {
 			return false;
 		}
@@ -124,11 +258,20 @@ class Rule {
 			return false;
 		}
 
-		if ((float)($rule['weight_max'] ?? 0) > 0 && round($this->cartWeight(), 3) > (float)$rule['weight_max']) {
-			return false;
+		return $this->fits($rule, $context);
+	}
+
+	/**
+	 * The badge in the language of the page, or else in the first language that has one
+	 */
+	private function badge(string $table, string $id, int $rule_id): string {
+		if (!$this->tableExists($table . '_badge')) {
+			return '';
 		}
 
-		return $this->conditionMet($rule);
+		$query = $this->db->query("SELECT `text` FROM `" . DB_PREFIX . $table . "_badge` WHERE `" . $id . "` = '" . $rule_id . "' AND `text` != '' ORDER BY `language_id` = '" . (int)$this->config->get('config_language_id') . "' DESC, `language_id` ASC LIMIT 1");
+
+		return $query->num_rows ? (string)$query->row['text'] : '';
 	}
 
 	/**
@@ -156,13 +299,18 @@ class Rule {
 
 	/**
 	 * @param array<string, mixed> $rule
+	 * @param array<string, mixed> $context
 	 */
-	private function conditionMet(array $rule): bool {
+	private function fits(array $rule, array $context): bool {
+		if ((float)($rule['weight_max'] ?? 0) > 0 && round($context['weight'], 3) > (float)$rule['weight_max']) {
+			return false;
+		}
+
 		return match ((string)$rule['condition_type']) {
-			'cart_value'    => $this->compare($this->cart->getSubTotal(), (string)$rule['operator'], (float)$rule['amount']),
-			'cart_weight'   => $this->compare($this->cartWeight(), (string)$rule['operator'], (float)$rule['amount']),
-			'cart_contains' => $this->cartContains($rule),
-			'coupon'        => $this->couponMatches((string)$rule['coupon_code']),
+			'cart_value'    => $this->compare(!empty($rule['tax']) ? $context['gross'] : $context['net'], (string)$rule['operator'], (float)$rule['amount']),
+			'cart_weight'   => $this->compare($context['weight'], (string)$rule['operator'], (float)$rule['amount']),
+			'cart_contains' => $this->contains($context['products'], $rule),
+			'coupon'        => $this->couponMatches($context['coupon'], (string)$rule['coupon_code']),
 			default         => false
 		};
 	}
@@ -178,11 +326,16 @@ class Rule {
 		};
 	}
 
-	private function cartWeight(): float {
+	/**
+	 * The real or the volumetric weight, whichever is higher, as couriers count it
+	 *
+	 * @param array<int, array<string, mixed>> $products
+	 */
+	private function weigh(array $products): float {
 		$weight = 0.0;
 		$volumetric = 0.0;
 
-		foreach ($this->cart->getProducts() as $product) {
+		foreach ($products as $product) {
 			if (empty($product['shipping'])) {
 				continue;
 			}
@@ -204,10 +357,11 @@ class Rule {
 	}
 
 	/**
-	 * @param array<string, mixed> $rule
+	 * @param array<int, array<string, mixed>> $products
+	 * @param array<string, mixed>             $rule
 	 */
-	private function cartContains(array $rule): bool {
-		foreach ($this->cart->getProducts() as $product) {
+	private function contains(array $products, array $rule): bool {
+		foreach ($products as $product) {
 			if ($this->productMatches($product, $rule)) {
 				return true;
 			}
@@ -249,9 +403,7 @@ class Rule {
 		return false;
 	}
 
-	private function couponMatches(string $code): bool {
-		$used = (string)($this->session->data['coupon'] ?? '');
-
+	private function couponMatches(string $used, string $code): bool {
 		if ($used === '') {
 			return false;
 		}
@@ -261,30 +413,32 @@ class Rule {
 
 	/**
 	 * @param array<string, mixed> $rule
+	 * @param array<string, mixed> $context
 	 */
-	private function modification(array $rule, float $current): float {
+	private function modification(array $rule, float $current, array $context): float {
 		$amount = (float)$rule['pricing_amount'];
 
 		return match ((string)$rule['pricing_type']) {
 			'fixed_cost', 'fixed_price' => $amount,
 			'percentage_extra'          => $current * ($amount / 100),
 			'percentage_less'           => -($current * ($amount / 100)),
-			'fixed_extra_cost'          => $amount,
-			'weight_based_fixed'        => $this->cartWeight() * $amount,
-			'extra_weight'              => max(0, ceil(round($this->cartWeight() - (float)($rule['weight_after'] ?? 0), 3))) * $amount,
-			'extra_cost_per_item'       => $this->extraPerItem($rule, $amount),
-			'fixed_cost_extra'          => $this->cartContains($rule) || $rule['condition_type'] !== 'cart_contains' ? $amount : 0.0,
+			// Rules of older versions may have fixed_cost_extra
+			'fixed_extra_cost', 'fixed_cost_extra' => $amount,
+			'weight_based_fixed'        => $context['weight'] * $amount,
+			'extra_weight'              => max(0, ceil(round($context['weight'] - (float)($rule['weight_after'] ?? 0), 3))) * $amount,
+			'extra_cost_per_item'       => $this->extraPerItem($rule, $amount, $context['products']),
 			default                     => 0.0
 		};
 	}
 
 	/**
-	 * @param array<string, mixed> $rule
+	 * @param array<string, mixed>             $rule
+	 * @param array<int, array<string, mixed>> $products
 	 */
-	private function extraPerItem(array $rule, float $amount): float {
+	private function extraPerItem(array $rule, float $amount, array $products): float {
 		$matching = 0;
 
-		foreach ($this->cart->getProducts() as $product) {
+		foreach ($products as $product) {
 			if ($rule['condition_type'] !== 'cart_contains' || $this->productMatches($product, $rule)) {
 				$matching += (int)$product['quantity'];
 			}
