@@ -8,7 +8,8 @@
     <i class="fa-solid fa-chart-bar"></i> {{ heading_title }}
   </div>
   <div class="card-body">
-    <div id="chart-sale" style="width: 100%; height: 260px;"></div>
+    <div id="chart-sale"></div>
+    <p id="chart-sale-empty" class="fc-chart-empty" hidden>{{ text_no_data }}</p>
   </div>
 </div>
 <script type="text/javascript" src="view/javascript/jquery/flot/jquery.flot.js"></script>
@@ -31,6 +32,20 @@ $('#range a').on('click', function(e) {
             }
 
             var style = getComputedStyle(document.documentElement);
+            var peak = 0;
+
+            [json['order']['data'], json['customer']['data']].forEach(function(series) {
+                (series || []).forEach(function(point) {
+                    peak = Math.max(peak, Number(point[1]) || 0);
+                });
+            });
+
+            $('#chart-sale-empty').prop('hidden', peak > 0);
+
+            var chart = document.getElementById('chart-sale');
+            var empty = document.getElementById('chart-sale-empty');
+            var extra = empty.hidden ? 0 : empty.offsetHeight + 12;
+            chart.style.height = Math.max(260, chart.parentElement.clientHeight - extra) + 'px';
 
             var option = {
                 shadowSize: 0,
@@ -63,6 +78,16 @@ $('#range a').on('click', function(e) {
                             return index % step == 0;
                         });
                     }
+                },
+                yaxis: peak > 0 ? {
+                    min: 0,
+                    tickDecimals: 0,
+                    minTickSize: 1
+                } : {
+                    min: 0,
+                    max: 4,
+                    ticks: [0, 1, 2, 3, 4],
+                    tickDecimals: 0
                 }
             }
 
@@ -83,7 +108,7 @@ $('#chart-sale').on('plothover', function(event, pos, item) {
     if (item) {
         var offset = chart.offset();
         var tip = $('<div class="tooltip show"><div class="tooltip-inner"></div></div>').appendTo(chart);
-        tip.find('.tooltip-inner').text(item.datapoint[1].toFixed(2));
+        tip.find('.tooltip-inner').text(String(Math.round(item.datapoint[1])));
 
         var x = item.pageX - offset.left;
         var y = item.pageY - offset.top;
@@ -99,5 +124,14 @@ $('#range a.active').trigger('click');
 
 $(document).on('theme', function() {
     $('#range a.active').trigger('click');
+});
+
+var chartResize;
+
+$(window).on('resize', function() {
+    clearTimeout(chartResize);
+    chartResize = setTimeout(function() {
+        $('#range a.active').trigger('click');
+    }, 200);
 });
 //--></script>

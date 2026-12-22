@@ -12,6 +12,7 @@ $_['text_day']         = 'Jour';
 $_['text_week']        = 'Semaine';
 $_['text_month']       = 'Mois';
 $_['text_year']        = 'Année';
+$_['text_no_data']     = 'Aucune commande ni aucun client sur cette période.';
 
 // Entrée
 $_['entry_status']     = 'Statut';

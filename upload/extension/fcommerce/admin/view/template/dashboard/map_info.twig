@@ -1,12 +1,12 @@
 <div class="card mb-3">
   <div class="card-header">
-    <div class="float-end">
+    <div class="float-end fc-dash-tools">
       {% if regions %}
-        <div class="btn-group btn-group-sm me-2" role="group" aria-label="{{ text_show }}">
+        <div class="btn-group btn-group-sm" role="group" aria-label="{{ text_show }}">
           <input type="radio" class="btn-check" name="map-metric" id="map-metric-total" value="total" autocomplete="off" checked/>
-          <label class="btn btn-light py-0" for="map-metric-total">{{ text_order }}</label>
+          <label class="btn btn-light" for="map-metric-total">{{ text_order }}</label>
           <input type="radio" class="btn-check" name="map-metric" id="map-metric-value" value="value" autocomplete="off"/>
-          <label class="btn btn-light py-0" for="map-metric-value">{{ text_sale }}</label>
+          <label class="btn btn-light" for="map-metric-value">{{ text_sale }}</label>
         </div>
       {% endif %}
       <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-label="{{ text_range }}"><i class="fa-regular fa-calendar"></i> <i class="fa-solid fa-caret-down"></i></a>

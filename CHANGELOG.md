@@ -4,6 +4,15 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.2.2: Dashboard map and chart
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.2.2) · [Changes since 2.2.1](https://github.com/fossasoft/f-commerce/compare/v2.2.1...v2.2.2)
+
+### Changed
+
+- **Sales Analytics.** An empty period now starts at 0 and counts in whole numbers. The chart fills the card beside the sales map, and says when the period has no orders or customers.
+- **Sales Map.** The map and the chart cards share the same height. The zoom buttons are larger and easier to press.
+
 ## 2.2.1: Image picker
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.2.1) · [Changes since 2.2.0](https://github.com/fossasoft/f-commerce/compare/v2.2.0...v2.2.1)
