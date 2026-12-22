@@ -171,8 +171,19 @@ class Language extends \Fcommerce\System\Engine\Controller {
 
 		$results = $this->model_localisation_language->getLanguagesByExtension($extension);
 
+		// Not the language of the admin or of a store
+		$this->load->model('setting/setting');
+
+		$defaults = [$this->config->get('config_language_admin'), $this->model_setting_setting->getValue('config_language_catalog', 0)];
+
+		$this->load->model('setting/store');
+
+		foreach ($this->model_setting_store->getStores() as $store) {
+			$defaults[] = $this->model_setting_setting->getValue('config_language_catalog', (int)$store['store_id']);
+		}
+
 		foreach ($results as $result) {
-			if ($result['code'] == $this->config->get('config_language_admin')) {
+			if (in_array($result['code'], $defaults, true)) {
 				$json['error'] = $this->language->get('error_default');
 
 				break;

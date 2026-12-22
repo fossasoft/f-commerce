@@ -70,6 +70,15 @@ class Update extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * A file of a language other than English, such as admin/language/el-gr/default.php. Releases are English only
+	 * since 1.7.0, and other languages come as language packs, but shops that started in another language keep the
+	 * files they had: updates never remove them.
+	 */
+	public static function languageFile(string $path): bool {
+		return (bool)preg_match('#(^|/)language/(?!en-gb/)[a-z]{2,3}(-[a-z0-9]{2,8})?/#', $path);
+	}
+
+	/**
 	 * The key releases must be signed with: the built-in one for the official releases, the saved one for another
 	 * source. Empty when another source has no key: its releases are then only checked against their SHA-256.
 	 */
@@ -327,7 +336,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 		foreach ($known as $path => $hashes) {
 			$path = (string)$path;
 
-			if (isset($files[$path]) || isset($new['files'][$path])) {
+			if (isset($files[$path]) || isset($new['files'][$path]) || self::languageFile($path)) {
 				continue;
 			}
 
@@ -503,6 +512,10 @@ class Update extends \Fcommerce\System\Engine\Model {
 			$removed = 0;
 
 			foreach ($this->manifest(DIR_SYSTEM . 'manifest.json')['removed'] ?? [] as $path => $hashes) {
+				if (self::languageFile((string)$path)) {
+					continue;
+				}
+
 				$target = $this->target((string)$path);
 
 				if ($target !== null && is_file($target) && in_array(hash_file('sha256', $target), (array)$hashes, true) && @unlink($target)) {

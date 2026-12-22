@@ -1,30 +1,94 @@
 # Languages and flags
 
+f-commerce installs in English: the installer, the shop and the admin. Every other language is a **language pack**, a `.fcmod.zip` file that you add yourself. A shop can have as many languages as you like.
+
 | Part | Languages |
 |---|---|
 | Installer | English |
-| Shop and admin | English (`en-gb`), Greek (`el-gr`), French (`fr-fr`) |
+| Shop and admin, after install | English (`en-gb`) |
+| Language packs | Greek (`greek.fcmod.zip`, `el-gr`), French (`french.fcmod.zip`, `fr-fr`) |
 
-Choose the shop language in the installer, or with `--language` on the command line. You can add or turn on languages later in System > Localisation > Languages. Visitors switch language with the flag menu in the shop. The admin has its own flag menu.
+The packs are on each [release](https://github.com/fossasoft/f-commerce/releases), next to the f-commerce zip. Each has a `.sha256` file to check it with.
+
+## Add a language
+
+1. Download the pack, such as `greek.fcmod.zip`, from the latest release.
+2. In the admin, go to **Extensions > Installer** and upload it.
+3. Go to **Extensions > Extensions**, choose **Languages** and click install next to the language.
+
+The language is now on. It brings:
+
+- the shop and the admin in that language, with its flag;
+- its texts for order statuses, stock statuses, countries, zones, customer groups, length and weight units and the other built-in lists. Lists that you have already changed keep your text.
+
+Products, categories, information pages and the rest of your own content have a tab for each language. Fill in the new tab: until you do, the new language shows the text that was copied from English.
+
+From the command line:
+
+```sh
+php fc package add greek.fcmod.zip --install
+php fc extension install language el_gr
+```
+
+## More than one language
+
+Install a pack for each language. Visitors switch language with the flag menu in the shop, and each admin user with the flag menu in the admin.
+
+- **Default languages:** System > Settings, edit the store, tab **Local**. **Language** is the one a visitor sees first, **Administration Language** the one the admin opens in.
+- **Turn a language off** without removing it: System > Localisation > Languages.
+- **Remove a pack:** uninstall it in Extensions > Extensions > Languages. The language is turned off, but your translated products and lists stay, so installing the pack again brings them back. A language that the admin or a store uses cannot be uninstalled: choose another one in System > Settings first.
+
+## Updates
+
+A pack has the same version as f-commerce, and updates from the f-commerce releases. When a new f-commerce release is out, Extensions > Installer offers the newer pack too. Core [updates](updates.md) never touch a pack.
 
 ## Flags
 
-Flags are small SVG files, so they stay sharp on every screen. Each language folder has one, named after the language code:
+Flags are small SVG files, so they stay sharp on every screen. Each language has one, named after its code:
 
 ```
 catalog/language/el-gr/el-gr.svg
-admin/language/el-gr/el-gr.svg
 ```
 
 They are drawn at 4:3 and shown at 20 × 15 pixels with rounded corners and a thin outline, the same everywhere in the shop and admin.
 
-## Add a language
+## Make a language pack
 
-1. Copy `catalog/language/en-gb` and `admin/language/en-gb` to a folder with the new code, such as `de-de`, and translate the files. Leave the keys (`$_['text_...']`) as they are.
-2. Add a flag: `de-de.svg` in both new folders. Use a 4:3 `viewBox`, such as `0 0 640 480`, and `width="20" height="15"`. A `.png` works too, but an SVG looks better.
-3. In System > Localisation > Languages, add the language with the code `de-de` and turn it on.
-4. Translate the content: product names, categories and information pages have a tab for each language.
+The packs are built from the f-commerce repository. Each one is a folder in `languages/`:
 
-A language can also come as an extension. Put the files under `extension/<name>/catalog/language/<code>/` and `extension/<name>/admin/language/<code>/`, flag included. The shop finds the flag there.
+```
+languages/greek/
+  install.json                                   name, description and the language: code, name, locale
+  admin/language/el-gr/...                       the admin, like upload/admin/language/en-gb/
+  admin/language/el-gr/extension/fcommerce/...   the built-in extension's admin texts
+  catalog/language/el-gr/...                     the shop, with el-gr.svg, the flag
+  catalog/language/el-gr/extension/fcommerce/... the built-in extension's shop texts
+  data/el-gr.json                                optional: texts for the built-in lists
+```
 
-Language packs that you add yourself are never touched by [updates](updates.md).
+To start a new one, such as German:
+
+```sh
+node tools/language-pack/pack.mjs new german de-de Deutsch de_DE.UTF-8,de_DE,de-de,de
+```
+
+This copies the English files to `languages/german/`. Translate them, leaving the keys (`$_['text_...']`) as they are, and replace the flag `catalog/language/de-de/de-de.svg` with one drawn at 4:3, such as `viewBox="0 0 640 480"`, with `width="20" height="15"`. Then:
+
+```sh
+node tools/language-pack/pack.mjs check german   # lists files and texts that are still missing
+node tools/language-pack/pack.mjs build german   # makes dist/german.fcmod.zip
+```
+
+The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks and builds every pack in `languages/` along with each release.
+
+`data/<code>.json` translates the built-in lists. For each table it has rows to change, found by their ids, with the English text and the translation:
+
+```json
+{
+  "order_status": [
+    { "where": { "order_status_id": 1 }, "set": { "name": ["Pending", "Ausstehend"] } }
+  ]
+}
+```
+
+A row changes only while it still has the English text, so a shop's own changes are kept.

@@ -40,7 +40,7 @@ class Application {
 		'path'     => 'The shop folder (where index.php is). Default: the folder of this fc file.',
 		'admin'    => 'The admin folder, if it was renamed and cannot be found.',
 		'user'     => 'Run as this admin user (id, username or email). Default: the first user with full control.',
-		'lang'     => 'Language of messages, such as el-gr. Default: en-gb.',
+		'lang'     => 'Language of messages, the code of an installed language such as de-de. Default: en-gb.',
 		'format'   => 'table, json, csv, yaml, ids or count. Default: table.',
 		'fields'   => 'Columns to show, separated by commas.',
 		'yes'      => 'Answer yes to every question.',

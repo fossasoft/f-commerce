@@ -4,6 +4,32 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.7.0: English install, language packs
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.7.0) · [Changes since 1.6.0](https://github.com/fossasoft/f-commerce/compare/v1.6.0...v1.7.0)
+
+### Changed
+
+- **Installs are English only.** The installer, the shop and the admin start in English, with English data. The installer no longer asks for a language, and `--language` only takes `en-gb`.
+- **Greek and French are language packs:** `greek.fcmod.zip` and `french.fcmod.zip`, on each release next to the zip. Upload one in Extensions > Installer, then install it in Extensions > Extensions > Languages. A pack adds the language, its flag, the shop and admin texts, and Greek or French names for order statuses, countries, zones and the other built-in lists. See [languages](docs/languages.md).
+- **Several languages in one shop:** install as many packs as you like. Visitors switch with the flag menu, and System > Settings sets the default for the shop and for the admin.
+- Uninstalling a pack turns its language off but keeps your translated products and lists, so installing it again brings them back. The language of the admin or of a store cannot be uninstalled.
+- Packs have the f-commerce version and update from the f-commerce releases, in Extensions > Installer.
+
+### Added
+
+- `tools/language-pack/pack.mjs` starts a new pack from the English files (`new`), lists missing texts (`check`) and builds the `.fcmod.zip` (`build`). `./build.sh` builds every pack in `languages/` with each release.
+- The French texts that were missing: password reset on the admin login, the storage move message, the layout errors for articles and topics, and French for the date picker and editor.
+
+### Fixed
+
+- `php fc core verify-checksums` no longer lists language files that earlier releases had and that the shop still uses.
+
+### Upgrade notes
+
+- **Shops in Greek or French keep working.** The 1.6.0 updater removes files that a release no longer has, so the 1.7.0 update puts the Greek and French files back from the backup it makes, for every language the shop has. Install the language pack afterwards to keep getting its updates: it takes over the language as it is, with no duplicate and no lost translations.
+- Updates no longer remove the files of any language other than English.
+
 ## 1.6.0: sales map by region
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.6.0) · [Changes since 1.5.0](https://github.com/fossasoft/f-commerce/compare/v1.5.0...v1.6.0)

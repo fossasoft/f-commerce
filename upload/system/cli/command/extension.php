@@ -95,7 +95,11 @@ class Extension extends \Fcommerce\System\Cli\Command {
 
 		$this->kernel()->controller('extension/' . $type . '.install', ['extension' => $extension, 'code' => $code]);
 
-		$this->out()->success($type . ' ' . $code . ' installed.' . ($type == 'module' ? ' Set it up in Extensions > Extensions > Modules.' : ' Turn it on with: php fc extension enable ' . $type . ' ' . $code));
+		$this->out()->success($type . ' ' . $code . ' installed.' . match ($type) {
+			'module' => ' Set it up in Extensions > Extensions > Modules.',
+			'language' => ' Choose it for the shop or the admin in System > Settings.',
+			default => ' Turn it on with: php fc extension enable ' . $type . ' ' . $code
+		});
 	}
 
 	public function uninstall(): void {

@@ -13,7 +13,7 @@
 3. Open your site in a browser. The installer starts by itself.
 4. It asks you to open one file on your server and copy a code from it. This proves that the site is yours.
 5. Enter the database details from your hosting company.
-6. Enter the shop name, choose the shop language (English, Greek or French) and make your admin account.
+6. Enter the shop name and make your admin account. The shop is installed in English: add other languages afterwards with [language packs](languages.md).
 7. Delete the `install` folder.
 
 The installer never deletes existing tables. If the database already has a shop, it stops and tells you.
@@ -24,7 +24,7 @@ The installer never deletes existing tables. If the database already has a shop,
 FC_PASSWORD='a long password' FC_DB_PASSWORD='database password' \
 php install/cli_install.php --url https://shop.example/ --name "My shop" \
   --firstname Anna --lastname Smith --email anna@example.com \
-  --db_username shop --db_database shop --language en-gb
+  --db_username shop --db_database shop
 ```
 
 Passwords come from the environment, so they do not show in the process list. `php fc install` takes the same options, see [command line](cli.md).
@@ -35,7 +35,6 @@ Passwords come from the environment, so they do not show in the process list. `p
 | `--name` | | Shop name (required) |
 | `--firstname`, `--lastname`, `--email` | | The admin account (required) |
 | `--username` | `admin` | Admin user name |
-| `--language` | `en-gb` | Shop language: `en-gb`, `el-gr` or `fr-fr` |
 | `--country` | `GR` | Shop country, as a two letter code |
 | `--currency` | `EUR` | Shop currency |
 | `--demo` | `0` | `1` adds demo products |

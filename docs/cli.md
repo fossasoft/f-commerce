@@ -36,7 +36,7 @@ php fc <command> <subcommand> [arguments] [--options]
 | `--user=<user>` | Run as this admin user: id, username or email. The default is the first active user with full control (the user permission right). With `--user`, commands only do what that user may do in the admin. |
 | `--path=<folder>` | Run on the shop in this folder |
 | `--admin=<folder>` | The admin folder, if it was renamed and is not found by itself |
-| `--lang=<code>` | Language of the admin's messages, such as `el-gr`. Default: `en-gb` |
+| `--lang=<code>` | Language of the admin's messages, the code of an installed language, such as `el-gr` once the Greek pack is installed. Default: `en-gb` |
 | `--yes`, `-y` | Answer yes to every question |
 | `--quiet`, `-q` | Only data and errors |
 | `--no-color` | No colours. `NO_COLOR` in the environment does the same |

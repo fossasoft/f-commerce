@@ -196,6 +196,9 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 				$data[$key] = $this->input($key);
 			}
 
+			// Shops start in English; other languages are added later with language packs
+			$data['language'] = 'en-gb';
+
 			$password = $this->input('password', false);
 
 			if ($data['name'] === '' || $data['firstname'] === '' || $data['lastname'] === '') {
@@ -208,8 +211,6 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 				$error = 'error_password';
 			} elseif (!isset($countries[(int)$data['country_id']]) || !in_array($data['currency'], ['EUR', 'GBP', 'USD'])) {
 				$error = 'error_country';
-			} elseif (!isset(\Setup::languages()[$data['language']])) {
-				$error = 'error_shop_language';
 			} else {
 				$this->load->helper('db_schema');
 
@@ -238,7 +239,6 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 			'error'     => $error,
 			'values'    => $data,
 			'countries' => $countries,
-			'languages' => \Setup::languages(),
 			'action'    => $this->link('shop'),
 			'back'      => $this->link('database')
 		]);

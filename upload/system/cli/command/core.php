@@ -138,6 +138,15 @@ class Core extends \Fcommerce\System\Cli\Command {
 		$rows = [];
 		$known = [];
 
+		// Files of other languages that earlier releases had, and that the shop still has unchanged
+		foreach ($manifest['removed'] ?? [] as $path => $hashes) {
+			$target = $update->target((string)$path);
+
+			if ($target !== null && \Fcommerce\Admin\Model\Tool\Update::languageFile((string)$path) && is_file($target) && in_array(hash_file('sha256', $target), (array)$hashes, true)) {
+				$known[$target] = true;
+			}
+		}
+
 		foreach ($manifest['files'] as $path => $hash) {
 			$target = $update->target($path);
 

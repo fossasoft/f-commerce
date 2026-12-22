@@ -14,4 +14,4 @@ $_['column_action']    = 'Action';
 // Error
 $_['error_permission'] = 'Warning: You do not have permission to modify languages!';
 $_['error_extension']  = 'Warning: Extension does not exist!';
-$_['error_default']    = 'Warning: This extension cannot be uninstalled as it is currently assigned as the administration language!';
+$_['error_default']    = 'Warning: This language cannot be uninstalled while it is the language of the admin or of a store! Choose another one in System > Settings first.';

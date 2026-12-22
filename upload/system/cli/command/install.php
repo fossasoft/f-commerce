@@ -19,7 +19,7 @@ class Install extends \Fcommerce\System\Cli\Command {
 			'commands' => [
 				'run' => ['Install f-commerce. Set the admin and database passwords in FC_PASSWORD and FC_DB_PASSWORD first.', '--url=<address> --name=<shop> --firstname=<name> --lastname=<name> --email=<email> --db_username=<user> --db_database=<name>', [
 					'--username=<name>'  => 'Admin username. Default: admin.',
-					'--language=<code>'  => 'en-gb, el-gr or fr-fr.',
+					'--language=<code>'  => 'en-gb (shops start in English; add other languages with language packs).',
 					'--country=<XX>'     => 'Two letter country code.',
 					'--currency=<XXX>'   => 'EUR, GBP or USD.',
 					'--demo=<0|1>'       => 'Add the demo products.',

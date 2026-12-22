@@ -138,3 +138,5 @@ $_['error_upload_7']                = 'Avertissement: Échec de l\'écriture du 
 $_['error_upload_8']                = 'Avertissement: Téléversement de fichier arrêté par extension!';
 $_['error_upload_999']              = 'Avertissement: Aucun code d\'erreur disponible!';
 $_['error_upload_size']             = 'Avertissement: Le fichier téléversé dépasse la taille maximale autorisée de %s Mo!';
+$_['ckeditor'] = 'fr';
+$_['datepicker'] = 'fr';

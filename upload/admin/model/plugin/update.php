@@ -345,7 +345,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 			if ($name == $code . '.fcmod.zip' || (!$asset && str_ends_with($name, '.fcmod.zip'))) {
 				$asset = $item;
-			} elseif (str_ends_with($name, '.fcmod.zip.sha256')) {
+			} elseif ($name == $code . '.fcmod.zip.sha256' || (!$checksum && str_ends_with($name, '.fcmod.zip.sha256'))) {
 				$checksum = (string)$item['browser_download_url'];
 			}
 		}

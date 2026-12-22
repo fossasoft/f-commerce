@@ -34,7 +34,7 @@ The installer never deletes existing tables. If the database already has a shop,
 FC_PASSWORD='a long password' FC_DB_PASSWORD='database password' \
 php install/cli_install.php --url https://shop.example/ --name "My shop" \
   --firstname Anna --lastname Smith --email anna@example.com \
-  --db_username shop --db_database shop --language en-gb
+  --db_username shop --db_database shop
 ```
 
 All options are listed at the top of `install/cli_install.php`.
@@ -55,8 +55,8 @@ All options are listed at the top of `install/cli_install.php`.
 
 ## Languages
 
-- **Installer:** English
-- **Shop and admin:** English, Greek and French. Choose the shop language in the installer (`--language el-gr` on the command line). More languages can be added later in the admin. [More](docs/languages.md)
+- **Installer, shop and admin:** English.
+- **Language packs:** Greek and French come as `.fcmod.zip` packs on each release. Upload one in Extensions > Installer, then install it in Extensions > Extensions > Languages. A shop can have as many languages as you like, and visitors switch with the flag menu. [More](docs/languages.md)
 
 ## Features
 

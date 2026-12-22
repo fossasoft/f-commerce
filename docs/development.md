@@ -18,11 +18,13 @@ upload/                 what gets installed
     library/            libraries, such as theme_builder.php
     upgrade/            one script per version, run by updates
     storage/            cache, logs, sessions, uploads, Composer libraries in vendor/
+languages/              the language packs: greek/, french/ (see languages.md)
 design/                 the design system and its build
 docs/                   this documentation
 tools/manifest.py       writes the release manifest
 tools/map-data/         builds the region shapes of the dashboard sales map
-build.sh                builds the release zip
+tools/language-pack/    builds, checks and starts language packs
+build.sh                builds the release zip and the language packs
 ```
 
 Class names map to files: `Fcommerce\Admin\Controller\Tool\Rest` is `admin/controller/tool/rest.php`, and `ThemeBuilder` is `theme_builder.php`. Routes are paths: `tool/rest`, and `tool/rest.save` calls the method `save`.
@@ -53,6 +55,10 @@ node design/icons.mjs path/to/lucide-static   # redraws design/icons.css after a
 
 Node is needed only for this. The shop does not use Node or React.
 
+## Texts
+
+Every text is in English in `upload/admin/language/en-gb/` and `upload/catalog/language/en-gb/` (and `extension/fcommerce/.../en-gb/`). When you add one, add its translation to each pack in `languages/` too. `node tools/language-pack/pack.mjs check` lists what is missing. See [make a language pack](languages.md#make-a-language-pack).
+
 ## Database changes
 
 1. Add the table or column to `system/helper/db_schema.php`. New shops get it from the installer, and updates add it with `fc_db_sync()`. That function only adds: it never drops or changes a column.
@@ -69,7 +75,7 @@ return function (\Fcommerce\System\Engine\Registry $registry): void {
 
 An update runs the scripts newer than the old version and up to the new one, in version order. **Update the database** on the Updates page runs them all, so every script must be safe to run more than once.
 
-3. Put new admin pages in the seed permissions of the Administrator group in `install/fcommerce-*.sql`, and give them to existing shops in the upgrade script.
+3. Put new admin pages in the seed permissions of the Administrator group in `install/fcommerce-en-gb.sql`, and give them to existing shops in the upgrade script.
 
 ## The sales map data
 
@@ -83,7 +89,7 @@ node build.mjs
 
 It downloads Natural Earth's admin-1 layer (and geoBoundaries for Cyprus) to `tools/map-data/sources/`, simplifies each country with mapshaper, and gives each shape the zone code of the installer's zone list (`install/fcommerce-en-gb.sql`). The match goes by name, ISO 3166-2 code, postal or HASC code, then part of the name. `sources/report.txt` lists zones without a shape and shapes without a zone. Points are stored as whole numbers of 1/1000 degree, each as the change from the one before.
 
-If the files change, update the list of the built-in extension's files in `extension_path` in the three `install/fcommerce-*.sql` files. The 1.6.0 upgrade script records whatever files are there for existing shops.
+If the files change, update the list of the built-in extension's files in `extension_path` in `install/fcommerce-en-gb.sql`. The 1.6.0 upgrade script records whatever files are there for existing shops.
 
 ## Build a release
 
@@ -93,10 +99,12 @@ If the files change, update the list of the built-in extension's files in `exten
    - `dist/f-commerce-x.y.z.zip`
    - `dist/f-commerce-x.y.z.zip.sha256`
    - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
-4. Commit, tag `vx.y.z` and publish a GitHub release with all three files:
+   - `dist/<pack>.fcmod.zip` and `.sha256` for each language pack in `languages/`. Before that it runs `pack.mjs check`, which lists the texts a pack still lacks: add them, or they show in English
+4. Commit, tag `vx.y.z` and publish a GitHub release with all of them. Shops find pack updates in the same release:
 
 ```sh
 gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 dist/f-commerce-X.Y.Z.zip.sig \
+  dist/*.fcmod.zip dist/*.fcmod.zip.sha256 \
   --title "f-commerce X.Y.Z" --notes-file notes.md
 ```
 

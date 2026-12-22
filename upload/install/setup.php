@@ -372,20 +372,17 @@ class Setup {
 	}
 
 	/**
-	 * Languages the shop can start in: one for each install/fcommerce-xx-yy.sql
+	 * Languages the shop can start in. Shops start in English: other languages come as language packs, added after
+	 * the install (docs/languages.md).
 	 *
 	 * @return array<string, string> code => name
 	 */
 	public static function languages(): array {
-		$names = ['en-gb' => 'English', 'el-gr' => 'Ελληνικά', 'fr-fr' => 'Français'];
-
-		return array_filter($names, fn (string $code): bool => is_file(DIR_FCOMMERCE . 'install/fcommerce-' . $code . '.sql'), ARRAY_FILTER_USE_KEY);
+		return ['en-gb' => 'English'];
 	}
 
-	public static function seed(string $language): string {
-		$file = DIR_FCOMMERCE . 'install/fcommerce-' . basename($language) . '.sql';
-
-		return is_file($file) ? $file : DIR_FCOMMERCE . 'install/fcommerce-en-gb.sql';
+	public static function seed(string $language = 'en-gb'): string {
+		return DIR_FCOMMERCE . 'install/fcommerce-en-gb.sql';
 	}
 
 	/**

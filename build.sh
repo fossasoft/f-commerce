@@ -51,3 +51,7 @@ else
 	exit 1
 fi
 echo "$out $(du -h "$out" | cut -f1)"
+
+# Language packs, attached to the same release: dist/<pack>.fcmod.zip and .sha256
+node tools/language-pack/pack.mjs check
+node tools/language-pack/pack.mjs build

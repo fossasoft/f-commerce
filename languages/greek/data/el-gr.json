@@ -1,0 +1,4470 @@
+{
+ "attribute_description": [
+  {
+   "set": {
+    "name": [
+     "No. of Cores",
+     "Αριθμός πυρήνων"
+    ]
+   },
+   "where": {
+    "attribute_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Clockspeed",
+     "Συχνότητα"
+    ]
+   },
+   "where": {
+    "attribute_id": "3"
+   }
+  }
+ ],
+ "attribute_group_description": [
+  {
+   "set": {
+    "name": [
+     "Memory",
+     "Μνήμη"
+    ]
+   },
+   "where": {
+    "attribute_group_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Technical",
+     "Τεχνικά"
+    ]
+   },
+   "where": {
+    "attribute_group_id": "4"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Motherboard",
+     "Μητρική"
+    ]
+   },
+   "where": {
+    "attribute_group_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Processor",
+     "Επεξεργαστής"
+    ]
+   },
+   "where": {
+    "attribute_group_id": "6"
+   }
+  }
+ ],
+ "category_description": [
+  {
+   "set": {
+    "meta_title": [
+     "Monitors",
+     "Οθόνες"
+    ],
+    "name": [
+     "Monitors",
+     "Οθόνες"
+    ]
+   },
+   "where": {
+    "category_id": "28"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Cameras",
+     "Κάμερες"
+    ],
+    "name": [
+     "Cameras",
+     "Κάμερες"
+    ]
+   },
+   "where": {
+    "category_id": "33"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Web Cameras",
+     "Κάμερες web"
+    ],
+    "name": [
+     "Web Cameras",
+     "Κάμερες web"
+    ]
+   },
+   "where": {
+    "category_id": "32"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Scanners",
+     "Σαρωτές"
+    ],
+    "name": [
+     "Scanners",
+     "Σαρωτές"
+    ]
+   },
+   "where": {
+    "category_id": "31"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Printers",
+     "Εκτυπωτές"
+    ],
+    "name": [
+     "Printers",
+     "Εκτυπωτές"
+    ]
+   },
+   "where": {
+    "category_id": "30"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Mice and Trackballs",
+     "Ποντίκια"
+    ],
+    "name": [
+     "Mice and Trackballs",
+     "Ποντίκια"
+    ]
+   },
+   "where": {
+    "category_id": "29"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Software",
+     "Λογισμικό"
+    ],
+    "name": [
+     "Software",
+     "Λογισμικό"
+    ]
+   },
+   "where": {
+    "category_id": "17"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Components",
+     "Εξαρτήματα"
+    ],
+    "name": [
+     "Components",
+     "Εξαρτήματα"
+    ]
+   },
+   "where": {
+    "category_id": "25"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Phones &amp; PDAs",
+     "Τηλέφωνα &amp; PDA"
+    ],
+    "name": [
+     "Phones &amp; PDAs",
+     "Τηλέφωνα &amp; PDA"
+    ]
+   },
+   "where": {
+    "category_id": "24"
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;\r\n\tExample of category description text&lt;/p&gt;\r\n",
+     "&lt;p&gt;\r\n\tΠαράδειγμα κειμένου περιγραφής κατηγορίας&lt;/p&gt;\r\n"
+    ],
+    "meta_description": [
+     "Example of category description",
+     "Παράδειγμα περιγραφής κατηγορίας"
+    ],
+    "meta_title": [
+     "Desktops",
+     "Επιτραπέζιοι"
+    ],
+    "name": [
+     "Desktops",
+     "Επιτραπέζιοι"
+    ]
+   },
+   "where": {
+    "category_id": "20"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "MP3 Players",
+     "Συσκευές MP3"
+    ],
+    "name": [
+     "MP3 Players",
+     "Συσκευές MP3"
+    ]
+   },
+   "where": {
+    "category_id": "34"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Laptops &amp; Notebooks",
+     "Φορητοί υπολογιστές"
+    ],
+    "name": [
+     "Laptops &amp; Notebooks",
+     "Φορητοί υπολογιστές"
+    ]
+   },
+   "where": {
+    "category_id": "18"
+   }
+  },
+  {
+   "set": {
+    "meta_title": [
+     "Tablets",
+     "Tablet"
+    ],
+    "name": [
+     "Tablets",
+     "Tablet"
+    ]
+   },
+   "where": {
+    "category_id": "57"
+   }
+  }
+ ],
+ "country_description": [
+  {
+   "set": {
+    "name": [
+     "Afghanistan",
+     "Αφγανιστάν"
+    ]
+   },
+   "where": {
+    "country_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Albania",
+     "Αλβανία"
+    ]
+   },
+   "where": {
+    "country_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Algeria",
+     "Αλγερία"
+    ]
+   },
+   "where": {
+    "country_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "American Samoa",
+     "Αμερικανική Σαμόα"
+    ]
+   },
+   "where": {
+    "country_id": "4"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Andorra",
+     "Ανδόρα"
+    ]
+   },
+   "where": {
+    "country_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Angola",
+     "Αγκόλα"
+    ]
+   },
+   "where": {
+    "country_id": "6"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Anguilla",
+     "Ανγκουίλα"
+    ]
+   },
+   "where": {
+    "country_id": "7"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Antarctica",
+     "Ανταρκτική"
+    ]
+   },
+   "where": {
+    "country_id": "8"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Antigua and Barbuda",
+     "Αντίγκουα και Μπαρμπούντα"
+    ]
+   },
+   "where": {
+    "country_id": "9"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Argentina",
+     "Αργεντινή"
+    ]
+   },
+   "where": {
+    "country_id": "10"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Armenia",
+     "Αρμενία"
+    ]
+   },
+   "where": {
+    "country_id": "11"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Aruba",
+     "Αρούμπα"
+    ]
+   },
+   "where": {
+    "country_id": "12"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Australia",
+     "Αυστραλία"
+    ]
+   },
+   "where": {
+    "country_id": "13"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Austria",
+     "Αυστρία"
+    ]
+   },
+   "where": {
+    "country_id": "14"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Azerbaijan",
+     "Αζερμπαϊτζάν"
+    ]
+   },
+   "where": {
+    "country_id": "15"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "The Bahamas",
+     "Μπαχάμες"
+    ]
+   },
+   "where": {
+    "country_id": "16"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bahrain",
+     "Μπαχρέιν"
+    ]
+   },
+   "where": {
+    "country_id": "17"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bangladesh",
+     "Μπανγκλαντές"
+    ]
+   },
+   "where": {
+    "country_id": "18"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Barbados",
+     "Μπαρμπέιντος"
+    ]
+   },
+   "where": {
+    "country_id": "19"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Belarus",
+     "Λευκορωσία"
+    ]
+   },
+   "where": {
+    "country_id": "20"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Belgium",
+     "Βέλγιο"
+    ]
+   },
+   "where": {
+    "country_id": "21"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Belize",
+     "Μπελίζ"
+    ]
+   },
+   "where": {
+    "country_id": "22"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Benin",
+     "Μπενίν"
+    ]
+   },
+   "where": {
+    "country_id": "23"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bermuda",
+     "Βερμούδες"
+    ]
+   },
+   "where": {
+    "country_id": "24"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bhutan",
+     "Μπουτάν"
+    ]
+   },
+   "where": {
+    "country_id": "25"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bolivia",
+     "Βολιβία"
+    ]
+   },
+   "where": {
+    "country_id": "26"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bosnia and Herzegovina",
+     "Βοσνία - Ερζεγοβίνη"
+    ]
+   },
+   "where": {
+    "country_id": "27"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Botswana",
+     "Μποτσουάνα"
+    ]
+   },
+   "where": {
+    "country_id": "28"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bouvet Island",
+     "Νήσος Μπουβέ"
+    ]
+   },
+   "where": {
+    "country_id": "29"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Brazil",
+     "Βραζιλία"
+    ]
+   },
+   "where": {
+    "country_id": "30"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "British Indian Ocean Territory",
+     "Βρετανικά Εδάφη Ινδικού Ωκεανού"
+    ]
+   },
+   "where": {
+    "country_id": "31"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Brunei",
+     "Μπρουνέι"
+    ]
+   },
+   "where": {
+    "country_id": "32"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bulgaria",
+     "Βουλγαρία"
+    ]
+   },
+   "where": {
+    "country_id": "33"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Burkina Faso",
+     "Μπουρκίνα Φάσο"
+    ]
+   },
+   "where": {
+    "country_id": "34"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Burundi",
+     "Μπουρούντι"
+    ]
+   },
+   "where": {
+    "country_id": "35"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cambodia",
+     "Καμπότζη"
+    ]
+   },
+   "where": {
+    "country_id": "36"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cameroon",
+     "Καμερούν"
+    ]
+   },
+   "where": {
+    "country_id": "37"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Canada",
+     "Καναδάς"
+    ]
+   },
+   "where": {
+    "country_id": "38"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cape Verde",
+     "Πράσινο Ακρωτήριο"
+    ]
+   },
+   "where": {
+    "country_id": "39"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cayman Islands",
+     "Νήσοι Κέιμαν"
+    ]
+   },
+   "where": {
+    "country_id": "40"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Central African Republic",
+     "Κεντροαφρικανική Δημοκρατία"
+    ]
+   },
+   "where": {
+    "country_id": "41"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Chad",
+     "Τσαντ"
+    ]
+   },
+   "where": {
+    "country_id": "42"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Chile",
+     "Χιλή"
+    ]
+   },
+   "where": {
+    "country_id": "43"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "China",
+     "Κίνα"
+    ]
+   },
+   "where": {
+    "country_id": "44"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Christmas Island",
+     "Νήσος των Χριστουγέννων"
+    ]
+   },
+   "where": {
+    "country_id": "45"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cocos (Keeling) Islands",
+     "Νήσοι Κόκος (Κίλινγκ)"
+    ]
+   },
+   "where": {
+    "country_id": "46"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Colombia",
+     "Κολομβία"
+    ]
+   },
+   "where": {
+    "country_id": "47"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Comoros",
+     "Κομόρες"
+    ]
+   },
+   "where": {
+    "country_id": "48"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Congo",
+     "Κονγκό - Μπραζαβίλ"
+    ]
+   },
+   "where": {
+    "country_id": "49"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cook Islands",
+     "Νήσοι Κουκ"
+    ]
+   },
+   "where": {
+    "country_id": "50"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Costa Rica",
+     "Κόστα Ρίκα"
+    ]
+   },
+   "where": {
+    "country_id": "51"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cote D",
+     "Ακτή Ελεφαντοστού"
+    ]
+   },
+   "where": {
+    "country_id": "52"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Croatia",
+     "Κροατία"
+    ]
+   },
+   "where": {
+    "country_id": "53"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cuba",
+     "Κούβα"
+    ]
+   },
+   "where": {
+    "country_id": "54"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cyprus",
+     "Κύπρος"
+    ]
+   },
+   "where": {
+    "country_id": "55"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Czech Republic",
+     "Τσεχία"
+    ]
+   },
+   "where": {
+    "country_id": "56"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Denmark",
+     "Δανία"
+    ]
+   },
+   "where": {
+    "country_id": "57"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Djibouti",
+     "Τζιμπουτί"
+    ]
+   },
+   "where": {
+    "country_id": "58"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Dominica",
+     "Ντομίνικα"
+    ]
+   },
+   "where": {
+    "country_id": "59"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Dominican Republic",
+     "Δομινικανή Δημοκρατία"
+    ]
+   },
+   "where": {
+    "country_id": "60"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Timor-Leste",
+     "Τιμόρ-Λέστε"
+    ]
+   },
+   "where": {
+    "country_id": "61"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ecuador",
+     "Ισημερινός"
+    ]
+   },
+   "where": {
+    "country_id": "62"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Egypt",
+     "Αίγυπτος"
+    ]
+   },
+   "where": {
+    "country_id": "63"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "El Salvador",
+     "Ελ Σαλβαδόρ"
+    ]
+   },
+   "where": {
+    "country_id": "64"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Equatorial Guinea",
+     "Ισημερινή Γουινέα"
+    ]
+   },
+   "where": {
+    "country_id": "65"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Eritrea",
+     "Ερυθραία"
+    ]
+   },
+   "where": {
+    "country_id": "66"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Estonia",
+     "Εσθονία"
+    ]
+   },
+   "where": {
+    "country_id": "67"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ethiopia",
+     "Αιθιοπία"
+    ]
+   },
+   "where": {
+    "country_id": "68"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Falkland Islands (Malvinas)",
+     "Νήσοι Φόκλαντ"
+    ]
+   },
+   "where": {
+    "country_id": "69"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Faroe Islands",
+     "Νήσοι Φερόες"
+    ]
+   },
+   "where": {
+    "country_id": "70"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Fiji",
+     "Φίτζι"
+    ]
+   },
+   "where": {
+    "country_id": "71"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Finland",
+     "Φινλανδία"
+    ]
+   },
+   "where": {
+    "country_id": "72"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "France, Metropolitan",
+     "Γαλλία"
+    ]
+   },
+   "where": {
+    "country_id": "74"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "French Guiana",
+     "Γαλλική Γουιάνα"
+    ]
+   },
+   "where": {
+    "country_id": "75"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "French Polynesia",
+     "Γαλλική Πολυνησία"
+    ]
+   },
+   "where": {
+    "country_id": "76"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "French Southern Territories",
+     "Γαλλικά Νότια Εδάφη"
+    ]
+   },
+   "where": {
+    "country_id": "77"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Gabon",
+     "Γκαμπόν"
+    ]
+   },
+   "where": {
+    "country_id": "78"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "The Gambia",
+     "Γκάμπια"
+    ]
+   },
+   "where": {
+    "country_id": "79"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Georgia",
+     "Γεωργία"
+    ]
+   },
+   "where": {
+    "country_id": "80"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Germany",
+     "Γερμανία"
+    ]
+   },
+   "where": {
+    "country_id": "81"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ghana",
+     "Γκάνα"
+    ]
+   },
+   "where": {
+    "country_id": "82"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Gibraltar",
+     "Γιβραλτάρ"
+    ]
+   },
+   "where": {
+    "country_id": "83"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Greece",
+     "Ελλάδα"
+    ]
+   },
+   "where": {
+    "country_id": "84"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Greenland",
+     "Γροιλανδία"
+    ]
+   },
+   "where": {
+    "country_id": "85"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Grenada",
+     "Γρενάδα"
+    ]
+   },
+   "where": {
+    "country_id": "86"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guadeloupe",
+     "Γουαδελούπη"
+    ]
+   },
+   "where": {
+    "country_id": "87"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guam",
+     "Γκουάμ"
+    ]
+   },
+   "where": {
+    "country_id": "88"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guatemala",
+     "Γουατεμάλα"
+    ]
+   },
+   "where": {
+    "country_id": "89"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guinea",
+     "Γουινέα"
+    ]
+   },
+   "where": {
+    "country_id": "90"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guinea-Bissau",
+     "Γουινέα Μπισάου"
+    ]
+   },
+   "where": {
+    "country_id": "91"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guyana",
+     "Γουιάνα"
+    ]
+   },
+   "where": {
+    "country_id": "92"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Haiti",
+     "Αϊτή"
+    ]
+   },
+   "where": {
+    "country_id": "93"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Heard and Mc Donald Islands",
+     "Νήσοι Χερντ και Μακντόναλντ"
+    ]
+   },
+   "where": {
+    "country_id": "94"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Honduras",
+     "Ονδούρα"
+    ]
+   },
+   "where": {
+    "country_id": "95"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Hong Kong",
+     "Χονγκ Κονγκ ΕΔΠ Κίνας"
+    ]
+   },
+   "where": {
+    "country_id": "96"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Hungary",
+     "Ουγγαρία"
+    ]
+   },
+   "where": {
+    "country_id": "97"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Iceland",
+     "Ισλανδία"
+    ]
+   },
+   "where": {
+    "country_id": "98"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "India",
+     "Ινδία"
+    ]
+   },
+   "where": {
+    "country_id": "99"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Indonesia",
+     "Ινδονησία"
+    ]
+   },
+   "where": {
+    "country_id": "100"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Iran (Islamic Republic of)",
+     "Ιράν"
+    ]
+   },
+   "where": {
+    "country_id": "101"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Iraq",
+     "Ιράκ"
+    ]
+   },
+   "where": {
+    "country_id": "102"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ireland",
+     "Ιρλανδία"
+    ]
+   },
+   "where": {
+    "country_id": "103"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Israel",
+     "Ισραήλ"
+    ]
+   },
+   "where": {
+    "country_id": "104"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Italy",
+     "Ιταλία"
+    ]
+   },
+   "where": {
+    "country_id": "105"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Jamaica",
+     "Τζαμάικα"
+    ]
+   },
+   "where": {
+    "country_id": "106"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Japan",
+     "Ιαπωνία"
+    ]
+   },
+   "where": {
+    "country_id": "107"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Jordan",
+     "Ιορδανία"
+    ]
+   },
+   "where": {
+    "country_id": "108"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Kazakhstan",
+     "Καζακστάν"
+    ]
+   },
+   "where": {
+    "country_id": "109"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Kenya",
+     "Κένυα"
+    ]
+   },
+   "where": {
+    "country_id": "110"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Kiribati",
+     "Κιριμπάτι"
+    ]
+   },
+   "where": {
+    "country_id": "111"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "North Korea",
+     "Βόρεια Κορέα"
+    ]
+   },
+   "where": {
+    "country_id": "112"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "South Korea",
+     "Νότια Κορέα"
+    ]
+   },
+   "where": {
+    "country_id": "113"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Kuwait",
+     "Κουβέιτ"
+    ]
+   },
+   "where": {
+    "country_id": "114"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Kyrgyzstan",
+     "Κιργιστάν"
+    ]
+   },
+   "where": {
+    "country_id": "115"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Lao People",
+     "Λάος"
+    ]
+   },
+   "where": {
+    "country_id": "116"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Latvia",
+     "Λετονία"
+    ]
+   },
+   "where": {
+    "country_id": "117"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Lebanon",
+     "Λίβανος"
+    ]
+   },
+   "where": {
+    "country_id": "118"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Lesotho",
+     "Λεσότο"
+    ]
+   },
+   "where": {
+    "country_id": "119"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Liberia",
+     "Λιβερία"
+    ]
+   },
+   "where": {
+    "country_id": "120"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Libya",
+     "Λιβύη"
+    ]
+   },
+   "where": {
+    "country_id": "121"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Liechtenstein",
+     "Λιχτενστάιν"
+    ]
+   },
+   "where": {
+    "country_id": "122"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Lithuania",
+     "Λιθουανία"
+    ]
+   },
+   "where": {
+    "country_id": "123"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Luxembourg",
+     "Λουξεμβούργο"
+    ]
+   },
+   "where": {
+    "country_id": "124"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Macau",
+     "Μακάο ΕΔΠ Κίνας"
+    ]
+   },
+   "where": {
+    "country_id": "125"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "North Macedonia",
+     "Βόρεια Μακεδονία"
+    ]
+   },
+   "where": {
+    "country_id": "126"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Madagascar",
+     "Μαδαγασκάρη"
+    ]
+   },
+   "where": {
+    "country_id": "127"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Malawi",
+     "Μαλάουι"
+    ]
+   },
+   "where": {
+    "country_id": "128"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Malaysia",
+     "Μαλαισία"
+    ]
+   },
+   "where": {
+    "country_id": "129"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Maldives",
+     "Μαλδίβες"
+    ]
+   },
+   "where": {
+    "country_id": "130"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mali",
+     "Μάλι"
+    ]
+   },
+   "where": {
+    "country_id": "131"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Malta",
+     "Μάλτα"
+    ]
+   },
+   "where": {
+    "country_id": "132"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Marshall Islands",
+     "Νήσοι Μάρσαλ"
+    ]
+   },
+   "where": {
+    "country_id": "133"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Martinique",
+     "Μαρτινίκα"
+    ]
+   },
+   "where": {
+    "country_id": "134"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mauritania",
+     "Μαυριτανία"
+    ]
+   },
+   "where": {
+    "country_id": "135"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mauritius",
+     "Μαυρίκιος"
+    ]
+   },
+   "where": {
+    "country_id": "136"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mayotte",
+     "Μαγιότ"
+    ]
+   },
+   "where": {
+    "country_id": "137"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mexico",
+     "Μεξικό"
+    ]
+   },
+   "where": {
+    "country_id": "138"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Micronesia, Federated States of",
+     "Μικρονησία"
+    ]
+   },
+   "where": {
+    "country_id": "139"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Moldova, Republic of",
+     "Μολδαβία"
+    ]
+   },
+   "where": {
+    "country_id": "140"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Monaco",
+     "Μονακό"
+    ]
+   },
+   "where": {
+    "country_id": "141"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mongolia",
+     "Μογγολία"
+    ]
+   },
+   "where": {
+    "country_id": "142"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Montserrat",
+     "Μονσεράτ"
+    ]
+   },
+   "where": {
+    "country_id": "143"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Morocco",
+     "Μαρόκο"
+    ]
+   },
+   "where": {
+    "country_id": "144"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mozambique",
+     "Μοζαμβίκη"
+    ]
+   },
+   "where": {
+    "country_id": "145"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Myanmar",
+     "Μιανμάρ (Βιρμανία)"
+    ]
+   },
+   "where": {
+    "country_id": "146"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Namibia",
+     "Ναμίμπια"
+    ]
+   },
+   "where": {
+    "country_id": "147"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Nauru",
+     "Ναουρού"
+    ]
+   },
+   "where": {
+    "country_id": "148"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Nepal",
+     "Νεπάλ"
+    ]
+   },
+   "where": {
+    "country_id": "149"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Netherlands",
+     "Κάτω Χώρες"
+    ]
+   },
+   "where": {
+    "country_id": "150"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Netherlands Antilles",
+     "Κουρασάο"
+    ]
+   },
+   "where": {
+    "country_id": "151"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "New Caledonia",
+     "Νέα Καληδονία"
+    ]
+   },
+   "where": {
+    "country_id": "152"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "New Zealand",
+     "Νέα Ζηλανδία"
+    ]
+   },
+   "where": {
+    "country_id": "153"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Nicaragua",
+     "Νικαράγουα"
+    ]
+   },
+   "where": {
+    "country_id": "154"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Niger",
+     "Νίγηρας"
+    ]
+   },
+   "where": {
+    "country_id": "155"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Nigeria",
+     "Νιγηρία"
+    ]
+   },
+   "where": {
+    "country_id": "156"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Niue",
+     "Νιούε"
+    ]
+   },
+   "where": {
+    "country_id": "157"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Norfolk Island",
+     "Νήσος Νόρφολκ"
+    ]
+   },
+   "where": {
+    "country_id": "158"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Northern Mariana Islands",
+     "Νήσοι Βόρειες Μαριάνες"
+    ]
+   },
+   "where": {
+    "country_id": "159"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Norway",
+     "Νορβηγία"
+    ]
+   },
+   "where": {
+    "country_id": "160"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Oman",
+     "Ομάν"
+    ]
+   },
+   "where": {
+    "country_id": "161"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Pakistan",
+     "Πακιστάν"
+    ]
+   },
+   "where": {
+    "country_id": "162"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Palau",
+     "Παλάου"
+    ]
+   },
+   "where": {
+    "country_id": "163"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Panama",
+     "Παναμάς"
+    ]
+   },
+   "where": {
+    "country_id": "164"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Papua New Guinea",
+     "Παπούα Νέα Γουινέα"
+    ]
+   },
+   "where": {
+    "country_id": "165"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Paraguay",
+     "Παραγουάη"
+    ]
+   },
+   "where": {
+    "country_id": "166"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Peru",
+     "Περού"
+    ]
+   },
+   "where": {
+    "country_id": "167"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Philippines",
+     "Φιλιππίνες"
+    ]
+   },
+   "where": {
+    "country_id": "168"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Pitcairn",
+     "Νήσοι Πίτκερν"
+    ]
+   },
+   "where": {
+    "country_id": "169"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Poland",
+     "Πολωνία"
+    ]
+   },
+   "where": {
+    "country_id": "170"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Portugal",
+     "Πορτογαλία"
+    ]
+   },
+   "where": {
+    "country_id": "171"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Puerto Rico",
+     "Πουέρτο Ρίκο"
+    ]
+   },
+   "where": {
+    "country_id": "172"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Qatar",
+     "Κατάρ"
+    ]
+   },
+   "where": {
+    "country_id": "173"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Reunion",
+     "Ρεϊνιόν"
+    ]
+   },
+   "where": {
+    "country_id": "174"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Romania",
+     "Ρουμανία"
+    ]
+   },
+   "where": {
+    "country_id": "175"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Russian Federation (the)",
+     "Ρωσία"
+    ]
+   },
+   "where": {
+    "country_id": "176"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Rwanda",
+     "Ρουάντα"
+    ]
+   },
+   "where": {
+    "country_id": "177"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Saint Kitts and Nevis",
+     "Σεν Κιτς και Νέβις"
+    ]
+   },
+   "where": {
+    "country_id": "178"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Saint Lucia",
+     "Αγία Λουκία"
+    ]
+   },
+   "where": {
+    "country_id": "179"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Saint Vincent and the Grenadines",
+     "Άγιος Βικέντιος και Γρεναδίνες"
+    ]
+   },
+   "where": {
+    "country_id": "180"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Samoa",
+     "Σαμόα"
+    ]
+   },
+   "where": {
+    "country_id": "181"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "San Marino",
+     "Άγιος Μαρίνος"
+    ]
+   },
+   "where": {
+    "country_id": "182"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Sao Tome and Principe",
+     "Σάο Τομέ και Πρίνσιπε"
+    ]
+   },
+   "where": {
+    "country_id": "183"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Saudi Arabia",
+     "Σαουδική Αραβία"
+    ]
+   },
+   "where": {
+    "country_id": "184"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Senegal",
+     "Σενεγάλη"
+    ]
+   },
+   "where": {
+    "country_id": "185"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Seychelles",
+     "Σεϋχέλλες"
+    ]
+   },
+   "where": {
+    "country_id": "186"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Sierra Leone",
+     "Σιέρα Λεόνε"
+    ]
+   },
+   "where": {
+    "country_id": "187"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Singapore",
+     "Σιγκαπούρη"
+    ]
+   },
+   "where": {
+    "country_id": "188"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Slovak Republic",
+     "Σλοβακία"
+    ]
+   },
+   "where": {
+    "country_id": "189"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Slovenia",
+     "Σλοβενία"
+    ]
+   },
+   "where": {
+    "country_id": "190"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Solomon Islands",
+     "Νήσοι Σολομώντος"
+    ]
+   },
+   "where": {
+    "country_id": "191"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Somalia",
+     "Σομαλία"
+    ]
+   },
+   "where": {
+    "country_id": "192"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "South Africa",
+     "Νότια Αφρική"
+    ]
+   },
+   "where": {
+    "country_id": "193"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "South Georgia &amp; South Sandwich Islands",
+     "Νήσοι Νότια Γεωργία και Νότιες Σάντουιτς"
+    ]
+   },
+   "where": {
+    "country_id": "194"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Spain",
+     "Ισπανία"
+    ]
+   },
+   "where": {
+    "country_id": "195"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Sri Lanka",
+     "Σρι Λάνκα"
+    ]
+   },
+   "where": {
+    "country_id": "196"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "St. Helena",
+     "Αγία Ελένη"
+    ]
+   },
+   "where": {
+    "country_id": "197"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "St. Pierre and Miquelon",
+     "Σεν Πιερ και Μικελόν"
+    ]
+   },
+   "where": {
+    "country_id": "198"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Sudan",
+     "Σουδάν"
+    ]
+   },
+   "where": {
+    "country_id": "199"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Suriname",
+     "Σουρινάμ"
+    ]
+   },
+   "where": {
+    "country_id": "200"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Svalbard and Jan Mayen Islands",
+     "Σβάλμπαρντ και Γιαν Μαγιέν"
+    ]
+   },
+   "where": {
+    "country_id": "201"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Eswatini",
+     "Εσουατίνι"
+    ]
+   },
+   "where": {
+    "country_id": "202"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Sweden",
+     "Σουηδία"
+    ]
+   },
+   "where": {
+    "country_id": "203"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Switzerland",
+     "Ελβετία"
+    ]
+   },
+   "where": {
+    "country_id": "204"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Syrian Arab Republic",
+     "Συρία"
+    ]
+   },
+   "where": {
+    "country_id": "205"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Taiwan",
+     "Ταϊβάν"
+    ]
+   },
+   "where": {
+    "country_id": "206"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tajikistan",
+     "Τατζικιστάν"
+    ]
+   },
+   "where": {
+    "country_id": "207"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tanzania, United Republic of",
+     "Τανζανία"
+    ]
+   },
+   "where": {
+    "country_id": "208"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Thailand",
+     "Ταϊλάνδη"
+    ]
+   },
+   "where": {
+    "country_id": "209"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Togo",
+     "Τόγκο"
+    ]
+   },
+   "where": {
+    "country_id": "210"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tokelau",
+     "Τοκελάου"
+    ]
+   },
+   "where": {
+    "country_id": "211"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tonga",
+     "Τόνγκα"
+    ]
+   },
+   "where": {
+    "country_id": "212"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Trinidad and Tobago",
+     "Τρινιντάντ και Τομπάγκο"
+    ]
+   },
+   "where": {
+    "country_id": "213"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tunisia",
+     "Τυνησία"
+    ]
+   },
+   "where": {
+    "country_id": "214"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Republic of Türkiye",
+     "Τουρκία"
+    ]
+   },
+   "where": {
+    "country_id": "215"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Turkmenistan",
+     "Τουρκμενιστάν"
+    ]
+   },
+   "where": {
+    "country_id": "216"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Turks and Caicos Islands",
+     "Νήσοι Τερκς και Κάικος"
+    ]
+   },
+   "where": {
+    "country_id": "217"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tuvalu",
+     "Τουβαλού"
+    ]
+   },
+   "where": {
+    "country_id": "218"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Uganda",
+     "Ουγκάντα"
+    ]
+   },
+   "where": {
+    "country_id": "219"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ukraine",
+     "Ουκρανία"
+    ]
+   },
+   "where": {
+    "country_id": "220"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "United Arab Emirates",
+     "Ηνωμένα Αραβικά Εμιράτα"
+    ]
+   },
+   "where": {
+    "country_id": "221"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "United Kingdom",
+     "Ηνωμένο Βασίλειο"
+    ]
+   },
+   "where": {
+    "country_id": "222"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "United States",
+     "Ηνωμένες Πολιτείες"
+    ]
+   },
+   "where": {
+    "country_id": "223"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "United States Minor Outlying Islands",
+     "Απομακρυσμένες Νησίδες ΗΠΑ"
+    ]
+   },
+   "where": {
+    "country_id": "224"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Uruguay",
+     "Ουρουγουάη"
+    ]
+   },
+   "where": {
+    "country_id": "225"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Uzbekistan",
+     "Ουζμπεκιστάν"
+    ]
+   },
+   "where": {
+    "country_id": "226"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Vanuatu",
+     "Βανουάτου"
+    ]
+   },
+   "where": {
+    "country_id": "227"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Vatican City State (Holy See)",
+     "Βατικανό"
+    ]
+   },
+   "where": {
+    "country_id": "228"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Venezuela",
+     "Βενεζουέλα"
+    ]
+   },
+   "where": {
+    "country_id": "229"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Viet Nam",
+     "Βιετνάμ"
+    ]
+   },
+   "where": {
+    "country_id": "230"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Virgin Islands (British)",
+     "Βρετανικές Παρθένες Νήσοι"
+    ]
+   },
+   "where": {
+    "country_id": "231"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Virgin Islands (U.S.)",
+     "Αμερικανικές Παρθένες Νήσοι"
+    ]
+   },
+   "where": {
+    "country_id": "232"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Wallis and Futuna Islands",
+     "Γουάλις και Φουτούνα"
+    ]
+   },
+   "where": {
+    "country_id": "233"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Western Sahara",
+     "Δυτική Σαχάρα"
+    ]
+   },
+   "where": {
+    "country_id": "234"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Yemen",
+     "Υεμένη"
+    ]
+   },
+   "where": {
+    "country_id": "235"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Democratic Republic of the Congo",
+     "Κονγκό - Κινσάσα"
+    ]
+   },
+   "where": {
+    "country_id": "237"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Zambia",
+     "Ζάμπια"
+    ]
+   },
+   "where": {
+    "country_id": "238"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Zimbabwe",
+     "Ζιμπάμπουε"
+    ]
+   },
+   "where": {
+    "country_id": "239"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Montenegro",
+     "Μαυροβούνιο"
+    ]
+   },
+   "where": {
+    "country_id": "242"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Serbia",
+     "Σερβία"
+    ]
+   },
+   "where": {
+    "country_id": "243"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Aaland Islands",
+     "Νήσοι Όλαντ"
+    ]
+   },
+   "where": {
+    "country_id": "244"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Bonaire, Sint Eustatius and Saba",
+     "Ολλανδία Καραϊβικής"
+    ]
+   },
+   "where": {
+    "country_id": "245"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Curacao",
+     "Κουρασάο"
+    ]
+   },
+   "where": {
+    "country_id": "246"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Occupied Palestinian Territory",
+     "Παλαιστινιακά Εδάφη"
+    ]
+   },
+   "where": {
+    "country_id": "247"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "South Sudan",
+     "Νότιο Σουδάν"
+    ]
+   },
+   "where": {
+    "country_id": "248"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "St. Barthelemy",
+     "Άγιος Βαρθολομαίος"
+    ]
+   },
+   "where": {
+    "country_id": "249"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "St. Martin (French part)",
+     "Άγιος Μαρτίνος (Γαλλικό τμήμα)"
+    ]
+   },
+   "where": {
+    "country_id": "250"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Canary Islands",
+     "Κανάριοι Νήσοι"
+    ]
+   },
+   "where": {
+    "country_id": "251"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ascension Island (British)",
+     "Νήσος Ασενσιόν"
+    ]
+   },
+   "where": {
+    "country_id": "252"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Kosovo, Republic of",
+     "Κοσσυφοπέδιο"
+    ]
+   },
+   "where": {
+    "country_id": "253"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Isle of Man",
+     "Νήσος του Μαν"
+    ]
+   },
+   "where": {
+    "country_id": "254"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Tristan da Cunha",
+     "Τριστάν ντα Κούνια"
+    ]
+   },
+   "where": {
+    "country_id": "255"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Guernsey",
+     "Γκέρνζι"
+    ]
+   },
+   "where": {
+    "country_id": "256"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Jersey",
+     "Τζέρζι"
+    ]
+   },
+   "where": {
+    "country_id": "257"
+   }
+  }
+ ],
+ "custom_field_description": [
+  {
+   "set": {
+    "name": [
+     "Select",
+     "Επιλογή"
+    ]
+   },
+   "where": {
+    "custom_field_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Radio",
+     "Επιλογή ενός"
+    ]
+   },
+   "where": {
+    "custom_field_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox",
+     "Πλαίσιο επιλογής"
+    ]
+   },
+   "where": {
+    "custom_field_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Text",
+     "Κείμενο"
+    ]
+   },
+   "where": {
+    "custom_field_id": "4"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Textarea",
+     "Περιοχή κειμένου"
+    ]
+   },
+   "where": {
+    "custom_field_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "File",
+     "Αρχείο"
+    ]
+   },
+   "where": {
+    "custom_field_id": "6"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date",
+     "Ημερομηνία"
+    ]
+   },
+   "where": {
+    "custom_field_id": "7"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Time",
+     "Ώρα"
+    ]
+   },
+   "where": {
+    "custom_field_id": "8"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date &amp; Time",
+     "Ημερομηνία &amp; ώρα"
+    ]
+   },
+   "where": {
+    "custom_field_id": "9"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox",
+     "Πλαίσιο επιλογής"
+    ]
+   },
+   "where": {
+    "custom_field_id": "11"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Time",
+     "Ώρα"
+    ]
+   },
+   "where": {
+    "custom_field_id": "12"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date",
+     "Ημερομηνία"
+    ]
+   },
+   "where": {
+    "custom_field_id": "13"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date &amp; Time",
+     "Ημερομηνία &amp; ώρα"
+    ]
+   },
+   "where": {
+    "custom_field_id": "14"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "File",
+     "Αρχείο"
+    ]
+   },
+   "where": {
+    "custom_field_id": "15"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Radio",
+     "Επιλογή ενός"
+    ]
+   },
+   "where": {
+    "custom_field_id": "16"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Select",
+     "Επιλογή"
+    ]
+   },
+   "where": {
+    "custom_field_id": "17"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Text",
+     "Κείμενο"
+    ]
+   },
+   "where": {
+    "custom_field_id": "18"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Textarea",
+     "Περιοχή κειμένου"
+    ]
+   },
+   "where": {
+    "custom_field_id": "19"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox",
+     "Πλαίσιο επιλογής"
+    ]
+   },
+   "where": {
+    "custom_field_id": "20"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date",
+     "Ημερομηνία"
+    ]
+   },
+   "where": {
+    "custom_field_id": "21"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date &amp; Time",
+     "Ημερομηνία &amp; ώρα"
+    ]
+   },
+   "where": {
+    "custom_field_id": "22"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "File",
+     "Αρχείο"
+    ]
+   },
+   "where": {
+    "custom_field_id": "23"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Radio",
+     "Επιλογή ενός"
+    ]
+   },
+   "where": {
+    "custom_field_id": "24"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Select",
+     "Επιλογή"
+    ]
+   },
+   "where": {
+    "custom_field_id": "25"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Text",
+     "Κείμενο"
+    ]
+   },
+   "where": {
+    "custom_field_id": "26"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Textarea",
+     "Περιοχή κειμένου"
+    ]
+   },
+   "where": {
+    "custom_field_id": "27"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Time",
+     "Ώρα"
+    ]
+   },
+   "where": {
+    "custom_field_id": "28"
+   }
+  }
+ ],
+ "customer_group_description": [
+  {
+   "set": {
+    "description": [
+     "Default customer group",
+     "Προεπιλεγμένη ομάδα πελατών"
+    ],
+    "name": [
+     "Default",
+     "Προεπιλογή"
+    ]
+   },
+   "where": {
+    "customer_group_id": "1"
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "Retail customers",
+     "Πελάτες λιανικής"
+    ],
+    "name": [
+     "Retail",
+     "Λιανική"
+    ]
+   },
+   "where": {
+    "customer_group_id": "2"
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "Wholesale customers",
+     "Πελάτες χονδρικής"
+    ],
+    "name": [
+     "Wholesale",
+     "Χονδρική"
+    ]
+   },
+   "where": {
+    "customer_group_id": "3"
+   }
+  }
+ ],
+ "information_description": [
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;\r\n\tAbout Us&lt;/p&gt;\r\n",
+     "&lt;p&gt;\r\n\tΣχετικά με εμάς&lt;/p&gt;\r\n"
+    ],
+    "meta_title": [
+     "About Us",
+     "Σχετικά με εμάς"
+    ],
+    "title": [
+     "About Us",
+     "Σχετικά με εμάς"
+    ]
+   },
+   "where": {
+    "information_id": "1"
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;\r\n\tTerms &amp;amp; Conditions&lt;/p&gt;\r\n",
+     "&lt;p&gt;\r\n\tΌροι χρήσης&lt;/p&gt;\r\n"
+    ],
+    "meta_title": [
+     "Terms &amp; Conditions",
+     "Όροι χρήσης"
+    ],
+    "title": [
+     "Terms &amp; Conditions",
+     "Όροι χρήσης"
+    ]
+   },
+   "where": {
+    "information_id": "2"
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;\r\n\tPrivacy Policy&lt;/p&gt;\r\n",
+     "&lt;p&gt;\r\n\tΠολιτική απορρήτου&lt;/p&gt;\r\n"
+    ],
+    "meta_title": [
+     "Privacy Policy",
+     "Πολιτική απορρήτου"
+    ],
+    "title": [
+     "Privacy Policy",
+     "Πολιτική απορρήτου"
+    ]
+   },
+   "where": {
+    "information_id": "3"
+   }
+  },
+  {
+   "set": {
+    "description": [
+     "&lt;p&gt;\r\n\tDelivery Information&lt;/p&gt;\r\n",
+     "&lt;p&gt;\r\n\tΠληροφορίες αποστολής&lt;/p&gt;\r\n"
+    ],
+    "meta_title": [
+     "Delivery Information",
+     "Πληροφορίες αποστολής"
+    ],
+    "title": [
+     "Delivery Information",
+     "Πληροφορίες αποστολής"
+    ]
+   },
+   "where": {
+    "information_id": "4"
+   }
+  }
+ ],
+ "length_class_description": [
+  {
+   "set": {
+    "title": [
+     "Centimeter",
+     "Εκατοστό"
+    ]
+   },
+   "where": {
+    "length_class_id": "1"
+   }
+  },
+  {
+   "set": {
+    "title": [
+     "Millimeter",
+     "Χιλιοστό"
+    ]
+   },
+   "where": {
+    "length_class_id": "2"
+   }
+  },
+  {
+   "set": {
+    "title": [
+     "Inch",
+     "Ίντσα"
+    ]
+   },
+   "where": {
+    "length_class_id": "3"
+   }
+  }
+ ],
+ "option_description": [
+  {
+   "set": {
+    "name": [
+     "Radio",
+     "Επιλογή ενός"
+    ]
+   },
+   "where": {
+    "option_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox",
+     "Πλαίσιο επιλογής"
+    ]
+   },
+   "where": {
+    "option_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Text",
+     "Κείμενο"
+    ]
+   },
+   "where": {
+    "option_id": "4"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Textarea",
+     "Περιοχή κειμένου"
+    ]
+   },
+   "where": {
+    "option_id": "6"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date",
+     "Ημερομηνία"
+    ]
+   },
+   "where": {
+    "option_id": "8"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "File",
+     "Αρχείο"
+    ]
+   },
+   "where": {
+    "option_id": "7"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Select",
+     "Επιλογή"
+    ]
+   },
+   "where": {
+    "option_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Time",
+     "Ώρα"
+    ]
+   },
+   "where": {
+    "option_id": "9"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Date &amp; Time",
+     "Ημερομηνία &amp; ώρα"
+    ]
+   },
+   "where": {
+    "option_id": "10"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Delivery Date",
+     "Ημερομηνία παράδοσης"
+    ]
+   },
+   "where": {
+    "option_id": "12"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Size",
+     "Μέγεθος"
+    ]
+   },
+   "where": {
+    "option_id": "11"
+   }
+  }
+ ],
+ "option_value_description": [
+  {
+   "set": {
+    "name": [
+     "Large",
+     "Μεγάλο"
+    ]
+   },
+   "where": {
+    "option_id": "1",
+    "option_value_id": "43"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Small",
+     "Μικρό"
+    ]
+   },
+   "where": {
+    "option_id": "1",
+    "option_value_id": "32"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox 4",
+     "Επιλογή 4"
+    ]
+   },
+   "where": {
+    "option_id": "2",
+    "option_value_id": "45"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox 3",
+     "Επιλογή 3"
+    ]
+   },
+   "where": {
+    "option_id": "2",
+    "option_value_id": "44"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Medium",
+     "Μεσαίο"
+    ]
+   },
+   "where": {
+    "option_id": "1",
+    "option_value_id": "31"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Yellow",
+     "Κίτρινο"
+    ]
+   },
+   "where": {
+    "option_id": "5",
+    "option_value_id": "42"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Green",
+     "Πράσινο"
+    ]
+   },
+   "where": {
+    "option_id": "5",
+    "option_value_id": "41"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Red",
+     "Κόκκινο"
+    ]
+   },
+   "where": {
+    "option_id": "5",
+    "option_value_id": "39"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Blue",
+     "Μπλε"
+    ]
+   },
+   "where": {
+    "option_id": "5",
+    "option_value_id": "40"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox 1",
+     "Επιλογή 1"
+    ]
+   },
+   "where": {
+    "option_id": "2",
+    "option_value_id": "23"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Checkbox 2",
+     "Επιλογή 2"
+    ]
+   },
+   "where": {
+    "option_id": "2",
+    "option_value_id": "24"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Large",
+     "Μεγάλο"
+    ]
+   },
+   "where": {
+    "option_id": "11",
+    "option_value_id": "48"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Medium",
+     "Μεσαίο"
+    ]
+   },
+   "where": {
+    "option_id": "11",
+    "option_value_id": "47"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Small",
+     "Μικρό"
+    ]
+   },
+   "where": {
+    "option_id": "11",
+    "option_value_id": "46"
+   }
+  }
+ ],
+ "order_status": [
+  {
+   "set": {
+    "name": [
+     "Processing",
+     "Σε επεξεργασία"
+    ]
+   },
+   "where": {
+    "order_status_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Shipped",
+     "Απεστάλη"
+    ]
+   },
+   "where": {
+    "order_status_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Canceled",
+     "Ακυρώθηκε"
+    ]
+   },
+   "where": {
+    "order_status_id": "7"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Complete",
+     "Ολοκληρώθηκε"
+    ]
+   },
+   "where": {
+    "order_status_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Denied",
+     "Απορρίφθηκε"
+    ]
+   },
+   "where": {
+    "order_status_id": "8"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Canceled Reversal",
+     "Αναίρεση ακύρωσης"
+    ]
+   },
+   "where": {
+    "order_status_id": "9"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Failed",
+     "Απέτυχε"
+    ]
+   },
+   "where": {
+    "order_status_id": "10"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Refunded",
+     "Επιστράφηκαν χρήματα"
+    ]
+   },
+   "where": {
+    "order_status_id": "11"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Reversed",
+     "Αντιλογίστηκε"
+    ]
+   },
+   "where": {
+    "order_status_id": "12"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Chargeback",
+     "Αμφισβήτηση χρέωσης"
+    ]
+   },
+   "where": {
+    "order_status_id": "13"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Pending",
+     "Σε αναμονή"
+    ]
+   },
+   "where": {
+    "order_status_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Voided",
+     "Ακυρωμένη"
+    ]
+   },
+   "where": {
+    "order_status_id": "16"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Processed",
+     "Επεξεργάστηκε"
+    ]
+   },
+   "where": {
+    "order_status_id": "15"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Expired",
+     "Έληξε"
+    ]
+   },
+   "where": {
+    "order_status_id": "14"
+   }
+  }
+ ],
+ "return_action": [
+  {
+   "set": {
+    "name": [
+     "Waiting for return",
+     "Αναμονή επιστροφής"
+    ]
+   },
+   "where": {
+    "return_action_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Credit Issued",
+     "Δόθηκε πίστωση"
+    ]
+   },
+   "where": {
+    "return_action_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Replacement Sent",
+     "Στάλθηκε αντικατάσταση"
+    ]
+   },
+   "where": {
+    "return_action_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Refunded",
+     "Επιστράφηκαν χρήματα"
+    ]
+   },
+   "where": {
+    "return_action_id": "4"
+   }
+  }
+ ],
+ "return_reason": [
+  {
+   "set": {
+    "name": [
+     "Dead On Arrival",
+     "Χαλασμένο κατά την παραλαβή"
+    ]
+   },
+   "where": {
+    "return_reason_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Received Wrong Item",
+     "Λάθος προϊόν"
+    ]
+   },
+   "where": {
+    "return_reason_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Order Error",
+     "Λάθος παραγγελίας"
+    ]
+   },
+   "where": {
+    "return_reason_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Faulty, please supply details",
+     "Ελαττωματικό, δώστε λεπτομέρειες"
+    ]
+   },
+   "where": {
+    "return_reason_id": "4"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Other, please supply details",
+     "Άλλο, δώστε λεπτομέρειες"
+    ]
+   },
+   "where": {
+    "return_reason_id": "5"
+   }
+  }
+ ],
+ "return_status": [
+  {
+   "set": {
+    "name": [
+     "Pending",
+     "Σε αναμονή"
+    ]
+   },
+   "where": {
+    "return_status_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Complete",
+     "Ολοκληρώθηκε"
+    ]
+   },
+   "where": {
+    "return_status_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Awaiting Products",
+     "Αναμονή προϊόντων"
+    ]
+   },
+   "where": {
+    "return_status_id": "2"
+   }
+  }
+ ],
+ "stock_status": [
+  {
+   "set": {
+    "name": [
+     "In Stock",
+     "Διαθέσιμο"
+    ]
+   },
+   "where": {
+    "stock_status_id": "7"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Pre-Order",
+     "Προπαραγγελία"
+    ]
+   },
+   "where": {
+    "stock_status_id": "8"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Out Of Stock",
+     "Εξαντλήθηκε"
+    ]
+   },
+   "where": {
+    "stock_status_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "2-3 Days",
+     "2-3 ημέρες"
+    ]
+   },
+   "where": {
+    "stock_status_id": "6"
+   }
+  }
+ ],
+ "subscription_plan_description": [
+  {
+   "set": {
+    "name": [
+     "Daily",
+     "Ημερήσια"
+    ]
+   },
+   "where": {
+    "subscription_plan_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Weekly",
+     "Εβδομαδιαία"
+    ]
+   },
+   "where": {
+    "subscription_plan_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Monthly",
+     "Μηνιαία"
+    ]
+   },
+   "where": {
+    "subscription_plan_id": "3"
+   }
+  }
+ ],
+ "subscription_status": [
+  {
+   "set": {
+    "name": [
+     "Pending",
+     "Σε αναμονή"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "1"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Active",
+     "Ενεργή"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "2"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Expired",
+     "Έληξε"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "3"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Suspended",
+     "Σε αναστολή"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "4"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Cancelled",
+     "Ακυρώθηκε"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "5"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Failed",
+     "Απέτυχε"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "6"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Denied",
+     "Απορρίφθηκε"
+    ]
+   },
+   "where": {
+    "subscription_status_id": "7"
+   }
+  }
+ ],
+ "weight_class_description": [
+  {
+   "set": {
+    "title": [
+     "Kilogram",
+     "Κιλό"
+    ]
+   },
+   "where": {
+    "weight_class_id": "1"
+   }
+  },
+  {
+   "set": {
+    "title": [
+     "Gram",
+     "Γραμμάριο"
+    ]
+   },
+   "where": {
+    "weight_class_id": "2"
+   }
+  },
+  {
+   "set": {
+    "title": [
+     "Pound ",
+     "Λίβρα"
+    ]
+   },
+   "where": {
+    "weight_class_id": "3"
+   }
+  },
+  {
+   "set": {
+    "title": [
+     "Ounce",
+     "Ουγγιά"
+    ]
+   },
+   "where": {
+    "weight_class_id": "4"
+   }
+  }
+ ],
+ "zone_description": [
+  {
+   "set": {
+    "name": [
+     "Attica",
+     "Αττική"
+    ]
+   },
+   "where": {
+    "zone_id": "1280"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Central Greece",
+     "Στερεά Ελλάδα"
+    ]
+   },
+   "where": {
+    "zone_id": "1281"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Central Macedonia",
+     "Κεντρική Μακεδονία"
+    ]
+   },
+   "where": {
+    "zone_id": "1282"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Crete",
+     "Κρήτη"
+    ]
+   },
+   "where": {
+    "zone_id": "1283"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "East Macedonia and Thrace",
+     "Ανατολική Μακεδονία και Θράκη"
+    ]
+   },
+   "where": {
+    "zone_id": "1284"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Epirus",
+     "Ήπειρος"
+    ]
+   },
+   "where": {
+    "zone_id": "1285"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Ionian Islands",
+     "Ιόνια Νησιά"
+    ]
+   },
+   "where": {
+    "zone_id": "1286"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "North Aegean",
+     "Βόρειο Αιγαίο"
+    ]
+   },
+   "where": {
+    "zone_id": "1287"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Peloponnesos",
+     "Πελοπόννησος"
+    ]
+   },
+   "where": {
+    "zone_id": "1288"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "South Aegean",
+     "Νότιο Αιγαίο"
+    ]
+   },
+   "where": {
+    "zone_id": "1289"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Thessaly",
+     "Θεσσαλία"
+    ]
+   },
+   "where": {
+    "zone_id": "1290"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "West Greece",
+     "Δυτική Ελλάδα"
+    ]
+   },
+   "where": {
+    "zone_id": "1291"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "West Macedonia",
+     "Δυτική Μακεδονία"
+    ]
+   },
+   "where": {
+    "zone_id": "1292"
+   }
+  },
+  {
+   "set": {
+    "name": [
+     "Mount Athos",
+     "Άγιο Όρος"
+    ]
+   },
+   "where": {
+    "zone_id": "4441"
+   }
+  }
+ ]
+}

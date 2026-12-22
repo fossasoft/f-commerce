@@ -17,3 +17,7 @@ $_['entry_code']    = 'Code de Sécurité';
 
 // Erreur
 $_['error_code']    = 'Le code de sécurité ne correspond pas!';
+$_['text_reset']    = 'Votre compte a été bloqué après trop de codes de sécurité incorrects. Cliquez sur le bouton de réinitialisation pour recevoir un lien par e-mail.';
+$_['text_failed']   = 'Impossible de réinitialiser votre code de sécurité !';
+$_['button_send']   = 'Envoyer';
+$_['button_reset']  = 'Réinitialiser';
