@@ -116,6 +116,26 @@ For a custom icon, put `icon.png` or `icon.webp` next to `install.json`. Use a s
 | `update` | Where updates come from: `github:owner/repository` or an `https://` address of a JSON file |
 | `github` | Short for `"update": "github:..."`: just `owner/repository` |
 
+### A settings page
+
+From f-commerce 2.5.0, `Fcommerce\System\Library\SettingForm` makes a settings page with tabs from a list of fields, so an extension needs no form template of its own:
+
+```php
+$tabs = ['general' => [
+	'analytics_acme_status' => ['type' => 'switch'],
+	'analytics_acme_id'     => ['type' => 'text', 'required' => true],
+	'analytics_acme_secret' => ['type' => 'secret'],
+]];
+
+$data['setting_tabs'] = \Fcommerce\System\Library\SettingForm::build($this->language, $tabs, $values, 'analytics_acme_');
+```
+
+```twig
+{% include '@application/common/setting_form.twig' %}
+```
+
+Texts come from your language file: `tab_general`, `entry_id` and `help_id`. A `secret` is never sent back to the browser; leaving it empty keeps the saved one. `values()` reads the posted form and `missing()` lists the required fields that are empty. The field types are in `system/library/setting_form.php`.
+
 ### Publish updates on GitHub
 
 1. Raise `version` in `install.json`.

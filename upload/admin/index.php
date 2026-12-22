@@ -1,6 +1,6 @@
 <?php
 // Version
-define('VERSION', '2.4.3');
+define('VERSION', '2.5.0');
 
 // Configuration
 if (is_file('config.php')) {

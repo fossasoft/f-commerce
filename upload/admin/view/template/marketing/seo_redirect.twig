@@ -1,0 +1,182 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex gap-2">
+        <button type="button" id="button-import" class="btn btn-light"><i class="fa-solid fa-file-import"></i> {{ button_import }}</button>
+        <input type="file" id="input-file" accept=".csv,text/csv" class="d-none"/>
+        <button type="button" id="button-add" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" id="button-delete" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-body">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><a href="#tab-redirect" data-bs-toggle="tab" class="nav-link active">{{ tab_redirect }}</a></li>
+          <li class="nav-item"><a href="#tab-missing" data-bs-toggle="tab" class="nav-link">{{ tab_missing }}</a></li>
+        </ul>
+        <div class="tab-content">
+          <div id="tab-redirect" class="tab-pane active">
+            <p class="text-muted">{{ text_redirect_help }}</p>
+            <input type="search" id="input-search" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" class="form-control mb-3" style="max-width: 24rem;"/>
+            <div id="redirect-list">{{ list }}</div>
+          </div>
+          <div id="tab-missing" class="tab-pane">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <p class="text-muted">{{ text_missing_help }}</p>
+              <button type="button" data-missing-clear="0" class="btn btn-light text-nowrap"><i class="fa-solid fa-eraser"></i> {{ button_clear_all }}</button>
+            </div>
+            <div id="missing-list">{{ missing }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modal-redirect" class="modal" tabindex="-1" aria-labelledby="modal-redirect-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-redirect" action="{{ save }}" method="post">
+        <div class="modal-header">
+          <h5 id="modal-redirect-title" class="modal-title">{{ text_redirect }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="modal-redirect-error"></div>
+          <input type="hidden" name="seo_redirect_id" value="0"/>
+          <div class="mb-3">
+            <label for="input-source" class="form-label">{{ entry_source }}</label>
+            <input type="text" name="source" placeholder="/old-page" id="input-source" class="form-control"/>
+            <div id="error-source" class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label for="input-code" class="form-label">{{ entry_code }}</label>
+            <select name="code" id="input-code" class="form-select">
+              <option value="301">{{ text_code_301 }}</option>
+              <option value="302">{{ text_code_302 }}</option>
+              <option value="410">{{ text_code_410 }}</option>
+            </select>
+          </div>
+          <div class="mb-3" id="row-target">
+            <label for="input-target" class="form-label">{{ entry_target }}</label>
+            <input type="text" name="target" placeholder="/product/new-page" id="input-target" class="form-control"/>
+            <div id="error-target" class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3"{% if stores|length < 2 %} hidden{% endif %}>
+            <label for="input-store" class="form-label">{{ entry_store }}</label>
+            <select name="store_id" id="input-store" class="form-select">{% for store in stores %}<option value="{{ store.store_id }}">{{ store.name }}</option>{% endfor %}</select>
+          </div>
+          <div class="form-check form-switch">
+            <input type="hidden" name="status" value="0"/><input type="checkbox" name="status" value="1" id="input-status" checked class="form-check-input"/>
+            <label for="input-status" class="form-check-label">{{ entry_status }}</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+          <button type="submit" class="btn btn-primary">{{ button_save }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var modal = {show: function() { bootstrap.Modal.getOrCreateInstance('#modal-redirect').show(); }, hide: function() { bootstrap.Modal.getOrCreateInstance('#modal-redirect').hide(); }};
+    var form = $('#form-redirect');
+
+    function message(type, text) {
+        $('.alert-dismissible').remove();
+        $('#alert').prepend($('<div class="alert alert-dismissible"></div>').addClass('alert-' + type).append($('<span></span>').text(text)).append(' <button type="button" class="btn-close" data-bs-dismiss="alert"></button>'));
+    }
+
+    function reload() {
+        $('#redirect-list').load({{ list_url|json_encode }} + '&search=' + encodeURIComponent($('#input-search').val()));
+        $('#missing-list').load({{ missing_url|json_encode }});
+    }
+
+    function open(data) {
+        form.find('.is-invalid').removeClass('is-invalid');
+        $('#modal-redirect-error').addClass('d-none');
+        form.find('[name=seo_redirect_id]').val(data.id || 0);
+        form.find('[name=source]').val(data.source || '');
+        form.find('[name=target]').val(data.target || '');
+        form.find('[name=code]').val(data.code || 301).trigger('change');
+        form.find('[name=store_id]').val(data.store || 0);
+        $('#input-status').prop('checked', data.status === undefined || data.status == '1');
+        modal.show();
+    }
+
+    $('#input-code').on('change', function() { $('#row-target').toggle(this.value != '410'); });
+    $('#button-add').on('click', function() { open({}); });
+
+    $('#redirect-list').on('click', '[data-redirect-edit]', function() {
+        var b = $(this);
+
+        open({id: b.attr('data-id'), source: b.attr('data-source'), target: b.attr('data-target'), code: b.attr('data-code'), status: b.attr('data-status'), store: b.attr('data-store')});
+    });
+
+    $('#missing-list').on('click', '[data-redirect-add]', function() { open({source: $(this).attr('data-redirect-add'), store: $(this).attr('data-store')}); });
+    $('#redirect-list, #missing-list').on('click', '.pagination a', function(e) { e.preventDefault(); $(this).closest('#redirect-list, #missing-list').load(this.href); });
+
+    $(document).on('click', '[data-missing-clear]', function() {
+        $.post({{ clear|json_encode }}, {seo_not_found_id: $(this).attr('data-missing-clear')}, function(json) { if (json['error']) { message('danger', json['error']); } reload(); }, 'json');
+    });
+
+    var timer;
+
+    $('#input-search').on('input', function() { clearTimeout(timer); timer = setTimeout(reload, 300); });
+
+    form.on('submit', function(e) {
+        e.preventDefault();
+
+        $.post(form.attr('action'), form.serialize(), function(json) {
+            form.find('.is-invalid').removeClass('is-invalid');
+
+            if (json['error']) {
+                for (var key in json['error']) {
+                    $('#input-' + key).addClass('is-invalid');
+                    $('#error-' + key).text(json['error'][key]).addClass('d-block');
+                }
+
+                if (json['error']['warning']) { $('#modal-redirect-error').text(json['error']['warning']).removeClass('d-none'); }
+            } else {
+                modal.hide();
+                message('success', json['success']);
+                reload();
+            }
+        }, 'json');
+    });
+
+    $('#button-delete').on('click', function() {
+        var selected = $('#form-redirect-list').serialize();
+
+        if (!selected || !confirm('{{ text_confirm|e('js') }}')) return;
+
+        $.post('{{ delete }}'.replaceAll('&amp;', '&'), selected, function(json) { message(json['error'] ? 'danger' : 'success', json['error'] || json['success']); reload(); }, 'json');
+    });
+
+    $('#button-import').on('click', function() { $('#input-file').val('').trigger('click'); });
+
+    $('#input-file').on('change', function() {
+        if (!this.files.length) return;
+
+        var data = new FormData();
+
+        data.append('file', this.files[0]);
+
+        $.ajax({url: {{ import|json_encode }}, type: 'post', data: data, dataType: 'json', processData: false, contentType: false, success: function(json) {
+            message(json['error'] || (json['problems'] || []).length ? 'warning' : 'success', [json['error'] || json['success']].concat(json['problems'] || []).join(' '));
+            reload();
+        }});
+    });
+})();
+//--></script>
+{{ footer }}

@@ -493,6 +493,27 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			// Search engines
+			$seo = [];
+
+			foreach (['marketing/seo' => 'text_seo_setting', 'marketing/seo_page' => 'text_seo_page', 'marketing/seo_redirect' => 'text_seo_redirect'] as $route => $text) {
+				if ($this->user->hasPermission('access', $route)) {
+					$seo[] = [
+						'name'     => $this->language->get($text),
+						'href'     => $this->url->link($route, 'user_token=' . $this->session->data['user_token']),
+						'children' => []
+					];
+				}
+			}
+
+			if ($seo) {
+				$marketing[] = [
+					'name'     => $this->language->get('text_seo'),
+					'href'     => '',
+					'children' => $seo
+				];
+			}
+
 			if ($marketing) {
 				$data['menus'][] = [
 					'id'       => 'menu-marketing',

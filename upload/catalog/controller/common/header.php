@@ -33,7 +33,15 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['lang'] = $this->language->get('code');
 		$data['direction'] = $this->language->get('direction');
 
-		$data['title'] = $this->document->getTitle();
+		$data['seo'] = $this->load->controller('common/seo');
+
+		$data['title'] = $this->document->getTitle() ?: $this->config->get('config_name');
+
+		// Marketing > SEO: the shop's name after the page's title
+		if ($this->config->get('seo_title_suffix') && !str_contains($data['title'], (string)$this->config->get('config_name'))) {
+			$data['title'] .= ' ' . $this->config->get('seo_title_separator') . ' ' . $this->config->get('config_name');
+		}
+
 		$data['base'] = $this->config->get('config_url');
 		$data['description'] = $this->document->getDescription();
 		$data['keywords'] = $this->document->getKeywords();

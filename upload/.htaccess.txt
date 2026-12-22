@@ -33,7 +33,7 @@ Options +FollowSymlinks
 Options -Indexes
 
 ## Prevent Direct Access to files
-<FilesMatch "(?i)((\.tpl|\.twig|\.ini|\.log|\.sql|\.md|\.lock|\.sh|\.bak|\.dist|(?<!robots)\.txt)$|^\.(?!well-known)|^fc$)">
+<FilesMatch "(?i)((\.tpl|\.twig|\.ini|\.log|\.sql|\.md|\.lock|\.sh|\.bak|\.dist)$|^(?!(robots|llms|llms-full|indexnow-[a-f0-9]+)\.txt$).*\.txt$|^\.(?!well-known)|^fc$)">
  Require all denied
 ## For apache 2.2 and older, replace "Require all denied" with these two lines:
 # Order deny,allow

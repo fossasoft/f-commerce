@@ -90,7 +90,7 @@ if (!defined('FC_CLI')) {
 			echo '<b>' . $error . '</b>: ' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' in <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . '</b> on line <b>' . $line . '</b>';
 		} elseif ($error === 'Fatal Error' || $error === 'Unknown') {
 			if (!headers_sent()) {
-				header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
+				header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : (defined('HTTP_SERVER') ? HTTP_SERVER : '')) . $config->get('error_page'));
 			}
 			exit();
 		}
@@ -123,7 +123,7 @@ if (!defined('FC_CLI')) {
 		if ($config->get('error_display')) {
 			echo '<pre>' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>';
 		} else {
-			header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : '') . $config->get('error_page'));
+			header('Location: ' . (defined('HTTP_CATALOG') ? HTTP_CATALOG : (defined('HTTP_SERVER') ? HTTP_SERVER : '')) . $config->get('error_page'));
 			exit();
 		}
 	});

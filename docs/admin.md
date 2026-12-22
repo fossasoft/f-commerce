@@ -12,7 +12,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
 | Customers | Customers, groups, approvals and custom fields |
-| Marketing | Affiliates, coupons and mail |
+| Marketing | **[SEO](seo.md)**: page addresses, titles and descriptions, redirects, and what search engines and AI assistants see. Affiliates, coupons and mail |
 | System | Settings, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
 | Reports | Reports and who is online |
 

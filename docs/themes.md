@@ -129,7 +129,7 @@ A copy gets exactly the same data as the default template: look at the default t
 
 Templates are [Twig](https://twig.symfony.com/doc/3.x/templates.html). They cannot run PHP.
 
-If you copy `common/header.twig`, keep these lines from the default header, or your stylesheet and script are not loaded:
+If you copy `common/header.twig`, keep these lines from the default header, or your stylesheet and script are not loaded and search engines miss the [SEO](seo.md) part:
 
 ```twig
 {% if theme_stylesheet %}
@@ -139,6 +139,7 @@ If you copy `common/header.twig`, keep these lines from the default header, or y
 {% if theme_script %}
   <script src="{{ theme_script }}" type="text/javascript"></script>
 {% endif %}
+{{ seo }}
 ```
 
 ### Add data to a template

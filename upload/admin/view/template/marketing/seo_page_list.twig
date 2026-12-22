@@ -1,0 +1,47 @@
+{% if issues %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% if issue %}<button type="button" data-issue="" class="btn btn-sm btn-light"><i class="fa-solid fa-xmark"></i> {{ text_all }}</button>{% endif %}
+    {% for code, item in issues %}
+      <button type="button" data-issue="{{ code }}" class="btn btn-sm {{ code == issue ? 'btn-primary' : 'btn-light' }}">{{ item.name }} <span class="badge text-bg-secondary">{{ item.total }}</span></button>
+    {% endfor %}
+  </div>
+{% endif %}
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th>{{ column_name }}</th>
+        <th>{{ column_title }}</th>
+        <th>{{ column_description }}</th>
+        <th>{{ column_address }}</th>
+        <th class="text-end">{{ column_action }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if pages %}
+        {% for page in pages %}
+          <tr>
+            <td>{{ page.name }}
+              {% if page.problems %}<div class="mt-1">{% for problem in page.problems %}<span class="badge text-bg-warning">{{ problem }}</span> {% endfor %}</div>{% endif %}
+            </td>
+            <td>{{ page.meta_title }}<div class="small {{ page.title_length > title_max or not page.title_length ? 'text-danger' : 'text-muted' }}">{{ page.title_length }} / {{ title_max }}</div></td>
+            <td style="max-width: 24rem;">{{ page.meta_description }}<div class="small {{ page.description_length > description_max or not page.description_length ? 'text-danger' : 'text-muted' }}">{{ page.description_length }} / {{ description_max }}</div></td>
+            <td class="text-break">{{ page.keyword }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ page.view|e }}" target="_blank" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>
+              <button type="button" data-seo-edit data-id="{{ page.id }}" data-name="{{ page.name }}" data-meta-title="{{ page.meta_title }}" data-meta-description="{{ page.meta_description }}" data-keyword="{{ page.keyword }}" data-noindex="{{ page.noindex }}" data-view="{{ page.view|e }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></button>
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td class="text-center" colspan="5">{% include '@application/common/empty_state.twig' with {icon: 'fa-list'} %}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-start">{{ pagination }}</div>
+  <div class="col-sm-6 text-end">{{ results }}</div>
+</div>

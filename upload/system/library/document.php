@@ -40,6 +40,18 @@ class Document {
 	 * @var array<string, string>
 	 */
 	private array $meta = [];
+	/**
+	 * @var string
+	 */
+	private string $robots = '';
+	/**
+	 * @var string
+	 */
+	private string $image = '';
+	/**
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $schemas = [];
 
 	/**
 	 * Set Title
@@ -194,5 +206,72 @@ class Document {
 	 */
 	public function getMeta() {
 		return $this->meta;
+	}
+
+	/**
+	 * Set Robots
+	 *
+	 * What search engines may do with this page, such as "noindex, follow"
+	 *
+	 * @param string $robots
+	 *
+	 * @return void
+	 */
+	public function setRobots(string $robots): void {
+		$this->robots = $robots;
+	}
+
+	/**
+	 * Get Robots
+	 *
+	 * @return string
+	 */
+	public function getRobots(): string {
+		return $this->robots;
+	}
+
+	/**
+	 * Set Image
+	 *
+	 * The picture that social networks show for this page
+	 *
+	 * @param string $image full address
+	 *
+	 * @return void
+	 */
+	public function setImage(string $image): void {
+		$this->image = $image;
+	}
+
+	/**
+	 * Get Image
+	 *
+	 * @return string
+	 */
+	public function getImage(): string {
+		return $this->image;
+	}
+
+	/**
+	 * Add Schema
+	 *
+	 * Structured data (schema.org) for this page. A second one with the same key replaces the first.
+	 *
+	 * @param string               $key
+	 * @param array<string, mixed> $schema
+	 *
+	 * @return void
+	 */
+	public function addSchema(string $key, array $schema): void {
+		$this->schemas[$key] = $schema;
+	}
+
+	/**
+	 * Get Schemas
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function getSchemas(): array {
+		return $this->schemas;
 	}
 }

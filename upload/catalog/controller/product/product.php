@@ -40,6 +40,15 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			// Category
 			$this->load->model('catalog/category');
 
+			if (!isset($this->request->get['path']) && !isset($this->request->get['manufacturer_id']) && !isset($this->request->get['search']) && !isset($this->request->get['tag'])) {
+				foreach ($this->model_catalog_product->getMainCategories($product_id) as $category) {
+					$data['breadcrumbs'][] = [
+						'text' => $category['name'],
+						'href' => $this->url->link('product/category', 'language=' . $this->config->get('config_language') . '&path=' . $category['path'])
+					];
+				}
+			}
+
 			if (isset($this->request->get['path'])) {
 				$path = '';
 

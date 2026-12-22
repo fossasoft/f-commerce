@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+  <xsl:template match="/">
+    <html>
+      <head>
+        <title>{{ heading_title }} | {{ name }}</title>
+        <style>body{font:15px/1.5 system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#18181b}h1{font-size:1.4rem}table{width:100%;border-collapse:collapse}td{padding:.5rem .25rem;border-bottom:1px solid #e4e4e7;word-break:break-all}td+td{white-space:nowrap;color:#71717a;text-align:right}a{color:inherit}</style>
+      </head>
+      <body>
+        <h1>{{ name }}</h1>
+        <table>
+          <xsl:for-each select="//s:sitemap|//s:url">
+            <tr><td><a href="{s:loc}"><xsl:value-of select="s:loc"/></a></td><td><xsl:value-of select="substring(s:lastmod,1,10)"/></td></tr>
+          </xsl:for-each>
+        </table>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>

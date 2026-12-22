@@ -1,0 +1,65 @@
+{# Fields from system/library/setting_form.php. Needs: setting_tabs, and for pictures setting_placeholder. #}
+{% if setting_tabs|length > 1 %}
+  <ul class="nav nav-tabs">
+    {% for tab in setting_tabs %}
+      <li class="nav-item"><a href="#tab-{{ tab.id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}">{{ tab.name }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<div class="tab-content">
+  {% for tab in setting_tabs %}
+    <div id="tab-{{ tab.id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+      {% if tab.help %}<p class="text-muted">{{ tab.help }}</p>{% endif %}
+      {% for field in tab.fields %}
+        {% if field.type == 'note' %}
+          <div class="row mb-3">
+            <div class="col-sm-2 col-form-label">{{ field.label }}</div>
+            <div class="col-sm-10 pt-2">{{ field.html }}{% if field.help %}<div class="form-text">{{ field.help }}</div>{% endif %}</div>
+          </div>
+        {% else %}
+          <div class="row mb-3{% if field.required %} required{% endif %}">
+            {% if field.type == 'checkboxes' %}<div class="col-sm-2 col-form-label">{{ field.label }}</div>{% else %}<label for="input-{{ field.id }}" class="col-sm-2 col-form-label">{{ field.label }}</label>{% endif %}
+            <div class="col-sm-10">
+              {% if field.type == 'switch' %}
+                <div class="form-check form-switch form-switch-lg">
+                  <input type="hidden" name="{{ field.name }}" value="0"/> <input type="checkbox" name="{{ field.name }}" value="1" id="input-{{ field.id }}" class="form-check-input"{% if field.value %} checked{% endif %}/>
+                </div>
+              {% elseif field.type == 'select' %}
+                <select name="{{ field.name }}" id="input-{{ field.id }}" class="form-select">
+                  {% for value, name in field.options %}
+                    <option value="{{ value }}"{% if value ~ '' == field.value ~ '' %} selected{% endif %}>{{ name }}</option>
+                  {% endfor %}
+                </select>
+              {% elseif field.type == 'checkboxes' %}
+                <div id="input-{{ field.id }}" class="form-control" style="max-height: 220px; overflow: auto; height: auto;">
+                  {% for value, name in field.options %}
+                    <div class="form-check">
+                      <input type="checkbox" name="{{ field.name }}[]" value="{{ value }}" id="input-{{ field.id }}-{{ loop.index }}" class="form-check-input"{% if value in field.value|default([]) %} checked{% endif %}/>
+                      <label for="input-{{ field.id }}-{{ loop.index }}" class="form-check-label">{{ name }}</label>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% elseif field.type == 'textarea' %}
+                <textarea name="{{ field.name }}" rows="{{ field.rows|default(4) }}" id="input-{{ field.id }}" placeholder="{{ field.placeholder|default('') }}" class="form-control">{{ field.value }}</textarea>
+              {% elseif field.type == 'image' %}
+                <div class="border rounded d-block" style="max-width: 300px;">
+                  <img src="{{ field.thumb }}" alt="" title="" id="thumb-{{ field.id }}" data-fc-placeholder="{{ setting_placeholder }}" class="img-fluid"/> <input type="hidden" name="{{ field.name }}" value="{{ field.value }}" id="input-{{ field.id }}"/>
+                  <div class="d-grid">
+                    <button type="button" data-fc-toggle="image" data-fc-target="#input-{{ field.id }}" data-fc-thumb="#thumb-{{ field.id }}" class="btn btn-primary rounded-0"><i class="fa-solid fa-pencil"></i> {{ button_edit }}</button>
+                    <button type="button" data-fc-toggle="clear" data-fc-target="#input-{{ field.id }}" data-fc-thumb="#thumb-{{ field.id }}" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear }}</button>
+                  </div>
+                </div>
+              {% elseif field.type == 'secret' %}
+                <input type="password" name="{{ field.name }}" value="" placeholder="{% if field.saved %}••••••••••••{% endif %}" id="input-{{ field.id }}" autocomplete="new-password" class="form-control"/>
+              {% else %}
+                <input type="text"{% if field.type == 'number' %} inputmode="decimal"{% endif %} name="{{ field.name }}" value="{{ field.value }}" placeholder="{{ field.placeholder|default('') }}" id="input-{{ field.id }}" class="form-control"/>
+              {% endif %}
+              {% if field.help %}<div class="form-text">{{ field.help }}</div>{% endif %}
+              <div id="error-{{ field.id }}" class="invalid-feedback"></div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

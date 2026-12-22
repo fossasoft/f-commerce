@@ -892,4 +892,64 @@ class Product extends \Fcommerce\System\Engine\Model {
 	public function addReport(int $product_id, string $ip, string $country = ''): void {
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "product_report` SET `product_id` = '" . (int)$product_id . "', `store_id` = '" . (int)$this->config->get('config_store_id') . "', `ip` = '" . $this->db->escape($ip) . "', `country` = '" . $this->db->escape($country) . "', `date_added` = NOW()");
 	}
+
+	/**
+	 * Get Main Categories
+	 *
+	 * The categories above a product, from the top one down, by the deepest category it is in
+	 *
+	 * @param int $product_id primary key of the product record
+	 *
+	 * @return array<int, array{category_id: int, name: string, path: string}>
+	 */
+	public function getMainCategories(int $product_id): array {
+		$query = $this->db->query("SELECT `cp`.`category_id`, MAX(`cp`.`level`) AS `depth` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category` `c` ON (`p2c`.`category_id` = `c`.`category_id` AND `c`.`status` = '1') INNER JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c`.`category_id` = `c2s`.`category_id` AND `c2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "') INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`c`.`category_id` = `cp`.`category_id`) WHERE `p2c`.`product_id` = '" . (int)$product_id . "' GROUP BY `cp`.`category_id` ORDER BY `depth` DESC, `cp`.`category_id` ASC LIMIT 1");
+
+		if (!$query->num_rows) {
+			return [];
+		}
+
+		$categories = [];
+		$path = [];
+
+		$results = $this->db->query("SELECT `cp`.`path_id`, `cd`.`name` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_description` `cd` ON (`cp`.`path_id` = `cd`.`category_id` AND `cd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "') WHERE `cp`.`category_id` = '" . (int)$query->row['category_id'] . "' ORDER BY `cp`.`level` ASC")->rows;
+
+		foreach ($results as $result) {
+			$path[] = (int)$result['path_id'];
+
+			$categories[] = [
+				'category_id' => (int)$result['path_id'],
+				'name'        => $result['name'],
+				'path'        => implode('_', $path)
+			];
+		}
+
+		return $categories;
+	}
+
+	/**
+	 * Get Variants
+	 *
+	 * @param int $master_id primary key of the product the variants belong to
+	 *
+	 * @return array<int, int>
+	 */
+	public function getVariants(int $master_id): array {
+		$query = $this->db->query("SELECT `p`.`product_id` FROM `" . DB_PREFIX . "product` `p` INNER JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p`.`product_id` = `p2s`.`product_id` AND `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "') WHERE `p`.`master_id` = '" . (int)$master_id . "' AND `p`.`master_id` != '0' AND `p`.`status` = '1' AND `p`.`date_available` <= NOW() ORDER BY `p`.`sort_order`, `p`.`product_id`");
+
+		return array_map('intval', array_column($query->rows, 'product_id'));
+	}
+
+	/**
+	 * Get Special Date End
+	 *
+	 * @param int $product_id primary key of the product record
+	 *
+	 * @return string the last day of the offer price that applies now, empty when it has none
+	 */
+	public function getSpecialDateEnd(int $product_id): string {
+		$query = $this->db->query("SELECT `date_end` FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` = '" . (int)$product_id . "' AND `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `quantity` = '1' AND `special` = '1' AND (`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW()) ORDER BY `priority` ASC, `price` ASC LIMIT 1");
+
+		return !empty($query->row['date_end']) && !str_starts_with($query->row['date_end'], '0000') ? date('Y-m-d', strtotime($query->row['date_end'])) : '';
+	}
 }

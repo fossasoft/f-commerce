@@ -1,0 +1,37 @@
+<meta name="robots" content="{{ robots }}"/>
+{% if canonical and not canonical_set %}
+  <link rel="canonical" href="{{ canonical }}"/>
+{% endif %}
+{% for alternate in alternates %}
+  <link rel="alternate" hreflang="{{ alternate.code }}" href="{{ alternate.href|e }}"/>
+{% endfor %}
+<meta property="og:site_name" content="{{ name|e }}"/>
+<meta property="og:type" content="{{ type }}"/>
+<meta property="og:title" content="{{ title|e }}"/>
+{% if description %}
+  <meta property="og:description" content="{{ description|e }}"/>
+{% endif %}
+{% if url %}
+  <meta property="og:url" content="{{ url }}"/>
+{% endif %}
+<meta property="og:locale" content="{{ locale }}"/>
+{% for item in locales %}
+  <meta property="og:locale:alternate" content="{{ item }}"/>
+{% endfor %}
+{% if image %}
+  <meta property="og:image" content="{{ image|e }}"/>
+  <meta property="og:image:alt" content="{{ image_alt|e }}"/>
+{% endif %}
+{% for property, content in properties %}
+  <meta property="{{ property }}" content="{{ content|e }}"/>
+{% endfor %}
+<meta name="twitter:card" content="{{ image ? 'summary_large_image' : 'summary' }}"/>
+{% if twitter %}
+  <meta name="twitter:site" content="{{ twitter|e }}"/>
+{% endif %}
+{% for verification in verifications %}
+  <meta name="{{ verification.name }}" content="{{ verification.content|e }}"/>
+{% endfor %}
+{% if schema %}
+  <script type="application/ld+json">{{ schema }}</script>
+{% endif %}

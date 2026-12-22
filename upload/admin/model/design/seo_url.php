@@ -27,6 +27,8 @@ class SeoUrl extends \Fcommerce\System\Engine\Model {
 	 * $seo_url_id = $this->model_design_seo_url->addSeoUrl($key, $value, $keyword, $store_id, $language_id, $sort_order);
 	 */
 	public function addSeoUrl(string $key, string $value, string $keyword, int $store_id, int $language_id, int $sort_order = 0): int {
+		$this->forget($keyword, $store_id);
+
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_url` SET `store_id` = '" . (int)$store_id . "', `language_id` = '" . (int)$language_id . "', `key` = '" . $this->db->escape($key) . "', `value` = '" . $this->db->escape($value) . "', `keyword` = '" . $this->db->escape($keyword) . "', `sort_order` = '" . (int)$sort_order . "'");
 
 		return $this->db->getLastId();
@@ -52,6 +54,9 @@ class SeoUrl extends \Fcommerce\System\Engine\Model {
 	 * $this->model_design_seo_url->editSeoUrl($seo_url_id, $key, $value, $keyword, $store_id, $language_id, $sort_order);
 	 */
 	public function editSeoUrl(int $seo_url_id, string $key, string $value, string $keyword, int $store_id, int $language_id, int $sort_order = 0): void {
+		$this->remember("`seo_url_id` = '" . (int)$seo_url_id . "' AND `keyword` != '" . $this->db->escape($keyword) . "'");
+		$this->forget($keyword, $store_id);
+
 		$this->db->query("UPDATE `" . DB_PREFIX . "seo_url` SET `store_id` = '" . (int)$store_id . "', `language_id` = '" . (int)$language_id . "', `key` = '" . $this->db->escape($key) . "', `value` = '" . $this->db->escape($value) . "', `keyword` = '" . $this->db->escape((string)$keyword) . "', `sort_order` = '" . (int)$sort_order . "' WHERE `seo_url_id` = '" . (int)$seo_url_id . "'");
 	}
 
@@ -69,6 +74,8 @@ class SeoUrl extends \Fcommerce\System\Engine\Model {
 	 * $this->model_design_seo_url->deleteSeoUrl($seo_url_id);
 	 */
 	public function deleteSeoUrl(int $seo_url_id): void {
+		$this->remember("`seo_url_id` = '" . (int)$seo_url_id . "'");
+
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_url` WHERE `seo_url_id` = '" . (int)$seo_url_id . "'");
 	}
 
@@ -89,17 +96,19 @@ class SeoUrl extends \Fcommerce\System\Engine\Model {
 	 * $this->model_design_seo_url->deleteSeoUrlsByKeyValue($key, $value, $store_id, $language_id);
 	 */
 	public function deleteSeoUrlsByKeyValue(string $key, string $value, int $store_id = 0, int $language_id = 0): void {
-		$sql = "DELETE FROM `" . DB_PREFIX . "seo_url` WHERE `key` = '" . $this->db->escape($key) . "' AND `value` LIKE '" . $this->db->escape($value) . "'";
+		$where = "`key` = '" . $this->db->escape($key) . "' AND `value` LIKE '" . $this->db->escape($value) . "'";
 
 		if ($store_id) {
-			$sql .= " AND `store_id` = '" . (int)$store_id . "'";
+			$where .= " AND `store_id` = '" . (int)$store_id . "'";
 		}
 
 		if ($language_id) {
-			$sql .= " AND `language_id` = '" . (int)$language_id . "'";
+			$where .= " AND `language_id` = '" . (int)$language_id . "'";
 		}
 
-		$this->db->query($sql);
+		$this->remember($where);
+
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_url` WHERE " . $where);
 	}
 
 	/**
@@ -403,5 +412,32 @@ class SeoUrl extends \Fcommerce\System\Engine\Model {
 		$query = $this->db->query($sql);
 
 		return (int)$query->row['total'];
+	}
+
+	/**
+	 * Remember
+	 *
+	 * Keeps the addresses that are about to go, so links to them still find their page
+	 *
+	 * @param string $where
+	 *
+	 * @return void
+	 */
+	private function remember(string $where): void {
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_url_old` (`store_id`, `language_id`, `key`, `value`, `keyword`, `date_added`) SELECT `store_id`, `language_id`, `key`, `value`, `keyword`, NOW() FROM `" . DB_PREFIX . "seo_url` WHERE " . $where . " AND `keyword` != '' AND `key` != 'language'");
+	}
+
+	/**
+	 * Forget
+	 *
+	 * An address that is in use again is not an old one
+	 *
+	 * @param string $keyword
+	 * @param int    $store_id
+	 *
+	 * @return void
+	 */
+	private function forget(string $keyword, int $store_id): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_url_old` WHERE `keyword` = '" . $this->db->escape($keyword) . "' AND `store_id` = '" . (int)$store_id . "'");
 	}
 }

@@ -1,0 +1,40 @@
+<form id="form-redirect-list">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th>{{ column_source }}</th>
+          <th>{{ column_target }}</th>
+          <th>{{ column_code }}</th>
+          <th class="text-end">{{ column_hits }}</th>
+          <th>{{ column_date }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if redirects %}
+          {% for redirect in redirects %}
+            <tr>
+              <td class="text-center"><input type="checkbox" name="selected[]" value="{{ redirect.seo_redirect_id }}" class="form-check-input"/></td>
+              <td class="text-break">{{ redirect.source }}{% if not redirect.status %} <span class="badge text-bg-secondary">{{ text_disabled }}</span>{% endif %}</td>
+              <td class="text-break">{{ redirect.target }}</td>
+              <td>{{ redirect.code }}</td>
+              <td class="text-end">{{ redirect.hits }}</td>
+              <td class="text-nowrap">{{ redirect.date_last }}</td>
+              <td class="text-end"><button type="button" data-redirect-edit data-id="{{ redirect.seo_redirect_id }}" data-source="{{ redirect.source }}" data-target="{{ redirect.target }}" data-code="{{ redirect.code }}" data-status="{{ redirect.status }}" data-store="{{ redirect.store_id }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></button></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="7">{% include '@application/common/empty_state.twig' with {icon: 'fa-share'} %}</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

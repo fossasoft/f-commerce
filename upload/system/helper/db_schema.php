@@ -7485,6 +7485,246 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'seo_page',
+		'field' => [
+			[
+				'name'           => 'seo_page_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name' => 'key',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name' => 'value',
+				'type' => 'varchar(255)'
+			],
+			[
+				'name'    => 'noindex',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'image',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			]
+		],
+		'primary' => [
+			'seo_page_id'
+		],
+		'index' => [
+			[
+				'name' => 'query',
+				'key'  => [
+					'key',
+					'value'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'seo_redirect',
+		'field' => [
+			[
+				'name'           => 'seo_redirect_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name'    => 'store_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'source',
+				'type' => 'varchar(768)'
+			],
+			[
+				'name'    => 'target',
+				'type'    => 'varchar(1024)',
+				'default' => ''
+			],
+			[
+				'name'    => 'code',
+				'type'    => 'int(3)',
+				'default' => '301'
+			],
+			[
+				'name'    => 'status',
+				'type'    => 'tinyint(1)',
+				'default' => '1'
+			],
+			[
+				'name'    => 'hits',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'date_last',
+				'type' => 'datetime'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'seo_redirect_id'
+		],
+		'index' => [
+			[
+				'name' => 'source',
+				'key'  => [
+					'source'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'seo_not_found',
+		'field' => [
+			[
+				'name'           => 'seo_not_found_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name'    => 'store_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'path',
+				'type' => 'varchar(768)'
+			],
+			[
+				'name'    => 'referer',
+				'type'    => 'varchar(768)',
+				'default' => ''
+			],
+			[
+				'name'    => 'hits',
+				'type'    => 'int(11)',
+				'default' => '1'
+			],
+			[
+				'name' => 'date_last',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'seo_not_found_id'
+		],
+		'index' => [
+			[
+				'name' => 'path',
+				'key'  => [
+					'path'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'seo_url_old',
+		'field' => [
+			[
+				'name'           => 'seo_url_old_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name'    => 'store_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'language_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'key',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name' => 'value',
+				'type' => 'varchar(255)'
+			],
+			[
+				'name' => 'keyword',
+				'type' => 'varchar(768)'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'seo_url_old_id'
+		],
+		'index' => [
+			[
+				'name' => 'keyword',
+				'key'  => [
+					'keyword'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'seo_page_description',
+		'field' => [
+			[
+				'name' => 'key',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name' => 'value',
+				'type' => 'varchar(191)'
+			],
+			[
+				'name' => 'language_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name'    => 'meta_title',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'meta_description',
+				'type'    => 'varchar(500)',
+				'default' => ''
+			]
+		],
+		'primary' => [
+			'key',
+			'value',
+			'language_id'
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'seo_url',
 		'field' => [
 			[

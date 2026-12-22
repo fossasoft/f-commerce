@@ -1,0 +1,37 @@
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th>{{ column_path }}</th>
+        <th>{{ column_referer }}</th>
+        <th class="text-end">{{ column_hits }}</th>
+        <th>{{ column_date }}</th>
+        <th class="text-end">{{ column_action }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if pages %}
+        {% for page in pages %}
+          <tr>
+            <td class="text-break">{{ page.path }}</td>
+            <td class="text-break">{{ page.referer }}</td>
+            <td class="text-end">{{ page.hits }}</td>
+            <td class="text-nowrap">{{ page.date_last }}</td>
+            <td class="text-end text-nowrap">
+              <button type="button" data-redirect-add="{{ page.path }}" data-store="{{ page.store_id }}" data-bs-toggle="tooltip" title="{{ button_redirect }}" class="btn btn-primary"><i class="fa-solid fa-share"></i></button>
+              <button type="button" data-missing-clear="{{ page.seo_not_found_id }}" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-light"><i class="fa-solid fa-xmark"></i></button>
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td class="text-center" colspan="5">{% include '@application/common/empty_state.twig' with {icon: 'fa-circle-check'} %}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-start">{{ pagination }}</div>
+  <div class="col-sm-6 text-end">{{ results }}</div>
+</div>

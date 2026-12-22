@@ -4,6 +4,32 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.5.0: SEO
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.5.0) · [Changes since 2.4.3](https://github.com/fossasoft/f-commerce/compare/v2.4.3...v2.5.0)
+
+### Added
+
+- **Marketing > SEO.** Settings, every page with its title, description and address in one list, and redirects. [How it works](https://docs.f-commerce.io/seo)
+- **Page addresses.** Written from the name when you save, with Greek and Cyrillic in Latin letters. Changing an address sends visitors from the old one to the new one. Long, old and mixed addresses move to the current one with a 301.
+- **Redirects.** 301, 302 and 410, with CSV import for a move from another shop system, and a list of addresses that visitors did not find.
+- **Structured data.** Products with variants, price, stock, reviews, delivery and returns; categories, breadcrumbs, articles, questions and answers, the business and the shop's search.
+- **Files.** `sitemap.xml` in parts with pictures and languages, `robots.txt`, `llms.txt` and `llms-full.txt`, always up to date.
+- **Every page.** Canonical address, `hreflang`, robots, Open Graph and X cards, and verification codes for search engines.
+- **CSV.** Export titles, descriptions and addresses in all languages, change them in a spreadsheet and import them.
+- **IndexNow.** Off by default. Tells Bing and others when a page changes.
+- **For developers.** `SettingForm` makes a settings page for an extension, and the document library has `setRobots`, `setImage` and `addSchema`.
+
+### Changed
+
+- An address that does not exist answers "not found" with the status 404. It showed the home page before.
+- The default language is no longer in front of clean addresses. The old ones move with a 301.
+- The shop makes `robots.txt` itself. The update removes the old file if you did not change it.
+
+### Themes
+
+A theme with its own copy of `common/header.twig` needs `{{ seo }}` before `</head>`.
+
 ## 2.4.3: Store theme choice
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.4.3) · [Changes since 2.4.2](https://github.com/fossasoft/f-commerce/compare/v2.4.2...v2.4.3)

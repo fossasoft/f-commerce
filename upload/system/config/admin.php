@@ -45,6 +45,20 @@ $_['action_event']       = [
 		0 => 'event/modification.controller',
 		1 => 'event/language.before'
 	],
+	// Fills in empty page addresses before the form is checked
+	'controller/catalog/*.save/before' => [
+		0 => 'event/seo.before'
+	],
+	'controller/cms/*.save/before' => [
+		0 => 'event/seo.before'
+	],
+	// Tells search engines about new and changed pages
+	'model/catalog/*/after' => [
+		0 => 'event/seo.after'
+	],
+	'model/cms/*/after' => [
+		0 => 'event/seo.after'
+	],
 	'controller/*/after' => [
 		0 => 'event/language.after'
 	],

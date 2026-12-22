@@ -1,0 +1,186 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex gap-2 flex-wrap">
+        <button type="button" id="button-generate" class="btn btn-light"><i class="fa-solid fa-link"></i> {{ button_generate }}</button>
+        <button type="button" id="button-export" class="btn btn-light"><i class="fa-solid fa-file-export"></i> {{ button_export }}</button>
+        <button type="button" id="button-import" class="btn btn-light"><i class="fa-solid fa-file-import"></i> {{ button_import }}</button>
+        <input type="file" id="input-file" accept=".csv,text/csv" class="d-none"/>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div class="card-body">
+        <form id="form-filter" class="row g-2 mb-3">
+          <div class="col-md-3"><select name="type" aria-label="{{ entry_type }}" class="form-select">{% for code, name in types %}<option value="{{ code }}"{% if code == type %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+          <div class="col-md-2"{% if languages|length < 2 %} hidden{% endif %}><select name="language_id" aria-label="{{ entry_language }}" class="form-select">{% for language in languages %}<option value="{{ language.language_id }}"{% if language.language_id == language_id %} selected{% endif %}>{{ language.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-2"{% if stores|length < 2 %} hidden{% endif %}><select name="store_id" aria-label="{{ entry_store }}" class="form-select">{% for store in stores %}<option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>{% endfor %}</select></div>
+          <div class="col"><input type="search" name="search" value="{{ search }}" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" class="form-control"/></div>
+          <input type="hidden" name="issue" value="{{ issue }}"/>
+        </form>
+        <div id="seo-page">{{ list }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modal-seo" class="modal" tabindex="-1" aria-labelledby="modal-seo-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form id="form-seo" action="{{ save }}" method="post">
+        <div class="modal-header">
+          <h5 id="modal-seo-title" class="modal-title"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="modal-seo-error"></div>
+          <div class="border rounded p-3 mb-3">
+            <div id="preview-link" class="small text-muted text-truncate"></div>
+            <div id="preview-title" class="fs-5 text-primary text-truncate"></div>
+            <div id="preview-description" class="small"></div>
+          </div>
+          <input type="hidden" name="type"/><input type="hidden" name="id"/><input type="hidden" name="language_id"/><input type="hidden" name="store_id"/>
+          <div class="mb-3">
+            <label for="input-meta-title" class="form-label d-flex justify-content-between">{{ entry_title }} <span id="count-title" class="text-muted small"></span></label>
+            <input type="text" name="meta_title" maxlength="255" id="input-meta-title" class="form-control"/>
+          </div>
+          <div class="mb-3">
+            <label for="input-meta-description" class="form-label d-flex justify-content-between">{{ entry_description }} <span id="count-description" class="text-muted small"></span></label>
+            <textarea name="meta_description" rows="3" maxlength="500" id="input-meta-description" class="form-control"></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="input-keyword" class="form-label">{{ entry_address }}</label>
+            <input type="text" name="keyword" id="input-keyword" class="form-control"/>
+            <div class="form-text">{{ help_address }}</div>
+            <div id="error-keyword" class="invalid-feedback"></div>
+          </div>
+          <div class="form-check form-switch">
+            <input type="hidden" name="noindex" value="0"/><input type="checkbox" name="noindex" value="1" id="input-noindex" class="form-check-input"/>
+            <label for="input-noindex" class="form-check-label">{{ entry_noindex }}</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+          <button type="submit" class="btn btn-primary">{{ button_save }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var list = {{ list_url|json_encode }};
+    var filter = $('#form-filter');
+    var modal = {show: function() { bootstrap.Modal.getOrCreateInstance('#modal-seo').show(); }, hide: function() { bootstrap.Modal.getOrCreateInstance('#modal-seo').hide(); }};
+    var last = '';
+
+    function message(type, text) {
+        $('.alert-dismissible').remove();
+        $('#alert').prepend($('<div class="alert alert-dismissible"></div>').addClass('alert-' + type).append($('<span></span>').text(text)).append(' <button type="button" class="btn-close" data-bs-dismiss="alert"></button>'));
+    }
+
+    function load(url) {
+        last = url || list + '&' + filter.serialize();
+
+        $('#seo-page').load(last);
+    }
+
+    filter.on('submit', function(e) { e.preventDefault(); load(); });
+    filter.on('change', 'select', function() { filter.find('[name=issue]').val(''); load(); });
+
+    var timer;
+
+    filter.on('input', '[name=search]', function() { clearTimeout(timer); timer = setTimeout(load, 300); });
+
+    $('#seo-page').on('click', '.pagination a', function(e) { e.preventDefault(); load(this.href); });
+    $('#seo-page').on('click', '[data-issue]', function() { filter.find('[name=issue]').val($(this).attr('data-issue')); load(); });
+
+    function preview() {
+        var title = $('#input-meta-title').val(), description = $('#input-meta-description').val();
+
+        $('#preview-title').text(title || $('#modal-seo-title').text());
+        $('#preview-description').text(description.length > 160 ? description.substr(0, 157) + '...' : description);
+        $('#count-title').text(title.length + ' / 65').toggleClass('text-danger', title.length > 65);
+        $('#count-description').text(description.length + ' / 165').toggleClass('text-danger', description.length > 165);
+    }
+
+    $('#form-seo').on('input', preview);
+
+    $('#seo-page').on('click', '[data-seo-edit]', function() {
+        var button = $(this), form = $('#form-seo');
+
+        $('#modal-seo-title').text(button.attr('data-name'));
+        $('#preview-link').text(button.attr('data-view'));
+        $('#modal-seo-error').addClass('d-none');
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('[name=type]').val(filter.find('[name=type]').val());
+        form.find('[name=language_id]').val(filter.find('[name=language_id]').val());
+        form.find('[name=store_id]').val(filter.find('[name=store_id]').val());
+        form.find('[name=id]').val(button.attr('data-id'));
+        form.find('[name=meta_title]').val(button.attr('data-meta-title'));
+        form.find('[name=meta_description]').val(button.attr('data-meta-description'));
+        form.find('[name=keyword]').val(button.attr('data-keyword'));
+        $('#input-noindex').prop('checked', button.attr('data-noindex') == '1');
+
+        preview();
+        modal.show();
+    });
+
+    $('#form-seo').on('submit', function(e) {
+        e.preventDefault();
+
+        $.post($(this).attr('action'), $(this).serialize(), function(json) {
+            $('#input-keyword').removeClass('is-invalid');
+
+            if (json['error']) {
+                if (json['error']['keyword']) {
+                    $('#input-keyword').addClass('is-invalid');
+                    $('#error-keyword').text(json['error']['keyword']).addClass('d-block');
+                }
+
+                if (json['error']['warning']) {
+                    $('#modal-seo-error').text(json['error']['warning']).removeClass('d-none');
+                }
+            } else {
+                modal.hide();
+                message('success', json['success']);
+                load(last);
+            }
+        }, 'json');
+    });
+
+    $('#button-generate').on('click', function() {
+        var button = $(this).button('loading');
+
+        $.post({{ generate|json_encode }}, {}, function(json) {
+            message(json['error'] ? 'danger' : 'success', json['error'] || json['success']);
+            load(last);
+        }, 'json').always(function() { button.button('reset'); });
+    });
+
+    $('#button-export').on('click', function() { location = {{ export|json_encode }} + '&all=1&store_id=' + filter.find('[name=store_id]').val(); });
+    $('#button-import').on('click', function() { $('#input-file').val('').trigger('click'); });
+
+    $('#input-file').on('change', function() {
+        if (!this.files.length) return;
+
+        var data = new FormData();
+
+        data.append('file', this.files[0]);
+
+        $.ajax({url: {{ import|json_encode }} + '&store_id=' + filter.find('[name=store_id]').val(), type: 'post', data: data, dataType: 'json', processData: false, contentType: false, success: function(json) {
+            message(json['error'] || (json['problems'] || []).length ? 'warning' : 'success', [json['error'] || json['success']].concat(json['problems'] || []).join(' '));
+            load(last);
+        }});
+    });
+})();
+//--></script>
+{{ footer }}

@@ -35,6 +35,7 @@
   {% for link in links %}
     <link href="{{ link.href }}" rel="{{ link.rel }}"/>
   {% endfor %}
+  {{ seo }}
   {% for analytic in analytics %}
     {{ analytic }}
   {% endfor %}

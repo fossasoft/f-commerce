@@ -1,0 +1,98 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end d-flex gap-2">
+        <a href="{{ pages }}" class="btn btn-light"><i class="fa-solid fa-list"></i> {{ text_pages }}</a>
+        <a href="{{ redirects }}" class="btn btn-light"><i class="fa-solid fa-share"></i> {{ text_redirects }}</a>
+        <button type="submit" form="form-seo" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-circle-check"></i> {{ text_check }}</div>
+      <div class="card-body">
+        <div id="seo-check" class="d-flex flex-wrap align-items-center gap-3">
+          <span class="text-muted"><i class="fa-solid fa-circle-notch fa-spin"></i> {{ text_checking }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        {% if stores|length > 1 %}
+          <div class="row mb-3">
+            <label for="input-store" class="col-sm-2 col-form-label">{{ entry_store }}</label>
+            <div class="col-sm-10">
+              <select id="input-store" class="form-select">
+                {% for store in stores %}
+                  <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        {% endif %}
+        <form id="form-seo" action="{{ save }}" method="post" data-fc-toggle="ajax">
+          {% include '@application/common/setting_form.twig' %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-store').on('change', function() {
+    location = {{ store_url|json_encode }} + this.value;
+});
+
+// Do the shop's written files and clean addresses work on this server?
+(async function() {
+    var shop = {{ shop|json_encode }};
+    var on = {{ seo_url ? 'true' : 'false' }};
+    var box = document.getElementById('seo-check');
+    var files = [['robots.txt', /User-agent/i], ['sitemap.xml', /<sitemapindex/], ['llms.txt', /^# /]];
+    var works = false;
+    var html = '';
+
+    for (var file of files) {
+        var ok = false;
+
+        try {
+            var response = await fetch(shop + file[0], {cache: 'no-store'});
+
+            ok = response.ok && file[1].test(await response.text());
+        } catch (e) {}
+
+        works = works || ok;
+
+        html += '<a href="' + shop + file[0] + '" target="_blank" class="btn btn-light btn-sm"><i class="fa-solid ' + (ok ? 'fa-circle-check text-success' : 'fa-circle-xmark text-danger') + '"></i> ' + file[0] + '</a>';
+    }
+
+    if (on) {
+        html += works ? '<span class="text-success">{{ text_url_on|e('js') }}</span>' : '<span class="text-danger">{{ text_url_broken|e('js') }}</span>';
+    } else if (works) {
+        html += '<span>{{ text_url_ready|e('js') }}</span> <button type="button" id="button-url" class="btn btn-primary btn-sm">{{ button_url|e('js') }}</button>';
+    } else {
+        html += '<span class="text-muted">{{ text_url_off|e('js') }}</span>';
+    }
+
+    box.innerHTML = html;
+
+    $('#button-url').on('click', function() {
+        $.post('{{ switch_url|e('js') }}', {status: 1}, function(json) {
+            if (json['success']) {
+                location.reload();
+            } else {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+        }, 'json');
+    });
+})();
+//--></script>
+{{ footer }}

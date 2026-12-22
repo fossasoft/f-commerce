@@ -1,0 +1,155 @@
+<?php
+// Heading
+$_['heading_title']                 = 'SEO';
+
+// Text
+$_['text_success']                  = 'Success: You have changed the SEO settings!';
+$_['text_edit']                     = 'SEO settings';
+$_['text_pages']                    = 'Pages';
+$_['text_redirects']                = 'Redirects';
+$_['text_check']                    = 'On this server';
+$_['text_checking']                 = 'Trying the shop\'s files...';
+$_['text_url_on']                   = 'Clean page addresses are on and work.';
+$_['text_url_broken']               = 'Clean page addresses are on, but this server does not send them to the shop. On Apache, rename .htaccess.txt to .htaccess. On nginx, add the rules from the install guide.';
+$_['text_url_ready']                = 'This server is ready for clean page addresses, such as /product/red-shoes.';
+$_['text_url_off']                  = 'Clean page addresses are off, and this server does not send them to the shop yet. On Apache, rename .htaccess.txt to .htaccess. On nginx, add the rules from the install guide.';
+$_['text_url_help']                 = 'How page addresses look. The words themselves are on the Pages list and in Design > SEO URL.';
+$_['text_business_help']            = 'Search engines read these as structured data. Fill in what is true for your shop and leave the rest empty.';
+$_['text_delivery_help']            = 'Shown beside your products in Google and told to AI assistants. They must match what your checkout charges.';
+$_['text_file_help']                = 'The shop writes these files on request, so they are always up to date.';
+$_['text_ai_help']                  = 'What AI assistants such as ChatGPT, Claude and Perplexity can read.';
+$_['text_engine_help']              = 'To prove that the shop is yours, paste the code or the whole meta tag that each service gives you.';
+$_['text_bot_search']               = 'answers and links';
+$_['text_bot_training']             = 'training';
+$_['text_return_mail']              = 'By post or courier';
+$_['text_return_store']             = 'In the store';
+$_['text_return_kiosk']             = 'At a collection point';
+$_['text_return_free']              = 'Free for the customer';
+$_['text_return_customer']          = 'The customer pays the return';
+$_['text_type_onlinestore']         = 'Online shop';
+$_['text_type_store']               = 'Shop with a street address';
+$_['text_type_electronicsstore']    = 'Electronics shop';
+$_['text_type_computerstore']       = 'Computer shop';
+$_['text_type_clothingstore']       = 'Clothes shop';
+$_['text_type_shoestore']           = 'Shoe shop';
+$_['text_type_jewelrystore']        = 'Jeweller';
+$_['text_type_furniturestore']      = 'Furniture shop';
+$_['text_type_homegoodsstore']      = 'Home goods shop';
+$_['text_type_hardwarestore']       = 'Hardware shop';
+$_['text_type_gardenstore']         = 'Garden shop';
+$_['text_type_grocerystore']        = 'Grocery shop';
+$_['text_type_liquorstore']         = 'Wine and spirits shop';
+$_['text_type_pharmacy']            = 'Pharmacy';
+$_['text_type_healthandbeautybusiness'] = 'Health and beauty';
+$_['text_type_petstore']            = 'Pet shop';
+$_['text_type_toystore']            = 'Toy shop';
+$_['text_type_bookstore']           = 'Book shop';
+$_['text_type_sportinggoodsstore']  = 'Sports shop';
+$_['text_type_bikestore']           = 'Bike shop';
+$_['text_type_autopartsstore']      = 'Car parts shop';
+$_['text_type_officeequipmentstore'] = 'Office supplies shop';
+$_['text_type_mobilephonestore']    = 'Mobile phone shop';
+$_['text_type_florist']             = 'Florist';
+$_['text_type_organization']        = 'Other organisation';
+
+// Tab
+$_['tab_url']                       = 'Addresses';
+$_['tab_title']                     = 'Titles and sharing';
+$_['tab_business']                  = 'Business';
+$_['tab_delivery']                  = 'Delivery and returns';
+$_['tab_file']                      = 'Sitemap and robots';
+$_['tab_ai']                        = 'AI assistants';
+$_['tab_engine']                    = 'Search engines';
+
+// Entry
+$_['entry_store']                   = 'Store';
+$_['entry_url_test']                = 'Clean addresses';
+$_['entry_language_hide']           = 'Short default language';
+$_['entry_product_short']           = 'One address per product';
+$_['entry_redirect']                = 'Send old addresses on';
+$_['entry_auto_url']                = 'Write missing addresses';
+$_['entry_not_found_log']           = 'Remember missing pages';
+$_['entry_title_suffix']            = 'Shop name in titles';
+$_['entry_title_separator']         = 'Title separator';
+$_['entry_noindex_filter']          = 'Hide filtered lists';
+$_['entry_image']                   = 'Sharing picture';
+$_['entry_twitter']                 = 'X (Twitter) account';
+$_['entry_schema']                  = 'Structured data';
+$_['entry_schema_faq']              = 'Questions and answers';
+$_['entry_type']                    = 'Kind of shop';
+$_['entry_legal_name']              = 'Legal name';
+$_['entry_vat_id']                  = 'VAT number';
+$_['entry_street']                  = 'Street and number';
+$_['entry_city']                    = 'Town';
+$_['entry_region']                  = 'Region';
+$_['entry_postcode']                = 'Postcode';
+$_['entry_country']                 = 'Country code';
+$_['entry_latitude']                = 'Latitude';
+$_['entry_longitude']               = 'Longitude';
+$_['entry_hours']                   = 'Opening hours';
+$_['entry_price_range']             = 'Price range';
+$_['entry_profiles']                = 'Profiles';
+$_['entry_shipping_status']         = 'Show delivery';
+$_['entry_shipping_countries']      = 'Countries';
+$_['entry_shipping_rate']           = 'Delivery cost';
+$_['entry_shipping_free']           = 'Free from';
+$_['entry_handling_min']            = 'Packing days, least';
+$_['entry_handling_max']            = 'Packing days, most';
+$_['entry_transit_min']             = 'Delivery days, least';
+$_['entry_transit_max']             = 'Delivery days, most';
+$_['entry_return_status']           = 'Show returns';
+$_['entry_return_days']             = 'Days to return';
+$_['entry_return_method']           = 'How';
+$_['entry_return_fees']             = 'Cost';
+$_['entry_sitemap']                 = 'sitemap.xml';
+$_['entry_sitemap_product']         = 'Products';
+$_['entry_sitemap_category']        = 'Categories';
+$_['entry_sitemap_manufacturer']    = 'Brands';
+$_['entry_sitemap_information']     = 'Information pages';
+$_['entry_sitemap_article']         = 'Blog articles';
+$_['entry_sitemap_image']           = 'Pictures';
+$_['entry_robots']                  = 'Lines for robots.txt';
+$_['entry_llms']                    = 'llms.txt';
+$_['entry_llms_full']               = 'llms-full.txt';
+$_['entry_llms_intro']              = 'About the shop';
+$_['entry_bots']                    = 'Keep out';
+$_['entry_google']                  = 'Google Search Console';
+$_['entry_bing']                    = 'Bing Webmaster Tools';
+$_['entry_yandex']                  = 'Yandex Webmaster';
+$_['entry_pinterest']               = 'Pinterest';
+$_['entry_facebook']                = 'Meta (Facebook) domain';
+$_['entry_indexnow']                = 'IndexNow';
+
+// Button
+$_['button_url']                    = 'Turn on clean addresses';
+
+// Help
+$_['help_url_test']                 = 'Turned on and off in System > Settings > Server. The check above tells you if this server can use them.';
+$_['help_language_hide']            = 'Pages in the shop\'s default language go without the language in their address: /product/red-shoes instead of /en-gb/product/red-shoes. Other languages keep theirs.';
+$_['help_product_short']            = 'Links to a product leave out the category or list the visitor came from, so search engines see one page and not several.';
+$_['help_redirect']                 = 'Long, old and changed addresses move visitors to the current one with a 301.';
+$_['help_auto_url']                 = 'When you save a product, category, brand, page or article without an address, the shop makes one from its name. Greek becomes Latin letters.';
+$_['help_not_found_log']            = 'Lists the pages visitors asked for and did not find in Redirects > Missing pages.';
+$_['help_title_suffix']             = 'Adds the shop\'s name after each page\'s title.';
+$_['help_noindex_filter']           = 'Search engines skip lists that a visitor sorted, filtered or searched. The normal lists stay.';
+$_['help_image']                    = 'For pages without a picture of their own, when someone shares them. 1200 x 630 works best.';
+$_['help_schema']                   = 'Tells search engines about products, prices, stock, reviews, breadcrumbs, articles and the shop.';
+$_['help_schema_faq']               = 'Headings that end in a question mark, with the text under them, become questions and answers.';
+$_['help_country']                  = 'Two letters, such as GR.';
+$_['help_hours']                    = 'One line for each, such as Mo-Fr 09:00-17:00. Only for shops with a street address.';
+$_['help_profiles']                 = 'The addresses of the shop\'s social pages, one on each line.';
+$_['help_shipping_countries']       = 'Two letters for each, with commas between them.';
+$_['help_shipping_free']            = 'Orders from this amount are delivered free. Leave empty if never.';
+$_['help_return_days']              = '0 when you take no returns.';
+$_['help_robots']                   = 'Added at the end of robots.txt.';
+$_['help_llms']                     = 'A short guide to the shop: delivery, returns, categories, products with prices, and pages.';
+$_['help_llms_full']                = 'The same with the full texts.';
+$_['help_llms_intro']               = 'One or two sentences: what you sell, to whom and where. Empty uses the home page\'s description.';
+$_['help_bots']                     = 'The ticked services are asked to stay out in robots.txt. A shop that keeps out "answers and links" will not show up in those assistants.';
+$_['help_indexnow']                 = 'Tells Bing and other search engines about new and changed pages at once. It sends them the addresses of those pages.';
+
+// Error
+$_['error_permission']              = 'Warning: You do not have permission to change the SEO settings!';
+$_['error_warning']                 = 'Warning: Please check the form carefully for errors!';
+$_['error_country']                 = 'Use two letters for a country, such as GR!';
+$_['error_countries']               = 'Fill in at least one country!';
