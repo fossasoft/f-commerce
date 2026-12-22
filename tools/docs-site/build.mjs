@@ -170,6 +170,7 @@ writeFileSync(join(out, 'assets/site.css'), tokens + '\n' + readFileSync(join(he
 copyFileSync(join(here, 'site.js'), join(out, 'assets/site.js'));
 
 // Official language pack, downloaded from /packs/
+let greekPackQuery = '';
 {
 	const pack = join(root, 'dist/greek.fcmod.zip');
 	const checksum = pack + '.sha256';
@@ -182,10 +183,11 @@ copyFileSync(join(here, 'site.js'), join(out, 'assets/site.js'));
 		const sha256 = readFileSync(checksum, 'utf8').trim().split(/\s+/)[0];
 		const zip = execFileSync('unzip', ['-p', pack, 'install.json'], { encoding: 'utf8' });
 		const info = JSON.parse(zip);
+		greekPackQuery = '?v=' + sha256.slice(0, 12);
 
 		writeFileSync(join(out, 'packs/greek.json'), JSON.stringify({
 			version: info.version,
-			download: site + '/packs/greek.fcmod.zip',
+			download: site + '/packs/greek.fcmod.zip' + greekPackQuery,
 			sha256,
 			url: site + '/languages',
 			notes: 'Greek language pack for f-commerce.'
@@ -490,5 +492,10 @@ writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\
 copyFileSync(join(here, 'index.php'), join(out, 'index.php'));
 writeFileSync(join(out, '.htaccess'), 'RewriteEngine On\nRewriteCond %{REQUEST_FILENAME} !-f\nRewriteRule ^ index.php [L]\n');
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
+
+if (greekPackQuery) {
+	const languages = join(out, 'pages/languages.html');
+	writeFileSync(languages, readFileSync(languages, 'utf8').replaceAll(site + '/packs/greek.fcmod.zip"', site + '/packs/greek.fcmod.zip' + greekPackQuery + '"'));
+}
 
 console.log(`Wrote ${pages.length} pages to ${out}`);
