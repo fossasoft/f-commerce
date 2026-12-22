@@ -56,7 +56,7 @@ class Badge extends \Fcommerce\System\Engine\Model {
 			if ($this->config->get('storefront_badge_free')) {
 				$this->load->model('checkout/free_shipping');
 
-				if ($this->model_checkout_free_shipping->isFree($net, $gross)) {
+				if ($this->model_checkout_free_shipping->isFree($net, $gross, (float)$this->weight->convert((float)($product['weight'] ?? 0), (int)($product['weight_class_id'] ?? 0), (int)$this->config->get('config_weight_class_id')))) {
 					$badges[] = ['code' => 'free-shipping', 'text' => $text('free_shipping')];
 				}
 			}

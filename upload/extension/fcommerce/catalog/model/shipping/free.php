@@ -35,6 +35,13 @@ class Free extends \Fcommerce\System\Engine\Model {
 			$status = false;
 		}
 
+		$weight = (float)$this->config->get('shipping_free_weight');
+
+		// Too heavy to send for free
+		if ($weight > 0 && round($this->cart->getWeight(), 3) > $weight) {
+			$status = false;
+		}
+
 		$method_data = [];
 
 		if ($status) {

@@ -13,7 +13,7 @@ class Checkout extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function index(): void {
 		// Validate cart to see if it has products and has stock.
-		if (!$this->cart->hasProducts() || (!$this->cart->hasStock() && !$this->config->get('config_stock_checkout')) || !$this->cart->hasMinimum()) {
+		if (!$this->cart->hasProducts() || !$this->cart->hasOrderStock() || !$this->cart->hasMinimum()) {
 			$this->response->redirect($this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'), true));
 		}
 

@@ -52,13 +52,32 @@ class Weight extends \Fcommerce\System\Engine\Model {
 					}
 				}
 
+				// Heavier than the last rate: its cost, and more for each started kilo above it
+				$extra = (string)$this->config->get('shipping_weight_' . $result['geo_zone_id'] . '_extra');
+
+				if ((string)$cost == '' && $extra !== '') {
+					$last = [];
+
+					foreach ($rates as $rate) {
+						$data = explode(':', $rate);
+
+						if (isset($data[1]) && (!$last || (float)$data[0] > (float)$last[0])) {
+							$last = $data;
+						}
+					}
+
+					if ($last && $weight > (float)$last[0]) {
+						$cost = (float)$last[1] + ceil(round($weight - (float)$last[0], 3)) * (float)$extra;
+					}
+				}
+
 				if ((string)$cost != '') {
 					$quote_data['weight_' . $result['geo_zone_id']] = [
 						'code'         => 'weight.weight_' . $result['geo_zone_id'],
 						'name'         => $result['name'] . ' (' . $this->language->get('text_weight') . ' ' . $this->weight->format($weight, $this->config->get('config_weight_class_id')) . ')',
 						'cost'         => $cost,
-						'tax_class_id' => $this->config->get('shipping_weight_tax_class_id'),
-						'text'         => $this->currency->format($this->tax->calculate((float)$cost, $this->config->get('shipping_weight_tax_class_id'), $this->config->get('config_tax')), $this->session->data['currency'])
+						'tax_class_id' => (int)$this->config->get('shipping_weight_tax_class_id'),
+						'text'         => $this->currency->format($this->tax->calculate((float)$cost, (int)$this->config->get('shipping_weight_tax_class_id'), $this->config->get('config_tax')), $this->session->data['currency'])
 					];
 				}
 			}

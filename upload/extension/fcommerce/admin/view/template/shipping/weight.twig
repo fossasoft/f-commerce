@@ -63,6 +63,16 @@
                   </div>
                 </div>
                 <div class="row mb-3">
+                  <label for="input-extra-{{ geo_zone.geo_zone_id }}" class="col-sm-2 col-form-label">{{ entry_extra }}</label>
+                  <div class="col-sm-10">
+                    <div class="input-group">
+                      <input type="text" name="shipping_weight_{{ geo_zone.geo_zone_id }}_extra" value="{{ shipping_weight_geo_zone_extra[geo_zone.geo_zone_id] }}" id="input-extra-{{ geo_zone.geo_zone_id }}" inputmode="decimal" class="form-control"/>
+                      <span class="input-group-text">/ {{ unit }}</span>
+                    </div>
+                    <div class="form-text text-muted">{{ help_extra }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
                   <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
                   <div class="col-sm-10">
                     <div class="form-check form-switch form-switch-lg">

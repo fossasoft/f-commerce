@@ -124,6 +124,10 @@ class Rule {
 			return false;
 		}
 
+		if ((float)($rule['weight_max'] ?? 0) > 0 && round($this->cartWeight(), 3) > (float)$rule['weight_max']) {
+			return false;
+		}
+
 		return $this->conditionMet($rule);
 	}
 
@@ -184,7 +188,8 @@ class Rule {
 			}
 
 			$quantity = (int)$product['quantity'];
-			$weight += $this->weight->convert((float)$product['weight'], (int)$product['weight_class_id'], (int)$this->config->get('config_weight_class_id')) * $quantity;
+			// The cart's weight is already for the whole line
+			$weight += $this->weight->convert((float)$product['weight'], (int)$product['weight_class_id'], (int)$this->config->get('config_weight_class_id'));
 
 			$length = (float)($product['length'] ?? 0);
 			$width = (float)($product['width'] ?? 0);
@@ -266,6 +271,7 @@ class Rule {
 			'percentage_less'           => -($current * ($amount / 100)),
 			'fixed_extra_cost'          => $amount,
 			'weight_based_fixed'        => $this->cartWeight() * $amount,
+			'extra_weight'              => max(0, ceil(round($this->cartWeight() - (float)($rule['weight_after'] ?? 0), 3))) * $amount,
 			'extra_cost_per_item'       => $this->extraPerItem($rule, $amount),
 			'fixed_cost_extra'          => $this->cartContains($rule) || $rule['condition_type'] !== 'cart_contains' ? $amount : 0.0,
 			default                     => 0.0

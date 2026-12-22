@@ -43,10 +43,12 @@ class Weight extends \Fcommerce\System\Engine\Controller {
 
 		foreach ($geo_zones as $geo_zone) {
 			$data['shipping_weight_geo_zone_rate'][$geo_zone['geo_zone_id']] = $this->config->get('shipping_weight_' . $geo_zone['geo_zone_id'] . '_rate');
+			$data['shipping_weight_geo_zone_extra'][$geo_zone['geo_zone_id']] = $this->config->get('shipping_weight_' . $geo_zone['geo_zone_id'] . '_extra');
 			$data['shipping_weight_geo_zone_status'][$geo_zone['geo_zone_id']] = $this->config->get('shipping_weight_' . $geo_zone['geo_zone_id'] . '_status');
 		}
 
 		$data['geo_zones'] = $geo_zones;
+		$data['unit'] = $this->weight->getUnit((int)$this->config->get('config_weight_class_id'));
 
 		// Tax Class
 		$data['shipping_weight_tax_class_id'] = (int)$this->config->get('shipping_weight_tax_class_id');

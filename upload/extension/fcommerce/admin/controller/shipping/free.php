@@ -37,6 +37,8 @@ class Free extends \Fcommerce\System\Engine\Controller {
 		$data['back'] = $this->url->link('plugin/extension', 'user_token=' . $this->session->data['user_token'] . '&type=shipping');
 
 		$data['shipping_free_total'] = $this->config->get('shipping_free_total');
+		$data['shipping_free_weight'] = $this->config->get('shipping_free_weight');
+		$data['unit'] = $this->weight->getUnit((int)$this->config->get('config_weight_class_id'));
 
 		// Geo Zone
 		$this->load->model('localisation/geo_zone');

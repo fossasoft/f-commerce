@@ -34,7 +34,7 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 		}
 
 		// Validate cart has products and has stock.
-		if (!$this->cart->hasProducts() || (!$this->cart->hasStock() && !$this->config->get('config_stock_checkout')) || !$this->cart->hasMinimum()) {
+		if (!$this->cart->hasProducts() || !$this->cart->hasOrderStock() || !$this->cart->hasMinimum()) {
 			$status = false;
 		}
 

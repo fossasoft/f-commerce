@@ -888,7 +888,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 				$active = array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'));
 
 				// Not enough stock any more, and the shop does not sell out of stock: the order is held for review
-				if (!$override && !in_array($current_status_id, $active) && in_array($order_status_id, $active) && !$this->config->get('config_stock_checkout') && $this->stockShort($order_id, $order_products)) {
+				if (!$override && !in_array($current_status_id, $active) && in_array($order_status_id, $active) && $this->stockShort($order_id, $order_products)) {
 					$order_status_id = (int)$this->config->get('config_fraud_status_id');
 				}
 
@@ -1136,7 +1136,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		// Like addHistory: override skips the stock check, but coupons, points and credit are still redeemed and checked
-		if (!$override && !$this->config->get('config_stock_checkout') && $this->stockShort($order_id, $this->getProducts($order_id))) {
+		if (!$override && $this->stockShort($order_id, $this->getProducts($order_id))) {
 			return (int)$this->config->get('config_fraud_status_id');
 		}
 
@@ -1160,7 +1160,8 @@ class Order extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
-	 * Does the order need more than is in stock? Adds up each product, master product and option value over all lines.
+	 * Does the order need more than is in stock, for products that are not sold without it?
+	 * Adds up each product, master product and option value over all lines.
 	 *
 	 * @param int                              $order_id
 	 * @param array<int, array<string, mixed>> $order_products
@@ -1172,6 +1173,13 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$need_option = [];
 
 		foreach ($order_products as $order_product) {
+			$product = $this->db->query("SELECT `stock_status_id` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$order_product['product_id'] . "'")->row;
+
+			// Its stock status takes orders without stock
+			if ($this->cart->isStockCheckout((int)($product['stock_status_id'] ?? 0))) {
+				continue;
+			}
+
 			$need_product[(int)$order_product['product_id']] = ($need_product[(int)$order_product['product_id']] ?? 0) + (int)$order_product['quantity'];
 
 			if ($order_product['master_id']) {

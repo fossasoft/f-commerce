@@ -122,7 +122,10 @@ class StockStatus extends \Fcommerce\System\Engine\Controller {
 		$results = $this->model_localisation_stock_status->getStockStatuses($filter_data);
 
 		foreach ($results as $result) {
-			$data['stock_statuses'][] = ['edit' => $this->url->link('localisation/stock_status.form', 'user_token=' . $this->session->data['user_token'] . '&stock_status_id=' . $result['stock_status_id'] . $url)] + $result;
+			$data['stock_statuses'][] = [
+				'orders' => $this->language->get('text_checkout_' . (int)$result['checkout']),
+				'edit' => $this->url->link('localisation/stock_status.form', 'user_token=' . $this->session->data['user_token'] . '&stock_status_id=' . $result['stock_status_id'] . $url)
+			] + $result;
 		}
 
 		$url = '';
@@ -224,6 +227,8 @@ class StockStatus extends \Fcommerce\System\Engine\Controller {
 
 		// The same in every language
 		$data['color'] = (string)(array_values($data['stock_status'])[0]['color'] ?? '');
+		$data['checkout'] = (int)(array_values($data['stock_status'])[0]['checkout'] ?? 0);
+		$data['shop_checkout'] = (bool)$this->config->get('config_stock_checkout');
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -261,8 +266,12 @@ class StockStatus extends \Fcommerce\System\Engine\Controller {
 
 		$color = preg_match('/^#[0-9a-f]{6}$/i', (string)($post_info['color'] ?? '')) ? strtolower((string)$post_info['color']) : '';
 
+		// 0 as the store's setting says, 1 takes orders, 2 does not
+		$checkout = in_array((int)($post_info['checkout'] ?? 0), [1, 2]) ? (int)$post_info['checkout'] : 0;
+
 		foreach ($post_info['stock_status'] as $language_id => $value) {
 			$post_info['stock_status'][$language_id]['color'] = $color;
+			$post_info['stock_status'][$language_id]['checkout'] = $checkout;
 		}
 
 		if (!$json) {

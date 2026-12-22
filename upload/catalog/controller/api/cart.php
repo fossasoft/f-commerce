@@ -125,7 +125,7 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 								if (!$product_option_value_info) {
 									$output['error']['product_' . (int)$key . '_option_' . (int)$product_option_id] = $this->language->get('error_option');
-								} elseif ($product_option_value_info['subtract'] && (!$this->config->get('config_stock_checkout') && (!$option_stock || ($option_stock < $product['quantity'])))) {
+								} elseif ($product_option_value_info['subtract'] && (!$this->cart->isStockCheckout((int)$product_info['stock_status_id']) && (!$option_stock || ($option_stock < $product['quantity'])))) {
 									$output['error']['product_' . (int)$key . '_option_' . (int)$product_option_id] = $this->language->get('error_option_stock');
 								}
 							}
@@ -160,7 +160,7 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 				}
 
 				// Stock
-				if (!$this->config->get('config_stock_checkout') && (!$product_stock || ($product_stock < $product_total))) {
+				if (!$this->cart->isStockCheckout((int)$product_info['stock_status_id']) && (!$product_stock || ($product_stock < $product_total))) {
 					$output['error']['product_' . (int)$key . '_product'] = $this->language->get('error_stock');
 				}
 
@@ -364,7 +364,7 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			}
 
 			// Compare product's total stock to cart + request quantity
-			if (!$this->config->get('config_stock_checkout') && (!$product_info['quantity'] || ($product_info['quantity'] < $product_total + $quantity))) {
+			if (!$this->cart->isStockCheckout((int)$product_info['stock_status_id']) && (!$product_info['quantity'] || ($product_info['quantity'] < $product_total + $quantity))) {
 				$output['error']['warning'] = $this->language->get('error_stock');
 			}
 

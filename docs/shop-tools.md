@@ -14,6 +14,8 @@ A product that has its own sale price keeps it, unless you turn that off in the 
 
 Each stock status can have a colour (System > Localisation > Stock Statuses), such as green for "In Stock" and orange for "2-3 Days". The product page shows it. To show it on every product in lists too, turn on **Availability on each product** in Design > Storefront.
 
+**Order Without Stock** says if customers can order a product with this status when there is not enough stock: Yes for "2-3 Days", No for "Sold Out". Without a choice, the status follows **Stock Checkout** in System > Settings > Option. Search engines see a product that takes orders as on back order.
+
 ## Custom code
 
 **Design > Custom Code** adds HTML and scripts to every page of the shop: in the head, or at the end of the page. Each box can wait until the visitor accepts cookies.
@@ -56,4 +58,5 @@ Put commas, spaces or new lines between them. With only exceptions, every other 
 | Make an Excel file | `\Fcommerce\System\Library\Spreadsheet`: `row()`, then `save()` |
 | Check a postcode | `\Fcommerce\System\Library\Postcode::match($list, $postcode)` |
 | Availability of a product | `$this->model_localisation_stock_status->getAvailability($product_info)`, in the shop |
+| Can the cart be ordered with the stock there is? | `$this->cart->hasOrderStock()`, or `isStockCheckout($stock_status_id)` for one status |
 | Scripts that wait for cookies | [Cookies and scripts](extensions.md#cookies-and-scripts) |

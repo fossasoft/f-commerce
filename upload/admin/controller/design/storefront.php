@@ -37,7 +37,8 @@ class Storefront extends \Fcommerce\System\Engine\Controller {
 			'shipping' => [
 				'storefront_free_status' => ['type' => 'switch'],
 				'storefront_free_source' => ['type' => 'select', 'options' => $options('source', ['method', 'amount'])],
-				'storefront_free_amount' => ['type' => 'number']
+				'storefront_free_amount' => ['type' => 'number'],
+				'storefront_free_weight' => ['type' => 'number']
 			],
 			'search' => [
 				'storefront_search'       => ['type' => 'switch'],

@@ -24,6 +24,13 @@ The built-in extension, "Default Extensions" (code `fcommerce`), holds the payme
 
 **Shipping Rules** and **Payment Rules** are in the Extensions menu. A rule matches a cart value, cart weight, products or categories, or a coupon. It can apply to chosen geo zones and methods, or to all of them. The price change can set a fixed cost, add or subtract an amount or a percentage, charge by weight, or add a cost per item. Rules run in priority order.
 
+Weight has its own choices:
+
+- **Up to weight** on a shipping rule: heavier orders do not get the rule. For free shipping from 50 euro up to 5 kg, choose Cart value from 50, Up to weight 5, and a fixed cost of 0.
+- **Price per extra kilo** charges each started kilo above the **Included weight**. It works on top of any shipping method, such as a flat rate.
+- **Weight Based Shipping** has rates such as `2:3.50,5:4.50` (up to 2 kg, up to 5 kg) and **Extra Weight**, the price of each started kilo above the last rate.
+- **Free Shipping** has its own **Up To Weight**.
+
 Payment rules change the payment fee. For Cash On Delivery that fee starts from the cash-on-delivery fee. The **Payment Fee** order total must stay enabled for the fee to appear at checkout.
 
 The ACS Courier extension fills cash on delivery on a voucher when the order uses Cash On Delivery, or another payment method you tick under **Paid on delivery**. The amount is the order total, including the cash-on-delivery fee.

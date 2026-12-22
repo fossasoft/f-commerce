@@ -6640,6 +6640,11 @@ function fc_db_schema() {
 				'name'    => 'color',
 				'type'    => 'varchar(7)',
 				'default' => ''
+			],
+			[
+				'name'    => 'checkout',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
 			]
 		],
 		'primary' => [
@@ -8634,6 +8639,8 @@ function fc_db_schema() {
 			['name' => 'pricing_type', 'type' => 'varchar(32)', 'not_null' => true],
 			['name' => 'pricing_amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
 			['name' => 'apply_after', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'weight_after', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
+			['name' => 'weight_max', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
 			['name' => 'priority', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
 			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
 			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
@@ -8695,6 +8702,8 @@ function fc_db_schema() {
 			['name' => 'pricing_type', 'type' => 'varchar(32)', 'not_null' => true],
 			['name' => 'pricing_amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
 			['name' => 'apply_after', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'weight_after', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
+			['name' => 'weight_max', 'type' => 'decimal(15,3)', 'not_null' => true, 'default' => '0.000'],
 			['name' => 'priority', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
 			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
 			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],

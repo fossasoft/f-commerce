@@ -89,9 +89,14 @@ class ShippingRule extends \Fcommerce\System\Engine\Controller {
 			$rule = $this->model_extension_checkout_rule->getRule(self::TYPE, $rule_id);
 		}
 
-		foreach (['name' => '', 'description' => '', 'condition_type' => 'cart_value', 'operator' => 'greater_equal', 'amount' => '', 'product_codes' => '', 'coupon_code' => '', 'pricing_type' => 'fixed_extra_cost', 'pricing_amount' => '', 'apply_after' => 0, 'priority' => 1, 'status' => 1] as $key => $default) {
+		foreach (['name' => '', 'description' => '', 'condition_type' => 'cart_value', 'operator' => 'greater_equal', 'amount' => '', 'product_codes' => '', 'coupon_code' => '', 'pricing_type' => 'fixed_extra_cost', 'pricing_amount' => '', 'apply_after' => 0, 'weight_after' => 0, 'weight_max' => 0, 'priority' => 1, 'status' => 1] as $key => $default) {
 			$data[$key] = $rule[$key] ?? $default;
 		}
+
+		// Without the zeros of the database
+		$data['weight_after'] = (float)$data['weight_after'] ?: '';
+		$data['weight_max'] = (float)$data['weight_max'] ?: '';
+		$data['unit'] = $this->weight->getUnit((int)$this->config->get('config_weight_class_id'));
 
 		$data['rule_geo_zone'] = $rule['geo_zone'] ?? [];
 		$data['rule_method'] = $rule['method'] ?? [];
@@ -106,7 +111,7 @@ class ShippingRule extends \Fcommerce\System\Engine\Controller {
 		$data['methods'] = $this->methods();
 		$data['conditions'] = ['cart_value', 'cart_weight', 'cart_contains', 'coupon'];
 		$data['operators'] = ['greater_than', 'greater_equal', 'less_than', 'less_equal', 'equal'];
-		$data['pricings'] = ['fixed_cost', 'fixed_extra_cost', 'percentage_extra', 'percentage_less', 'weight_based_fixed', 'extra_cost_per_item', 'fixed_cost_extra'];
+		$data['pricings'] = ['fixed_cost', 'fixed_extra_cost', 'percentage_extra', 'percentage_less', 'weight_based_fixed', 'extra_weight', 'extra_cost_per_item', 'fixed_cost_extra'];
 
 		$data['user_token'] = $this->session->data['user_token'];
 		$data['header'] = $this->load->controller('common/header');
@@ -137,6 +142,8 @@ class ShippingRule extends \Fcommerce\System\Engine\Controller {
 			'pricing_type' => 'fixed_extra_cost',
 			'pricing_amount' => 0,
 			'apply_after' => 0,
+			'weight_after' => 0,
+			'weight_max' => 0,
 			'priority' => 1,
 			'status' => 0,
 			'geo_zone' => [],

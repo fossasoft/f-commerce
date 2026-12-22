@@ -4,6 +4,20 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.10.0: Orders without stock, shipping by weight
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.10.0) · [Changes since 2.9.1](https://github.com/fossasoft/f-commerce/compare/v2.9.1...v2.10.0)
+
+### Added
+
+- **Order without stock, for each stock status.** Take orders for "2-3 Days" but not for "Sold Out". Before, it was one setting for the whole shop. [How it works](https://docs.f-commerce.io/shop-tools#availability)
+- **Free shipping up to a weight.** In the Free Shipping method and in shipping rules. The free shipping bar and labels follow it.
+- **Price per extra kilo.** In Weight Based Shipping, above the last rate, and in shipping rules, on top of any method. [How it works](https://docs.f-commerce.io/extensions#cash-on-delivery-and-checkout-rules)
+
+### Fixed
+
+- **Weight in shipping rules.** The quantity was counted twice, so two pieces of 1 kg weighed 4 kg.
+
 ## 2.9.1: Fixes
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.9.1) · [Changes since 2.9.0](https://github.com/fossasoft/f-commerce/compare/v2.9.0...v2.9.1)

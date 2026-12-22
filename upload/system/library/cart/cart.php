@@ -34,6 +34,10 @@ class Cart {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $data = [];
+	/**
+	 * @var array<int, int>
+	 */
+	private array $stock_checkout = [];
 
 	/**
 	 * Constructor
@@ -281,6 +285,7 @@ class Cart {
 						'minimum_status' => $minimum,
 						'stock'          => $stock,
 						'stock_status'   => $stock_status,
+						'stock_checkout' => $this->isStockCheckout((int)$product_query->row['stock_status_id']),
 						'price'          => $price,
 						'total'          => $price * $cart['quantity'],
 						'reward'         => $reward * $cart['quantity'],
@@ -582,6 +587,52 @@ class Cart {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Has Order Stock
+	 *
+	 * Can the cart be ordered as far as stock goes? True when everything is in stock, or when what is missing
+	 * has a stock status that takes orders.
+	 *
+	 * @return bool
+	 *
+	 * @example
+	 *
+	 * $cart = $this->cart->hasOrderStock();
+	 */
+	public function hasOrderStock(): bool {
+		foreach ($this->getProducts() as $product) {
+			if (!$product['stock_status'] && !$product['stock_checkout']) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Is Stock Checkout
+	 *
+	 * Do products with this stock status take orders when there is not enough stock? The status decides,
+	 * or the store's Stock Checkout setting when the status has no choice of its own.
+	 *
+	 * @param int $stock_status_id
+	 *
+	 * @return bool
+	 */
+	public function isStockCheckout(int $stock_status_id): bool {
+		if (!isset($this->stock_checkout[$stock_status_id])) {
+			$query = $this->db->query("SELECT `checkout` FROM `" . DB_PREFIX . "stock_status` WHERE `stock_status_id` = '" . (int)$stock_status_id . "' LIMIT 1");
+
+			$this->stock_checkout[$stock_status_id] = (int)($query->row['checkout'] ?? 0);
+		}
+
+		return match ($this->stock_checkout[$stock_status_id]) {
+			1       => true,
+			2       => false,
+			default => (bool)$this->config->get('config_stock_checkout')
+		};
 	}
 
 	/**

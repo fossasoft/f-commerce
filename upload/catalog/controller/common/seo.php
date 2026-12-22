@@ -474,7 +474,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 
 		if ((int)$product_info['quantity'] > 0) {
 			$availability = 'InStock';
-		} elseif ($this->config->get('config_stock_checkout')) {
+		} elseif ($this->cart->isStockCheckout((int)$product_info['stock_status_id'])) {
 			$availability = 'BackOrder';
 		} else {
 			$availability = 'OutOfStock';

@@ -12,7 +12,7 @@ After "Add to cart" the shop opens the panel, shows a pop-up with suggestions, o
 
 ## Free shipping
 
-A bar in the cart shows how much is left for free shipping. The amount comes from the Free Shipping method (Extensions > Shipping), or you set one here when free shipping comes from another method or from a [shipping rule](extensions.md#cash-on-delivery-and-checkout-rules). The bar only tells visitors about it: the method or the rule gives the free shipping.
+A bar in the cart shows how much is left for free shipping. The amount comes from the Free Shipping method (Extensions > Shipping), or you set one here when free shipping comes from another method or from a [shipping rule](extensions.md#cash-on-delivery-and-checkout-rules). The bar only tells visitors about it: the method or the rule gives the free shipping. When free shipping has a weight limit, the bar hides for heavier carts.
 
 ## Search
 

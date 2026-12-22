@@ -20,6 +20,7 @@ class Storefront {
 		'storefront_free_status'       => 1,
 		'storefront_free_source'       => 'method',
 		'storefront_free_amount'       => '',
+		'storefront_free_weight'       => '',
 		// Search
 		'storefront_search'            => 1,
 		'storefront_search_limit'      => 6,

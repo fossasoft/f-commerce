@@ -88,7 +88,7 @@ class PaymentAddress extends \Fcommerce\System\Engine\Controller {
 		$post_info = $this->request->post + $required;
 
 		// Validate cart has products and has stock.
-		if (!$this->cart->hasProducts() || (!$this->cart->hasStock() && !$this->config->get('config_stock_checkout')) || !$this->cart->hasMinimum()) {
+		if (!$this->cart->hasProducts() || !$this->cart->hasOrderStock() || !$this->cart->hasMinimum()) {
 			$json['redirect'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'), true);
 		}
 
@@ -210,7 +210,7 @@ class PaymentAddress extends \Fcommerce\System\Engine\Controller {
 		}
 
 		// Validate cart has products and has stock.
-		if (!$this->cart->hasProducts() || (!$this->cart->hasStock() && !$this->config->get('config_stock_checkout')) || !$this->cart->hasMinimum()) {
+		if (!$this->cart->hasProducts() || !$this->cart->hasOrderStock() || !$this->cart->hasMinimum()) {
 			$json['redirect'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'), true);
 		}
 

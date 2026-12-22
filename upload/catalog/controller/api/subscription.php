@@ -325,7 +325,7 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 		}
 
 		// 3. Validate cart has products and has stock
-		if ((!$this->cart->hasStock() && !$this->config->get('config_stock_checkout')) || !$this->cart->hasMinimum()) {
+		if (!$this->cart->hasOrderStock() || !$this->cart->hasMinimum()) {
 			$output['error']['product'] = $this->language->get('error_stock');
 		}
 
