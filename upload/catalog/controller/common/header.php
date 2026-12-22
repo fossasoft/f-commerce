@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Catalog\Controller\Common;
+
+use Fcommerce\System\Library\Storefront;
+
 /**
  * Class Header
  *
@@ -17,7 +20,9 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		// Analytics
 		$data['analytics'] = [];
 
-		if (!$this->config->get('config_cookie_id') || (isset($this->request->cookie['policy']) && $this->request->cookie['policy'])) {
+		$consent = Storefront::consent($this->config, $this->request);
+
+		if ($consent !== false) {
 			// Extension
 			$this->load->model('setting/extension');
 
@@ -25,9 +30,19 @@ class Header extends \Fcommerce\System\Engine\Controller {
 
 			foreach ($analytics as $analytic) {
 				if ($this->config->get('analytics_' . $analytic['code'] . '_status')) {
-					$data['analytics'][] = $this->load->controller('extension/' . $analytic['extension'] . '/analytics/' . $analytic['code'], $this->config->get('analytics_' . $analytic['code'] . '_status'));
+					$output = $this->load->controller('extension/' . $analytic['extension'] . '/analytics/' . $analytic['code'], $this->config->get('analytics_' . $analytic['code'] . '_status'));
+
+					// Waits in the page until the visitor accepts cookies
+					$data['analytics'][] = is_string($output) ? Storefront::afterConsent($output, $consent) : '';
 				}
 			}
+		}
+
+		// Design > Custom Code
+		if ($this->config->get('custom_code_status')) {
+			$code = html_entity_decode((string)$this->config->get('custom_code_head'), ENT_QUOTES, 'UTF-8');
+
+			$data['analytics'][] = $this->config->get('custom_code_head_consent') ? Storefront::afterConsent($code, $consent) : $code;
 		}
 
 		$data['lang'] = $this->language->get('code');

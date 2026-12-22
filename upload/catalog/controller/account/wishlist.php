@@ -117,21 +117,7 @@ class WishList extends \Fcommerce\System\Engine\Controller {
 					$image = '';
 				}
 
-				if ($product_info['quantity'] <= 0) {
-					$stock_status_id = $product_info['stock_status_id'];
-				} elseif (!$this->config->get('config_stock_display')) {
-					$stock_status_id = (int)$this->config->get('stock_status_id');
-				} else {
-					$stock_status_id = 0;
-				}
-
-				$stock_status_info = $this->model_localisation_stock_status->getStockStatus($stock_status_id);
-
-				if ($stock_status_info) {
-					$stock = $stock_status_info['name'];
-				} else {
-					$stock = $product_info['quantity'];
-				}
+				$stock = $this->model_localisation_stock_status->getAvailability($product_info)['name'];
 
 				if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
 					$price = $this->currency->format($this->tax->calculate($product_info['price'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);

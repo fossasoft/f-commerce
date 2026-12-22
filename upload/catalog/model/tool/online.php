@@ -25,7 +25,15 @@ class Online extends \Fcommerce\System\Engine\Model {
 	 * $this->model_tool_online->addOnline($ip, $customer_id, $url, $referer);
 	 */
 	public function addOnline(string $ip, int $customer_id, string $url, string $referer): void {
+		$agent = html_entity_decode((string)($this->request->server['HTTP_USER_AGENT'] ?? ''), ENT_QUOTES, 'UTF-8');
+
+		// Search engines and other robots are not visitors
+		if ($agent === '' || preg_match('/bot\b|bot[\/;]|crawl|spider|slurp|facebookexternal|preview|monitor|curl|wget|python|http-client|headless/i', $agent)) {
+			return;
+		}
+
+		$items = $this->cart->countProducts();
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_online` WHERE `date_added` < '" . date('Y-m-d H:i:s', strtotime('-' . (int)$this->config->get('config_customer_online_expire') . ' hour')) . "'");
-		$this->db->query("REPLACE INTO `" . DB_PREFIX . "customer_online` SET `ip` = '" . $this->db->escape($ip) . "', `customer_id` = '" . (int)$customer_id . "', `url` = '" . $this->db->escape($url) . "', `referer` = '" . $this->db->escape($referer) . "', `date_added` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
+		$this->db->query("REPLACE INTO `" . DB_PREFIX . "customer_online` SET `ip` = '" . $this->db->escape($ip) . "', `customer_id` = '" . (int)$customer_id . "', `url` = '" . $this->db->escape($url) . "', `referer` = '" . $this->db->escape($referer) . "', `session_id` = '" . $this->db->escape($this->session->getId()) . "', `user_agent` = '" . $this->db->escape(mb_substr($agent, 0, 255, 'UTF-8')) . "', `items` = '" . (int)$items . "', `total` = '" . (float)($items ? $this->cart->getTotal() : 0) . "', `date_added` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
 	}
 }

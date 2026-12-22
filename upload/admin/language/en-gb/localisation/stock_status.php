@@ -14,6 +14,10 @@ $_['column_action']    = 'Action';
 
 // Entry
 $_['entry_name']       = 'Stock Status Name';
+$_['entry_color']      = 'Colour';
+
+// Help
+$_['help_color']       = 'The colour of the label in the shop. Leave it empty for no colour.';
 
 // Error
 $_['error_permission'] = 'Warning: You do not have permission to modify stock statuses!';

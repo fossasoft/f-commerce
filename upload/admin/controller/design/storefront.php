@@ -48,6 +48,7 @@ class Storefront extends \Fcommerce\System\Engine\Controller {
 				'storefront_list_ajax'      => ['type' => 'switch'],
 				'storefront_list_more'      => ['type' => 'select', 'options' => $options('list', ['pages', 'button', 'scroll'])],
 				'storefront_list_children'  => ['type' => 'switch'],
+				'storefront_stock'          => ['type' => 'switch'],
 				'storefront_filter_price'   => ['type' => 'switch'],
 				'storefront_filter_brand'   => ['type' => 'switch'],
 				'storefront_filter_stock'   => ['type' => 'switch'],

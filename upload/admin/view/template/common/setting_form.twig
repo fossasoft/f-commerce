@@ -39,6 +39,21 @@
                     </div>
                   {% endfor %}
                 </div>
+              {% elseif field.type == 'products' %}
+                <input type="text" value="" placeholder="{{ field.placeholder|default('') }}" id="input-{{ field.id }}" data-fc-target="autocomplete-{{ field.id }}" data-fc-products="{{ field.name }}" autocomplete="off" class="form-control"/>
+                <ul id="autocomplete-{{ field.id }}" class="dropdown-menu"></ul>
+                <ul id="list-{{ field.id }}" class="list-group mt-2" style="max-height: 260px; overflow: auto;">
+                  {% for value, name in field.options %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-1">{{ name }}<input type="hidden" name="{{ field.name }}[]" value="{{ value }}"/> <button type="button" class="btn-close" aria-label="{{ button_remove }}"></button></li>
+                  {% endfor %}
+                </ul>
+              {% elseif field.type == 'color' %}
+                <div class="input-group" style="max-width: 220px;">
+                  <input type="color" value="{{ field.value|default('#16a34a') }}" class="form-control form-control-color" style="max-width: 56px;" oninput="this.nextElementSibling.value = this.value;" aria-label="{{ field.label }}"/>
+                  <input type="text" name="{{ field.name }}" value="{{ field.value }}" placeholder="#16a34a" id="input-{{ field.id }}" class="form-control"/>
+                </div>
+              {% elseif field.type == 'date' %}
+                <input type="date" name="{{ field.name }}" value="{{ field.value }}" id="input-{{ field.id }}" class="form-control" style="max-width: 220px;"/>
               {% elseif field.type == 'textarea' %}
                 <textarea name="{{ field.name }}" rows="{{ field.rows|default(4) }}" id="input-{{ field.id }}" placeholder="{{ field.placeholder|default('') }}" class="form-control">{{ field.value }}</textarea>
               {% elseif field.type == 'image' %}
@@ -63,3 +78,30 @@
     </div>
   {% endfor %}
 </div>
+<script type="text/javascript"><!--
+$('[data-fc-products]').each(function() {
+    var input = $(this);
+    var list = $('#list-' + this.id.replace('input-', ''));
+
+    input.autocomplete({
+        'source': function(request, response) {
+            $.getJSON('index.php?route=catalog/product.autocomplete&user_token=' + new URLSearchParams(location.search).get('user_token') + '&filter_name=' + encodeURIComponent(request), function(json) {
+                response($.map(json, function(item) {
+                    return {label: item['name'], value: item['product_id']};
+                }));
+            });
+        },
+        'select': function(item) {
+            input.val('');
+
+            if (!list.find('input[value="' + parseInt(item['value']) + '"]').length) {
+                list.append('<li class="list-group-item d-flex justify-content-between align-items-center py-1">' + item['label'] + '<input type="hidden" name="' + input.attr('data-fc-products') + '[]" value="' + parseInt(item['value']) + '"/> <button type="button" class="btn-close" aria-label="{{ button_remove|e('js') }}"></button></li>');
+            }
+        }
+    });
+
+    list.on('click', '.btn-close', function() {
+        $(this).parent().remove();
+    });
+});
+//--></script>

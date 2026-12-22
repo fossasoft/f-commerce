@@ -39,6 +39,17 @@ class PaymentMethod extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
+		// Customers > Flags in the admin: no cash on delivery for this customer. Orders made in the admin may have it.
+		if (isset($method_data['cod']) && !str_starts_with((string)($this->request->get['route'] ?? ''), 'api/')) {
+			$customer = $this->session->data['customer'] ?? [];
+
+			$flags = (new \Fcommerce\System\Library\CustomerFlag($this->registry))->find((string)($customer['email'] ?? ''), (string)($customer['telephone'] ?? ''));
+
+			if (array_filter(array_column($flags, 'no_cod'))) {
+				unset($method_data['cod']);
+			}
+		}
+
 		$sort_order = [];
 
 		foreach ($method_data as $key => $value) {

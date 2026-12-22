@@ -32,7 +32,7 @@ class StockStatus extends \Fcommerce\System\Engine\Model {
 
 		foreach ($data['stock_status'] as $language_id => $stock_status) {
 			if (!$stock_status_id) {
-				$this->db->query("INSERT INTO `" . DB_PREFIX . "stock_status` SET `language_id` = '" . (int)$language_id . "', `name` = '" . $this->db->escape($stock_status['name']) . "'");
+				$this->db->query("INSERT INTO `" . DB_PREFIX . "stock_status` SET `language_id` = '" . (int)$language_id . "', `name` = '" . $this->db->escape($stock_status['name']) . "', `color` = '" . $this->db->escape((string)($stock_status['color'] ?? '')) . "'");
 
 				$stock_status_id = $this->db->getLastId();
 			} else {
@@ -220,7 +220,7 @@ class StockStatus extends \Fcommerce\System\Engine\Model {
 	 * $this->model_localisation_stock_status->addDescription($stock_status_id, $language_id, $stock_status_data);
 	 */
 	public function addDescription(int $stock_status_id, int $language_id, array $data): void {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "stock_status` SET `stock_status_id` = '" . (int)$stock_status_id . "', `language_id` = '" . (int)$language_id . "', `name` = '" . $this->db->escape($data['name']) . "'");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "stock_status` SET `stock_status_id` = '" . (int)$stock_status_id . "', `language_id` = '" . (int)$language_id . "', `name` = '" . $this->db->escape($data['name']) . "', `color` = '" . $this->db->escape((string)($data['color'] ?? '')) . "'");
 	}
 
 	/**

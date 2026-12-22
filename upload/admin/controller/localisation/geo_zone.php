@@ -278,6 +278,14 @@ class GeoZone extends \Fcommerce\System\Engine\Controller {
 			$json['error']['description'] = $this->language->get('error_description');
 		}
 
+		foreach ((array)($post_info['zone_to_geo_zone'] ?? []) as $zone_to_geo_zone) {
+			$rule = \Fcommerce\System\Library\Postcode::error((string)($zone_to_geo_zone['postcode'] ?? ''));
+
+			if ($rule !== '') {
+				$json['error']['warning'] = sprintf($this->language->get('error_postcode'), $rule);
+			}
+		}
+
 		if (!$json) {
 			$this->load->model('localisation/geo_zone');
 

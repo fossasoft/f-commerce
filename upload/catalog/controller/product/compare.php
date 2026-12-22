@@ -108,21 +108,7 @@ class Compare extends \Fcommerce\System\Engine\Controller {
 					$manufacturer = '';
 				}
 
-				if ($product_info['quantity'] <= 0) {
-					$stock_status_id = $product_info['stock_status_id'];
-				} elseif (!$this->config->get('config_stock_display')) {
-					$stock_status_id = (int)$this->config->get('stock_status_id');
-				} else {
-					$stock_status_id = 0;
-				}
-
-				$stock_status_info = $this->model_localisation_stock_status->getStockStatus($stock_status_id);
-
-				if ($stock_status_info) {
-					$availability = $stock_status_info['name'];
-				} else {
-					$availability = $product_info['quantity'];
-				}
+				$availability = $this->model_localisation_stock_status->getAvailability($product_info)['name'];
 
 				$attribute_data = [];
 

@@ -14,7 +14,9 @@ namespace Fcommerce\System\Library;
  *       ]
  *   ];
  *
- * Types: text, number, textarea, switch, select, checkboxes, image, secret, note.
+ * Types: text, number, date, color, textarea, switch, select, checkboxes, products, image, secret, note.
+ *
+ * products: a list the admin searches in. "options" has the names of the chosen ones by id, for the page.
  *
  * Texts come from the language file: tab_general, then entry_id and help_id for a field "analytics_acme_id" when the prefix is
  * "analytics_acme_". Show it with {% include '@application/common/setting_form.twig' %}.
@@ -99,6 +101,15 @@ class SettingForm {
 						break;
 					case 'checkboxes':
 						$values[$name] = array_values(array_intersect(array_map('strval', (array)$value), array_map('strval', array_keys($field['options'] ?? []))));
+						break;
+					case 'products':
+						$values[$name] = array_values(array_unique(array_filter(array_map('intval', (array)$value))));
+						break;
+					case 'color':
+						$values[$name] = preg_match('/^#[0-9a-f]{6}$/i', (string)$value) ? strtolower((string)$value) : '';
+						break;
+					case 'date':
+						$values[$name] = preg_match('/^\d{4}-\d\d-\d\d$/', (string)$value) ? (string)$value : '';
 						break;
 					case 'select':
 						$options = array_map('strval', array_keys($field['options'] ?? []));

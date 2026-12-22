@@ -4,6 +4,8 @@ $_['heading_title']              = 'Orders';
 
 // Text
 $_['text_success']               = 'Success: You have modified orders!';
+$_['text_selected']              = '%s orders selected.';
+$_['text_status_changed']        = 'Success: %s orders have the new status!';
 $_['text_list']                  = 'Order List';
 $_['text_add']                   = 'Add Order';
 $_['text_edit']                  = 'Order (#%s)';
@@ -123,10 +125,16 @@ $_['entry_date_modified_to']     = 'Modified Date To';
 // Help
 $_['help_override']              = 'If the customers order is being blocked from changing the order status due to an anti-fraud extension enable override.';
 
+// Button
+$_['button_status']              = 'Change status';
+
 // Error
 $_['error_warning']              = 'Warning: Please check the form carefully for errors!';
 $_['error_permission']           = 'Warning: You do not have permission to modify orders!';
 $_['error_invoice_no']           = 'Warning: Invoice No. has already been created!';
+$_['error_selected']             = 'Choose the orders first!';
+$_['error_order_status']         = 'This order status does not exist!';
+$_['error_status_failed']        = 'These orders did not change: %s';
 $_['error_order']                = 'Warning: Order does not exist!';
 $_['error_affiliate']            = 'Warning: Affiliate does not exist!';
 $_['error_reward_add']           = 'Warning: Reward points for this order has already been added!';

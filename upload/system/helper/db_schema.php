@@ -2443,6 +2443,26 @@ function fc_db_schema() {
 				'type' => 'text'
 			],
 			[
+				'name'    => 'session_id',
+				'type'    => 'varchar(32)',
+				'default' => ''
+			],
+			[
+				'name'    => 'user_agent',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'items',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'total',
+				'type'    => 'decimal(15,4)',
+				'default' => '0.0000'
+			],
+			[
 				'name' => 'date_added',
 				'type' => 'datetime'
 			]
@@ -5495,6 +5515,11 @@ function fc_db_schema() {
 			[
 				'name' => 'date_end',
 				'type' => 'date'
+			],
+			[
+				'name'    => 'campaign_id',
+				'type'    => 'int(11)',
+				'default' => '0'
 			]
 		],
 		'primary' => [
@@ -6610,6 +6635,11 @@ function fc_db_schema() {
 			[
 				'name' => 'name',
 				'type' => 'varchar(32)'
+			],
+			[
+				'name'    => 'color',
+				'type'    => 'varchar(7)',
+				'default' => ''
 			]
 		],
 		'primary' => [
@@ -7825,6 +7855,154 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'campaign',
+		'field' => [
+			[
+				'name'           => 'campaign_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name'    => 'name',
+				'type'    => 'varchar(128)',
+				'default' => ''
+			],
+			[
+				'name'    => 'type',
+				'type'    => 'char(1)',
+				'default' => 'P'
+			],
+			[
+				'name'    => 'value',
+				'type'    => 'decimal(15,4)',
+				'default' => '0.0000'
+			],
+			[
+				'name'    => 'everything',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name' => 'category',
+				'type' => 'text'
+			],
+			[
+				'name' => 'manufacturer',
+				'type' => 'text'
+			],
+			[
+				'name' => 'product',
+				'type' => 'text'
+			],
+			[
+				'name' => 'exclude',
+				'type' => 'text'
+			],
+			[
+				'name' => 'customer_group',
+				'type' => 'text'
+			],
+			[
+				'name'    => 'own_sale',
+				'type'    => 'tinyint(1)',
+				'default' => '1'
+			],
+			[
+				'name'    => 'sort_order',
+				'type'    => 'int(3)',
+				'default' => '0'
+			],
+			[
+				'name' => 'date_start',
+				'type' => 'date'
+			],
+			[
+				'name' => 'date_end',
+				'type' => 'date'
+			],
+			[
+				'name'    => 'status',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name' => 'date_modified',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'campaign_id'
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'customer_flag',
+		'field' => [
+			[
+				'name'           => 'customer_flag_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name'    => 'email',
+				'type'    => 'varchar(96)',
+				'default' => ''
+			],
+			[
+				'name'    => 'telephone',
+				'type'    => 'varchar(32)',
+				'default' => ''
+			],
+			[
+				'name'    => 'type',
+				'type'    => 'varchar(16)',
+				'default' => 'warning'
+			],
+			[
+				'name' => 'comment',
+				'type' => 'text'
+			],
+			[
+				'name'    => 'no_cod',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'user',
+				'type'    => 'varchar(64)',
+				'default' => ''
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'customer_flag_id'
+		],
+		'index' => [
+			[
+				'name' => 'email',
+				'key'  => [
+					'email'
+				]
+			],
+			[
+				'name' => 'telephone',
+				'key'  => [
+					'telephone'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'seo_url',
 		'field' => [
 			[
@@ -8341,6 +8519,10 @@ function fc_db_schema() {
 				'name'    => 'zone_id',
 				'type'    => 'int(11)',
 				'default' => '0'
+			],
+			[
+				'name' => 'postcode',
+				'type' => 'text'
 			]
 		],
 		'primary' => [

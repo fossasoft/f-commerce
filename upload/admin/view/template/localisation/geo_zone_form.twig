@@ -39,6 +39,7 @@
                 <tr>
                   <th>{{ entry_country }}</th>
                   <th>{{ entry_zone }}</th>
+                  <th>{{ entry_postcode }}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -52,6 +53,7 @@
                         {% endfor %}
                       </select></td>
                     <td><select name="zone_to_geo_zone[{{ zone_to_geo_zone_row }}][zone_id]" class="form-select" disabled></select></td>
+                    <td><textarea name="zone_to_geo_zone[{{ zone_to_geo_zone_row }}][postcode]" rows="1" placeholder="104*, 11000-11999" aria-label="{{ entry_postcode }}" class="form-control">{{ zone_to_geo_zone.postcode }}</textarea></td>
                     <td class="text-end"><button type="button" onclick="$('#zone-to-geo-zone-row-{{ zone_to_geo_zone_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                   </tr>
                   {% set zone_to_geo_zone_row = zone_to_geo_zone_row + 1 %}
@@ -59,11 +61,12 @@
               </tbody>
               <tfoot>
                 <tr>
-                  <td colspan="2"></td>
+                  <td colspan="3"></td>
                   <td class="text-end"><button type="button" id="button-geo-zone" data-bs-toggle="tooltip" title="{{ button_geo_zone_add }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td>
                 </tr>
               </tfoot>
             </table>
+            <p class="form-text">{{ help_postcode }}</p>
           </fieldset>
           <input type="hidden" name="geo_zone_id" value="{{ geo_zone_id }}" id="input-geo-zone-id"/>
         </form>
@@ -82,6 +85,7 @@ $('#button-geo-zone').on('click', function() {
   {% endfor %}
     html += '  </select></td>';
     html += '  <td><select name="zone_to_geo_zone[' + zone_to_geo_zone_row + '][zone_id]" class="form-select" disabled><option value="0">{{ text_all_zones|escape('js') }}</option></select></td>';
+    html += '  <td><textarea name="zone_to_geo_zone[' + zone_to_geo_zone_row + '][postcode]" rows="1" placeholder="104*, 11000-11999" aria-label="{{ entry_postcode|escape('js') }}" class="form-control"></textarea></td>';
     html += '  <td class="text-end"><button type="button" onclick="$(\'#zone-to-geo-zone-row-' + zone_to_geo_zone_row + '\').remove();" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
     html += '</tr>';
 

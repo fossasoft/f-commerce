@@ -3,6 +3,7 @@
   <div class="page-header">
     <div class="container-fluid">
       <div class="float-end"><button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-online').toggleClass('d-none');" class="btn btn-light d-md-none"><i class="fa-solid fa-filter"></i></button>
+        <span class="form-check form-switch d-inline-block me-2"><input type="checkbox" id="input-refresh" class="form-check-input" checked/> <label for="input-refresh" class="form-check-label">{{ text_refresh }}</label></span>
         <button type="button" id="button-refresh" data-bs-toggle="tooltip" title="{{ button_refresh }}" class="btn btn-light"><i class="fa-solid fa-rotate"></i></button>
       </div>
       <h1>{{ heading_title }}</h1>
@@ -14,6 +15,7 @@
     </div>
   </div>
   <div class="container-fluid">
+    {% if not status %}<div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_off|format(setting) }}</div>{% endif %}
     <div class="row">
       <div id="filter-online" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
         <div class="card">
@@ -42,6 +44,10 @@
           <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
           <div id="online" class="card-body">{{ list }}</div>
         </div>
+        <div class="card mt-3">
+          <div class="card-header"><i class="fa-solid fa-cart-shopping"></i> {{ text_carts }}</div>
+          <div id="carts" class="card-body">{{ carts }}</div>
+        </div>
       </div>
     </div>
   </div>
@@ -53,7 +59,13 @@ $('#online').on('click', 'thead a, .pagination a', function(e) {
     $('#online').load(this.href);
 });
 
-$('#button-filter, #button-refresh').on('click', function() {
+$('#carts').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    $('#carts').load(this.href);
+});
+
+var refresh = function() {
     var url = '';
 
     var filter_customer = $('#input-customer').val();
@@ -69,7 +81,17 @@ $('#button-filter, #button-refresh').on('click', function() {
     }
 
     $('#online').load('index.php?route=report/online.list&user_token={{ user_token }}' + url);
-});
+    $('#carts').load({{ carts_url|json_encode }});
+};
+
+$('#button-filter, #button-refresh').on('click', refresh);
+
+// Every 20 seconds, on the first page only and while the tab is open
+setInterval(function() {
+    if (!document.hidden && $('#input-refresh').prop('checked') && !$('#online .pagination .active, #carts .pagination .active').filter(function() { return $.trim($(this).text()) != '1'; }).length) {
+        refresh();
+    }
+}, 20000);
 
 $('#input-customer').autocomplete({
     'source': function(request, response) {

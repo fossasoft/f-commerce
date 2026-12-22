@@ -8,13 +8,13 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Catalog | Products, categories, options, filters, attributes, manufacturers, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. **Shipping Rules** and **Payment Rules** change a method's cost from the cart, coupon or address. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
-| Design | **Themes** to install and switch store themes, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, layouts, the theme editor for single templates, translations, banners and SEO URLs |
+| Design | **Themes** to install and switch store themes, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, **[Custom Code](shop-tools.md#custom-code)**, layouts, the theme editor for single templates, translations, banners and SEO URLs |
 | File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
-| Customers | Customers, groups, approvals and custom fields |
-| Marketing | **[SEO](seo.md)**: page addresses, titles and descriptions, redirects, and what search engines and AI assistants see. Affiliates, coupons and mail |
+| Customers | Customers, groups, **[Flags](shop-tools.md#orders)**, approvals and custom fields |
+| Marketing | **[Campaigns](shop-tools.md#sale-campaigns)** for sales by category or brand. **[SEO](seo.md)**: page addresses, titles and descriptions, redirects, and what search engines and AI assistants see. Affiliates, coupons and mail |
 | System | Settings, **[Invoices](invoices.md)**, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
-| Reports | Reports and who is online |
+| Reports | Reports, and **[Visitors and Carts](shop-tools.md#visitors-and-carts)** for who is in the shop now |
 
 Every admin page has the title **F-Commerce | page name** in the browser tab. A thin bar at the bottom of the screen shows while a page or a request is loading.
 

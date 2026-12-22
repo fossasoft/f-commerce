@@ -222,6 +222,9 @@ class StockStatus extends \Fcommerce\System\Engine\Controller {
 			$data['stock_status'] = [];
 		}
 
+		// The same in every language
+		$data['color'] = (string)(array_values($data['stock_status'])[0]['color'] ?? '');
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
@@ -254,6 +257,12 @@ class StockStatus extends \Fcommerce\System\Engine\Controller {
 			if (!fc_validate_length($value['name'], 3, 32)) {
 				$json['error']['name_' . $language_id] = $this->language->get('error_name');
 			}
+		}
+
+		$color = preg_match('/^#[0-9a-f]{6}$/i', (string)($post_info['color'] ?? '')) ? strtolower((string)$post_info['color']) : '';
+
+		foreach ($post_info['stock_status'] as $language_id => $value) {
+			$post_info['stock_status'][$language_id]['color'] = $color;
 		}
 
 		if (!$json) {

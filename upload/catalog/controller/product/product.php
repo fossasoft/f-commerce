@@ -291,24 +291,12 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$data['description'] = html_entity_decode($product_info['description'], ENT_QUOTES, 'UTF-8');
 
 			// Stock Status
-			if ($product_info['quantity'] <= 0 || $this->hasRequiredOptionsWithoutStock($product_info)) {
-				$stock_status_id = $product_info['stock_status_id'];
-			} elseif (!$this->config->get('config_stock_display')) {
-				$stock_status_id = (int)$this->config->get('config_stock_status_id');
-			} else {
-				$stock_status_id = 0;
-			}
-
-			// Stock Status
 			$this->load->model('localisation/stock_status');
 
-			$stock_status_info = $this->model_localisation_stock_status->getStockStatus($stock_status_id);
+			$availability = $this->model_localisation_stock_status->getAvailability($product_info, $this->hasRequiredOptionsWithoutStock($product_info));
 
-			if ($stock_status_info) {
-				$data['stock'] = $stock_status_info['name'];
-			} else {
-				$data['stock'] = $product_info['quantity'];
-			}
+			$data['stock'] = $availability['name'];
+			$data['stock_color'] = $availability['color'];
 
 			$data['rating'] = $product_info['rating'];
 			$data['review_status'] = (int)$this->config->get('config_review_status');

@@ -133,3 +133,9 @@ $_['error_keyword_exists'] = 'Η διεύθυνση SEO πρέπει να είν
 $_['error_keyword_character'] = 'Η λέξη-κλειδί μπορεί να έχει μόνο a-z, 0-9, - και _!';
 $_['error_required'] = 'Το %s είναι υποχρεωτικό!';
 $_['error_option_value'] = 'Χρειάζονται τιμές επιλογής για το %s!';
+
+// 2.8.0
+$_['text_export_special'] = 'Τιμή προσφοράς';
+$_['text_export_link'] = 'Σύνδεσμος';
+$_['text_export_image'] = 'Εικόνα';
+$_['button_export'] = 'Εξαγωγή σε Excel';

@@ -1,0 +1,11 @@
+<div class="mb-3">
+  {% for flag in flags %}
+    <div class="alert {% if flag.type == 'warning' %}alert-danger{% elseif flag.type == 'good' %}alert-success{% else %}alert-info{% endif %} mb-2">
+      <i class="fa-solid fa-flag"></i> <strong>{{ flag.name }}</strong>{% if flag.no_cod %} <span class="badge bg-danger">{{ flag.no_cod }}</span>{% endif %} <a href="{{ flag.edit }}" class="alert-link float-end" aria-label="{{ button_edit }}"><i class="fa-solid fa-pencil"></i></a>
+      {% if flag.comment %}<div>{{ flag.comment }}</div>{% endif %}
+    </div>
+  {% endfor %}
+  <div class="d-flex justify-content-between align-items-center">
+    <span class="text-muted">{% if orders %}<a href="{{ orders }}">{{ history }}</a>{% else %}{{ history }}{% endif %}</span> <a href="{{ add }}" class="btn btn-light btn-sm"><i class="fa-solid fa-flag"></i> {{ text_add }}</a>
+  </div>
+</div>

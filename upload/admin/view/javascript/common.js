@@ -373,6 +373,15 @@ $(document).on('submit', 'form', function(e) {
                         $('#input-' + key.replaceAll('_', '-')).addClass('is-invalid').find('.form-control, .form-select, .form-check-input, .form-check-label').addClass('is-invalid');
                         $('#error-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
                     }
+
+                    // When no error is in sight, open the tab of the first one
+                    var hidden = $(form).find('.invalid-feedback.d-block');
+
+                    if (hidden.length && !hidden.filter(':visible').length) {
+                        hidden.first().parents('.tab-pane:not(.active)').each(function() {
+                            $('a[href="#' + this.id + '"], [data-bs-target="#' + this.id + '"]').first().tab('show');
+                        });
+                    }
                 }
 
                 if (json['success']) {

@@ -387,7 +387,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$results = $this->model_sale_order->getOrders($filter_data);
 
-		foreach ($results as $result) {
+		// Customers > Flags
+		$flags = (new \Fcommerce\System\Library\CustomerFlag($this->registry))->findAll($results);
+
+		foreach ($results as $key => $result) {
 			if (isset($result['shipping_method']['name'])) {
 				$shipping_method = $result['shipping_method']['name'];
 			} else {
@@ -400,6 +403,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				'date_added'      => date($this->language->get('date_format_short'), strtotime($result['date_added'])),
 				'date_modified'   => date($this->language->get('date_format_short'), strtotime($result['date_modified'])),
 				'shipping_method' => $shipping_method,
+				'flag'            => $flags[$key][0] ?? [],
 				'view'            => $this->url->link('sale/order.info', 'user_token=' . $this->session->data['user_token'] . '&order_id=' . $result['order_id'] . $url)
 			] + $result;
 		}
@@ -1059,6 +1063,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$data['order_status_id'] = (int)$this->config->get('config_order_status_id');
 		}
 
+		$data['flag'] = $order_id && !empty($order_info) ? $this->load->controller('customer/flag.order', $order_info) : '';
 		$data['business'] = $order_id && !empty($order_info) ? $this->businessForm($order_id, $order_info['business']) : '';
 
 		$data['complete_status'] = in_array($data['order_status_id'], (array)$this->config->get('config_complete_status'));
@@ -1251,49 +1256,129 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			// 1. Create a store instance using loader class to call controllers, models, views, libraries.
-			$this->load->model('setting/store');
+			$post = $this->request->post;
 
-			$store = $this->model_setting_store->createStoreInstance($store_id, $language, $currency);
-
-			$store->session->data['currency'] = $currency;
-
-			// 2. Remove the unneeded keys.
-			$request_data = $this->request->get;
-
-			unset($request_data['user_token']);
-
-			// 3. Add the request GET vars.
-			$store->request->get = $request_data;
-
-			$store->request->get['route'] = 'api/order';
-
-			// 4. Add the request POST var, with added preserved order_status_id for confirm
-			$store->request->post = $this->request->post;
+			// The confirm call keeps the order's status
 			if ($call == 'confirm') {
-				$order_id = isset($this->request->post['order_id']) ? (int)$this->request->post['order_id'] : 0;
 				$this->load->model('sale/order');
-				$order_info = $this->model_sale_order->getOrder($order_id);
-				$store->request->post['order_status_id'] = $order_info['order_status_id'] ?? $this->config->get('config_order_status_id');
+
+				$order_info = $this->model_sale_order->getOrder((int)($post['order_id'] ?? 0));
+
+				$post['order_status_id'] = $order_info['order_status_id'] ?? $this->config->get('config_order_status_id');
 			}
 
-			// 5. Call the required API controller.
-			$store->load->controller($store->request->get['route']);
+			// Remove the unneeded keys
+			$get = $this->request->get;
 
-			// 6. Call the required API controller and get the output.
-			$output = $store->response->getOutput();
+			unset($get['user_token']);
 
-			// 7. Clean up data by clearing cart.
-			$store->cart->clear();
-
-			// 8. Deleting the current session, so we are not creating infinite sessions.
-			$store->session->destroy();
+			$output = $this->storeCall($store_id, $language, $currency, $get, $post);
 		} else {
 			$output = json_encode($json);
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput($output);
+	}
+
+	/**
+	 * Calls the shop's order API inside the admin
+	 *
+	 * @param int                  $store_id
+	 * @param string               $language
+	 * @param string               $currency
+	 * @param array<string, mixed> $get
+	 * @param array<string, mixed> $post
+	 *
+	 * @return string JSON
+	 */
+	private function storeCall(int $store_id, string $language, string $currency, array $get, array $post): string {
+		$this->load->model('setting/store');
+
+		$store = $this->model_setting_store->createStoreInstance($store_id, $language, $currency);
+
+		$store->session->data['currency'] = $currency;
+
+		$store->request->get = ['route' => 'api/order'] + $get;
+		$store->request->post = $post;
+
+		$store->load->controller('api/order');
+
+		$output = (string)$store->response->getOutput();
+
+		// Clean up, so we are not creating infinite sessions
+		$store->cart->clear();
+		$store->session->destroy();
+
+		return $output;
+	}
+
+	/**
+	 * Status
+	 *
+	 * Change the status of the selected orders, the same way as from the order's own page
+	 *
+	 * @return void
+	 */
+	public function status(): void {
+		$this->load->language('sale/order');
+
+		$json = [];
+
+		$selected = array_slice(array_unique(array_map('intval', (array)($this->request->post['selected'] ?? []))), 0, 200);
+		$order_status_id = (int)($this->request->post['order_status_id'] ?? 0);
+
+		$this->load->model('localisation/order_status');
+
+		if (!$this->user->hasPermission('modify', 'sale/order')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!$selected) {
+			$json['error'] = $this->language->get('error_selected');
+		} elseif (!$this->model_localisation_order_status->getOrderStatus($order_status_id)) {
+			$json['error'] = $this->language->get('error_order_status');
+		}
+
+		if (!$json) {
+			set_time_limit(0);
+
+			$this->load->model('sale/order');
+
+			$changed = 0;
+			$failed = [];
+
+			foreach ($selected as $order_id) {
+				$order_info = $this->model_sale_order->getOrder($order_id);
+
+				if (!$order_info) {
+					continue;
+				}
+
+				$output = json_decode($this->storeCall((int)$order_info['store_id'], (string)$order_info['language_code'], (string)$order_info['currency_code'], ['call' => 'history_add'], [
+					'order_id'        => $order_id,
+					'order_status_id' => $order_status_id,
+					'comment'         => (string)($this->request->post['comment'] ?? ''),
+					'notify'          => (int)!empty($this->request->post['notify']),
+					'override'        => (int)!empty($this->request->post['override'])
+				]), true);
+
+				if (!empty($output['success'])) {
+					$changed++;
+				} else {
+					$failed[] = '#' . $order_id;
+				}
+			}
+
+			if ($failed) {
+				$json['error'] = sprintf($this->language->get('error_status_failed'), implode(', ', $failed));
+			}
+
+			if ($changed) {
+				$json['success'] = sprintf($this->language->get('text_status_changed'), $changed);
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
 	}
 
 	/**

@@ -31,6 +31,16 @@
               {% endfor %}
             </div>
           </div>
+          <div class="row mb-3">
+            <label for="input-color" class="col-sm-2 col-form-label">{{ entry_color }}</label>
+            <div class="col-sm-10">
+              <div class="input-group" style="max-width: 220px;">
+                <input type="color" value="{{ color|default('#16a34a') }}" class="form-control form-control-color" style="max-width: 56px;" oninput="this.nextElementSibling.value = this.value;" aria-label="{{ entry_color }}"/>
+                <input type="text" name="color" value="{{ color }}" placeholder="#16a34a" id="input-color" class="form-control"/>
+              </div>
+              <div class="form-text">{{ help_color }}</div>
+            </div>
+          </div>
           <input type="hidden" name="stock_status_id" value="{{ stock_status_id }}" id="input-stock-status-id"/>
         </form>
       </div>

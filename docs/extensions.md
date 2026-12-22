@@ -134,7 +134,19 @@ $data['setting_tabs'] = \Fcommerce\System\Library\SettingForm::build($this->lang
 {% include '@application/common/setting_form.twig' %}
 ```
 
-Texts come from your language file: `tab_general`, `entry_id` and `help_id`. A `secret` is never sent back to the browser; leaving it empty keeps the saved one. `values()` reads the posted form and `missing()` lists the required fields that are empty. The field types are in `system/library/setting_form.php`.
+Texts come from your language file: `tab_general`, `entry_id` and `help_id`. A `secret` is never sent back to the browser; leaving it empty keeps the saved one. `values()` reads the posted form and `missing()` lists the required fields that are empty. The field types are in `system/library/setting_form.php`. From 2.8.0 there are also `products` (a list the admin searches in), `color` and `date`.
+
+### Cookies and scripts
+
+From 2.8.0, what an analytics extension returns waits until the visitor accepts cookies, when the shop has a cookie notice (System > Settings > Option). There is nothing to do in the extension. After a yes, the shop puts the code in the page and runs:
+
+```js
+$(document).on('fc:consent', function(e, agree) {
+    // agree is true or false
+});
+```
+
+In PHP, `\Fcommerce\System\Library\Storefront::consent($this->config, $this->request)` gives `true`, `false`, or `null` when the visitor has not answered. Use it before you send something about the visitor from the server.
 
 ### Publish updates on GitHub
 

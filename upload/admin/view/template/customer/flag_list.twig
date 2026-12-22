@@ -1,0 +1,36 @@
+<form id="form-flag" method="post" data-fc-toggle="ajax" data-fc-load="{{ action }}" data-fc-target="#flag">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th>{{ column_type }}</th>
+          <th>{{ column_customer }}</th>
+          <th>{{ column_comment }}</th>
+          <th>{{ column_date_added }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flag in flags %}
+          <tr>
+            <td class="text-center"><input type="checkbox" name="selected[]" value="{{ flag.customer_flag_id }}" class="form-check-input"/></td>
+            <td><span class="badge {% if flag.type == 'warning' %}bg-danger{% elseif flag.type == 'good' %}bg-success{% else %}bg-info{% endif %}">{{ flag.type_text }}</span>{% if flag.no_cod %}<br/><small>{{ text_no_cod }}</small>{% endif %}</td>
+            <td>{{ flag.email }}{% if flag.email and flag.telephone %}<br/>{% endif %}{{ flag.telephone }}</td>
+            <td>{{ flag.comment|nl2br }}</td>
+            <td>{{ flag.date_added }}{% if flag.user %}<br/><small class="text-muted">{{ flag.user }}</small>{% endif %}</td>
+            <td class="text-end"><a href="{{ flag.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="6">{% include '@application/common/empty_state.twig' with {icon: 'fa-flag', title: text_empty, hint: text_empty_hint} %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

@@ -43,11 +43,7 @@ class Cookie extends \Fcommerce\System\Engine\Controller {
 	public function confirm(): void {
 		$json = [];
 
-		if (isset($this->request->get['agree'])) {
-			$agree = $this->request->get['agree'];
-		} else {
-			$agree = '0';
-		}
+		$agree = !empty($this->request->get['agree']) ? '1' : '0';
 
 		if ($this->config->get('config_cookie_id') && !isset($this->request->cookie['policy'])) {
 			$this->load->language('common/cookie');
@@ -63,6 +59,7 @@ class Cookie extends \Fcommerce\System\Engine\Controller {
 			setcookie('policy', $agree, $option);
 
 			$json['success'] = $this->language->get('text_success');
+			$json['agree'] = (bool)$agree;
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

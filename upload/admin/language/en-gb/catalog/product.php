@@ -51,6 +51,9 @@ $_['text_semi_month']            = 'half-month';
 $_['text_month']                 = 'month';
 $_['text_year']                  = 'year';
 $_['text_report']                = 'Reports';
+$_['text_export_special']        = 'Sale price';
+$_['text_export_link']           = 'Link';
+$_['text_export_image']          = 'Picture';
 
 // Column
 $_['column_name']                = 'Product Name';
@@ -130,6 +133,9 @@ $_['help_download']              = 'Type a download name, then choose it from th
 $_['help_related']               = 'Type a product name, then choose it from the list.';
 $_['help_option']                = '(Autocomplete)';
 $_['help_points']                = 'Number of points needed to buy this item. If you don\'t want this product to be purchased with points leave as 0.';
+
+// Button
+$_['button_export']              = 'Export to Excel';
 
 // Error
 $_['error_warning']              = 'Warning: Please check the form carefully for errors!';

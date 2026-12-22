@@ -43,6 +43,15 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 
 		$data['badges'] = $this->model_catalog_badge->getBadges($data);
 
+		// Design > Storefront: the stock status under the name
+		$data['availability'] = [];
+
+		if ($this->config->get('storefront_stock') && isset($data['quantity'], $data['stock_status_id'])) {
+			$this->load->model('localisation/stock_status');
+
+			$data['availability'] = $this->model_localisation_stock_status->getAvailability($data);
+		}
+
 		return $this->load->view('product/thumb', $data);
 	}
 }

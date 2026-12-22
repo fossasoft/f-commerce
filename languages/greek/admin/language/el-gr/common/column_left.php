@@ -51,7 +51,7 @@ $_['text_seo_page']            = 'Σελίδες';
 $_['text_seo_redirect']        = 'Ανακατευθύνσεις';
 $_['text_modification'] = 'Τροποποιήσεις';
 $_['text_navigation'] = 'Πλοήγηση';
-$_['text_online'] = 'Ποιος είναι online';
+$_['text_online'] = 'Επισκέπτες και καλάθια';
 $_['text_option'] = 'Επιλογές';
 $_['text_order'] = 'Παραγγελίες';
 $_['text_order_status'] = 'Καταστάσεις παραγγελίας';
@@ -94,3 +94,8 @@ $_['text_shipping_rule']       = 'Κανόνες αποστολής';
 $_['text_payment_rule']        = 'Κανόνες πληρωμής';
 $_['text_business'] = 'Τιμολόγια';
 $_['text_storefront'] = 'Βιτρίνα';
+
+// 2.8.0
+$_['text_custom_code'] = 'Δικός σας κώδικας';
+$_['text_campaign'] = 'Καμπάνιες';
+$_['text_customer_flag'] = 'Σημάνσεις';

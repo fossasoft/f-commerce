@@ -1,0 +1,36 @@
+<form id="form-campaign" method="post" data-fc-toggle="ajax" data-fc-load="{{ action }}" data-fc-target="#campaign">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th>{{ column_name }}</th>
+          <th>{{ column_discount }}</th>
+          <th>{{ column_date_start }}</th>
+          <th>{{ column_date_end }}</th>
+          <th class="text-end">{{ column_products }}</th>
+          <th>{{ column_status }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for campaign in campaigns %}
+          <tr>
+            <td class="text-center"><input type="checkbox" name="selected[]" value="{{ campaign.campaign_id }}" class="form-check-input"/></td>
+            <td>{{ campaign.name }}</td>
+            <td>{{ campaign.discount }}</td>
+            <td>{{ campaign.date_start }}</td>
+            <td>{{ campaign.date_end }}</td>
+            <td class="text-end">{{ campaign.products }}</td>
+            <td><span class="badge {% if campaign.state == 'on' %}bg-success{% elseif campaign.state == 'planned' %}bg-info{% else %}bg-secondary{% endif %}">{{ campaign.state_text }}</span></td>
+            <td class="text-end"><a href="{{ campaign.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="8">{% include '@application/common/empty_state.twig' with {icon: 'fa-tag', title: text_empty, hint: text_empty_hint} %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</form>

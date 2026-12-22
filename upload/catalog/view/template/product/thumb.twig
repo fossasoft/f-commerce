@@ -7,6 +7,7 @@
     <div class="description">
       <h4><a href="{{ href }}">{{ name }}</a></h4>
       <p>{{ description }}</p>
+      {% if availability %}<div class="stock"{% if availability.color %} style="--stock: {{ availability.color }};"{% endif %}>{{ availability.name }}</div>{% endif %}
       {% if price %}
         <div class="price">
           {% if not special %}

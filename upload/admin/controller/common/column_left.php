@@ -315,6 +315,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'design/custom_code')) {
+				$design[] = [
+					'name'     => $this->language->get('text_custom_code'),
+					'href'     => $this->url->link('design/custom_code', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'design/layout')) {
 				$design[] = [
 					'name'     => $this->language->get('text_layout'),
@@ -432,6 +440,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'customer/flag')) {
+				$customer[] = [
+					'name'     => $this->language->get('text_customer_flag'),
+					'href'     => $this->url->link('customer/flag', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'customer/customer_approval')) {
 				$customer[] = [
 					'name'     => $this->language->get('text_customer_approval'),
@@ -468,6 +484,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 
 			// Marketing
 			$marketing = [];
+
+			if ($this->user->hasPermission('access', 'marketing/campaign')) {
+				$marketing[] = [
+					'name'     => $this->language->get('text_campaign'),
+					'href'     => $this->url->link('marketing/campaign', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
 
 			if ($this->user->hasPermission('access', 'marketing/affiliate')) {
 				$marketing[] = [

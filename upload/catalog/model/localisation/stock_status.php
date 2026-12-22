@@ -30,6 +30,33 @@ class StockStatus extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Get Availability
+	 *
+	 * What the shop says about a product's stock: the name of a status, or how many are left, and the label's colour
+	 *
+	 * @param array<string, mixed> $product  needs quantity and stock_status_id
+	 * @param bool                 $sold_out for another reason, such as an option without stock
+	 *
+	 * @return array{name: string, color: string}
+	 */
+	public function getAvailability(array $product, bool $sold_out = false): array {
+		if ($product['quantity'] <= 0 || $sold_out) {
+			$stock_status_id = (int)$product['stock_status_id'];
+		} else {
+			$stock_status_id = (int)$this->config->get('config_stock_status_id');
+		}
+
+		$stock_status_info = array_column($this->getStockStatuses(), null, 'stock_status_id')[$stock_status_id] ?? [];
+
+		$left = $product['quantity'] > 0 && !$sold_out && $this->config->get('config_stock_display');
+
+		return [
+			'name'  => $left || !$stock_status_info ? (string)$product['quantity'] : (string)$stock_status_info['name'],
+			'color' => (string)($stock_status_info['color'] ?? '')
+		];
+	}
+
+	/**
 	 * Get Stock Statuses
 	 *
 	 * Get the record of the stock status records in the database.

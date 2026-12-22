@@ -43,6 +43,10 @@ class Online extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$data['list'] = $this->getList();
+		$data['carts'] = $this->getCarts();
+		$data['status'] = (bool)$this->config->get('config_customer_online');
+		$data['setting'] = $this->url->link('setting/setting', 'user_token=' . $this->session->data['user_token']);
+		$data['carts_url'] = $this->url->link('report/online.carts', 'user_token=' . $this->session->data['user_token'], true);
 
 		$data['user_token'] = $this->session->data['user_token'];
 
@@ -116,6 +120,9 @@ class Online extends \Fcommerce\System\Engine\Controller {
 
 			$data['customers'][] = [
 				'customer'   => $customer,
+				'live'       => strtotime($result['date_added']) > time() - 300,
+				'device'     => $this->device((string)$result['user_agent']),
+				'cart'       => $result['items'] ? $this->currency->format((float)$result['total'], $this->config->get('config_currency')) : '',
 				// Only web addresses become links: a stored javascript: address must not run when clicked
 				'referer'    => preg_match('#^https?://#i', html_entity_decode((string)$result['referer'], ENT_QUOTES, 'UTF-8')) ? $result['referer'] : '',
 				'url'        => preg_match('#^https?://#i', html_entity_decode((string)$result['url'], ENT_QUOTES, 'UTF-8')) ? $result['url'] : '',
@@ -145,6 +152,91 @@ class Online extends \Fcommerce\System\Engine\Controller {
 
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($customer_total) ? (($page - 1) * $this->config->get('config_pagination_admin')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination_admin')) > ($customer_total - $this->config->get('config_pagination_admin'))) ? $customer_total : ((($page - 1) * $this->config->get('config_pagination_admin')) + $this->config->get('config_pagination_admin')), $customer_total, ceil($customer_total / $this->config->get('config_pagination_admin')));
 
+		$summary = $this->model_report_online->getSummary();
+
+		$data['summary'] = sprintf($this->language->get('text_summary'), $summary['visitors'], $summary['carts'], $summary['items']);
+
 		return $this->load->view('report/online_list', $data);
+	}
+
+	/**
+	 * Carts
+	 *
+	 * @return void
+	 */
+	public function carts(): void {
+		$this->load->language('report/online');
+
+		$this->response->setOutput($this->getCarts());
+	}
+
+	/**
+	 * What is in the carts of visitors now
+	 *
+	 * @return string
+	 */
+	private function getCarts(): string {
+		$this->load->model('report/online');
+
+		$page = max(1, (int)($this->request->get['page'] ?? 1));
+		$limit = (int)$this->config->get('config_pagination_admin') ?: 20;
+		$token = 'user_token=' . $this->session->data['user_token'];
+
+		$data['carts'] = [];
+
+		foreach ($this->model_report_online->getCarts(($page - 1) * $limit, $limit) as $result) {
+			$total = 0;
+
+			foreach ($result['products'] as $key => $product) {
+				$total += $product['price'] * $product['quantity'];
+
+				$result['products'][$key]['edit'] = $this->url->link('catalog/product.form', $token . '&product_id=' . $product['product_id']);
+			}
+
+			$data['carts'][] = [
+				'customer'   => $result['customer_id'] ? $result['customer'] : $this->language->get('text_guest'),
+				'edit'       => $result['customer_id'] ? $this->url->link('customer/customer.form', $token . '&customer_id=' . $result['customer_id']) : '',
+				'email'      => $result['email'],
+				'telephone'  => $result['telephone'],
+				'products'   => $result['products'],
+				'total'      => $this->currency->format($total, $this->config->get('config_currency')),
+				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added']))
+			];
+		}
+
+		$total = $this->model_report_online->getTotalCarts();
+
+		$data['pagination'] = $this->load->controller('common/pagination', [
+			'total' => $total,
+			'page'  => $page,
+			'limit' => $limit,
+			'url'   => $this->url->link('report/online.carts', $token . '&page={page}')
+		]);
+
+		$data['results'] = sprintf($this->language->get('text_pagination'), $total ? (($page - 1) * $limit) + 1 : 0, min($page * $limit, $total), $total, ceil($total / $limit));
+
+		return $this->load->view('report/online_cart', $data);
+	}
+
+	/**
+	 * @param string $agent
+	 *
+	 * @return string such as "Safari, iPhone"
+	 */
+	private function device(string $agent): string {
+		$find = static function (array $names) use ($agent): string {
+			foreach ($names as $key => $name) {
+				if (str_contains($agent, $key)) {
+					return $name;
+				}
+			}
+
+			return '';
+		};
+
+		$browser = $find(['Edg' => 'Edge', 'OPR/' => 'Opera', 'SamsungBrowser' => 'Samsung Internet', 'Firefox/' => 'Firefox', 'FxiOS' => 'Firefox', 'FBAN' => 'Facebook', 'Instagram' => 'Instagram', 'CriOS' => 'Chrome', 'Chrome/' => 'Chrome', 'Safari/' => 'Safari']);
+		$system = $find(['iPhone' => 'iPhone', 'iPad' => 'iPad', 'Android' => 'Android', 'Windows' => 'Windows', 'Macintosh' => 'Mac', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux']);
+
+		return implode(', ', array_filter([$browser, $system]));
 	}
 }

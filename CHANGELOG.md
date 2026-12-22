@@ -4,6 +4,32 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.8.0: Shop tools
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.8.0) · [Changes since 2.7.0](https://github.com/fossasoft/f-commerce/compare/v2.7.0...v2.8.0)
+
+### Added
+
+- **Sale campaigns.** Put categories, brands, chosen products or the whole shop on sale between two dates. [How it works](https://docs.f-commerce.io/shop-tools)
+- **Colours for availability.** Each stock status can have a colour, on the product page and, if you want, in lists.
+- **Custom code.** HTML and scripts for every page, in Design > Custom Code.
+- **Visitors and Carts.** Who is in the shop now and what is in open carts. It replaces "Who's Online".
+- **Status of many orders at once.** From the order list, with a comment and an email to the customers.
+- **Customer flags.** Notes on a customer that show in all their orders, and can hide cash on delivery from them.
+- **Export to Excel.** The products of the list, with its filters.
+- **Postcodes in geo zones.** For local delivery, or areas a courier does not reach.
+- **For extensions.** Settings pages can have product lists, colours and dates, and there is a `fc:consent` event for scripts.
+
+### Changed
+
+- Analytics extensions wait until the visitor accepts cookies, when the shop has the cookie notice.
+- The visitors report no longer counts search engines and other bots.
+- When a form has an error on another tab, that tab opens.
+
+### Fixed
+
+- Compare and the wish list showed the wrong stock status for products in stock.
+
 ## 2.7.0: Invoices
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.7.0) · [Changes since 2.6.0](https://github.com/fossasoft/f-commerce/compare/v2.6.0...v2.7.0)

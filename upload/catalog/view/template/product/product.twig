@@ -38,7 +38,7 @@
             {% if reward %}
               <li>{{ text_reward }} {{ reward }}</li>
             {% endif %}
-            <li>{{ text_stock }} {{ stock }}</li>
+            <li>{{ text_stock }} <span class="stock"{% if stock_color %} style="--stock: {{ stock_color }};"{% endif %}>{{ stock }}</span></li>
           </ul>
           {% if review_status %}
             <div class="rating">

@@ -1,0 +1,43 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end"><a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <button type="submit" form="form-flag" formaction="{{ delete }}" data-bs-toggle="tooltip" title="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div class="card-body pb-0"><input type="search" id="input-search" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" class="form-control"/></div>
+      <div id="flag" class="card-body">{{ list }}</div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#flag').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    $('#flag').load(this.href);
+});
+
+var timer;
+
+$('#input-search').on('input', function() {
+    var value = this.value;
+
+    clearTimeout(timer);
+
+    timer = setTimeout(function() {
+        $('#flag').load({{ list_url|json_encode }} + '&search=' + encodeURIComponent(value));
+    }, 250);
+});
+//--></script>
+{{ footer }}

@@ -89,6 +89,13 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 		$data['scripts'] = $this->document->getScripts('footer');
 		$data['cookie'] = $this->load->controller('common/cookie');
 
+		// Design > Custom Code, at the end of the page. It goes with the cookie notice, so every theme shows it.
+		if ($this->config->get('custom_code_status')) {
+			$code = html_entity_decode((string)$this->config->get('custom_code_body'), ENT_QUOTES, 'UTF-8');
+
+			$data['cookie'] .= $this->config->get('custom_code_body_consent') ? \Fcommerce\System\Library\Storefront::afterConsent($code, \Fcommerce\System\Library\Storefront::consent($this->config, $this->request)) : $code;
+		}
+
 		return $this->load->view('common/footer', $data);
 	}
 }

@@ -191,6 +191,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$this->cache->delete('product');
 
+		// Prices of sale campaigns
+		(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
+
 		return $product_id;
 	}
 
@@ -397,6 +400,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 		}
 
 		$this->cache->delete('product');
+
+		// Prices of sale campaigns
+		(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
 	}
 
 	/**
@@ -2302,6 +2308,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 *
 	 * @param int $product_id primary key of the product record
 	 *
+	 * @param bool $campaigns  with the prices of sale campaigns, which the product's form does not edit
 	 * @return array<int, array<string, mixed>> discount records that have product ID
 	 *
 	 * @example
@@ -2310,8 +2317,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 *
 	 * $product_discounts = $this->model_catalog_product->getDiscounts($product_id);
 	 */
-	public function getDiscounts(int $product_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` = '" . (int)$product_id . "' ORDER BY `quantity`, `priority`, `price`");
+	public function getDiscounts(int $product_id, bool $campaigns = false): array {
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` = '" . (int)$product_id . "'" . ($campaigns ? "" : " AND `campaign_id` = '0'") . " ORDER BY `quantity`, `priority`, `price`");
 
 		return $query->rows;
 	}

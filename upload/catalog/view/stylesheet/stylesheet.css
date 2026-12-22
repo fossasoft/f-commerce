@@ -231,3 +231,8 @@ html:has(dialog:modal){overflow:hidden}
 .fc-filter small{color:var(--muted-foreground);font-variant-numeric:tabular-nums}
 .fc-filter-list{max-height:15rem;overflow:auto}
 .fc-filter-price{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
+
+/* Stock status: a label with a dot in the colour from System > Localisation > Stock Statuses */
+.stock[style]{display:inline-flex;align-items:center;gap:.375rem;color:color-mix(in srgb,var(--stock) 80%,var(--foreground));font-weight:500}
+.stock[style]::before{content:"";flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--stock)}
+.product-thumb .stock{margin-bottom:.375rem;font-size:.8125rem}

@@ -345,7 +345,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 			$special = '';
 
-			$product_discounts = $this->model_catalog_product->getDiscounts($result['product_id']);
+			$product_discounts = $this->model_catalog_product->getDiscounts($result['product_id'], true);
 
 			foreach ($product_discounts as $product_discount) {
 				if (($product_discount['date_start'] == '0000-00-00' || strtotime($product_discount['date_start']) < time()) && ($product_discount['date_end'] == '0000-00-00' || strtotime($product_discount['date_end']) > time())) {
@@ -1491,6 +1491,122 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($report_total) ? (($page - 1) * $limit) + 1 : 0, ((($page - 1) * $limit) > ($report_total - $limit)) ? $report_total : ((($page - 1) * $limit) + $limit), $report_total, ceil($report_total / $limit));
 
 		return $this->load->view('catalog/product_report', $data);
+	}
+
+	/**
+	 * Export
+	 *
+	 * The products of the list, with its filters, as an Excel file
+	 *
+	 * @return void
+	 */
+	public function export(): void {
+		$this->load->language('catalog/product');
+
+		if (!$this->user->hasPermission('access', 'catalog/product')) {
+			$this->response->redirect($this->url->link('error/permission', 'user_token=' . $this->session->data['user_token'], true));
+
+			return;
+		}
+
+		set_time_limit(0);
+
+		$filter_data = ['sort' => 'pd.name', 'order' => 'ASC'];
+
+		foreach (['name', 'model', 'category_id', 'manufacturer_id', 'price_from', 'price_to', 'quantity_from', 'quantity_to', 'status'] as $key) {
+			$filter_data['filter_' . $key] = (string)($this->request->get['filter_' . $key] ?? '');
+		}
+
+		$this->load->model('catalog/product');
+		$this->load->model('localisation/stock_status');
+		$this->load->model('localisation/tax_class');
+		$this->load->model('setting/store');
+
+		$text = static fn (mixed $value): string => html_entity_decode((string)$value, ENT_QUOTES, 'UTF-8');
+
+		$language_id = (int)$this->config->get('config_language_id');
+		$statuses = array_column($this->model_localisation_stock_status->getStockStatuses(), 'name', 'stock_status_id');
+		$taxes = array_column($this->model_localisation_tax_class->getTaxClasses(), 'title', 'tax_class_id');
+		$manufacturers = array_column($this->db->query("SELECT `manufacturer_id`, `name` FROM `" . DB_PREFIX . "manufacturer`")->rows, 'name', 'manufacturer_id');
+
+		// "Shoes > Sandals"
+		$categories = array_column($this->db->query("SELECT `cp`.`category_id`, GROUP_CONCAT(`cd`.`name` ORDER BY `cp`.`level` SEPARATOR ' > ') AS `name` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_description` `cd` ON (`cd`.`category_id` = `cp`.`path_id`) WHERE `cd`.`language_id` = '" . $language_id . "' GROUP BY `cp`.`category_id`")->rows, 'name', 'category_id');
+
+		$codes = array_column($this->db->query("SELECT DISTINCT `code` FROM `" . DB_PREFIX . "product_code` WHERE `value` != '' ORDER BY `code`")->rows, 'code');
+
+		$sheet = new \Fcommerce\System\Library\Spreadsheet((string)$this->language->get('heading_title'));
+
+		$sheet->row(array_merge(['ID', $this->language->get('entry_name'), $this->language->get('entry_model')], $codes, array_map(fn (string $key): string => (string)$this->language->get($key), ['entry_manufacturer', 'entry_category', 'entry_price', 'text_export_special', 'entry_tax_class', 'entry_quantity', 'entry_stock_status', 'entry_weight', 'entry_status', 'entry_date_available', 'column_date_added', 'text_export_link', 'text_export_image'])), true);
+
+		$this->load->model('marketing/seo');
+
+		for ($start = 0; $products = $this->model_catalog_product->getProducts($filter_data + ['start' => $start, 'limit' => 500]); $start += 500) {
+			$ids = implode(',', array_map('intval', array_column($products, 'product_id')));
+
+			$in = $code = $special = [];
+
+			foreach ($this->db->query("SELECT `product_id`, `category_id` FROM `" . DB_PREFIX . "product_to_category` WHERE `product_id` IN (" . $ids . ")")->rows as $row) {
+				$in[$row['product_id']][] = $categories[$row['category_id']] ?? '';
+			}
+
+			foreach ($this->db->query("SELECT `product_id`, `code`, `value` FROM `" . DB_PREFIX . "product_code` WHERE `product_id` IN (" . $ids . ")")->rows as $row) {
+				$code[$row['product_id']][$row['code']] = $row['value'];
+			}
+
+			// The sale price of now for the default customer group
+			foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` IN (" . $ids . ") AND `special` = '1' AND `quantity` = '1' AND `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND (`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW()) ORDER BY `priority`, `price`")->rows as $row) {
+				$special[$row['product_id']] ??= $row;
+			}
+
+			foreach ($products as $product) {
+				$product_id = (int)$product['product_id'];
+				$price = (float)$product['price'];
+				$sale = '';
+
+				if (isset($special[$product_id])) {
+					$value = (float)$special[$product_id]['price'];
+					$sale = round(['P' => $price - $price * $value / 100, 'S' => $price - $value][$special[$product_id]['type']] ?? $value, 4);
+				}
+
+				$row = [$product_id, $text($product['name']), $text($product['model'])];
+
+				foreach ($codes as $key) {
+					$row[] = $text($code[$product_id][$key] ?? '');
+				}
+
+				$sheet->row(array_merge($row, [
+					$text($manufacturers[$product['manufacturer_id']] ?? ''),
+					$text(implode("\n", array_filter($in[$product_id] ?? []))),
+					$price,
+					$sale,
+					$text($taxes[$product['tax_class_id']] ?? ''),
+					(int)$product['quantity'],
+					$text($statuses[$product['stock_status_id']] ?? ''),
+					(float)$product['weight'],
+					$this->language->get($product['status'] ? 'text_enabled' : 'text_disabled'),
+					$product['date_available'],
+					$product['date_added'],
+					$text($this->model_marketing_seo->getLink('product', (string)$product_id, $language_id)),
+					$product['image'] ? HTTP_CATALOG . 'image/' . $text($product['image']) : ''
+				]));
+			}
+		}
+
+		$file = $sheet->save();
+
+		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+		header('Content-Disposition: attachment; filename="products-' . date('Y-m-d') . '.xlsx"');
+		header('Content-Length: ' . filesize($file));
+		header('Cache-Control: no-store');
+
+		while (ob_get_level()) {
+			ob_end_clean();
+		}
+
+		readfile($file);
+		unlink($file);
+
+		exit();
 	}
 
 	/**

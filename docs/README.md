@@ -10,6 +10,7 @@ f-commerce is free, open source shop software that you install on your own hosti
 - [Themes](themes.md): install a theme and choose it for a store
 - [Storefront](storefront.md): the cart panel, free shipping bar, search, filters and badges
 - [Invoices](invoices.md): business details at the checkout and VAT number checks
+- [Shop tools](shop-tools.md): sale campaigns, availability colours, customer flags, live carts, Excel export and postcodes
 - [SEO](seo.md): page addresses, titles, redirects, structured data, sitemaps and `llms.txt`
 - [Theme builder](theme-builder.md): colours, corners, font, dark mode and custom CSS, with a live preview
 - [Extensions](extensions.md): install plugins and themes by hand and keep them up to date

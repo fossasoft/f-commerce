@@ -466,6 +466,18 @@ $(document).ready(function() {
             },
             success: function(json) {
                 if (json['success']) {
+                    // Analytics and other code that waited for the answer
+                    $('template[data-fc-consent]').each(function() {
+                        if (json['agree']) {
+                            // jQuery runs the scripts in it
+                            $(this).before($.parseHTML(this.innerHTML, document, true));
+                        }
+
+                        $(this).remove();
+                    });
+
+                    $(document).trigger('fc:consent', [!!json['agree']]);
+
                     $('#cookie').fadeOut(400, function() {
                         $('#cookie').remove();
                     });
@@ -492,6 +504,7 @@ function escapeHtml(text) {
  * a theme can use or leave out any part.
  *
  * Events on document, for themes and extensions:
+ *   fc:consent (event, agree)  the visitor answered the cookie notice
  *   fc:added  (event, added)   a product went into the cart: product_id, name, model, brand, quantity, price, currency
  *   fc:cart   (event)          the cart changed
  *   fc:list   (event, element) a product list was filled again
