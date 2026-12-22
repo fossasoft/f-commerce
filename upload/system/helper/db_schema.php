@@ -8068,6 +8068,128 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	$tables[] = [
+		'name'  => 'shipping_rule',
+		'field' => [
+			['name' => 'shipping_rule_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'description', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'condition_type', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'operator', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
+			['name' => 'amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
+			['name' => 'product_codes', 'type' => 'text', 'not_null' => true],
+			['name' => 'coupon_code', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'pricing_type', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'pricing_amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
+			['name' => 'apply_after', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'priority', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
+			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true],
+		],
+		'primary' => ['shipping_rule_id'],
+		'index'   => [['name' => 'priority', 'key' => ['priority']], ['name' => 'status', 'key' => ['status']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+	$tables[] = [
+		'name'  => 'shipping_rule_geo_zone',
+		'field' => [
+			['name' => 'shipping_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'geo_zone_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['shipping_rule_id', 'geo_zone_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'shipping_rule_method',
+		'field' => [
+			['name' => 'shipping_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'code', 'type' => 'varchar(64)', 'not_null' => true]
+		],
+		'primary' => ['shipping_rule_id', 'code'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'shipping_rule_category',
+		'field' => [
+			['name' => 'shipping_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'category_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['shipping_rule_id', 'category_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'payment_rule',
+		'field' => [
+			['name' => 'payment_rule_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'description', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'condition_type', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'operator', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
+			['name' => 'amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
+			['name' => 'product_codes', 'type' => 'text', 'not_null' => true],
+			['name' => 'coupon_code', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'pricing_type', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'pricing_amount', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0.0000'],
+			['name' => 'apply_after', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'priority', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
+			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true],
+		],
+		'primary' => ['payment_rule_id'],
+		'index'   => [['name' => 'priority', 'key' => ['priority']], ['name' => 'status', 'key' => ['status']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+	$tables[] = [
+		'name'  => 'payment_rule_geo_zone',
+		'field' => [
+			['name' => 'payment_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'geo_zone_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['payment_rule_id', 'geo_zone_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'payment_rule_method',
+		'field' => [
+			['name' => 'payment_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'code', 'type' => 'varchar(64)', 'not_null' => true]
+		],
+		'primary' => ['payment_rule_id', 'code'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'payment_rule_category',
+		'field' => [
+			['name' => 'payment_rule_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'category_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['payment_rule_id', 'category_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	return $tables;
 }
 

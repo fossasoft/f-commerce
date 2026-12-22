@@ -86,3 +86,5 @@ $_['text_themes']        = 'Θέματα';
 $_['text_rest'] = 'REST API';
 $_['text_update'] = 'Ενημερώσεις';
 $_['text_file_manager']        = 'Διαχείριση αρχείων';
+$_['text_shipping_rule']       = 'Κανόνες αποστολής';
+$_['text_payment_rule']        = 'Κανόνες πληρωμής';

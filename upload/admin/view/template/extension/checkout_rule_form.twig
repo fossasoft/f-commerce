@@ -1,0 +1,145 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-rule" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-rule" action="{{ save }}" method="post" data-fc-toggle="ajax">
+          <input type="hidden" name="rule_id" value="{{ rule_id }}"/>
+          <div class="row mb-3 required">
+            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" id="input-name" class="form-control"/>
+              <div id="error-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-description" class="col-sm-2 col-form-label">{{ entry_description }}</label>
+            <div class="col-sm-10"><input type="text" name="description" value="{{ description }}" id="input-description" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-condition" class="col-sm-2 col-form-label">{{ entry_condition }}</label>
+            <div class="col-sm-10">
+              <select name="condition_type" id="input-condition" class="form-select">
+                {% for condition in conditions %}
+                  <option value="{{ condition }}"{% if condition == condition_type %} selected{% endif %}>{{ attribute(_context, 'text_condition_' ~ condition) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-operator" class="col-sm-2 col-form-label">{{ entry_operator }}</label>
+            <div class="col-sm-4">
+              <select name="operator" id="input-operator" class="form-select">
+                {% for item in operators %}
+                  <option value="{{ item }}"{% if item == operator %} selected{% endif %}>{{ attribute(_context, 'text_operator_' ~ item) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-6"><input type="text" name="amount" value="{{ amount }}" placeholder="{{ entry_amount }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-products" class="col-sm-2 col-form-label">{{ entry_product_codes }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="product_codes" value="{{ product_codes }}" id="input-products" class="form-control"/>
+              <div class="form-text">{{ help_product_codes }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-coupon" class="col-sm-2 col-form-label">{{ entry_coupon }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="coupon_code" value="{{ coupon_code }}" id="input-coupon" class="form-control"/>
+              <div class="form-text">{{ help_coupon }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_category }}</label>
+            <div class="col-sm-10">
+              <div class="form-control" style="height: 150px; overflow: auto;">
+                {% for category in categories %}
+                  <div class="form-check">
+                    <input type="checkbox" name="category[]" value="{{ category.category_id }}" id="input-category-{{ category.category_id }}" class="form-check-input"{% if category.category_id in rule_category %} checked{% endif %}/>
+                    <label for="input-category-{{ category.category_id }}" class="form-check-label">{{ category.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="form-text">{{ help_category }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_geo_zone }}</label>
+            <div class="col-sm-10">
+              <div class="form-control" style="height: 120px; overflow: auto;">
+                {% for geo_zone in geo_zones %}
+                  <div class="form-check">
+                    <input type="checkbox" name="geo_zone[]" value="{{ geo_zone.geo_zone_id }}" id="input-geo-{{ geo_zone.geo_zone_id }}" class="form-check-input"{% if geo_zone.geo_zone_id in rule_geo_zone %} checked{% endif %}/>
+                    <label for="input-geo-{{ geo_zone.geo_zone_id }}" class="form-check-label">{{ geo_zone.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="form-text">{{ help_geo_zone }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_method }}</label>
+            <div class="col-sm-10">
+              {% for method in methods %}
+                <div class="form-check">
+                  <input type="checkbox" name="method[]" value="{{ method.code }}" id="input-method-{{ method.code }}" class="form-check-input"{% if method.code in rule_method %} checked{% endif %}/>
+                  <label for="input-method-{{ method.code }}" class="form-check-label">{{ method.name }}</label>
+                </div>
+              {% endfor %}
+              <div class="form-text">{{ help_method }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-pricing" class="col-sm-2 col-form-label">{{ entry_pricing }}</label>
+            <div class="col-sm-6">
+              <select name="pricing_type" id="input-pricing" class="form-select">
+                {% for pricing in pricings %}
+                  <option value="{{ pricing }}"{% if pricing == pricing_type %} selected{% endif %}>{{ attribute(_context, 'text_pricing_' ~ pricing) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-4"><input type="text" name="pricing_amount" value="{{ pricing_amount }}" placeholder="{{ entry_pricing_amount }}" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-apply-after" class="col-sm-2 col-form-label">{{ entry_apply_after }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="apply_after" value="{{ apply_after }}" id="input-apply-after" class="form-control"/>
+              <div class="form-text">{{ help_apply_after }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-priority" class="col-sm-2 col-form-label">{{ entry_priority }}</label>
+            <div class="col-sm-10"><input type="text" name="priority" value="{{ priority }}" id="input-priority" class="form-control"/></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

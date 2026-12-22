@@ -4,6 +4,17 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.2.0: Cash on delivery fee, shipping and payment rules
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.2.0) · [Changes since 2.1.0](https://github.com/fossasoft/f-commerce/compare/v2.1.0...v2.2.0)
+
+### Added
+
+- **Cash on delivery fee.** Cash On Delivery has a fee that is added to the order when the customer pays on delivery. Leave it at 0 for no fee.
+- **Shipping rules and payment rules.** In Extensions, a rule can change a shipping or payment cost from the cart value, cart weight, products or categories, or a coupon. A rule can apply to chosen geo zones and methods. The price can be set, increased, reduced, charged by weight, or added per item.
+- **Payment Fee** order total, so the cash-on-delivery fee and payment-rule amounts appear at checkout.
+- **ACS Courier** fills cash on delivery for orders paid with Cash On Delivery. Update the ACS Courier extension to 1.0.2.
+
 ## 2.1.0: English by default, world currencies, Greek pack
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.1.0) · [Changes since 2.0.0](https://github.com/fossasoft/f-commerce/compare/v2.0.0...v2.1.0)

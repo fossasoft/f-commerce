@@ -18,6 +18,16 @@ Themes are quicker from **Design > Themes**: one upload installs the theme, and 
 
 The built-in extension, "Default Extensions" (code `fcommerce`), holds the payment, shipping, module and report extensions that come with f-commerce. It updates together with [f-commerce](updates.md).
 
+## Cash on delivery and checkout rules
+
+**Cash On Delivery** (Extensions > Extensions > Payments) has a **Cash on delivery fee**. The fee is added to the order when the customer pays on delivery. Leave it at 0 for no fee.
+
+**Shipping Rules** and **Payment Rules** are in the Extensions menu. A rule matches a cart value, cart weight, products or categories, or a coupon. It can apply to chosen geo zones and methods, or to all of them. The price change can set a fixed cost, add or subtract an amount or a percentage, charge by weight, or add a cost per item. Rules run in priority order.
+
+Payment rules change the payment fee. For Cash On Delivery that fee starts from the cash-on-delivery fee. The **Payment Fee** order total must stay enabled for the fee to appear at checkout.
+
+The ACS Courier extension fills cash on delivery on a voucher when the order uses Cash On Delivery, or another payment method you tick under **Paid on delivery**. The amount is the order total, including the cash-on-delivery fee.
+
 ## Update an extension
 
 Updates keep the extension's settings and back up the old files to `system/storage/update/extensions/`.

@@ -38,7 +38,7 @@ Then fill in the settings in the admin.
 | Sender | The sender name on the voucher. Your shop's name at first. |
 | Weight | For orders whose products have no weight. ACS takes 0.5 kg or more. |
 | Label | The label of the "Print the label" link. The list offers both kinds. |
-| Paid on delivery | Payment methods that fill in cash on delivery with the order's total, in euro |
+| Paid on delivery | Payment methods that fill in cash on delivery with the order's total, in euro. Cash On Delivery is selected by default. |
 | Order status, Email the customer | Filled in on the order page; you can change them for each voucher |
 
 Saved passwords and the API key are never shown again. Leave them empty to keep them.

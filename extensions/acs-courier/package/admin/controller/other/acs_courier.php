@@ -780,7 +780,9 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 	 * @return array<int, string>
 	 */
 	private function codPayments(): array {
-		return $this->config->has('other_acs_courier_cod') ? (array)$this->config->get('other_acs_courier_cod') : ['cod'];
+		$codes = $this->config->has('other_acs_courier_cod') ? (array)$this->config->get('other_acs_courier_cod') : ['cod'];
+
+		return $codes ?: ['cod'];
 	}
 
 	private function today(): \DateTimeImmutable {

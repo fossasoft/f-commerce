@@ -47,6 +47,8 @@ class ShippingMethod extends \Fcommerce\System\Engine\Model {
 
 		array_multisort($sort_order, SORT_ASC, $method_data);
 
-		return $method_data;
+		$rules = $this->load->library('checkout/rule', $this->registry);
+
+		return $rules->applyShipping($method_data, $shipping_address);
 	}
 }

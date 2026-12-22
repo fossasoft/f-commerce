@@ -50,6 +50,7 @@ class Cod extends \Fcommerce\System\Engine\Controller {
 
 		$data['geo_zones'] = $this->model_localisation_geo_zone->getGeoZones();
 
+		$data['payment_cod_fee'] = $this->config->get('payment_cod_fee');
 		$data['payment_cod_status'] = $this->config->get('payment_cod_status');
 		$data['payment_cod_sort_order'] = $this->config->get('payment_cod_sort_order');
 
