@@ -36,15 +36,23 @@
                   <span class="badge bg-success">{{ product.quantity }}</span>
                 {% endif %}</td>
               <td class="text-end">
-                {% if product.variant %}
-                  <div class="btn-group">
-                    <a href="{{ product.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a>
-                    <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" aria-label="{{ column_action }}" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'><i class="fa-solid fa-caret-down"></i></button>
-                    <div class="dropdown-menu dropdown-menu-end"><a href="{{ product.variant }}" class="dropdown-item"><i class="fa-solid fa-plus"></i> {{ text_variant_add }}</a></div>
-                  </div>
-                {% else %}
-                  <a href="{{ product.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-warning"><i class="fa-solid fa-pencil"></i></a>
-                {% endif %}</td>
+                <div class="btn-group dropdown">
+                  <a href="{{ product.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a>
+                  <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" aria-label="{{ column_action }}" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'><i class="fa-solid fa-caret-down"></i></button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    {% if product.variant %}
+                      <li><a href="{{ product.variant }}" class="dropdown-item"><i class="fa-solid fa-plus"></i> {{ text_variant_add }}</a></li>
+                      <li><hr class="dropdown-divider"></li>
+                    {% endif %}
+                    {% if product.status %}
+                      <li><button type="button" class="dropdown-item" data-product-status="0" data-product-id="{{ product.product_id }}"><i class="fa-solid fa-ban"></i> {{ button_disable }}</button></li>
+                    {% else %}
+                      <li><button type="button" class="dropdown-item" data-product-status="1" data-product-id="{{ product.product_id }}"><i class="fa-solid fa-check"></i> {{ button_enable }}</button></li>
+                    {% endif %}
+                    <li><button type="button" class="dropdown-item fc-dropdown-danger" data-product-delete="{{ product.product_id }}" data-product-name="{{ product.name|e('html_attr') }}"><i class="fa-regular fa-trash-can"></i> {{ button_delete }}</button></li>
+                  </ul>
+                </div>
+              </td>
             </tr>
           {% endfor %}
         {% else %}

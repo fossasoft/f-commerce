@@ -1353,6 +1353,39 @@ class Product extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
+	 * Status
+	 *
+	 * @return void
+	 */
+	public function status(): void {
+		$this->load->language('catalog/product');
+
+		$json = [];
+
+		$product_id = (int)($this->request->post['product_id'] ?? 0);
+		$status = !empty($this->request->post['status']) ? 1 : 0;
+
+		if (!$this->user->hasPermission('modify', 'catalog/product')) {
+			$json['error'] = $this->language->get('error_permission');
+		}
+
+		$this->load->model('catalog/product');
+
+		if (!$json && !$this->model_catalog_product->getProduct($product_id)) {
+			$json['error'] = $this->language->get('error_product');
+		}
+
+		if (!$json) {
+			$this->model_catalog_product->editStatus($product_id, $status);
+
+			$json['success'] = $this->language->get('text_success');
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
 	 * Copy
 	 *
 	 * @return void

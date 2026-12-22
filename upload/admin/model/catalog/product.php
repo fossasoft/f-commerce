@@ -511,6 +511,20 @@ class Product extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Edit Status
+	 *
+	 * @param int $product_id primary key of the product record
+	 * @param int $status     1 to enable the product, 0 to disable it
+	 *
+	 * @return void
+	 */
+	public function editStatus(int $product_id, int $status): void {
+		$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `status` = '" . (int)$status . "', `date_modified` = NOW() WHERE `product_id` = '" . (int)$product_id . "'");
+
+		$this->cache->delete('product');
+	}
+
+	/**
 	 * Add Variant
 	 *
 	 * @param int                  $master_id primary key of the product record

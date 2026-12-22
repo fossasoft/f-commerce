@@ -149,6 +149,8 @@ td.required::after{content:" *";color:var(--destructive)}
 .dropdown-menu{max-width:calc(100vw - 1rem);max-height:calc(100dvh - 5rem);overflow:auto;font-weight:400}
 .dropdown-item,.dropdown-header,.tooltip-inner,.modal-body,.modal-title,.form-text,#rest-base,.fc-endpoints .list-group-item{white-space:normal;overflow-wrap:anywhere}
 .dropdown-item.disabled{opacity:.5;pointer-events:none}
+.dropdown-item.fc-dropdown-danger{color:var(--destructive)}
+.dropdown-item.fc-dropdown-danger:hover,.dropdown-item.fc-dropdown-danger:focus{color:var(--destructive)}
 .dropdown-menu[data-popper-reference-hidden],.tooltip[data-popper-reference-hidden]{visibility:hidden}
 .autocomplete-menu{position:fixed;z-index:1000;display:none;min-width:11rem;max-width:calc(100vw - .5rem);margin:0;padding:.25rem;overflow:auto;overscroll-behavior:contain;list-style:none;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-md);font-size:.875rem;text-align:start}
 .autocomplete-menu.show{display:block}

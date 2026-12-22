@@ -6,7 +6,7 @@
         <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-product').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
         <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
         <button type="submit" form="form-product" formaction="{{ copy }}" data-bs-toggle="tooltip" title="{{ button_copy }}" class="btn btn-light"><i class="fa-regular fa-copy"></i></button>
-        <button type="submit" form="form-product" formaction="{{ delete }}" data-bs-toggle="tooltip" title="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+        <button type="button" id="button-product-delete" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
       </div>
       <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
@@ -271,5 +271,113 @@ $('#input-manufacturer').autocomplete({
         }
     }
 });
+//--></script>
+<div id="modal-product-delete" class="modal" tabindex="-1" aria-labelledby="modal-product-delete-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-product-delete-title">{{ text_delete }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0" id="modal-product-delete-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="btn btn-danger" id="button-product-delete-confirm">{{ button_delete }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var pending = [];
+    var modal = document.getElementById('modal-product-delete');
+    var text = document.getElementById('modal-product-delete-text');
+    var confirmButton = document.getElementById('button-product-delete-confirm');
+
+    function notice(type, message) {
+        $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+
+    function reload() {
+        $('#product').load($('#form-product').attr('data-fc-load'));
+    }
+
+    function openDelete(ids, message) {
+        pending = ids;
+        text.textContent = message;
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    }
+
+    $('#product').on('click', '[data-product-status]', function() {
+        var button = this;
+
+        $.ajax({
+            url: 'index.php?route=catalog/product.status&user_token={{ user_token }}',
+            type: 'post',
+            data: {product_id: button.getAttribute('data-product-id'), status: button.getAttribute('data-product-status')},
+            dataType: 'json',
+            success: function(json) {
+                if (json.error) {
+                    notice('danger', json.error);
+                }
+
+                if (json.success) {
+                    notice('success', json.success);
+                    reload();
+                }
+            }
+        });
+    });
+
+    $('#product').on('click', '[data-product-delete]', function() {
+        openDelete([this.getAttribute('data-product-delete')], '{{ text_delete_confirm|e('js') }}'.replace('%s', this.getAttribute('data-product-name')));
+    });
+
+    $('#button-product-delete').on('click', function() {
+        var ids = $('#form-product input[name*=\'selected\']:checked').map(function() {
+            return this.value;
+        }).get();
+
+        if (!ids.length) {
+            notice('danger', '{{ error_selected|e('js') }}');
+            return;
+        }
+
+        openDelete(ids, '{{ text_delete_selected|e('js') }}');
+    });
+
+    confirmButton.addEventListener('click', function() {
+        if (!pending.length) {
+            return;
+        }
+
+        confirmButton.disabled = true;
+
+        $.ajax({
+            url: '{{ delete|e('js') }}'.replaceAll('&amp;', '&'),
+            type: 'post',
+            data: $.param({selected: pending}),
+            dataType: 'json',
+            success: function(json) {
+                bootstrap.Modal.getOrCreateInstance(modal).hide();
+
+                if (json.error) {
+                    notice('danger', json.error);
+                }
+
+                if (json.success) {
+                    notice('success', json.success);
+                    reload();
+                }
+            },
+            complete: function() {
+                confirmButton.disabled = false;
+                pending = [];
+            }
+        });
+    });
+})();
 //--></script>
 {{ footer }}

@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.4.0: Product list actions
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.4.0) · [Changes since 2.3.3](https://github.com/fossasoft/f-commerce/compare/v2.3.3...v2.4.0)
+
+### Added
+
+- **Product actions.** Each product row has a menu to enable, disable, or delete that product. Delete asks for confirmation in a dialog. The delete button above the list uses the same dialog.
+
 ## 2.3.3: Extension installer table
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.3.3) · [Changes since 2.3.2](https://github.com/fossasoft/f-commerce/compare/v2.3.2...v2.3.3)
