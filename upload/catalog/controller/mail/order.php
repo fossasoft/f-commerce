@@ -362,7 +362,9 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
 			$mail->setHtml($this->load->view('mail/order_add', $data));
-			$mail->sendLater();
+			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
+			$store_id = (int)$order_info['store_id'];
+			$mail->sendLater(static fn (bool $sent) => $health->record('order_mail', $store_id, $sent ? 'ok' : 'failed'));
 		}
 	}
 
@@ -471,7 +473,9 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
 			$mail->setHtml($this->load->view('mail/order_history', $data));
-			$mail->sendLater();
+			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
+			$store_id = (int)$order_info['store_id'];
+			$mail->sendLater(static fn (bool $sent) => $health->record('order_mail', $store_id, $sent ? 'ok' : 'failed'));
 		}
 	}
 

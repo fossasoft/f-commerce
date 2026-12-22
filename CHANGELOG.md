@@ -4,6 +4,15 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.16.0: Shop health and payment exceptions
+
+Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.16.0) · [Changes since 2.15.0](https://github.com/fossasoft/f-commerce/compare/v2.15.0...v2.16.0)
+
+- **Shop Health** shows scheduled job results, the last customer order email attempt per store, SQL export results and recent payment activity. Open it from the dashboard or **System > Maintenance**.
+- **Sales > Payment exceptions** brings held orders, missing orders, and other discrepancies into one inbox. Review the order and the recorded payment side by side, and use the extension’s existing payment tab when a refund is needed.
+- myPOS and Piraeus Bank work with their existing payment records. Other payment extensions can report verified activity, exceptions, refunds and reversals through [the payment monitoring API](docs/extensions.md#reporting-payment-activity).
+- A failing scheduled task is recorded without stopping the other due tasks. The cron command returns a failure exit code so the scheduler can report it.
+
 ## 2.15.0: Checkout checks
 
 Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.15.0) · [Changes since 2.14.0](https://github.com/fossasoft/f-commerce/compare/v2.14.0...v2.15.0)

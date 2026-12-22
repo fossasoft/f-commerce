@@ -97,3 +97,6 @@ $_['text_storefront'] = 'Βιτρίνα';
 $_['text_custom_code'] = 'Δικός σας κώδικας';
 $_['text_campaign'] = 'Καμπάνιες';
 $_['text_customer_flag'] = 'Σημάνσεις';
+
+$_['text_shop_health'] = 'Κατάσταση καταστήματος';
+$_['text_payment_exception'] = 'Εκκρεμότητες πληρωμών';

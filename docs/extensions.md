@@ -268,3 +268,18 @@ Make the checksum with `sha256sum gift_wrap.fcmod.zip`.
 7. Replaces the extension's modifications with the ones in the new package, keeping which were turned on.
 
 Settings, database tables and the extension's entries in Extensions > Extensions are left alone. If a version needs to change its tables, do it in your extension's code, for example when its settings page opens and finds an older schema.
+
+### Reporting payment activity
+
+A payment extension can report verified activity to **Shop health** and **Sales > Payment exceptions** without adding a provider-specific integration to core. In your server-side callback or reconciliation code, report the capture after verifying it and saving it in the extension’s own payment records.
+
+```php
+$monitor = new \Fcommerce\System\Library\PaymentMonitor($this->registry, 'your_gateway', 'Your Gateway');
+$monitor->paid($reference, $order_id, $amount, $currency, $transaction_reference);
+```
+
+Use the installed payment code as the provider identifier and a stable, case-insensitive reference unique to that provider and capture. The amount is a decimal string in the payment currency (for example `'49.90'`), and the currency is a three-letter uppercase code. The optional final argument can be `held`, `multiple_payments`, `amount_changed` or `provider_review` when the extension has verified an exception. Core also surfaces missing and held orders. Extensions determine exceptions such as multiple charges themselves, since some payment methods allow split payments.
+
+A repeated `paid()` call with the same reference leaves the original record intact. After confirmation from the provider, use `$monitor->refunded($reference, $cumulative_amount)` or `$monitor->reversed($reference)` to update an observed payment. A fully refunded or reversed payment leaves the open inbox. These calls record evidence only. Keep all payment state changes and refund actions in the extension. The inbox can link to the extension’s existing order tab, subject to admin permissions.
+
+myPOS and Piraeus Bank already appear through their existing payment records. Extensions supporting core versions before 2.16 can use `class_exists(\Fcommerce\System\Library\PaymentMonitor::class)` before calling this API.

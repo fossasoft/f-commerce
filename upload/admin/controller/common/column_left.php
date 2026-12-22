@@ -379,6 +379,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'sale/payment_exception')) {
+				$sale[] = [
+					'name'     => $this->language->get('text_payment_exception'),
+					'href'     => $this->url->link('sale/payment_exception', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'sale/subscription')) {
 				$sale[] = [
 					'name'     => $this->language->get('text_subscription'),
@@ -812,6 +820,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 
 			// Tools
 			$maintenance = [];
+
+			if ($this->user->hasPermission('access', 'tool/shop_health')) {
+				$maintenance[] = [
+					'name'     => $this->language->get('text_shop_health'),
+					'href'     => $this->url->link('tool/shop_health', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
 
 			if ($this->user->hasPermission('access', 'tool/update') || $this->user->hasPermission('modify', 'setting/setting')) {
 				$maintenance[] = [

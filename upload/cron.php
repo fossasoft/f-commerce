@@ -246,7 +246,10 @@ foreach ($config->get('action_pre_action') as $pre_action) {
 }
 
 // Dispatch
-$loader->controller('cron/cron');
+if ($loader->controller('cron/cron') === false) {
+	fwrite(STDERR, 'One or more scheduled tasks failed. See the error log.' . PHP_EOL);
+	exit(1);
+}
 
 // Output
 $response->output();

@@ -47,3 +47,9 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 - [Extensions > Installer](extensions.md): update sources for plugins and themes
 - [System > REST API](rest-api.md#the-admin-page)
 - [System > Maintenance > Updates](updates.md)
+
+## Shop health and payment exceptions
+
+Open **Shop health** from the dashboard or **System > Maintenance**. It shows the last scheduled runner check-in, results of individual cron tasks, the last customer order email attempt per store, the last SQL export result, and the newest SQL backup file in shop storage. Mail acceptance and backup file presence are separate from delivery and a successful test restore. Payments show recorded provider activity. A quiet provider can simply mean no recent orders.
+
+Open **Sales > Payment exceptions** to compare provider payments with their orders. The inbox includes myPOS, Piraeus Bank, and extensions using the [payment monitoring API](extensions.md#reporting-payment-activity). It can surface payments for held or missing orders and situations such as amount changes or multiple charges. Use **Open payment tab** to reach the provider’s order actions, including refunds when the extension offers them. If the order is missing or the provider has no in-shop refund, use the provider dashboard. **Mark reviewed** records the review without changing the order, taking stock or moving money.

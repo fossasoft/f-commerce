@@ -32,3 +32,5 @@ $_['error_headers_sent'] = 'Error: Headers already sent out!';
 $_['error_upload_size']  = 'Upload file cannot be larger than %s!';
 $_['text_skipped']      = '%s lines were skipped: they were not in the backup format, or need the user permission right.';
 $_['error_format']      = 'Nothing was restored: %s lines of this file are not in the backup format f-commerce writes.';
+
+$_['error_write'] = 'Could not write the SQL backup file.';

@@ -180,14 +180,26 @@ class Mail {
 	 *
 	 * Sends the message after the page is ready, so nobody waits for the mail server. A problem goes to the error log.
 	 *
+	 * @param ?callable(bool): void $report
+	 *
 	 * @return void
 	 */
-	public function sendLater(): void {
+	public function sendLater(?callable $report = null): void {
 		$mail = clone $this;
 
-		fc_defer(static function () use ($mail): void {
-			if ($mail->send() === false) {
-				throw new \RuntimeException('The mail server of this computer did not take the message');
+		fc_defer(static function () use ($mail, $report): void {
+			$sent = false;
+
+			try {
+				$sent = $mail->send();
+
+				if (!$sent) {
+					throw new \RuntimeException('The mail server of this computer did not take the message');
+				}
+			} finally {
+				if ($report) {
+					$report($sent);
+				}
 			}
 		});
 	}

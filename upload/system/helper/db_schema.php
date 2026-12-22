@@ -9061,6 +9061,59 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	$tables[] = [
+		'name'  => 'shop_health',
+		'field' => [
+			['name' => 'code', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'subject_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'state', 'type' => 'varchar(12)', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['code', 'subject_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'payment_observation',
+		'field' => [
+			['name' => 'provider', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'provider_name', 'type' => 'varchar(96)', 'not_null' => true],
+			['name' => 'reference', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'transaction', 'type' => 'varchar(96)', 'not_null' => true],
+			['name' => 'order_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'amount', 'type' => 'decimal(15,4)', 'not_null' => true],
+			['name' => 'refunded', 'type' => 'decimal(15,4)', 'not_null' => true, 'default' => '0'],
+			['name' => 'currency', 'type' => 'char(3)', 'not_null' => true],
+			['name' => 'status', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'reason', 'type' => 'varchar(24)', 'not_null' => true, 'default' => ''],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['provider', 'reference'],
+		'index' => [
+			['name' => 'status', 'key' => ['provider', 'status', 'date_added']]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'payment_exception_review',
+		'field' => [
+			['name' => 'provider', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'reference', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['provider', 'reference'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	return $tables;
 }
 

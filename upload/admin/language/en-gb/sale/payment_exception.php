@@ -1,0 +1,31 @@
+<?php
+$_['heading_title'] = 'Payment exceptions';
+
+$_['text_open'] = 'Needs review';
+$_['text_reviewed'] = 'Reviewed';
+$_['text_order'] = 'Order #%s';
+$_['text_payment'] = 'Payment';
+$_['text_reference'] = 'Transaction reference';
+$_['text_order_total'] = 'Current order total';
+$_['text_order_status'] = 'Order status';
+$_['text_payment_date'] = 'Payment updated';
+$_['text_reviewed_at'] = 'Reviewed on';
+$_['text_refunded'] = 'Refunded: %s';
+$_['text_payment_paid'] = 'Paid';
+$_['text_payment_refunded'] = 'Refunded';
+$_['text_payment_reversed'] = 'Reversed';
+$_['text_reason_missing_order'] = 'The provider recorded a payment for an order that is missing.';
+$_['text_reason_multiple_payments'] = 'The provider has another paid payment record for this order.';
+$_['text_reason_amount_changed'] = 'The payment amount or currency differs from the current order.';
+$_['text_reason_held'] = 'Payment was recorded and the order was held or left unconfirmed.';
+$_['text_review_help'] = 'Check the order and provider records before taking action. Use the payment tab or provider dashboard for a refund. Marking a payment reviewed only clears it from this list.';
+$_['text_no_providers'] = 'No supported payment records found yet.';
+$_['text_reason_provider_review'] = 'The payment extension flagged this payment for review.';
+$_['text_no_exceptions'] = 'No payments need review.';
+$_['text_no_reviews'] = 'No payments have been marked reviewed.';
+$_['text_review_saved'] = 'Payment marked reviewed.';
+$_['button_order'] = 'Open order';
+$_['button_review'] = 'Mark reviewed';
+$_['error_permission'] = 'You do not have permission to mark this payment reviewed.';
+$_['error_payment'] = 'This payment is no longer available for review.';
+$_['button_payment'] = 'Open payment tab';

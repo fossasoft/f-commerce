@@ -1,0 +1,90 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ home }}">{{ text_home }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ heading_title }}</li>
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <section class="card h-100">
+          <div class="card-body">
+            <h2 class="h5">{{ text_cron }}</h2>
+            <p{% if cron_late %} class="text-danger"{% endif %}>{{ cron_last ? text_last_cron|format(cron_last) : text_cron_unknown }}{% if cron_late %} · {{ text_cron_late }}{% endif %}</p>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead><tr><th scope="col">{{ column_task }}</th><th scope="col">{{ column_status }}</th><th scope="col">{{ column_last_run }}</th></tr></thead>
+                <tbody>
+                  {% for task in tasks %}
+                    <tr>
+                      <th scope="row">{{ task.code|e('html') }}</th>
+                      <td{% if task.state in ['failed', 'overdue', 'interrupted'] %} class="text-danger"{% endif %}>{{ task.label }}</td>
+                      <td>{{ task.date_modified ?: '—' }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="3">{{ text_no_tasks }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% if cron_url %}<a class="btn btn-outline-secondary" href="{{ cron_url }}">{{ button_cron }}</a>{% endif %}
+            {% if log_url %}<a class="btn btn-outline-secondary" href="{{ log_url }}">{{ button_log }}</a>{% endif %}
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-5">
+        <section class="card h-100">
+          <div class="card-body">
+            <h2 class="h5">{{ text_payments }}</h2>
+            {% if payment_providers %}
+              <p{% if payment_count %} class="text-danger"{% endif %}>{{ payment_count ? text_payment_count|format(payment_count) : text_payment_clear }}</p>
+              <p class="text-body-secondary mb-2">{{ text_payment_evidence }}</p>
+              <ul class="list-unstyled">
+                {% for provider in payment_providers %}
+                  <li>{{ provider.name|e('html') }} · {{ provider.last ?: text_no_evidence }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>{{ text_no_providers }}</p>
+            {% endif %}
+            {% if payments_url %}<a class="btn btn-outline-secondary" href="{{ payments_url }}">{{ button_payments }}</a>{% endif %}
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-7">
+        <section class="card h-100">
+          <div class="card-body">
+            <h2 class="h5">{{ text_mail }}</h2>
+            <p class="text-body-secondary">{{ text_mail_evidence }}</p>
+            <ul class="list-unstyled">
+              {% for store in mail %}
+                <li{% if store.state == 'failed' %} class="text-danger"{% endif %}>{{ store.name|e('html') }} · {{ store.state == 'ok' ? text_mail_ok : (store.state == 'failed' ? text_state_failed : text_no_evidence) }}{% if store.date_modified %} · {{ store.date_modified }}{% endif %}</li>
+              {% endfor %}
+            </ul>
+            {% if mail_url %}<a class="btn btn-outline-secondary" href="{{ mail_url }}">{{ button_settings }}</a>{% endif %}
+            {% if log_url %}<a class="btn btn-outline-secondary" href="{{ log_url }}">{{ button_log }}</a>{% endif %}
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-5">
+        <section class="card h-100">
+          <div class="card-body">
+            <h2 class="h5">{{ text_backups }}</h2>
+            {% if backup_export %}
+              <p{% if backup_export.state == 'failed' %} class="text-danger"{% endif %}>{{ (backup_export.state == 'ok' ? text_backup_export_ok : text_backup_export_failed)|format(backup_export.date_modified) }}</p>
+            {% endif %}
+            <p>{{ backup_last ? text_backup_last|format(backup_last) : text_backup_missing }}</p>
+            <p class="text-body-secondary">{{ text_backup_scope }}</p>
+            {% if backup_url %}<a class="btn btn-outline-secondary" href="{{ backup_url }}">{{ button_backups }}</a>{% endif %}
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

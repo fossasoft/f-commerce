@@ -225,13 +225,17 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 				$json['progress'] = 0;
 			}
 
-			$handle = fopen(DIR_STORAGE . 'backup/' . $filename, 'a');
+			$handle = @fopen(DIR_STORAGE . 'backup/' . $filename, 'a');
+			$written = $handle ? @fwrite($handle, $output) : false;
+			$closed = $handle && @fclose($handle);
 
-			fwrite($handle, $output);
-
-			fclose($handle);
-
-			if (!$table) {
+			if ($written !== strlen($output) || !$closed) {
+				$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
+				$health->record('database_export', 0, 'failed');
+				$json = ['error' => $this->language->get('error_write')];
+			} elseif (!$table) {
+				$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
+				$health->record('database_export', 0, 'ok');
 				$json['success'] = $this->language->get('text_success');
 			} elseif (($page * 200) >= $record_total) {
 				$json['text'] = sprintf($this->language->get('text_backup'), $table, ($page - 1) * 200, $record_total);

@@ -511,5 +511,7 @@ $errors = array_filter(is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [], s
 echo "\n";
 check('no PHP errors in the log', array_slice(array_values(array_unique($errors)), 0, 5), []);
 
+require __DIR__ . '/admin_operations.php';
+
 echo "\n" . ($failed ? $failed . ' checks failed.' : 'All checks passed.') . "\n";
 exit($failed ? 1 : 0);

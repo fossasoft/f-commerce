@@ -32,3 +32,5 @@ $_['error_headers_sent'] = 'Erreur: Les en-têtes ont déjà été envoyés!';
 $_['error_upload_size']  = 'Le fichier téléchargé ne peut pas dépasser %s!';
 $_['text_skipped']      = '%s lignes ont été ignorées : elles n’étaient pas au format de sauvegarde, ou demandent le droit sur les permissions des utilisateurs.';
 $_['error_format']      = 'Rien n’a été restauré : %s lignes de ce fichier ne sont pas au format de sauvegarde de f-commerce.';
+
+$_['error_write'] = 'Impossible d’écrire le fichier de sauvegarde SQL.';

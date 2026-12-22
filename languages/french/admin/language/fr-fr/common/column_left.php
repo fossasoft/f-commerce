@@ -87,3 +87,6 @@ $_['text_themes']        = 'Thèmes';
 $_['text_rest'] = 'API REST';
 $_['text_update'] = 'Mises à jour';
 $_['text_file_manager']        = 'Gestionnaire de fichiers';
+
+$_['text_shop_health'] = 'État de la boutique';
+$_['text_payment_exception'] = 'Paiements à examiner';

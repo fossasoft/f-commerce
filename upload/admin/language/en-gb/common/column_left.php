@@ -96,3 +96,6 @@ $_['text_themes']        = 'Themes';
 $_['text_rest'] = 'REST API';
 $_['text_update'] = 'Updates';
 $_['text_file_manager']        = 'File Manager';
+
+$_['text_shop_health'] = 'Shop health';
+$_['text_payment_exception'] = 'Payment exceptions';

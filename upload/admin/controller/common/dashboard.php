@@ -90,6 +90,8 @@ class Dashboard extends \Fcommerce\System\Engine\Controller {
 			$data['developer_status'] = false;
 		}
 
+		$data['shop_health'] = $this->user->hasPermission('access', 'tool/shop_health') ? $this->url->link('tool/shop_health', 'user_token=' . $this->session->data['user_token']) : '';
+
 		$data['security'] = $this->load->controller('common/security');
 
 		$data['user_token'] = $this->session->data['user_token'];

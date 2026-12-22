@@ -1,0 +1,61 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ home }}">{{ text_home }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ heading_title }}</li>
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a class="btn {{ reviewed ? 'btn-outline-secondary' : 'btn-primary' }}" href="{{ open }}"{% if not reviewed %} aria-current="page"{% endif %}>{{ text_open }}</a>
+      <a class="btn {{ reviewed ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ reviewed_url }}"{% if reviewed %} aria-current="page"{% endif %}>{{ text_reviewed }}</a>
+    </div>
+    {% if payments %}
+      {% if not reviewed %}<p class="text-body-secondary">{{ text_review_help }}</p>{% endif %}
+      <div class="row g-3">
+        {% for payment in payments %}
+          <div class="col-xl-6">
+            <article class="card h-100">
+              <div class="card-body">
+                <h2 class="h5">{{ text_order|format(payment.order_id) }} · {{ payment.name|e('html') }}</h2>
+                <p{% if not reviewed %} class="text-danger"{% endif %}>{{ payment.reason }}</p>
+                <dl class="row mb-2">
+                  <dt class="col-sm-5">{{ text_payment }}</dt>
+                  <dd class="col-sm-7">{{ payment.amount }} {{ payment.currency|e('html') }} · {{ payment.status_label|e('html') }}{% if payment.refunded > 0 %}<br>{{ text_refunded|format(payment.refunded)|e('html') }} {{ payment.currency|e('html') }}{% endif %}</dd>
+                  <dt class="col-sm-5">{{ text_reference }}</dt>
+                  <dd class="col-sm-7 text-break">{{ payment.transaction|default(payment.reference)|e('html') }}</dd>
+                  <dt class="col-sm-5">{{ text_order_total }}</dt>
+                  <dd class="col-sm-7">{{ payment.order_exists ? payment.order_total|number_format(payment.order_decimals) ~ ' ' ~ payment.order_currency|e('html') : '—' }}</dd>
+                  <dt class="col-sm-5">{{ text_order_status }}</dt>
+                  <dd class="col-sm-7">{{ payment.order_status ? payment.order_status|e('html') : '—' }}</dd>
+                  <dt class="col-sm-5">{{ reviewed ? text_reviewed_at : text_payment_date }}</dt>
+                  <dd class="col-sm-7">{{ reviewed ? payment.reviewed_at : payment.date_modified }}</dd>
+                </dl>
+                <div class="d-flex flex-wrap gap-2">
+                  {% if payment.href %}<a class="btn btn-outline-secondary" href="{{ payment.href }}">{{ payment.payment_tab ? button_payment : button_order }}</a>{% endif %}
+                  {% if can_review and not reviewed %}
+                    <form method="post" action="{{ action }}">
+                      <input type="hidden" name="provider" value="{{ payment.provider|e('html_attr') }}">
+                      <input type="hidden" name="reference" value="{{ payment.reference|e('html_attr') }}">
+                      <button type="submit" class="btn btn-outline-secondary">{{ button_review }}</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="mt-3">{{ pagination }}</div>
+    {% else %}
+      <div class="card"><div class="card-body">{{ providers ? (reviewed ? text_no_reviews : text_no_exceptions) : text_no_providers }}</div></div>
+    {% endif %}
+  </div>
+</div>
+{{ footer }}

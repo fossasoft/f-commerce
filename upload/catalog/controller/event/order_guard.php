@@ -32,9 +32,7 @@ class OrderGuard extends \Fcommerce\System\Engine\Controller {
 		try {
 			$order_status_id = $this->model_checkout_order->decideStatus((int)($args[0] ?? 0), (int)($args[1] ?? 0), !empty($args[4]));
 
-			if ($order_status_id != (int)($args[1] ?? 0)) {
-				self::$held[(int)($args[0] ?? 0)] = true;
-			}
+			self::$held[(int)($args[0] ?? 0)] = $order_status_id != (int)($args[1] ?? 0);
 
 			$args[1] = $order_status_id;
 		} catch (\Throwable $e) {
@@ -56,13 +54,19 @@ class OrderGuard extends \Fcommerce\System\Engine\Controller {
 	public function after(string &$route, array &$args, mixed &$output): void {
 		$this->load->model('checkout/order');
 
-		$this->model_checkout_order->unlock();
-
 		$order_id = (int)($args[0] ?? 0);
 
-		if ($output && isset(self::$held[$order_id])) {
-			unset(self::$held[$order_id]);
+		$held = self::$held[$order_id] ?? false;
+		unset(self::$held[$order_id]);
 
+		if ($output && $held) {
+			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
+			$health->record('order_hold', $order_id, 'held');
+		}
+
+		$this->model_checkout_order->unlock();
+
+		if ($output && $held) {
 			// Why, for the shop only: the buyer may have paid already
 			$this->load->language('checkout/order', 'held', 'en-gb');
 			$this->load->language('checkout/order', 'held', (string)$this->config->get('config_language_admin'));

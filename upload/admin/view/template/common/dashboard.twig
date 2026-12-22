@@ -2,9 +2,12 @@
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
-      {% if developer_status %}
-        <div class="float-end">
-          <button type="button" id="button-setting" data-bs-toggle="tooltip" title="{{ button_developer }}" class="btn btn-outline-secondary" aria-label="{{ button_developer }}"><i class="fa-solid fa-cog" aria-hidden="true"></i></button>
+      {% if developer_status or shop_health %}
+        <div class="float-end d-flex gap-2">
+          {% if shop_health %}<a class="btn btn-outline-secondary" href="{{ shop_health }}">{{ button_shop_health }}</a>{% endif %}
+          {% if developer_status %}
+            <button type="button" id="button-setting" data-bs-toggle="tooltip" title="{{ button_developer }}" class="btn btn-outline-secondary" aria-label="{{ button_developer }}"><i class="fa-solid fa-cog" aria-hidden="true"></i></button>
+          {% endif %}
         </div>
       {% endif %}
       <h1>{{ heading_title }}</h1>

@@ -1119,6 +1119,13 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		$data['active_tab'] = 'history';
+		$payment_tab = $this->request->get['payment_tab'] ?? '';
+
+		if ($payment_tab && in_array($payment_tab, array_column($data['tabs'], 'code'), true)) {
+			$data['active_tab'] = $payment_tab;
+		}
+
 		// Additional information
 		if (!empty($order_info)) {
 			$data['ip'] = $order_info['ip'];
