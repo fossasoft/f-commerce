@@ -282,6 +282,7 @@ function build(folder) {
 
 	try {
 		fs.cpSync(source, stage, { recursive: true });
+		fs.rmSync(path.join(stage, 'README.md'), { force: true });
 
 		data.code = folder;
 		data.version = version();

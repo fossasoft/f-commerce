@@ -38,7 +38,7 @@ Passwords come from the environment, so they do not show in the process list. `p
 | `--firstname`, `--lastname`, `--email` | | The admin account (required) |
 | `--username` | `admin` | Admin user name |
 | `--country` | `GR` | Shop country, as a two letter code |
-| `--currency` | `EUR` | Shop currency |
+| `--currency` | `EUR` | Shop currency code, such as `EUR`, `USD` or `JPY` |
 | `--demo` | `0` | `1` adds the demo shop: Fossasoft gift boxes, apparel and accessories, with pictures, categories, a brand, banners, a sale price and a quantity discount |
 | `--db_username`, `--db_database` | | Database (required) |
 | `--db_hostname` | `localhost` | |

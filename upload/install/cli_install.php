@@ -121,8 +121,8 @@ while (($line = fgets($handle)) !== false) {
 
 fclose($handle);
 
-if (!$country_id || !in_array($option['currency'], ['EUR', 'GBP', 'USD'])) {
-	fail('use a two letter --country, and EUR, GBP or USD as --currency.');
+if (!$country_id || !isset(Setup::currencies()[$option['currency']])) {
+	fail('use a two letter --country, and a currency code from the shop list, such as EUR.');
 }
 
 $shop = array_map(fn (string $value): string => htmlspecialchars(trim($value), ENT_COMPAT, 'UTF-8'), $option);

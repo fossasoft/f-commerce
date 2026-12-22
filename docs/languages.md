@@ -6,15 +6,22 @@ f-commerce installs in English: the installer, the shop and the admin. Every oth
 |---|---|
 | Installer | English |
 | Shop and admin, after install | English (`en-gb`) |
-| Language packs | Greek (`greek.fcmod.zip`, `el-gr`), French (`french.fcmod.zip`, `fr-fr`) |
+| Language packs | Greek (`greek.fcmod.zip`, `el-gr`) |
 
-The packs are on each [release](https://github.com/fossasoft/f-commerce/releases), next to the f-commerce zip. Each has a `.sha256` file to check it with.
+A new shop starts with English only. Download the Greek pack from this page, then install it like any other extension.
+
+## Download the Greek pack
+
+- [greek.fcmod.zip](https://docs.f-commerce.io/packs/greek.fcmod.zip)
+- [SHA-256 checksum](https://docs.f-commerce.io/packs/greek.fcmod.zip.sha256)
+- Update file: [greek.json](https://docs.f-commerce.io/packs/greek.json)
+- GitHub: [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek)
 
 ## Add a language
 
-1. Download the pack, such as `greek.fcmod.zip`, from the latest release.
-2. In the admin, go to **Extensions > Installer** and upload it.
-3. Go to **Extensions > Extensions**, choose **Languages** and click install next to the language.
+1. Download `greek.fcmod.zip` from the links above, or paste `https://github.com/fossasoft/f-commerce-greek` under **Extensions > Installer > Add from GitHub**.
+2. If you uploaded the zip, press **Install** beside Greek language pack. GitHub install does that in the same step.
+3. Go to **Manage extensions**, choose **Languages**, and press **Install** next to Greek.
 
 The language is now on. It brings:
 
@@ -26,7 +33,7 @@ Products, categories, information pages and the rest of your own content have a 
 From the command line:
 
 ```sh
-php fc package add greek.fcmod.zip --install
+php fc package github https://github.com/fossasoft/f-commerce-greek
 php fc extension install language el_gr
 ```
 
@@ -40,7 +47,9 @@ Install a pack for each language. Visitors switch language with the flag menu in
 
 ## Updates
 
-A pack has the same version as f-commerce, and updates from the f-commerce releases. When a new f-commerce release is out, Extensions > Installer offers the newer pack too. Core [updates](updates.md) never touch a pack.
+A language pack updates the same way as an extension. After it is installed, **Extensions > Installer** shows **Check**. When a newer pack is out, **Update to x.y.z** appears. GitHub installs can also apply new releases automatically if you schedule `php fc package auto-update`. See [extensions](extensions.md#update-an-extension).
+
+Core [updates](updates.md) never touch a pack.
 
 ## Flags
 
@@ -79,7 +88,7 @@ node tools/language-pack/pack.mjs check german   # lists files and texts that ar
 node tools/language-pack/pack.mjs build german   # makes dist/german.fcmod.zip
 ```
 
-The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks and builds every pack in `languages/` along with each release.
+The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks every pack in `languages/` and builds the official Greek pack.
 
 `data/<code>.json` translates the built-in lists. For each table it has rows to change, found by their ids, with the English text and the translation:
 

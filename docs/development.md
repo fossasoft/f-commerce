@@ -18,7 +18,7 @@ upload/                 what gets installed
     library/            libraries, such as theme_builder.php
     upgrade/            one script per version, run by updates
     storage/            cache, logs, sessions, uploads, Composer libraries in vendor/
-languages/              the language packs: greek/, french/ (see languages.md)
+languages/              the language packs: greek/ is the official pack (see languages.md)
 themes/                 example themes: starter/ (see themes.md)
 design/                 the design system and its build
 docs/                   this documentation
@@ -104,13 +104,13 @@ Publish a new version on GitHub after each completed f-commerce change. Use a pa
    - `dist/f-commerce-x.y.z.zip`
    - `dist/f-commerce-x.y.z.zip.sha256`
    - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
-   - `dist/<pack>.fcmod.zip` and `.sha256` for each language pack in `languages/`. Before that it runs `pack.mjs check`, which lists the texts a pack still lacks: add them, or they show in English
+   - `dist/greek.fcmod.zip` and `.sha256`. Before that it runs `pack.mjs check`, which lists the texts a pack still lacks: add them, or they show in English
    - `dist/<theme>.fcmod.zip` and `.sha256` for each example theme in `themes/`
-4. Commit, tag `vx.y.z` and publish a GitHub release with all of them. Shops find pack updates in the same release:
+4. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Publish the Greek pack to [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek) and put the same files on the docs site under `/packs/`. Shops update the pack from that repository, the same way as an extension:
 
 ```sh
 gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 dist/f-commerce-X.Y.Z.zip.sig \
-  dist/*.fcmod.zip dist/*.fcmod.zip.sha256 \
+  dist/starter.fcmod.zip dist/starter.fcmod.zip.sha256 \
   --title "f-commerce X.Y.Z" --notes-file notes.md
 ```
 

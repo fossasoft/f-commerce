@@ -5,7 +5,7 @@
   "author": "Fossasoft",
   "link": "https://docs.f-commerce.io/languages",
   "description": "Greek (Ελληνικά) for the shop and the admin, with Greek names for order statuses, countries, zones and the other shop data.",
-  "update": "github:fossasoft/f-commerce",
+  "update": "github:fossasoft/f-commerce-greek",
   "language": {
     "code": "el-gr",
     "name": "Ελληνικά",

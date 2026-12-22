@@ -169,6 +169,30 @@ const tokens = readFileSync(join(root, 'design/tokens.css'), 'utf8').replace(/ur
 writeFileSync(join(out, 'assets/site.css'), tokens + '\n' + readFileSync(join(here, 'site.css'), 'utf8'));
 copyFileSync(join(here, 'site.js'), join(out, 'assets/site.js'));
 
+// Official language pack, downloaded from /packs/
+{
+	const pack = join(root, 'dist/greek.fcmod.zip');
+	const checksum = pack + '.sha256';
+
+	if (existsSync(pack) && existsSync(checksum)) {
+		mkdirSync(join(out, 'packs'), { recursive: true });
+		copyFileSync(pack, join(out, 'packs/greek.fcmod.zip'));
+		copyFileSync(checksum, join(out, 'packs/greek.fcmod.zip.sha256'));
+
+		const sha256 = readFileSync(checksum, 'utf8').trim().split(/\s+/)[0];
+		const zip = execFileSync('unzip', ['-p', pack, 'install.json'], { encoding: 'utf8' });
+		const info = JSON.parse(zip);
+
+		writeFileSync(join(out, 'packs/greek.json'), JSON.stringify({
+			version: info.version,
+			download: site + '/packs/greek.fcmod.zip',
+			sha256,
+			url: site + '/languages',
+			notes: 'Greek language pack for f-commerce.'
+		}, null, 2) + '\n');
+	}
+}
+
 // Documentation pages
 const docs = {
 	'README.md': ['docs.html', 'Documentation', 'Everything about installing, running, extending and updating f-commerce.'],
@@ -438,7 +462,7 @@ write('demo.html', page({ path: 'demo.html', title: 'Live demo', description: 'T
 <div class="cards">
 <a class="card" href="install.html"><strong>Install</strong><span>Requirements, browser and command line installer, nginx and Apache</span></a>
 <a class="card" href="admin.html"><strong>The admin</strong><span>Where things are</span></a>
-<a class="card" href="languages.html"><strong>Languages and flags</strong><span>English, Greek, French, and adding your own</span></a>
+<a class="card" href="languages.html"><strong>Languages and flags</strong><span>English by default, the Greek pack, and adding your own</span></a>
 <a class="card" href="theme-builder.html"><strong>Theme builder</strong><span>Colours, corners, font, dark mode, custom CSS</span></a>
 <a class="card" href="extensions.html"><strong>Extensions</strong><span>Install by hand and update from their own source</span></a>
 <a class="card" href="updates.html"><strong>Updates</strong><span>One-click updates from GitHub, with backups</span></a>

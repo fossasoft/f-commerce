@@ -4,6 +4,16 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.1.0: English by default, world currencies, Greek pack
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.1.0) · [Changes since 2.0.0](https://github.com/fossasoft/f-commerce/compare/v2.0.0...v2.1.0)
+
+### Added
+
+- **English only by default.** A new shop starts with English. Other languages are added afterwards.
+- **World currencies.** The installer lists the world's currencies, and an update adds any that an existing shop does not already have.
+- **Greek language pack** on the [languages page](https://docs.f-commerce.io/languages). Install it from that download or from [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek). It updates the same way as an extension.
+
 ## 2.0.0: Admin, extensions and PHP 8.5
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.0.0) · [Changes since 1.12.0](https://github.com/fossasoft/f-commerce/compare/v1.12.0...v2.0.0)

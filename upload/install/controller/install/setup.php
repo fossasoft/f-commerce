@@ -209,7 +209,7 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 				$error = 'error_email';
 			} elseif (mb_strlen($password) < 10 || strlen($password) > 72) {
 				$error = 'error_password';
-			} elseif (!isset($countries[(int)$data['country_id']]) || !in_array($data['currency'], ['EUR', 'GBP', 'USD'])) {
+			} elseif (!isset($countries[(int)$data['country_id']]) || !isset(\Setup::currencies()[$data['currency']])) {
 				$error = 'error_country';
 			} else {
 				$this->load->helper('db_schema');
@@ -238,8 +238,9 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 		$this->page('shop', 4, [
 			'error'     => $error,
 			'values'    => $data,
-			'countries' => $countries,
-			'action'    => $this->link('shop'),
+			'countries'  => $countries,
+			'currencies' => \Setup::currencies(),
+			'action'     => $this->link('shop'),
 			'back'      => $this->link('database')
 		]);
 	}

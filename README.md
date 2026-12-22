@@ -56,7 +56,7 @@ All options are listed at the top of `install/cli_install.php`.
 ## Languages
 
 - **Installer, shop and admin:** English.
-- **Language packs:** Greek and French come as `.fcmod.zip` packs on each release. Upload one in Extensions > Installer, then install it in Extensions > Extensions > Languages. A shop can have as many languages as you like, and visitors switch with the flag menu. [More](docs/languages.md)
+- **Language packs:** a shop starts in English. The Greek pack is on the [languages page](https://docs.f-commerce.io/languages). Install it like an extension, then add Greek in Extensions > Extensions > Languages. A shop can have as many languages as you like, and visitors switch with the flag menu. [More](docs/languages.md)
 
 ## Features
 

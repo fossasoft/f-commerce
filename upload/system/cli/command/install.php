@@ -21,7 +21,7 @@ class Install extends \Fcommerce\System\Cli\Command {
 					'--username=<name>'  => 'Admin username. Default: admin.',
 					'--language=<code>'  => 'en-gb (shops start in English; add other languages with language packs).',
 					'--country=<XX>'     => 'Two letter country code.',
-					'--currency=<XXX>'   => 'EUR, GBP or USD.',
+					'--currency=<XXX>'   => 'Shop currency code, such as EUR.',
 					'--demo=<0|1>'       => 'Add the demo products.',
 					'--db_hostname=<h>'  => 'Default: localhost.',
 					'--db_port=<port>'   => 'Default: 3306.',

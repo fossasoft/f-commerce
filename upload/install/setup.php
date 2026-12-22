@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../system/requirements.php';
+require_once __DIR__ . '/../system/helper/currency_seed.php';
 
 /**
  * f-commerce setup.
@@ -381,6 +382,23 @@ class Setup {
 	 */
 	public static function languages(): array {
 		return ['en-gb' => 'English'];
+	}
+
+	/**
+	 * Currencies a shop can start with.
+	 *
+	 * @return array<string, string> code => title
+	 */
+	public static function currencies(): array {
+		$currencies = [];
+
+		foreach (fc_currency_seed() as $currency) {
+			$currencies[$currency['code']] = $currency['title'];
+		}
+
+		asort($currencies, SORT_LOCALE_STRING);
+
+		return $currencies;
 	}
 
 	public static function seed(string $language = 'en-gb'): string {
