@@ -1,7 +1,7 @@
 <?php
 namespace Fcommerce\Admin\Controller\Extension\Starter\Theme;
 /**
- * Class Basic
+ * Class Starter
  *
  * @package Fcommerce\Admin\Controller\Extension\Starter\Theme
  */
@@ -16,9 +16,12 @@ class Starter extends \Fcommerce\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
-		if (isset($this->request->get['store_id'])) {
-			$store_id = (int)$this->request->get['store_id'];
-		} else {
+		$store_id = (int)($this->request->get['store_id'] ?? 0);
+
+		$this->load->model('setting/setting');
+		$this->load->model('setting/store');
+
+		if ($store_id && !$this->model_setting_store->getStore($store_id)) {
 			$store_id = 0;
 		}
 
@@ -39,21 +42,14 @@ class Starter extends \Fcommerce\System\Engine\Controller {
 			'href' => $this->url->link('extension/starter/theme/starter', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $store_id)
 		];
 
-		$data['save'] = $this->url->link('extension/starter/theme/starter.save', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $store_id);
+		$data['activate'] = $this->url->link('extension/starter/theme/starter.activate', 'user_token=' . $this->session->data['user_token']);
 		$data['back'] = $this->url->link('design/theme_installer', 'user_token=' . $this->session->data['user_token']);
+		$data['store_id'] = $store_id;
+		$data['active'] = (string)$this->model_setting_setting->getValue('config_theme', $store_id) == 'starter';
 
-		// Setting
-		if (isset($this->request->get['store_id'])) {
-			$this->load->model('setting/setting');
-
-			$setting_info = $this->model_setting_setting->getSetting('theme_starter', $this->request->get['store_id']);
-		}
-
-		if (isset($setting_info['theme_starter_status'])) {
-			$data['theme_starter_status'] = $setting_info['theme_starter_status'];
-		} else {
-			$data['theme_starter_status'] = '';
-		}
+		$store = $store_id ? $this->model_setting_store->getStore($store_id) : [];
+		$data['store_name'] = $store['name'] ?? $this->config->get('config_name');
+		$data['store_url'] = $store['url'] ?? HTTP_CATALOG;
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -63,30 +59,31 @@ class Starter extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
-	 * Save
+	 * Use this theme in the current store
 	 *
 	 * @return void
 	 */
-	public function save(): void {
+	public function activate(): void {
 		$this->load->language('extension/starter/theme/starter');
 
 		$json = [];
 
-		if (isset($this->request->get['store_id'])) {
-			$store_id = (int)$this->request->get['store_id'];
-		} else {
-			$store_id = 0;
-		}
+		$store_id = (int)($this->request->post['store_id'] ?? 0);
 
 		if (!$this->user->hasPermission('modify', 'extension/starter/theme/starter')) {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (!$json) {
-			// Setting
-			$this->load->model('setting/setting');
+		$this->load->model('setting/store');
 
-			$this->model_setting_setting->editSetting('theme_starter', $this->request->post, $store_id);
+		if (!$json && $store_id && !$this->model_setting_store->getStore($store_id)) {
+			$json['error'] = $this->language->get('error_store');
+		}
+
+		if (!$json) {
+			$this->load->model('design/theme_installer');
+
+			$this->model_design_theme_installer->setTheme($store_id, 'starter');
 
 			$json['success'] = $this->language->get('text_success');
 		}

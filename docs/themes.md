@@ -10,11 +10,11 @@ To change only colours, corners or the font, you do not need a theme: use the [t
 2. The theme shows in the list. Press **Use theme**. With more than one store, choose the store from the menu.
 3. Press **View store** to see it.
 
-**Settings** opens the theme's own settings page. **Customize** opens the theme builder. The trash button removes the theme and its files; a theme that a store still uses cannot be removed, so choose another theme for that store first.
+**Settings** opens the theme's own settings page, where you can also choose that theme for a store. **Customize** opens the theme builder. The trash button removes the theme and its files; a theme that a store still uses cannot be removed, so choose another theme for that store first.
 
 Upload a newer version of the same theme to update it. The old files are backed up first, to `system/storage/update/extensions/`. A theme with an update source also updates from Extensions > Installer, like any extension. See [update an extension](extensions.md#update-an-extension).
 
-You can also install a theme the long way, like any extension: Extensions > Installer, then Extensions > Extensions > Themes, then System > Settings > Store > Theme.
+You can also install a theme the long way, like any extension: Extensions > Installer, then Extensions > Extensions > Themes. That list shows which store uses each theme. Choose the theme on its settings page, in Design > Themes, or in System > Settings > Store > Theme.
 
 ### Which template the shop uses
 
@@ -69,7 +69,7 @@ The keys are the same as for [any extension](extensions.md#installjson).
 
 ### The admin controller
 
-Design > Themes lists every package that has `admin/controller/theme/<code>.php`. The controller gives the theme a settings page; the Starter theme's has one switch and saves `theme_<code>_status`. Its class follows the extension rules: for the package `night_market` and the theme `night_market` it is `Fcommerce\Admin\Controller\Extension\NightMarket\Theme\NightMarket`.
+Design > Themes lists every package that has `admin/controller/theme/<code>.php`. The controller gives the theme a settings page. The Starter theme's page lets you use the theme in a store; add any settings the theme needs there. A store uses the theme named in `config_theme`. Its class follows the extension rules: for the package `night_market` and the theme `night_market` it is `Fcommerce\Admin\Controller\Extension\NightMarket\Theme\NightMarket`.
 
 The name shown in Design > Themes is `heading_title` in the admin language file. The picture is `admin/view/image/<code>.png`. A screenshot of the home page at 1440 × 900, made smaller to 640 × 400, works well.
 

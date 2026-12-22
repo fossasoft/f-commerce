@@ -1,5 +1,6 @@
 <fieldset>
   <legend>{{ heading_title }}</legend>
+  <p class="text-muted">{{ text_intro }} <a href="{{ themes_page }}">{{ text_choose }}</a></p>
   <div class="table-responsive">
     <table class="table table-bordered table-hover">
       <thead>
@@ -22,8 +23,8 @@
             {% if extension.installed %}
               {% for store in extension.store %}
                 <tr>
-                  <td>&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;{{ store.name }} <span class="badge bg-secondary">{{ store.status ? text_enabled : text_disabled }}</span></td>
-                  <td class="text-end text-nowrap"><a href="{{ store.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
+                  <td>&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;{{ store.name }} <span class="badge bg-secondary">{{ store.active ? text_in_use : text_available }}</span></td>
+                  <td class="text-end text-nowrap"><a href="{{ store.edit }}" data-bs-toggle="tooltip" title="{{ text_settings }}" class="btn btn-primary"><i class="fa-solid fa-gear"></i></a></td>
                 </tr>
               {% endfor %}
             {% endif %}

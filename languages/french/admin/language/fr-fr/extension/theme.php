@@ -4,6 +4,11 @@ $_['heading_title']    = 'Thèmes';
 
 // Texte
 $_['text_success']     = 'Succès: Vous avez modifié les thèmes!';
+$_['text_intro']       = 'Un magasin utilise un thème à la fois. Choisissez-le ici, ou dans';
+$_['text_choose']      = 'Design > Thèmes';
+$_['text_in_use']      = 'Utilisé';
+$_['text_available']   = 'Disponible';
+$_['text_settings']    = 'Paramètres';
 
 // Colonne
 $_['column_name']      = 'Nom du thème';

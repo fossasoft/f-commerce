@@ -4,6 +4,14 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.4.3: Store theme choice
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.4.3) · [Changes since 2.4.2](https://github.com/fossasoft/f-commerce/compare/v2.4.2...v2.4.3)
+
+### Fixed
+
+- **Store theme.** The Default Store Theme page no longer shows a status switch. A store uses one theme at a time: choose it on that page, in Design > Themes, or in System > Settings > Store > Theme. The old switch only saved a leftover flag and did not change the shop.
+
 ## 2.4.2: Product link tooltips
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.4.2) · [Changes since 2.4.1](https://github.com/fossasoft/f-commerce/compare/v2.4.1...v2.4.2)

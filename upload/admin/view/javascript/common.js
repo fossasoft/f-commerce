@@ -722,9 +722,12 @@ $(document).ready(function() {
     var route = new URLSearchParams(location.search).get('route') || 'common/dashboard';
 
     var rulePage = route == 'extension/shipping_rule' || route.startsWith('extension/shipping_rule.') || route == 'extension/payment_rule' || route.startsWith('extension/payment_rule.');
+    var themePage = /^extension\/[^/]+\/theme\//.test(route);
 
     if (route == 'setting/setting') {
         route = 'setting/store';
+    } else if (themePage) {
+        route = 'design/theme_installer';
     } else if (route.startsWith('extension/') && !rulePage) {
         route = 'plugin/extension';
     }

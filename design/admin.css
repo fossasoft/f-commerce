@@ -228,3 +228,8 @@ html:not([data-bs-theme=dark]) .bg-danger.badge {
 .col-sm-10 > .form-control + .fc-choice {
   margin-top: 8px;
 }
+.fc-theme-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -2,10 +2,12 @@
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
-      <div class="float-end">
-        <button type="submit" form="form-theme" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
-        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
-      <h1>{{ heading_title }}</h1>
+      <div class="float-end d-flex gap-2">
+        <a href="{{ theme_builder }}" class="btn btn-light"><i class="fa-solid fa-palette"></i> <span class="d-none d-md-inline">{{ text_customize }}</span></a>
+        <a href="{{ store_url }}" target="_blank" rel="noopener" class="btn btn-light"><i class="fa-solid fa-store"></i> <span class="d-none d-md-inline">{{ text_preview }}</span></a>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ text_heading }}</h1>
       <ol class="breadcrumb">
         {% for breadcrumb in breadcrumbs %}
           <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
@@ -14,22 +16,74 @@
     </div>
   </div>
   <div class="container-fluid">
-    <div class="card">
-      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
-      <div class="card-body">
-        <form id="form-theme" action="{{ save }}" method="post" data-fc-toggle="ajax">
-          <div class="row mb-3">
-            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
-            <div class="col-sm-10">
-              <div class="form-check form-switch form-switch-lg">
-                <input type="hidden" name="theme_basic_status" value="0"/>
-                <input type="checkbox" name="theme_basic_status" value="1" id="input-status" class="form-check-input"{% if theme_basic_status %} checked{% endif %}/>
+    <div id="alert"></div>
+    <p class="text-muted">{{ text_intro }}</p>
+    {% if stores|length > 1 %}
+      <nav class="fc-theme-stores mb-3" aria-label="{{ text_store }}">
+        {% for store in stores %}
+          <a href="{{ store.href }}" class="btn btn-sm{% if store.current %} btn-primary{% else %} btn-light{% endif %}"{% if store.current %} aria-current="page"{% endif %}>{{ store.name }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <div class="row g-3" data-activate="{{ activate }}" data-store="{{ store_id }}">
+      {% for theme in themes %}
+        <div class="col-xxl-3 col-xl-4 col-md-6">
+          <div class="card h-100 theme-card{% if theme.active %} theme-card-active{% endif %}">
+            <div class="theme-card-image">
+              <img src="{{ theme.image }}" alt="{{ theme.name }}" loading="lazy"/>
+              {% if theme.active %}
+                <span class="badge bg-success theme-card-badge"><i class="fa-solid fa-check"></i> {{ text_active }}</span>
+              {% endif %}
+            </div>
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title mb-1">{{ theme.name }}</h5>
+              <p class="text-muted small mb-3">{% if theme.builtin %}{{ text_builtin }}{% else %}{{ text_installed }}{% endif %}</p>
+              <div class="mt-auto d-flex flex-wrap gap-2">
+                {% if not theme.active %}
+                  <button type="button" data-theme-use="{{ theme.code }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> {{ text_use_store }}</button>
+                {% else %}
+                  <span class="badge bg-success align-self-center">{{ text_in_use_here|format(store_name) }}</span>
+                {% endif %}
+                {% if theme.code != 'basic' %}
+                  <a href="{{ theme.edit }}" class="btn btn-light btn-sm"><i class="fa-solid fa-gear"></i> {{ text_settings }}</a>
+                {% endif %}
               </div>
             </div>
           </div>
-        </form>
-      </div>
+        </div>
+      {% endfor %}
     </div>
+    <p class="mt-3 mb-0"><a href="{{ themes_page }}">{{ text_more_themes }}</a></p>
   </div>
 </div>
+<script type="text/javascript"><!--
+$('[data-theme-use]').on('click', function() {
+    var button = $(this);
+    var list = button.closest('[data-activate]');
+
+    $.ajax({
+        url: list.attr('data-activate'),
+        type: 'post',
+        data: {code: button.attr('data-theme-use'), store_id: list.attr('data-store')},
+        dataType: 'json',
+        beforeSend: function() {
+            button.prop('disabled', true);
+        },
+        complete: function() {
+            button.prop('disabled', false);
+        },
+        success: function(json) {
+            $('.alert-dismissible').remove();
+
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['success']) {
+                location.reload();
+            }
+        }
+    });
+});
+//--></script>
 {{ footer }}
