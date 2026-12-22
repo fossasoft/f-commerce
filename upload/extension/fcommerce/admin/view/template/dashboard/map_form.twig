@@ -37,7 +37,7 @@
               </div>
               <div id="country-list" class="form-control p-0 overflow-auto" style="height: 16rem;">
                 {% for country in countries %}
-                  <label class="d-flex align-items-center gap-2 px-3 py-1 border-bottom" data-name="{{ country.name|lower }}">
+                  <label class="align-items-center gap-2 px-3 py-1 border-bottom" data-name="{{ country.name|lower }}">
                     <input type="checkbox" name="dashboard_map_country[]" value="{{ country.country_id }}" class="form-check-input mt-0"{% if country.selected %} checked{% endif %}/>
                     <span class="flex-grow-1">{{ country.name }}</span>
                     {% if country.regions %}

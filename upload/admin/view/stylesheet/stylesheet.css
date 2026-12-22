@@ -14,10 +14,11 @@ body{background:var(--background);font-size:.875rem}
 #header .nav{display:flex;align-items:center;gap:.125rem;margin-inline-start:auto;flex-wrap:nowrap;flex-direction:row}
 #header .nav-link,#button-menu,#button-theme{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2.25rem;min-width:2.25rem;padding:0 .625rem;border:0;border-radius:var(--radius-md);background:none;color:var(--foreground);font-weight:500;text-decoration:none}
 #header .nav-link:hover,#header .nav-link.show,#button-menu:hover,#button-theme:hover{background:var(--accent)}
-#header .dropdown-menu{min-width:14rem}
+#header .dropdown-menu{width:max-content;min-width:14rem;max-width:min(22rem,100vw - 1rem)}
 #nav-notification .nav-link{position:relative}
 #nav-notification .nav-link .badge{position:absolute;top:0;inset-inline-end:0;min-width:1.125rem;padding:.1rem .3rem;font-size:.6875rem}
 #nav-notification .dropdown-toggle::after,#nav-profile .dropdown-toggle::after,#nav-language .dropdown-toggle::after{display:none}
+#nav-profile .nav-link span{max-width:30vw;overflow:hidden;text-overflow:ellipsis}
 #nav-profile img{width:1.75rem;height:1.75rem;object-fit:cover}
 #button-menu{display:none;margin-inline-start:-.5rem}
 [data-bs-theme=dark] #button-theme .is-light,html:not([data-bs-theme=dark]) #button-theme .is-dark{display:none}
@@ -29,7 +30,7 @@ body{background:var(--background);font-size:.875rem}
 #menu{flex:1;min-height:0;overflow-y:auto;padding:.5rem;scrollbar-width:thin}
 #menu,#menu ul{list-style:none;margin:0}
 #menu li{margin:0}
-#menu a{display:flex;align-items:center;gap:.625rem;min-height:2.125rem;padding:.375rem .5rem;border-radius:var(--radius-sm);color:var(--sidebar-foreground);text-decoration:none;line-height:1.35}
+#menu a{display:flex;scroll-margin-block:.5rem;align-items:center;gap:.625rem;min-height:2.125rem;padding:.375rem .5rem;border-radius:var(--radius-sm);color:var(--sidebar-foreground);text-decoration:none;line-height:1.35}
 #menu a:hover{background:var(--sidebar-accent);color:var(--foreground)}
 #menu>li>a{font-weight:500}
 #menu>li>a>i{flex:none;width:1.125rem;font-size:1rem;color:var(--muted-foreground)}
@@ -50,7 +51,7 @@ body{background:var(--background);font-size:.875rem}
   #button-menu{display:inline-flex}
   #column-left{position:fixed;inset-block:0;inset-inline-start:0;z-index:1040;width:min(18rem,85vw);height:auto;align-self:stretch;transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s}
   [dir=rtl] #column-left{transform:translateX(101%)}
-  #column-left.active{transform:none!important;visibility:visible;box-shadow:var(--shadow-lg)}
+  #column-left.active{transform:none!important;visibility:visible;transition-property:transform;box-shadow:var(--shadow-lg)}
   #column-left.active~#backdrop{display:block;position:fixed;inset:0;z-index:1035;background:rgb(0 0 0/.5)}
 }
 
@@ -95,6 +96,11 @@ td.required::after{content:" *";color:var(--destructive)}
 #chart-sale{color:var(--muted-foreground);font-size:.75rem}
 #chart-sale .legend>div{display:none}
 #chart-sale .legendLabel{padding-inline-start:.375rem;color:var(--muted-foreground)}
+#chart-sale .flot-tick-label{color:var(--muted-foreground)}
+#country-list label{display:flex;cursor:pointer}
+#country-list label:is(:hover,:focus-within){background:var(--accent)}
+.card-header:has(#map-title){flex-wrap:wrap}
+#map-title{overflow-wrap:anywhere}
 
 /* File manager */
 #modal-image .directory,#modal-image .thumbnail{display:grid;place-items:center;height:8.75rem;padding:.5rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);color:var(--muted-foreground)}
@@ -114,3 +120,47 @@ td.required::after{content:" *";color:var(--destructive)}
 
 @media print{#header,#column-left,#footer,.page-header .float-end{display:none!important}#container{display:block!important}}
 #container:not(:has(>#column-left)){grid-template-rows:1fr auto}
+
+/* Bootstrap reads --bs-position when choosing Popper's alignment. */
+.dropdown-menu-end,.dropdown-menu-right{--bs-position:end;inset-inline:auto}
+.dropdown-menu{max-width:calc(100vw - 1rem);max-height:calc(100dvh - 5rem);overflow:auto;font-weight:400}
+.dropdown-item,.dropdown-header,.tooltip-inner,.modal-body,.modal-title,.form-text,#rest-base,.fc-endpoints .list-group-item{white-space:normal;overflow-wrap:anywhere}
+.dropdown-item.disabled{opacity:.5;pointer-events:none}
+.dropdown-menu[data-popper-reference-hidden],.tooltip[data-popper-reference-hidden]{visibility:hidden}
+.autocomplete-menu{position:fixed;z-index:1000;display:none;min-width:11rem;max-width:calc(100vw - .5rem);margin:0;padding:.25rem;overflow:auto;overscroll-behavior:contain;list-style:none;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-md);font-size:.875rem;text-align:start}
+.autocomplete-menu.show{display:block}
+.card-header a.dropdown-toggle{display:inline-flex;align-items:center;gap:.375rem;padding:.375rem;border-radius:var(--radius-sm);text-decoration:none}
+.card-header a.dropdown-toggle:is(:hover,:focus-visible,.show),.table .dropdown-toggle.show{background:var(--accent)}
+.modal-header .btn-close{flex:none}
+.table :focus-visible,.nav-tabs :focus-visible{outline-offset:-2px}
+html{scroll-padding-top:4rem}
+
+/* Keep the list and its filters usable beside the desktop sidebar. */
+@media(min-width:768px) and (max-width:1199.98px){
+  .page-header :is(.d-md-none,.d-lg-none):has(.fa-filter){display:inline-flex!important}
+}
+@media(min-width:992px) and (max-width:1199.98px){
+  .row>[id^=filter-].order-lg-last.d-none{display:none!important}
+  .row>[id^=filter-].order-lg-last,.row>[id^=filter-].order-lg-last+.col-lg-9{width:100%;order:0!important}
+}
+@media(min-width:1200px){
+  .row>[id^=filter-].col-lg-3{min-width:18rem}
+  .row>[id^=filter-].col-lg-3+.col-lg-9{flex:1;min-width:0}
+}
+[id^=filter-] .row:has(>.col-form-label.px-0){--bs-gutter-x:.5rem}
+
+/* Keep the editor controls clear of the sticky header. */
+.fc-tb-panel{top:4.5rem;max-height:calc(100dvh - 5.5rem)}
+.fc-tb-panel .btn-group.w-100 .btn{padding-inline:.5rem}
+@media(max-width:991.98px){.fc-tb-panel{position:static;max-height:none}}
+
+/* Size editable tables by their fields, not by the full image dimensions. */
+.table-responsive>.table-bordered:has(.form-control){min-width:0}
+.table-responsive td>.form-control,.table-responsive td>.input-group{min-width:7rem}
+.table-responsive td>.input-group:has(.input-group-text){min-width:11rem}
+.table-responsive td>.form-control[type=number]{min-width:5rem}
+@media(max-width:767.98px){
+  .nav-tabs{flex-wrap:wrap;overflow:visible}
+  :is(#keys,#log) .table:has(>tbody>tr:only-child>td:only-child[colspan])>thead{display:none}
+  .nav-tabs .nav-link{white-space:normal;overflow-wrap:anywhere}
+}

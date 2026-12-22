@@ -55,40 +55,44 @@ $('#range a').on('click', function(e) {
                 },
                 xaxis: {
                     show: true,
-                    ticks: json['xaxis']
+                    ticks: function() {
+                        var ticks = json['xaxis'];
+                        var step = Math.ceil(ticks.length * 26 / Math.max(1, $('#chart-sale').width() - 40));
+
+                        return ticks.filter(function(tick, index) {
+                            return index % step == 0;
+                        });
+                    }
                 }
             }
 
             $.plot('#chart-sale', [json['order'], json['customer']], option);
-
-            $('#chart-sale').bind('plothover', function(event, pos, item) {
-                $('.tooltip').remove();
-
-                if (item) {
-                    var element = document.querySelector("#chart-sale");
-                    var rect = element.getBoundingClientRect();
-                    var elementTop = rect.top + window.scrollY;
-                    var elementLeft = rect.left + window.scrollX;
-
-                    $('<div id="tooltip" class="tooltip top show"><div class="tooltip-arrow"></div><div class="tooltip-inner">' + item.datapoint[1].toFixed(2) + '</div></div>').prependTo('#chart-sale');
-
-                    $('#tooltip').css({
-                        position: 'absolute',
-                        top: (elementTop - item.pageY) + 50,
-                        left: (item.pageX - elementLeft),
-                        pointer: 'cursor'
-                    }).fadeIn('slow');
-
-                    $('#chart-sale').css('cursor', 'pointer');
-                } else {
-                    $('#chart-sale').css('cursor', 'auto');
-                }
-            });
         },
         error: function(xhr, ajaxOptions, thrownError) {
             console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
         }
     });
+});
+
+// Flot supplies document coordinates. Keep the tooltip local to this plot.
+$('#chart-sale').on('plothover', function(event, pos, item) {
+    var chart = $(this);
+    chart.children('.tooltip').remove();
+    chart.css('cursor', item ? 'pointer' : 'auto');
+
+    if (item) {
+        var offset = chart.offset();
+        var tip = $('<div class="tooltip show"><div class="tooltip-inner"></div></div>').appendTo(chart);
+        tip.find('.tooltip-inner').text(item.datapoint[1].toFixed(2));
+
+        var x = item.pageX - offset.left;
+        var y = item.pageY - offset.top;
+
+        tip.css({
+            left: Math.max(0, Math.min(x - tip.outerWidth() / 2, chart.width() - tip.outerWidth())),
+            top: y < tip.outerHeight() + 8 ? y + 8 : y - tip.outerHeight() - 8
+        });
+    }
 });
 
 $('#range a.active').trigger('click');

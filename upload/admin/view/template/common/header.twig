@@ -35,7 +35,7 @@
 <div id="container">
   <header id="header">
       {% if logged %}
-        <button type="button" id="button-menu" aria-label="{{ text_menu }}" aria-controls="column-left"><i class="fa-solid fa-bars"></i></button>
+        <button type="button" id="button-menu" aria-label="{{ text_menu }}" aria-controls="column-left" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
         <ul class="nav">
           <li><button type="button" id="button-theme" aria-label="{{ text_appearance }}" title="{{ text_appearance }}"><i class="fa-solid fa-moon is-light"></i><i class="fa-solid fa-sun is-dark"></i></button></li>
           <li id="nav-notification" class="nav-item dropdown">
@@ -43,11 +43,11 @@
             <div class="dropdown-menu dropdown-menu-end">
               {% if notifications %}
                 {% for notification in notifications %}
-                  <a href="{{ notification.href }}" data-bs-toggle="modal" class="dropdown-item">{{ notification.title }}</a>
+                  <a href="{{ notification.href }}" data-fc-toggle="notification" class="dropdown-item">{{ notification.title }}</a>
                 {% endfor %}
                 <a href="{{ notification_all }}" class="dropdown-item text-center text-primary">{{ text_notification_all }}</a>
               {% else %}
-                <span class="dropdown-item text-center">{{ text_no_results }}</span>
+                <span class="dropdown-item text-center">{{ text_notification_none }}</span>
               {% endif %}
             </div>
           </li>
@@ -59,7 +59,7 @@
               <li><hr class="dropdown-divider"></li>
               <li><h6 class="dropdown-header">{{ text_store }}</h6></li>
               {% for store in stores %}
-                <a href="{{ store.href }}" target="_blank" class="dropdown-item">{{ store.name }}</a>
+                <li><a href="{{ store.href }}" target="_blank" class="dropdown-item">{{ store.name }}</a></li>
               {% endfor %}
               <li><hr class="dropdown-divider"></li>
               <li><h6 class="dropdown-header">{{ text_help }}</h6></li>

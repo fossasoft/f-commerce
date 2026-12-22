@@ -711,7 +711,7 @@
                       <input type="hidden" name="product_option[{{ option_row }}][product_option_id]" value="{{ product_option.product_option_id }}"/> <input type="hidden" name="product_option[{{ option_row }}][name]" value="{{ product_option.name }}"/> <input type="hidden" name="product_option[{{ option_row }}][option_id]" value="{{ product_option.option_id }}"/> <input type="hidden" name="product_option[{{ option_row }}][type]" value="{{ product_option.type }}"/>
 
                       <div class="row align-items-center">
-                        <div class="col-11">
+                        <div class="col">
 
                           <div class="mb-3">
                             <label for="input-required-{{ option_row }}" class="form-label">{{ entry_required }}</label> <select name="product_option[{{ option_row }}][required]" id="input-required-{{ option_row }}" class="form-select">
@@ -811,7 +811,7 @@
                           {% endif %}
                         </div>
 
-                        <div class="col">
+                        <div class="col-auto">
                           <button type="button" class="btn btn-danger" data-bs-toggle="tooltip" title="{{ button_remove }}" onclick="$('#option-row-{{ option_row }}').remove();"><i class="fa-solid fa-minus-circle"></i></button>
                         </div>
                       </div>
@@ -1594,7 +1594,7 @@ $('#input-option').autocomplete({
         html += '  <input type="hidden" name="product_option[' + option_row + '][type]" value="' + item['type'] + '" />';
 
         html += '  <div class="row align-items-center">';
-        html += '    <div class="col-11">';
+        html += '    <div class="col">';
 
         html += '      <div class="mb-3">';
         html += '        <label for="input-required-' + option_row + '" class="form-label">{{ entry_required|escape('js') }}</label>';
@@ -1680,7 +1680,7 @@ $('#input-option').autocomplete({
         }
 
         html += '	 </div>';
-        html += '	 <div class="col">';
+        html += '	 <div class="col-auto">';
         html += '    <button type="button" class="btn btn-danger" onclick="$(\'#option-row-' + option_row + '\').remove();"><i class="fa-solid fa-minus-circle"></i></button>';
         html += '  </div>';
         html += '</fieldset>';

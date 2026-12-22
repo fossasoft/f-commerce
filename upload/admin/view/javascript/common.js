@@ -22,18 +22,42 @@ function getURLVar(key) {
     }
 }
 
-$(document).ready(function() {
-    // Tooltip
-    var fc_tooltip = function() {
-        // Get or create tooltip instance, then show it
-        bootstrap.Tooltip.getOrCreateInstance(this).show();
+// Give Bootstrap's focus trap a focusable dialog, including AJAX dialogs.
+document.addEventListener('show.bs.modal', function(e) {
+    if (!e.target.hasAttribute('tabindex')) {
+        e.target.tabIndex = -1;
     }
+});
 
-    $(document).on('mouseenter', '[data-bs-toggle=\'tooltip\']', fc_tooltip);
+$(document).ready(function() {
+    // Handle AJAX controls too. Pointer clicks can restore focus after a
+    // confirmation dialog, so only open on keyboard focus or actual hover.
+    var tooltipSelector = '[data-bs-toggle="tooltip"]';
 
-    $(document).on('click', 'button', function() {
-        $('.tooltip').remove();
+    $(document).on('mouseenter focusin', tooltipSelector, function(e) {
+        if (e.type == 'mouseenter' || this.matches(':focus-visible')) {
+            bootstrap.Tooltip.getOrCreateInstance(this, {trigger: 'manual', animation: false}).show();
+        }
+    }).on('mouseleave focusout', tooltipSelector, function() {
+        bootstrap.Tooltip.getInstance(this)?.hide();
     });
+
+    $(document).on('keydown', function(e) {
+        if (e.key == 'Escape') {
+            $(tooltipSelector + '[aria-describedby]').each(function() {
+                bootstrap.Tooltip.getInstance(this)?.hide();
+            });
+        }
+    });
+
+    // A row's inline click handler can remove its button before bubbling.
+    document.addEventListener('click', function(e) {
+        var trigger = e.target.closest(tooltipSelector);
+
+        if (trigger) {
+            bootstrap.Tooltip.getInstance(trigger)?.hide();
+        }
+    }, true);
 
     $(document).on('click', '[data-bs-toggle=\'pagination\'] a', function(e) {
         e.preventDefault();
@@ -64,7 +88,7 @@ $(document).ready(function() {
                     this.html = $(element).html();
                     this.state = $(element).prop('disabled');
 
-                    $(element).prop('disabled', true).width($(element).width()).html('<i class="fa-solid fa-circle-notch fa-spin text-light"></i>');
+                    $(element).prop('disabled', true).width($(element).width()).html('<i class="fa-solid fa-circle-notch fa-spin"></i>');
                 }
 
                 if (state == 'reset') {
@@ -356,28 +380,96 @@ $(document).on('click', '[data-fc-toggle=\'image\']', function(e) {
             var element = this;
             var $dropdown = $('#' + $(element).attr('data-fc-target'));
 
+            if (!$dropdown.length) {
+                return;
+            }
+
             this.timer = null;
             this.items = [];
 
             $.extend(this, option);
 
-            // Focus in
-            $(element).on('focusin', function() {
-                element.request();
-            });
+            var requestId = 0;
+            var menu = $dropdown[0];
 
-            // Focus out
-            $(element).on('focusout', function(e) {
-                if (!e.relatedTarget || !$(e.relatedTarget).hasClass('dropdown-item')) {
-                    this.timer = setTimeout(function(object) {
-                        object.removeClass('show');
-                    }, 150, $dropdown);
+            // Bootstrap's dropdown keyboard handler requires a toggle button.
+            $dropdown.removeClass('dropdown-menu').addClass('autocomplete-menu');
+            element.setAttribute('aria-controls', menu.id);
+
+            function close() {
+                requestId++;
+                clearTimeout(element.timer);
+                $dropdown.removeClass('show');
+                window.removeEventListener('resize', position);
+                document.removeEventListener('scroll', position, true);
+            }
+
+            // The input can be in a group, a scrolling table or a modal.
+            // Keep the list in its form but position it against the viewport.
+            function position() {
+                var rect = element.getBoundingClientRect();
+                var top = element.closest('.modal') ? 0 : document.getElementById('header').getBoundingClientRect().bottom;
+                var width = document.documentElement.clientWidth;
+                var height = document.documentElement.clientHeight;
+
+                if (!rect.width || rect.bottom <= top || rect.top >= height || rect.left >= width || rect.right <= 0) {
+                    close();
+                    return;
+                }
+
+                menu.style.width = rect.width + 'px';
+                var left = document.dir == 'rtl' ? rect.right - menu.offsetWidth : rect.left;
+                var above = rect.top - top - 8;
+                var below = height - rect.bottom - 8;
+                var flip = below < menu.scrollHeight + 2 && above > below;
+
+                menu.style.maxHeight = Math.max(0, flip ? above : below) + 'px';
+                menu.style.left = Math.max(4, Math.min(left, width - menu.offsetWidth - 4)) + 'px';
+                menu.style.top = (flip ? rect.top - menu.offsetHeight - 4 : rect.bottom + 4) + 'px';
+            }
+
+            $(element).on('focusin input', function(e) {
+                if (e.type == 'input' || !menu.contains(e.relatedTarget)) {
+                    element.request();
+                }
+            }).on('click', function() {
+                if (!$dropdown.hasClass('show')) {
+                    element.request();
                 }
             });
 
-            // Input
-            $(element).on('input', function(e) {
-                element.request();
+            $(element).add($dropdown).on('focusout', function(e) {
+                if (e.relatedTarget !== element && !menu.contains(e.relatedTarget)) {
+                    close();
+                }
+            }).on('keydown', function(e) {
+                if (!$dropdown.hasClass('show')) {
+                    if (e.key == 'ArrowDown') {
+                        element.request();
+                    }
+
+                    return;
+                }
+
+                if (e.key == 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    element.focus();
+                    close();
+                } else if (e.key == 'ArrowDown' || e.key == 'ArrowUp') {
+                    e.preventDefault();
+
+                    var items = $dropdown.find('a');
+                    var index = items.index(e.target);
+
+                    if (e.key == 'ArrowDown') {
+                        items.eq(Math.min(index + 1, items.length - 1)).trigger('focus');
+                    } else if (index > 0) {
+                        items.eq(index - 1).trigger('focus');
+                    } else {
+                        element.focus();
+                    }
+                }
             });
 
             // Click
@@ -387,9 +479,10 @@ $(document).on('click', '[data-fc-toggle=\'image\']', function(e) {
                 var value = $(this).attr('href');
 
                 if (element.items[value] !== undefined) {
+                    element.focus();
                     element.select(element.items[value]);
 
-                    $dropdown.removeClass('show');
+                    close();
                 }
             });
 
@@ -397,15 +490,20 @@ $(document).on('click', '[data-fc-toggle=\'image\']', function(e) {
             this.request = function() {
                 clearTimeout(this.timer);
 
-                $('#autocomplete-loading').remove();
-                $dropdown.find('li').remove();
+                var id = ++requestId;
 
-                $dropdown.prepend('<li id="autocomplete-loading"><span class="dropdown-item text-center disabled"><i class="fa-solid fa-circle-notch fa-spin"></i></span></li>');
-                $dropdown.addClass('show');
+                $dropdown.html('<li><span class="dropdown-item disabled"><i class="fa-solid fa-circle-notch fa-spin"></i></span></li>').addClass('show');
+                window.addEventListener('resize', position);
+                document.addEventListener('scroll', position, true);
+                position();
 
-                this.timer = setTimeout(function(object) {
-                    object.source($(object).val(), $.proxy(object.response, object));
-                }, 150, this);
+                this.timer = setTimeout(function() {
+                    element.source(element.value, function(json) {
+                        if (id == requestId) {
+                            element.response(json);
+                        }
+                    });
+                }, 150);
             }
 
             // Response
@@ -444,8 +542,9 @@ $(document).on('click', '[data-fc-toggle=\'image\']', function(e) {
                     }
 
                     $dropdown.html(html);
+                    position();
                 } else {
-                    $dropdown.removeClass('show');
+                    close();
                 }
             }
         });
@@ -454,7 +553,7 @@ $(document).on('click', '[data-fc-toggle=\'image\']', function(e) {
 
 $(document).ready(function() {
     // Header
-    $('#header-notification [data-bs-toggle=\'modal\']').on('click', function(e) {
+    $('#nav-notification [data-fc-toggle=\'notification\']').on('click', function(e) {
         e.preventDefault();
 
         var element = this;
@@ -472,15 +571,56 @@ $(document).ready(function() {
         });
     });
 
-    // Menu
-    $('#button-menu').on('click', function(e) {
-        e.preventDefault();
+    // Match the current route even after following a direct link or opening
+    // an edit form. Expanding a section does not change the current page.
+    var route = new URLSearchParams(location.search).get('route') || 'common/dashboard';
 
-        $('#column-left').toggleClass('active');
+    if (route == 'setting/setting') {
+        route = 'setting/store';
+    } else if (route.startsWith('extension/')) {
+        route = 'plugin/extension';
+    }
+
+    var current = $('#menu a[href]:not(.parent)').filter(function() {
+        var path = new URL(this.href).searchParams.get('route');
+
+        return path && (route == path || route.startsWith(path + '.'));
+    }).first();
+
+    current.attr('aria-current', 'page');
+    current.parents('li').addClass('active').children('a.parent').removeClass('collapsed').attr('aria-expanded', 'true');
+    current.parents('ul.collapse').addClass('show');
+
+    if (current.length) {
+        current[0].scrollIntoView({block: 'nearest'});
+    }
+
+    // Menu
+    function toggleMenu(open) {
+        $('#column-left').toggleClass('active', open);
+        $('#button-menu').attr('aria-expanded', open);
+
+        if (open) {
+            requestAnimationFrame(function() {
+                (current.length ? current : $('#menu a').first()).trigger('focus');
+            });
+        } else {
+            $('#button-menu').trigger('focus');
+        }
+    }
+
+    $('#button-menu').on('click', function() {
+        toggleMenu(!$('#column-left').hasClass('active'));
     });
 
     $('#backdrop').on('click', function() {
-        $('#column-left').removeClass('active');
+        toggleMenu(false);
+    });
+
+    $(document).on('keydown', function(e) {
+        if (e.key == 'Escape' && $('#column-left.active').length && $('#button-menu').is(':visible')) {
+            toggleMenu(false);
+        }
     });
 
     // Light or dark
@@ -497,24 +637,6 @@ $(document).ready(function() {
 
         $(document).trigger('theme');
     });
-
-    // Set last page opened on the menu
-    $('#menu a[href]').on('click', function() {
-        sessionStorage.setItem('menu', $(this).attr('href'));
-    });
-
-    if (!sessionStorage.getItem('menu')) {
-        $('#menu #menu-dashboard').addClass('active');
-    } else {
-        // Sets active and open to selected page in the left column menu.
-        $('#menu a[href=\'' + sessionStorage.getItem('menu') + '\']').parent().addClass('active');
-    }
-
-    $('#menu a[href=\'' + sessionStorage.getItem('menu') + '\']').parents('li').children('a').removeClass('collapsed');
-
-    $('#menu a[href=\'' + sessionStorage.getItem('menu') + '\']').parents('ul').addClass('show');
-
-    $('#menu a[href=\'' + sessionStorage.getItem('menu') + '\']').parents('li').addClass('active');
 
     $('#nav-language .dropdown-item').on('click', function(e) {
         e.preventDefault();

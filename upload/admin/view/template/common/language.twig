@@ -3,7 +3,7 @@
     <a href="{{ language.code }}" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/></a>
   {% endif %}
 {% endfor %}
-<ul class="dropdown-menu">
+<ul class="dropdown-menu dropdown-menu-end">
   {% for language in languages %}
     <li><a href="{{ language.code }}" class="dropdown-item"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/> {{ language.name }}</a></li>
   {% endfor %}
