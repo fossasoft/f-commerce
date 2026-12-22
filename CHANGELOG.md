@@ -4,6 +4,19 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.12.1: Tooltips
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.12.1) · [Changes since 2.12.0](https://github.com/fossasoft/f-commerce/compare/v2.12.0...v2.12.1)
+
+### Fixed
+
+- **Tooltips.** The small arrow floated below its bubble in the whole admin and shop. It is joined to it now, and a thin edge keeps the tooltip readable over dark buttons.
+- In the shop, a tooltip works again after its button was clicked, opens with the keyboard and closes with Escape, as in the admin.
+
+### Changed
+
+- The README on GitHub is new, with moving pictures and a list of the extensions. The code of the documentation site is no longer in the repository.
+
 ## 2.12.0: Shipping and payment rules as cards
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.12.0) · [Changes since 2.11.1](https://github.com/fossasoft/f-commerce/compare/v2.11.1...v2.12.0)

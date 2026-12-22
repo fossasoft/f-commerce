@@ -182,7 +182,7 @@ $(document).ready(function() {
 
     $(document).on('mouseenter focusin', tooltipSelector, function(e) {
         if (e.type == 'mouseenter' || this.matches(':focus-visible')) {
-            bootstrap.Tooltip.getOrCreateInstance(this, {trigger: 'manual', animation: false}).show();
+            bootstrap.Tooltip.getOrCreateInstance(this, {trigger: 'manual', animation: false, offset: [0, 8]}).show();
         }
     }).on('mouseleave focusout', tooltipSelector, function() {
         bootstrap.Tooltip.getInstance(this)?.hide();

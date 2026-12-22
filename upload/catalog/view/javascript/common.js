@@ -36,23 +36,34 @@ function getURLVar(key) {
 }(jQuery);
 
 $(document).ready(function() {
-    // Tooltip
-    var fc_tooltip = function() {
-        // Get tooltip instance
-        var tooltip = bootstrap.Tooltip.getInstance(this);
+    // Handle AJAX controls too. Pointer clicks can restore focus after a
+    // confirmation dialog, so only open on keyboard focus or actual hover.
+    var tooltipSelector = '[data-bs-toggle="tooltip"]';
 
-        if (!tooltip) {
-            // Apply to current element
-            tooltip = bootstrap.Tooltip.getOrCreateInstance(this);
-            tooltip.show();
+    $(document).on('mouseenter focusin', tooltipSelector, function(e) {
+        if (e.type == 'mouseenter' || this.matches(':focus-visible')) {
+            bootstrap.Tooltip.getOrCreateInstance(this, {trigger: 'manual', animation: false, offset: [0, 8]}).show();
         }
-    }
-
-    $(document).on('mouseenter', '[data-bs-toggle=\'tooltip\']', fc_tooltip);
-
-    $(document).on('click', 'button', function() {
-        $('.tooltip').remove();
+    }).on('mouseleave focusout', tooltipSelector, function() {
+        bootstrap.Tooltip.getInstance(this)?.hide();
     });
+
+    $(document).on('keydown', function(e) {
+        if (e.key == 'Escape') {
+            $(tooltipSelector + '[aria-describedby]').each(function() {
+                bootstrap.Tooltip.getInstance(this)?.hide();
+            });
+        }
+    });
+
+    // A row's inline click handler can remove its button before bubbling.
+    document.addEventListener('click', function(e) {
+        var trigger = e.target.closest(tooltipSelector);
+
+        if (trigger) {
+            bootstrap.Tooltip.getInstance(trigger)?.hide();
+        }
+    }, true);
 
     $('#alert').observe(function() {
         window.setTimeout(function() {
