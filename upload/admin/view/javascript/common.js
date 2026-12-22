@@ -721,9 +721,11 @@ $(document).ready(function() {
     // an edit form. Expanding a section does not change the current page.
     var route = new URLSearchParams(location.search).get('route') || 'common/dashboard';
 
+    var rulePage = route == 'extension/shipping_rule' || route.startsWith('extension/shipping_rule.') || route == 'extension/payment_rule' || route.startsWith('extension/payment_rule.');
+
     if (route == 'setting/setting') {
         route = 'setting/store';
-    } else if (route.startsWith('extension/')) {
+    } else if (route.startsWith('extension/') && !rulePage) {
         route = 'plugin/extension';
     }
 
