@@ -94,6 +94,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 				'seo_llms'       => ['type' => 'switch'],
 				'seo_llms_full'  => ['type' => 'switch'],
 				'seo_llms_intro' => ['type' => 'textarea'],
+				'seo_markdown'   => ['type' => 'switch'],
 				'seo_bots'       => ['type' => 'checkboxes', 'options' => $bots]
 			],
 			'engine' => [
@@ -162,6 +163,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 
 		$data['shop'] = $shop;
 		$data['seo_url'] = (bool)$this->config->get('config_seo_url');
+		$data['seo_markdown'] = (bool)$this->config->get('seo_markdown');
 		$data['save'] = $this->url->link('marketing/seo.save', $token . '&store_id=' . $store_id);
 		$data['switch_url'] = $this->url->link('marketing/seo.url', $token, true);
 		$data['pages'] = $this->url->link('marketing/seo_page', $token);

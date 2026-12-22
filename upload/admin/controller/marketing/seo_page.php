@@ -12,7 +12,7 @@ use Fcommerce\System\Library\Seo as Library;
  */
 class SeoPage extends \Fcommerce\System\Engine\Controller {
 	private const TYPES = ['product', 'category', 'manufacturer', 'information', 'article', 'topic', 'route'];
-	private const COLUMNS = ['type', 'id', 'language', 'name', 'meta_title', 'meta_description', 'address', 'noindex'];
+	private const COLUMNS = ['type', 'id', 'language', 'name', 'meta_title', 'meta_description', 'address', 'noindex', 'heading', 'image_alt', 'share_title', 'share_description', 'ai_text'];
 
 	/**
 	 * Index
@@ -104,6 +104,8 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 			$result['name'] = $filter['type'] == 'route' ? $this->language->get('text_route_' . str_replace('/', '_', $result['name'])) : $result['name'];
 			$result['title_length'] = mb_strlen(html_entity_decode((string)$result['meta_title'], ENT_QUOTES, 'UTF-8'), 'UTF-8');
 			$result['description_length'] = mb_strlen(html_entity_decode((string)$result['meta_description'], ENT_QUOTES, 'UTF-8'), 'UTF-8');
+			// Decoded, because the page's script puts them in the form
+			$result['texts'] = array_map(static fn (string $text): string => html_entity_decode($text, ENT_QUOTES, 'UTF-8'), array_intersect_key($result, Library::TEXTS));
 			$result['view'] = $this->model_marketing_seo->getLink($filter['type'], (string)$result['id'], $filter['language_id'], $filter['store_id']);
 			$result['problems'] = array_map(fn (string $issue): string => (string)$this->language->get('text_issue_' . $issue), $result['issues']);
 
@@ -145,7 +147,7 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 		$this->load->model('marketing/seo');
 
 		$json = [];
-		$post = $this->request->post + ['type' => '', 'id' => '', 'language_id' => 0, 'store_id' => 0, 'meta_title' => '', 'meta_description' => '', 'keyword' => '', 'noindex' => 0];
+		$post = $this->request->post + ['type' => '', 'id' => '', 'language_id' => 0, 'store_id' => 0, 'meta_title' => '', 'meta_description' => '', 'keyword' => '', 'noindex' => 0] + array_fill_keys(array_keys(Library::TEXTS), '');
 
 		if (!$this->user->hasPermission('modify', 'marketing/seo_page')) {
 			$json['error']['warning'] = $this->language->get('error_permission');
@@ -160,7 +162,7 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			if ($this->model_marketing_seo->editPage((string)$post['type'], (string)$post['id'], (int)$post['language_id'], ['meta_title' => $post['meta_title'], 'meta_description' => $post['meta_description'], 'keyword' => $post['keyword'], 'noindex' => (int)$post['noindex']], (int)$post['store_id'])) {
+			if ($this->model_marketing_seo->editPage((string)$post['type'], (string)$post['id'], (int)$post['language_id'], ['meta_title' => $post['meta_title'], 'meta_description' => $post['meta_description'], 'keyword' => $post['keyword'], 'noindex' => (int)$post['noindex']] + array_intersect_key($post, Library::TEXTS), (int)$post['store_id'])) {
 				$json['success'] = $this->language->get('text_success');
 
 				$this->model_marketing_seo->submit([$this->model_marketing_seo->getLink((string)$post['type'], (string)$post['id'], (int)$post['language_id'], (int)$post['store_id'])]);
@@ -181,7 +183,7 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 	 * @return string what is wrong with the address, or an empty text
 	 */
 	private function check(string $type, string $id, string $keyword, int $store_id): string {
-		if ($keyword === '') {
+		if ($keyword === '' || ($type == 'route' && $id == 'common/home')) {
 			return '';
 		}
 
@@ -244,7 +246,7 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 		foreach (!empty($this->request->get['all']) ? self::TYPES : [$filter['type']] as $type) {
 			foreach ($this->model_localisation_language->getLanguages() as $language) {
 				foreach ($this->model_marketing_seo->getPages(['type' => $type, 'language_id' => (int)$language['language_id'], 'store_id' => $filter['store_id']]) as $result) {
-					$row = [$type, $result['id'], $language['code'], $result['name'], $result['meta_title'], $result['meta_description'], $result['keyword'], (int)$result['noindex']];
+					$row = [$type, $result['id'], $language['code'], $result['name'], $result['meta_title'], $result['meta_description'], $result['keyword'], (int)$result['noindex'], ...array_values(array_intersect_key($result, Library::TEXTS))];
 
 					fputcsv($file, array_map(static function ($value): string {
 						$value = html_entity_decode((string)$value, ENT_QUOTES, 'UTF-8');
@@ -314,7 +316,7 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 						continue;
 					}
 
-					$values = array_intersect_key($row, ['meta_title' => 1, 'meta_description' => 1, 'noindex' => 1]);
+					$values = array_intersect_key($row, ['meta_title' => 1, 'meta_description' => 1, 'noindex' => 1] + Library::TEXTS);
 
 					if (isset($row['address']) && $row['address'] !== '') {
 						$error = $this->check($row['type'], $row['id'], $row['address'], $store_id);
@@ -339,6 +341,37 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$this->json($json);
+	}
+
+	/**
+	 * Fields
+	 *
+	 * The heading, picture description, sharing texts and text for assistants, inside the form of a product, a category and
+	 * so on. event/seo saves them with the page.
+	 *
+	 * @param string $type
+	 * @param int    $id
+	 *
+	 * @return string
+	 */
+	public function fields(string $type = '', int $id = 0): string {
+		if (!isset(Library::PAGES[$type])) {
+			return '';
+		}
+
+		$this->load->language('marketing/seo_page', 'seo');
+		$this->load->model('marketing/seo');
+		$this->load->model('localisation/language');
+
+		$data = $this->language->all('seo');
+		$data['languages'] = $this->model_localisation_language->getLanguages();
+		$data['texts'] = [];
+
+		foreach ($data['languages'] as $language) {
+			$data['texts'][$language['language_id']] = $id ? $this->model_marketing_seo->getTexts($type, [$id], (int)$language['language_id'])[$id] : [];
+		}
+
+		return $this->load->view('marketing/seo_fields', $data);
 	}
 
 	/**

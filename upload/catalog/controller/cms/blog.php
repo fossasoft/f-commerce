@@ -136,6 +136,14 @@ class Blog extends \Fcommerce\System\Engine\Controller {
 			$data['heading_title'] = $this->language->get('heading_title');
 		}
 
+		// Marketing > SEO > Pages: a heading and a picture description of its own
+		$this->load->model('design/seo_text');
+
+		$texts = $topic_info ? $this->model_design_seo_text->getTexts('topic', (string)$topic_info['topic_id']) : $this->model_design_seo_text->getTexts('route', 'cms/blog');
+
+		$data['image_alt'] = $texts['image_alt'] ?: $data['heading_title'];
+		$data['heading_title'] = $texts['heading'] ?: $data['heading_title'];
+
 		if ($topic_info) {
 			$data['description'] = html_entity_decode($topic_info['description'], ENT_QUOTES, 'UTF-8');
 		} else {
@@ -391,7 +399,13 @@ class Blog extends \Fcommerce\System\Engine\Controller {
 				'href' => $this->url->link('cms/blog.info', 'language=' . $this->config->get('config_language') . '&article_id=' . $article_id . $url)
 			];
 
-			$data['heading_title'] = $article_info['name'];
+			// Marketing > SEO > Pages: a heading and a picture description of its own
+			$this->load->model('design/seo_text');
+
+			$texts = $this->model_design_seo_text->getTexts('article', (string)$article_id);
+
+			$data['heading_title'] = $texts['heading'] ?: $article_info['name'];
+			$data['image_alt'] = $texts['image_alt'] ?: $article_info['name'];
 
 			// Image
 			$this->load->model('tool/image');

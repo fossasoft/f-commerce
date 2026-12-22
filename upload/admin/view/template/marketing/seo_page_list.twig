@@ -29,7 +29,7 @@
             <td class="text-break">{{ page.keyword }}</td>
             <td class="text-end text-nowrap">
               <a href="{{ page.view|e }}" target="_blank" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>
-              <button type="button" data-seo-edit data-id="{{ page.id }}" data-name="{{ page.name }}" data-meta-title="{{ page.meta_title }}" data-meta-description="{{ page.meta_description }}" data-keyword="{{ page.keyword }}" data-noindex="{{ page.noindex }}" data-view="{{ page.view|e }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></button>
+              <button type="button" data-seo-edit="{{ page.texts|json_encode|e }}" data-id="{{ page.id }}" data-name="{{ page.name }}" data-meta-title="{{ page.meta_title }}" data-meta-description="{{ page.meta_description }}" data-keyword="{{ page.keyword }}" data-noindex="{{ page.noindex }}" data-view="{{ page.view|e }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></button>
             </td>
           </tr>
         {% endfor %}

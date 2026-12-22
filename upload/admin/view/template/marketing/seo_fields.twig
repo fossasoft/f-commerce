@@ -1,0 +1,47 @@
+<fieldset class="mt-4">
+  <legend>{{ seo_text_texts }}</legend>
+  <ul class="nav nav-tabs"{% if languages|length < 2 %} hidden{% endif %}>
+    {% for language in languages %}
+      <li class="nav-item"><a href="#seo-text-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}"><img src="{{ language.image }}" title="{{ language.name }}"/> {{ language.name }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="tab-content">
+    {% for language in languages %}
+      {% set text = texts[language.language_id] %}
+      <div id="seo-text-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+        <div class="row mb-3">
+          <label for="input-seo-heading-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ seo_entry_heading }}</label>
+          <div class="col-sm-10">
+            <input type="text" name="seo_text[{{ language.language_id }}][heading]" value="{{ text.heading }}" maxlength="255" id="input-seo-heading-{{ language.language_id }}" class="form-control"/>
+            <div class="form-text">{{ seo_help_heading }}</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="input-seo-image-alt-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ seo_entry_image_alt }}</label>
+          <div class="col-sm-10">
+            <input type="text" name="seo_text[{{ language.language_id }}][image_alt]" value="{{ text.image_alt }}" maxlength="255" id="input-seo-image-alt-{{ language.language_id }}" class="form-control"/>
+            <div class="form-text">{{ seo_help_image_alt }}</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="input-seo-share-title-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ seo_entry_share_title }}</label>
+          <div class="col-sm-10"><input type="text" name="seo_text[{{ language.language_id }}][share_title]" value="{{ text.share_title }}" maxlength="255" id="input-seo-share-title-{{ language.language_id }}" class="form-control"/></div>
+        </div>
+        <div class="row mb-3">
+          <label for="input-seo-share-description-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ seo_entry_share_description }}</label>
+          <div class="col-sm-10">
+            <textarea name="seo_text[{{ language.language_id }}][share_description]" rows="2" maxlength="500" id="input-seo-share-description-{{ language.language_id }}" class="form-control">{{ text.share_description }}</textarea>
+            <div class="form-text">{{ seo_help_share }}</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="input-seo-ai-text-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ seo_entry_ai_text }}</label>
+          <div class="col-sm-10">
+            <textarea name="seo_text[{{ language.language_id }}][ai_text]" rows="6" maxlength="50000" id="input-seo-ai-text-{{ language.language_id }}" class="form-control">{{ text.ai_text }}</textarea>
+            <div class="form-text">{{ seo_help_ai_text }}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</fieldset>

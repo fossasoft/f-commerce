@@ -27,6 +27,17 @@ With clean addresses on, a product is at `/product/red-shoes` and not at `index.
 
 A page without a description gets the start of its text.
 
+Each page can also have, in each language:
+
+| | |
+|---|---|
+| Heading | The large title at the top of the page, when it should not be the name |
+| Picture description | The `alt` text of the page's pictures, for search engines and people who cannot see them |
+| Title and text when shared | What Facebook, Viber, WhatsApp and the like show |
+| Text for AI assistants | See [Pages as text](#pages-as-text) |
+
+They are in the same window, in the CSV file (`heading`, `image_alt`, `share_title`, `share_description`, `ai_text`), and in the **SEO** tab of each product, category, brand, information page, article and topic. Empty ones use the name, the title and the description. The home page is under **Other pages**.
+
 ## Redirects
 
 Use **Marketing > SEO > Redirects** when you move from another shop system. Add them one at a time, or import a CSV file with the old and the new address on each line:
@@ -72,6 +83,24 @@ Test a page with Google's [Rich Results Test](https://search.google.com/test/ric
 
 The shop writes them when they are asked for, so they are never out of date. A real file with the same name in the shop's folder wins.
 
+## Pages as text
+
+Every page that search engines may keep also has a version in plain text ([Markdown](https://commonmark.org/help/)), at its address with `.md` at the end:
+
+| Page | As text |
+|---|---|
+| `/` | `/index.md` |
+| `/product/red-shoes` | `/product/red-shoes.md` |
+| `/el-gr/contact` | `/el-gr/contact.md` |
+
+It has what an assistant needs and nothing else: price, availability, codes, options, attributes, delivery and returns, then the page's text. Categories, brands and offers list their products with prices. The page's head and `llms.txt` tell assistants about it. Search engines are told not to list it.
+
+To say it your own way, write a **Text for AI assistants** for the page. It takes the place of the page's text there and in `llms-full.txt`. Prices and stock still come from the shop, so they are never out of date.
+
+Turn this off with **Pages as text** in Settings > AI assistants. The line at the top of Settings checks that your server lets the addresses through. If `index.md` does not work on a shop from before 2.11.0, take the new rules from `.htaccess.txt`, or [the nginx rules](install.md#after-you-install).
+
+## AI services
+
 In **AI assistants** you choose which AI services to ask to stay out. Blocking a service that gives answers and links keeps your shop out of those answers.
 
 **IndexNow** (Search engines) tells Bing and others about each page you add or change. It sends them only the address.
@@ -85,6 +114,17 @@ $this->document->setRobots('noindex, follow');
 $this->document->setImage($this->config->get('config_url') . 'image/catalog/lookbook.jpg');
 $this->document->addSchema('event', ['@type' => 'Event', 'name' => 'Open day', 'startDate' => '2027-05-01']);
 ```
+
+Read what the shop wrote for a page:
+
+```php
+$this->load->model('design/seo_text');
+
+$texts = $this->model_design_seo_text->getTexts('product', (string)$product_id);
+// heading, image_alt, share_title, share_description, ai_text
+```
+
+Templates get the heading as `heading_title` and the picture description as `image_alt`. `\Fcommerce\System\Library\Markdown::html($html, $base)` turns HTML into Markdown.
 
 A theme with its own copy of `common/header.twig` needs this line before `</head>`:
 

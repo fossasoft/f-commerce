@@ -4,6 +4,21 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.11.0: More SEO texts, and every page as text for AI
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.11.0) · [Changes since 2.10.0](https://github.com/fossasoft/f-commerce/compare/v2.10.0...v2.11.0)
+
+### Added
+
+- **More texts for each page, in each language.** A heading, a picture description, and a title and text for sharing. In Marketing > SEO > Pages, in the CSV file, and in the SEO tab of products, categories, brands, information pages, articles and topics. [How it works](https://docs.f-commerce.io/seo#titles-and-descriptions)
+- **Every page as text for AI assistants.** Add `.md` to a page's address, such as `/product/red-shoes.md`, and get its facts and text in Markdown. [How it works](https://docs.f-commerce.io/seo#pages-as-text)
+- **Your own text for AI assistants.** Write it for any page. Prices and stock are added by themselves.
+- **The home page in SEO > Pages**, with its title, description and the new texts.
+
+### Changed
+
+- The update changes two rules in `.htaccess`, so that the `.md` addresses work. If you changed those rules yourself, or use nginx, see [the rules](https://docs.f-commerce.io/install#after-you-install).
+
 ## 2.10.0: Orders without stock, shipping by weight
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.10.0) · [Changes since 2.9.1](https://github.com/fossasoft/f-commerce/compare/v2.9.1...v2.10.0)

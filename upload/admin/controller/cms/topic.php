@@ -296,6 +296,8 @@ class Topic extends \Fcommerce\System\Engine\Controller {
 
 		$data['user_token'] = $this->session->data['user_token'];
 
+		$data['seo_fields'] = $this->load->controller('marketing/seo_page.fields', 'topic', (int)$data['topic_id']);
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');

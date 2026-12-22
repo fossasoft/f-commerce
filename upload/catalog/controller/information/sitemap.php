@@ -16,6 +16,10 @@ class Sitemap extends \Fcommerce\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
+		$this->load->model('design/seo_text');
+
+		$data['heading_title'] = $this->model_design_seo_text->getTexts('route', 'information/sitemap')['heading'] ?: $this->language->get('heading_title');
+
 		$data['breadcrumbs'] = [];
 
 		$data['breadcrumbs'][] = [

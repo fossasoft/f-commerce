@@ -244,7 +244,13 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$this->document->addScript('catalog/view/javascript/jquery/magnific/jquery.magnific-popup.min.js');
 			$this->document->addStyle('catalog/view/javascript/jquery/magnific/magnific-popup.css');
 
-			$data['heading_title'] = $product_info['name'];
+			// Marketing > SEO > Pages: a heading and a picture description of its own
+			$this->load->model('design/seo_text');
+
+			$texts = $this->model_design_seo_text->getTexts('product', (string)$product_id);
+
+			$data['heading_title'] = $texts['heading'] ?: $product_info['name'];
+			$data['image_alt'] = $texts['image_alt'] ?: $product_info['name'];
 
 			$data['text_minimum'] = sprintf($this->language->get('text_minimum'), $product_info['minimum']);
 			$data['text_login'] = sprintf($this->language->get('text_login'), $this->url->link('account/login', 'language=' . $this->config->get('config_language')), $this->url->link('account/register', 'language=' . $this->config->get('config_language')));

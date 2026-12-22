@@ -1,6 +1,7 @@
 <?php
 namespace Fcommerce\Catalog\Controller\Seo;
 
+use Fcommerce\System\Library\Markdown;
 use Fcommerce\System\Library\Seo;
 
 /**
@@ -43,6 +44,8 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 
 		$this->load->language('seo/llms');
 
+		$this->load->model('design/markdown');
+		$this->load->model('design/seo_text');
 		$this->load->model('design/sitemap');
 		$this->load->model('catalog/product');
 		$this->load->model('catalog/category');
@@ -50,46 +53,20 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 		$this->load->model('cms/article');
 
 		$meta = $this->config->get('config_description')[$this->config->get('config_language_id')] ?? [];
-		$currency = (string)$this->config->get('config_currency');
 
-		$text = '# ' . $this->line((string)$this->config->get('config_name')) . "\n\n";
+		$text = '# ' . Markdown::line((string)$this->config->get('config_name')) . "\n\n";
 
-		$about = $this->line((string)$this->config->get('seo_llms_intro')) ?: $this->line((string)($meta['meta_description'] ?? ''));
+		$about = Markdown::line((string)$this->config->get('seo_llms_intro')) ?: Markdown::line((string)($meta['meta_description'] ?? ''));
 
 		if ($about) {
 			$text .= '> ' . $about . "\n\n";
 		}
 
-		// Facts an assistant gets asked about
-		$facts = [
-			'text_website'   => (string)$this->config->get('config_url'),
-			'text_email'     => (string)$this->config->get('config_email'),
-			'text_telephone' => (string)$this->config->get('config_telephone'),
-			'text_address'   => implode(', ', array_filter([(string)$this->config->get('seo_street'), (string)$this->config->get('seo_postcode'), (string)$this->config->get('seo_city'), (string)$this->config->get('seo_country')])),
-			'text_currency'  => $currency
-		];
+		$text .= $this->model_design_markdown->getList($this->model_design_markdown->getFacts()) . "\n";
 
-		if ($this->config->get('seo_shipping_status')) {
-			$rate = number_format((float)$this->config->get('seo_shipping_rate'), 2, '.', '') . ' ' . $currency;
-
-			if ((string)$this->config->get('seo_shipping_free') !== '') {
-				$rate .= ', ' . sprintf($this->language->get('text_free_over'), number_format((float)$this->config->get('seo_shipping_free'), 2, '.', '') . ' ' . $currency);
-			}
-
-			$facts['text_shipping'] = $rate . ', ' . sprintf($this->language->get('text_days'), (int)$this->config->get('seo_handling_min') + (int)$this->config->get('seo_transit_min'), (int)$this->config->get('seo_handling_max') + (int)$this->config->get('seo_transit_max'));
+		if ($this->config->get('seo_markdown') && $this->config->get('config_seo_url')) {
+			$text .= $this->language->get('text_markdown') . "\n\n";
 		}
-
-		if ($this->config->get('seo_return_status')) {
-			$facts['text_returns'] = (int)$this->config->get('seo_return_days') ? sprintf($this->language->get('text_return_days'), (int)$this->config->get('seo_return_days')) : $this->language->get('text_no_returns');
-		}
-
-		foreach ($facts as $key => $value) {
-			if ($this->line($value) !== '') {
-				$text .= '- ' . $this->language->get($key) . ': ' . $this->line($value) . "\n";
-			}
-		}
-
-		$text .= "\n";
 
 		// Categories
 		$items = $this->model_design_sitemap->getItems('category', 0, 500, false);
@@ -121,33 +98,23 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 					continue;
 				}
 
-				$notes = [];
-
-				if (!$this->config->get('config_customer_price')) {
-					$price = fn (float $amount): string => number_format((float)$this->tax->calculate($amount, (int)$product_info['tax_class_id'], (bool)$this->config->get('config_tax')), 2, '.', '') . ' ' . $currency;
-
-					$notes[] = (float)$product_info['special'] ? sprintf($this->language->get('text_special'), $price((float)$product_info['special']), $price((float)$product_info['price'])) : $price((float)$product_info['price']);
-				}
-
-				$notes[] = $this->language->get((int)$product_info['quantity'] > 0 ? 'text_in_stock' : 'text_out_of_stock');
-
 				if (!$full) {
-					$text .= $this->item($item, implode(', ', $notes) . '. ' . $product_info['meta_description']);
+					$text .= $this->model_design_markdown->getProductItem($product_info, $this->link($item));
 
 					continue;
 				}
 
-				$text .= '### [' . $this->line($item['name']) . '](' . $this->link($item) . ")\n\n";
-				$text .= '- ' . $this->language->get('text_price') . ': ' . implode(', ', $notes) . "\n";
-				$text .= '- ' . $this->language->get('text_model') . ': ' . $this->line($product_info['model']) . "\n";
+				$text .= '### [' . Markdown::line($item['name']) . '](' . $this->link($item) . ")\n\n";
+				$text .= '- ' . $this->language->get('text_price') . ': ' . implode(', ', array_filter([$this->model_design_markdown->getPrice($product_info), $this->model_design_markdown->getStock($product_info)])) . "\n";
+				$text .= '- ' . $this->language->get('text_model') . ': ' . Markdown::line($product_info['model']) . "\n";
 
 				foreach ($this->model_catalog_product->getAttributes($item['id']) as $attribute_group) {
 					foreach ($attribute_group['attribute'] as $attribute) {
-						$text .= '- ' . $this->line($attribute['name']) . ': ' . $this->line($attribute['text']) . "\n";
+						$text .= '- ' . Markdown::line($attribute['name']) . ': ' . Markdown::line($attribute['text']) . "\n";
 					}
 				}
 
-				$text .= "\n" . Seo::plain($product_info['description'], 2000) . "\n\n";
+				$text .= "\n" . $this->body('product', $item, $product_info['description'], 2000) . "\n\n";
 			}
 
 			$text .= "\n";
@@ -166,7 +133,7 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 					continue;
 				}
 
-				$text .= $full ? '### [' . $this->line($item['name']) . '](' . $this->link($item) . ")\n\n" . Seo::plain($information_info['description'], 6000) . "\n\n" : $this->item($item, (string)$information_info['meta_description']);
+				$text .= $full ? '### [' . Markdown::line($item['name']) . '](' . $this->link($item) . ")\n\n" . $this->body('information', $item, $information_info['description'], 6000) . "\n\n" : $this->item($item, (string)$information_info['meta_description']);
 			}
 
 			$text .= "\n";
@@ -185,7 +152,7 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 					continue;
 				}
 
-				$text .= $full ? '### [' . $this->line($item['name']) . '](' . $this->link($item) . ")\n\n" . Seo::plain($article_info['description'], 6000) . "\n\n" : $this->item($item, (string)$article_info['meta_description']);
+				$text .= $full ? '### [' . Markdown::line($item['name']) . '](' . $this->link($item) . ")\n\n" . $this->body('article', $item, $article_info['description'], 6000) . "\n\n" : $this->item($item, (string)$article_info['meta_description']);
 			}
 
 			$text .= "\n";
@@ -217,9 +184,19 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 	 * @return string
 	 */
 	private function item(array $item, string $description): string {
-		$description = Seo::plain($description, 200);
+		return $this->model_design_markdown->getItem($item['name'], $this->link($item), $description);
+	}
 
-		return '- [' . $this->line($item['name']) . '](' . $this->link($item) . ')' . ($description ? ': ' . $description : '') . "\n";
+	/**
+	 * @param string               $type
+	 * @param array<string, mixed> $item
+	 * @param string               $description
+	 * @param int                  $limit
+	 *
+	 * @return string the shop's own text for assistants, or the page's text
+	 */
+	private function body(string $type, array $item, string $description, int $limit): string {
+		return Markdown::text($this->model_design_seo_text->getTexts($type, (string)$item['id'])['ai_text']) ?: Seo::plain($description, $limit);
 	}
 
 	/**
@@ -229,14 +206,5 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 	 */
 	private function link(array $item): string {
 		return $this->url->link($item['route'], 'language=' . $this->config->get('config_language') . $item['args'], true);
-	}
-
-	/**
-	 * @param string $text
-	 *
-	 * @return string one line that cannot break the Markdown around it
-	 */
-	private function line(string $text): string {
-		return str_replace(['[', ']'], ['(', ')'], Seo::plain($text));
 	}
 }

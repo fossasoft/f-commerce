@@ -60,7 +60,8 @@ Passwords come from the environment, so they do not show in the process list. `p
   ```nginx
   location ^~ /system/ { deny all; }
   location ~ /\.(?!well-known) { deny all; }
-  location ~* \.(twig|tpl|sql|log|ini|lock|md|sh|bak|dist|zip)$ { deny all; }
+  location ~* \.(twig|tpl|sql|log|ini|lock|sh|bak|dist|zip)$ { deny all; }
+  location ~* \.md$ { if (-f $request_filename) { return 403; } rewrite ^/(.+)$ /index.php?_route_=$1 last; }
   location ~* ^/(cron\.php|config\.php|admin/config\.php|fc)$ { deny all; }
   location ~* ^/image/.*\.(php\d?|phtml|phar|html?|svgz?)$ { deny all; }
   location / { try_files $uri $uri/ @shop; }

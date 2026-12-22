@@ -68,7 +68,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 	/**
 	 * After
 	 *
-	 * Called using admin/model/catalog/product.editProduct/after and the like. Tells search engines about the page.
+	 * Called using admin/model/catalog/product.editProduct/after and the like. Saves the page's other texts, and tells search engines about it.
 	 *
 	 * @param string            $route
 	 * @param array<int, mixed> $args
@@ -77,13 +77,19 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function after(string &$route, array &$args, &$output): void {
-		if (!$this->config->get('seo_indexnow') || !preg_match('~/(\w+)\.(add|edit)(\w+)$~', $route, $match) || strtolower($match[3]) != $match[1] || !isset(Library::PAGES[$match[1]])) {
+		if (!preg_match('~/(\w+)\.(add|edit)(\w+)$~', $route, $match) || strtolower($match[3]) != $match[1] || !isset(Library::PAGES[$match[1]])) {
 			return;
 		}
 
 		$id = $match[2] == 'add' ? (int)$output : (int)($args[0] ?? 0);
 
 		if (!$id) {
+			return;
+		}
+
+		$this->texts($match[1], $id);
+
+		if (!$this->config->get('seo_indexnow')) {
 			return;
 		}
 
@@ -97,5 +103,36 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$this->model_marketing_seo->submit($links);
+	}
+
+	/**
+	 * The heading, picture description, sharing texts and text for assistants that came with the page's own form
+	 *
+	 * @param string $type
+	 * @param int    $id
+	 *
+	 * @return void
+	 */
+	private function texts(string $type, int $id): void {
+		$current = (string)($this->request->get['route'] ?? '');
+
+		if ((self::FORMS[$current][0] ?? '') != $type || empty($this->request->post['seo_text']) || !is_array($this->request->post['seo_text'])) {
+			return;
+		}
+
+		// Saving one product can save others too, such as its variants: these texts are for the one in the form
+		$form_id = (int)($this->request->post[Library::PAGES[$type]['id']] ?? 0);
+
+		if ($form_id && $form_id != $id) {
+			return;
+		}
+
+		$this->load->model('marketing/seo');
+
+		foreach ($this->request->post['seo_text'] as $language_id => $texts) {
+			$this->model_marketing_seo->editPage($type, (string)$id, (int)$language_id, array_intersect_key((array)$texts, Library::TEXTS));
+		}
+
+		unset($this->request->post['seo_text']);
 	}
 }

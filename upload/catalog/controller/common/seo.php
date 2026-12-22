@@ -1,6 +1,7 @@
 <?php
 namespace Fcommerce\Catalog\Controller\Common;
 
+use Fcommerce\System\Library\Markdown;
 use Fcommerce\System\Library\Seo as Library;
 
 /**
@@ -16,22 +17,6 @@ use Fcommerce\System\Library\Seo as Library;
  */
 class Seo extends \Fcommerce\System\Engine\Controller {
 	/**
-	 * Pages that search engines may keep. Everything else, such as the cart and the account, gets "noindex".
-	 */
-	private const INDEX = [
-		'common/home',
-		'product/product',
-		'product/category',
-		'product/manufacturer',
-		'product/manufacturer.info',
-		'product/special',
-		'information/information',
-		'information/contact',
-		'information/sitemap',
-		'cms/blog',
-		'cms/blog.info'
-	];
-	/**
 	 * Pages of the shop itself that search engines should skip. Pages of extensions are left alone.
 	 */
 	private const NOINDEX = '~^(account|checkout|product/(search|compare)|common/(maintenance)|error|information/gdpr|tool|api|mail)(/|$|\.)~';
@@ -43,7 +28,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 	 */
 	public function index(): string {
 		$route = (string)($this->request->get['route'] ?? $this->config->get('action_default'));
-		$known = in_array($route, self::INDEX) && !str_starts_with($this->document->getRobots(), 'noindex');
+		$known = in_array($route, Library::INDEX) && !str_starts_with($this->document->getRobots(), 'noindex');
 
 		if ($known) {
 			$this->texts($route);
@@ -54,6 +39,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		$key = $page['key'] ?? 'route';
 		$value = (string)($page['value'] ?? $route);
 		$override = $known ? $this->override($key, $value) : [];
+		$texts = $known ? $this->extra($route, $value) : [];
 
 		// The one address of this page
 		$canonical = '';
@@ -101,6 +87,9 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		// The same page in the shop's other languages
 		$data['alternates'] = $known && $index ? $this->alternates($route, $args . (!empty($this->request->get['page']) && (int)$this->request->get['page'] > 1 ? '&page=' . (int)$this->request->get['page'] : '')) : [];
 
+		// The same page as plain text, for AI assistants
+		$data['markdown'] = $known && $index && $this->config->get('seo_markdown') ? Markdown::link($this->link($route, $args), (string)$this->config->get('config_url')) : '';
+
 		// A page without a description of its own gets the start of its text
 		if ($known && !$this->document->getDescription() && !empty($page['description'])) {
 			$this->document->setDescription(htmlspecialchars(Library::plain($page['description'], 160), ENT_QUOTES, 'UTF-8'));
@@ -111,12 +100,12 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		$description = Library::plain($this->document->getDescription() ?: ($page['description'] ?? ''), 300);
 
 		$data['name'] = Library::plain((string)$this->config->get('config_name'));
-		$data['title'] = $title ?: $data['name'];
-		$data['description'] = $description;
+		$data['title'] = Library::plain($texts['share_title'] ?? '') ?: $title ?: $data['name'];
+		$data['description'] = Library::plain($texts['share_description'] ?? '') ?: $description;
 		$data['type'] = $page['og'] ?? 'website';
 		$data['url'] = $canonical;
 		$data['image'] = $this->image($override['image'] ?? '') ?: $this->document->getImage() ?: $this->image($page['image'] ?? '') ?: $this->image((string)$this->config->get('seo_image')) ?: $this->image((string)$this->config->get('config_logo'));
-		$data['image_alt'] = $page['name'] ?? $data['title'];
+		$data['image_alt'] = Library::plain($texts['image_alt'] ?? '') ?: ($page['name'] ?? $data['title']);
 		$data['locale'] = $this->locale((string)$this->config->get('config_language'));
 		$data['locales'] = [];
 
@@ -184,22 +173,37 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	private function texts(string $route): void {
-		if (in_array($route, ['common/home', 'product/product', 'product/category', 'information/information', 'cms/blog.info']) || ($route == 'cms/blog' && !empty($this->request->get['topic_id']))) {
+		if (in_array($route, ['product/product', 'product/category', 'information/information', 'cms/blog.info']) || ($route == 'cms/blog' && !empty($this->request->get['topic_id']))) {
 			return;
 		}
 
-		$key = $route == 'product/manufacturer.info' ? 'manufacturer_id' : 'route';
-		$value = $key == 'route' ? $route : (string)(int)($this->request->get['manufacturer_id'] ?? 0);
+		$texts = $this->extra($route, (string)(int)($this->request->get['manufacturer_id'] ?? 0));
 
-		$query = $this->db->query("SELECT `meta_title`, `meta_description` FROM `" . DB_PREFIX . "seo_page_description` WHERE `key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($value) . "' AND `language_id` = '" . (int)$this->config->get('config_language_id') . "'");
-
-		if (!empty($query->row['meta_title'])) {
-			$this->document->setTitle($query->row['meta_title']);
+		if ($texts['meta_title'] !== '') {
+			$this->document->setTitle($texts['meta_title']);
 		}
 
-		if (!empty($query->row['meta_description'])) {
-			$this->document->setDescription($query->row['meta_description']);
+		if ($texts['meta_description'] !== '') {
+			$this->document->setDescription($texts['meta_description']);
 		}
+	}
+
+	/**
+	 * What the shop wrote for this page in Marketing > SEO > Pages
+	 *
+	 * @param string $route
+	 * @param string $value the page's id, or a category's path
+	 *
+	 * @return array<string, string>
+	 */
+	private function extra(string $route, string $value): array {
+		$types = ['product/product' => 'product', 'product/category' => 'category', 'product/manufacturer.info' => 'manufacturer', 'information/information' => 'information', 'cms/blog.info' => 'article'];
+
+		$type = $types[$route] ?? ($route == 'cms/blog' && !empty($this->request->get['topic_id']) ? 'topic' : 'route');
+
+		$this->load->model('design/seo_text');
+
+		return $this->model_design_seo_text->getTexts($type, $type == 'route' ? $route : (string)(int)substr((string)strrchr('_' . $value, '_'), 1));
 	}
 
 	/**

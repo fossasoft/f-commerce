@@ -23,6 +23,10 @@ class Home extends \Fcommerce\System\Engine\Controller {
 			$this->document->setKeywords((string)($description[$language_id]['meta_keyword'] ?? ''));
 		}
 
+		$this->load->model('design/seo_text');
+
+		$data['heading_title'] = $this->model_design_seo_text->getTexts('route', 'common/home')['heading'] ?: $this->config->get('config_name');
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');

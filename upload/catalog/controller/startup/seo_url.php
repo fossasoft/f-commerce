@@ -72,6 +72,13 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		// The Markdown version of a page: its address with .md at the end, and /index.md for the home page
+		$markdown = str_ends_with($path, '.md') && $this->config->get('seo_markdown');
+
+		if ($markdown) {
+			$path = trim((string)preg_replace('~(^|/)index$~', '', substr($path, 0, -3)), '/');
+		}
+
 		$found = [];
 		$missing = false;
 
@@ -125,6 +132,11 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 
 		if (!isset($this->request->get['route'])) {
 			$this->request->get['route'] = $this->config->get('action_default');
+		}
+
+		if ($markdown) {
+			$this->request->get['of'] = $this->request->get['route'];
+			$this->request->get['route'] = 'seo/markdown';
 		}
 
 		return null;

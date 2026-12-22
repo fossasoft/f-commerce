@@ -41,7 +41,13 @@ class Information extends \Fcommerce\System\Engine\Controller {
 				'href' => $this->url->link('information/information', 'language=' . $this->config->get('config_language') . '&information_id=' . $information_id)
 			];
 
-			$data['heading_title'] = $information_info['title'];
+			// Marketing > SEO > Pages: a heading and a picture description of its own
+			$this->load->model('design/seo_text');
+
+			$texts = $this->model_design_seo_text->getTexts('information', (string)$information_id);
+
+			$data['heading_title'] = $texts['heading'] ?: $information_info['title'];
+			$data['image_alt'] = $texts['image_alt'] ?: $information_info['title'];
 
 			$data['description'] = html_entity_decode($information_info['description'], ENT_QUOTES, 'UTF-8');
 

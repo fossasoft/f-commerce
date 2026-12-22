@@ -65,6 +65,7 @@ class Seo {
 		'seo_llms'                => 1,
 		'seo_llms_full'           => 1,
 		'seo_llms_intro'          => '',
+		'seo_markdown'            => 1,
 		// Search engines
 		'seo_google'              => '',
 		'seo_bing'                => '',
@@ -102,6 +103,32 @@ class Seo {
 		'information'  => ['key' => 'information_id', 'id' => 'information_id', 'name' => 'title'],
 		'article'      => ['key' => 'article_id', 'id' => 'article_id', 'name' => 'name'],
 		'topic'        => ['key' => 'topic_id', 'id' => 'topic_id', 'name' => 'name']
+	];
+	/**
+	 * Pages that search engines may keep, and that have a Markdown version. Everything else, such as the cart and the account, is private.
+	 */
+	public const INDEX = [
+		'common/home',
+		'product/product',
+		'product/category',
+		'product/manufacturer',
+		'product/manufacturer.info',
+		'product/special',
+		'information/information',
+		'information/contact',
+		'information/sitemap',
+		'cms/blog',
+		'cms/blog.info'
+	];
+	/**
+	 * What a page can have next to its title and description, and the longest it may be
+	 */
+	public const TEXTS = [
+		'heading'           => 255,
+		'image_alt'         => 255,
+		'share_title'       => 255,
+		'share_description' => 500,
+		'ai_text'           => 50000
 	];
 	/**
 	 * Greek letters in Latin ones, after ELOT 743

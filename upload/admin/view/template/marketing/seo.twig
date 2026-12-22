@@ -56,7 +56,7 @@ $('#input-store').on('change', function() {
     var shop = {{ shop|json_encode }};
     var on = {{ seo_url ? 'true' : 'false' }};
     var box = document.getElementById('seo-check');
-    var files = [['robots.txt', /User-agent/i], ['sitemap.xml', /<sitemapindex/], ['llms.txt', /^# /]];
+    var files = [['robots.txt', /User-agent/i], ['sitemap.xml', /<sitemapindex/], ['llms.txt', /^# /]].concat({{ seo_markdown ? "[['index.md', /^# /]]" : '[]' }});
     var works = false;
     var html = '';
 

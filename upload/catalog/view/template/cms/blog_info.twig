@@ -11,7 +11,7 @@
       {{ content_top }}
       <h1>{{ heading_title }}</h1>
       {% if image %}
-        <img src="{{ image }}" alt="{{ heading_title }}" title="{{ heading_title }}" class="img-thumbnail mb-2"/>
+        <img src="{{ image }}" alt="{{ image_alt }}" title="{{ heading_title }}" class="img-thumbnail mb-2"/>
       {% endif %}
       <p>{{ text_by }} <a href="{{ filter_author }}">{{ author }}</a> - {{ date_added }} - {{ comment_total }} {{ text_comment }}</p>
       <div>{{ description }}</div>

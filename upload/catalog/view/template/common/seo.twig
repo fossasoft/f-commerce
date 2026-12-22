@@ -5,6 +5,9 @@
 {% for alternate in alternates %}
   <link rel="alternate" hreflang="{{ alternate.code }}" href="{{ alternate.href|e }}"/>
 {% endfor %}
+{% if markdown %}
+  <link rel="alternate" type="text/markdown" href="{{ markdown|e }}"/>
+{% endif %}
 <meta property="og:site_name" content="{{ name|e }}"/>
 <meta property="og:type" content="{{ type }}"/>
 <meta property="og:title" content="{{ title|e }}"/>

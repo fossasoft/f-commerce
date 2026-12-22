@@ -16,6 +16,8 @@ $_['text_type_information']            = 'Information pages';
 $_['text_type_article']                = 'Blog articles';
 $_['text_type_topic']                  = 'Blog topics';
 $_['text_type_route']                  = 'Other pages';
+$_['text_texts']                        = 'Search engines, sharing and AI';
+$_['text_route_common_home']            = 'Home page';
 $_['text_route_product_special']       = 'Special offers';
 $_['text_route_product_manufacturer']  = 'All brands';
 $_['text_route_cms_blog']              = 'Blog';
@@ -44,10 +46,19 @@ $_['entry_search']                     = 'Search by name, title or address';
 $_['entry_title']                      = 'Title in search results';
 $_['entry_description']                = 'Description in search results';
 $_['entry_address']                    = 'Address';
+$_['entry_heading']                     = 'Heading';
+$_['entry_image_alt']                   = 'Picture description';
+$_['entry_share_title']                 = 'Title when shared';
+$_['entry_share_description']           = 'Text when shared';
+$_['entry_ai_text']                     = 'Text for AI assistants';
 $_['entry_noindex']                    = 'Hide from search engines';
 
 // Help
 $_['help_address']                     = 'The last part of the page\'s address. When you change it, the old one moves visitors to the new one.';
+$_['help_heading']                      = 'The large title at the top of the page. Empty uses the name.';
+$_['help_image_alt']                    = 'What the picture shows, for search engines and for people who cannot see it. Empty uses the name.';
+$_['help_share']                        = 'For Facebook, Viber, WhatsApp and the like. Empty uses the title and the description.';
+$_['help_ai_text']                      = 'Your own text for ChatGPT, Claude and others, in the place of the page\'s text. It shows in the page\'s .md version, and in llms-full.txt for products, information pages and articles. Prices and stock are added by themselves. You can use Markdown.';
 
 // Button
 $_['button_generate']                  = 'Write missing addresses';

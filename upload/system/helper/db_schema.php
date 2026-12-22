@@ -7747,6 +7747,30 @@ function fc_db_schema() {
 				'name'    => 'meta_description',
 				'type'    => 'varchar(500)',
 				'default' => ''
+			],
+			[
+				'name'    => 'heading',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'image_alt',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'share_title',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			],
+			[
+				'name'    => 'share_description',
+				'type'    => 'varchar(500)',
+				'default' => ''
+			],
+			[
+				'name' => 'ai_text',
+				'type' => 'mediumtext'
 			]
 		],
 		'primary' => [

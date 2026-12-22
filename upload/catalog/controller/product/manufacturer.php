@@ -20,6 +20,10 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
+		$this->load->model('design/seo_text');
+
+		$data['heading_title'] = $this->model_design_seo_text->getTexts('route', 'product/manufacturer')['heading'] ?: $this->language->get('heading_title');
+
 		$data['breadcrumbs'] = [];
 
 		$data['breadcrumbs'][] = [
@@ -145,7 +149,13 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 				'href' => $this->url->link('product/manufacturer.info', 'language=' . $this->config->get('config_language') . '&manufacturer_id=' . $this->request->get['manufacturer_id'] . $url)
 			];
 
-			$data['heading_title'] = $manufacturer_info['name'];
+			// Marketing > SEO > Pages: a heading and a picture description of its own
+			$this->load->model('design/seo_text');
+
+			$texts = $this->model_design_seo_text->getTexts('manufacturer', (string)$manufacturer_id);
+
+			$data['heading_title'] = $texts['heading'] ?: $manufacturer_info['name'];
+			$data['image_alt'] = $texts['image_alt'] ?: $manufacturer_info['name'];
 
 			$data['text_compare'] = sprintf($this->language->get('text_compare'), isset($this->session->data['compare']) ? count($this->session->data['compare']) : 0);
 

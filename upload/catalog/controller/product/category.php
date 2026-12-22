@@ -128,7 +128,13 @@ class Category extends \Fcommerce\System\Engine\Controller {
 				'href' => $this->url->link('product/category', 'language=' . $this->config->get('config_language') . $url)
 			];
 
-			$data['heading_title'] = $category_info['name'];
+			// Marketing > SEO > Pages: a heading and a picture description of its own
+			$this->load->model('design/seo_text');
+
+			$texts = $this->model_design_seo_text->getTexts('category', (string)$category_id);
+
+			$data['heading_title'] = $texts['heading'] ?: $category_info['name'];
+			$data['image_alt'] = $texts['image_alt'] ?: $category_info['name'];
 
 			$data['text_compare'] = sprintf($this->language->get('text_compare'), isset($this->session->data['compare']) ? count($this->session->data['compare']) : 0);
 

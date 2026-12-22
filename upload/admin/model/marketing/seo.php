@@ -19,7 +19,7 @@ class Seo extends \Fcommerce\System\Engine\Model {
 	/**
 	 * Pages without an id
 	 */
-	public const ROUTES = ['product/special', 'product/manufacturer', 'cms/blog', 'information/contact', 'information/sitemap'];
+	public const ROUTES = ['common/home', 'product/special', 'product/manufacturer', 'cms/blog', 'information/contact', 'information/sitemap'];
 
 	/**
 	 * Get Pages
@@ -43,11 +43,46 @@ class Seo extends \Fcommerce\System\Engine\Model {
 
 		$pages = [];
 
-		foreach ($this->db->query("SELECT `x`.* " . $sql)->rows as $result) {
-			$pages[] = $result + ['issues' => $this->issues($result)];
+		foreach (array_chunk($this->db->query("SELECT `x`.* " . $sql)->rows, 500) as $results) {
+			$texts = $this->getTexts((string)($data['type'] ?? 'product'), array_column($results, 'id'), (int)($data['language_id'] ?? $this->config->get('config_language_id')));
+
+			foreach ($results as $result) {
+				$pages[] = $result + $texts[$result['id']] + ['issues' => $this->issues($result)];
+			}
 		}
 
 		return $pages;
+	}
+
+	/**
+	 * Get Texts
+	 *
+	 * The heading, picture description, sharing texts and text for assistants of some pages
+	 *
+	 * @param string                 $type
+	 * @param array<int, int|string> $ids
+	 * @param int                    $language_id
+	 *
+	 * @return array<int|string, array<string, string>> by page, empty where nothing was written
+	 */
+	public function getTexts(string $type, array $ids, int $language_id): array {
+		$data = array_fill_keys($ids, array_fill_keys(array_keys(Library::TEXTS), ''));
+
+		if (!$ids) {
+			return [];
+		}
+
+		$values = implode(',', array_map(fn ($id): string => "'" . $this->db->escape((string)$id) . "'", $ids));
+
+		foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "seo_page_description` WHERE `key` = '" . $this->db->escape(Library::PAGES[$type]['key'] ?? 'route') . "' AND `value` IN (" . $values . ") AND `language_id` = '" . (int)$language_id . "'")->rows as $row) {
+			if (isset($data[$row['value']])) {
+				foreach ($data[$row['value']] as $name => $text) {
+					$data[$row['value']][$name] = (string)$row[$name];
+				}
+			}
+		}
+
+		return $data;
 	}
 
 	/**
@@ -88,7 +123,7 @@ class Seo extends \Fcommerce\System\Engine\Model {
 	 * @param string               $type
 	 * @param string               $id
 	 * @param int                  $language_id
-	 * @param array<string, mixed> $data        any of meta_title, meta_description, keyword and noindex
+	 * @param array<string, mixed> $data        any of meta_title, meta_description, keyword, noindex, heading, image_alt, share_title, share_description and ai_text
 	 * @param int                  $store_id
 	 *
 	 * @return bool false when there is no such page
@@ -101,6 +136,17 @@ class Seo extends \Fcommerce\System\Engine\Model {
 
 			$key = 'route';
 			$value = $id;
+
+			// The home page is the shop's address, and has its texts in the store's settings until they are changed here
+			if ($id == 'common/home') {
+				unset($data['keyword']);
+
+				foreach ($this->getHome($language_id, $store_id) as $name => $text) {
+					if (isset($data[$name]) && (string)$data[$name] === $text) {
+						$data[$name] = '';
+					}
+				}
+			}
 		} else {
 			if (!isset(Library::PAGES[$type])) {
 				return false;
@@ -115,6 +161,9 @@ class Seo extends \Fcommerce\System\Engine\Model {
 			$key = Library::PAGES[$type]['key'];
 			$value = $type == 'category' ? $this->getPath((int)$id) : (string)(int)$id;
 		}
+
+		// A category goes by its own number here: its path changes when it moves
+		$this->setTexts($key, $type == 'category' ? (string)(int)$id : $value, $language_id, array_intersect_key($data, Library::TEXTS));
 
 		$texts = array_intersect_key($data, ['meta_title' => 1, 'meta_description' => 1]);
 
@@ -149,6 +198,51 @@ class Seo extends \Fcommerce\System\Engine\Model {
 		}
 
 		return true;
+	}
+
+	/**
+	 * @param string                $key
+	 * @param string                $value
+	 * @param int                   $language_id
+	 * @param array<string, string> $texts
+	 *
+	 * @return void
+	 */
+	private function setTexts(string $key, string $value, int $language_id, array $texts): void {
+		$set = [];
+
+		foreach ($texts as $name => $text) {
+			$set[] = "`" . $name . "` = '" . $this->db->escape(mb_substr(trim((string)$text), 0, Library::TEXTS[$name], 'UTF-8')) . "'";
+		}
+
+		if (!$set) {
+			return;
+		}
+
+		$where = "`key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($value) . "' AND `language_id` = '" . (int)$language_id . "'";
+
+		// Most pages have none of these: no empty rows for them
+		if (!array_filter($texts, static fn ($text): bool => trim((string)$text) !== '') && !$this->db->query("SELECT `key` FROM `" . DB_PREFIX . "seo_page_description` WHERE " . $where)->num_rows) {
+			return;
+		}
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_page_description` SET `key` = '" . $this->db->escape($key) . "', `value` = '" . $this->db->escape($value) . "', `language_id` = '" . (int)$language_id . "', " . implode(', ', $set) . " ON DUPLICATE KEY UPDATE " . implode(', ', $set));
+	}
+
+	/**
+	 * The home page's title and description in the store's settings
+	 *
+	 * @param int $language_id
+	 * @param int $store_id
+	 *
+	 * @return array{meta_title: string, meta_description: string}
+	 */
+	private function getHome(int $language_id, int $store_id): array {
+		$this->load->model('setting/setting');
+
+		$description = $this->model_setting_setting->getSetting('config', $store_id)['config_description'][$language_id] ?? [];
+
+		return ['meta_title' => (string)($description['meta_title'] ?? ''), 'meta_description' => (string)($description['meta_description'] ?? '')];
 	}
 
 	/**
@@ -328,6 +422,10 @@ class Seo extends \Fcommerce\System\Engine\Model {
 
 		$query = ['route' => $routes[$type] ?? $id, 'language' => $code];
 
+		if ($id === 'common/home') {
+			unset($query['route']);
+		}
+
 		if ($type != 'route') {
 			$query[Library::PAGES[$type]['key']] = $type == 'category' ? $this->getPath((int)$id) : (string)(int)$id;
 		}
@@ -430,11 +528,13 @@ class Seo extends \Fcommerce\System\Engine\Model {
 			$rows = [];
 
 			foreach (self::ROUTES as $route) {
-				$rows[] = "SELECT '" . $route . "' COLLATE utf8mb4_unicode_ci AS `id`, '" . $route . "' COLLATE utf8mb4_unicode_ci AS `value`, '" . $route . "' COLLATE utf8mb4_unicode_ci AS `name`";
+				$home = $route == 'common/home' ? $this->getHome($language_id, $store_id) : ['meta_title' => '', 'meta_description' => ''];
+
+				$rows[] = "SELECT '" . $route . "' COLLATE utf8mb4_unicode_ci AS `id`, '" . $route . "' COLLATE utf8mb4_unicode_ci AS `value`, '" . $route . "' COLLATE utf8mb4_unicode_ci AS `name`, '" . $this->db->escape($home['meta_title']) . "' COLLATE utf8mb4_unicode_ci AS `title`, '" . $this->db->escape($home['meta_description']) . "' COLLATE utf8mb4_unicode_ci AS `description`";
 			}
 
 			$key = 'route';
-			$inner = "SELECT `r`.`id`, `r`.`value`, `r`.`name`, IFNULL(`d`.`meta_title`, '') AS `meta_title`, IFNULL(`d`.`meta_description`, '') AS `meta_description`, 0 AS `same` FROM (" . implode(' UNION ', $rows) . ") `r` LEFT JOIN `" . DB_PREFIX . "seo_page_description` `d` ON (`d`.`key` = 'route' AND `d`.`value` = `r`.`value` AND `d`.`language_id` = '" . $language_id . "')";
+			$inner = "SELECT `r`.`id`, `r`.`value`, `r`.`name`, IFNULL(NULLIF(`d`.`meta_title`, ''), `r`.`title`) AS `meta_title`, IFNULL(NULLIF(`d`.`meta_description`, ''), `r`.`description`) AS `meta_description`, 0 AS `same` FROM (" . implode(' UNION ', $rows) . ") `r` LEFT JOIN `" . DB_PREFIX . "seo_page_description` `d` ON (`d`.`key` = 'route' AND `d`.`value` = `r`.`value` AND `d`.`language_id` = '" . $language_id . "')";
 		} elseif ($type == 'manufacturer') {
 			$key = 'manufacturer_id';
 			$inner = "SELECT `t`.`manufacturer_id` AS `id`, CONVERT(`t`.`manufacturer_id`, CHAR) COLLATE utf8mb4_unicode_ci AS `value`, `t`.`name`, IFNULL(`d`.`meta_title`, '') AS `meta_title`, IFNULL(`d`.`meta_description`, '') AS `meta_description`, 0 AS `same` FROM `" . DB_PREFIX . "manufacturer` `t` LEFT JOIN `" . DB_PREFIX . "seo_page_description` `d` ON (`d`.`key` = 'manufacturer_id' AND `d`.`value` = CONVERT(`t`.`manufacturer_id`, CHAR) COLLATE utf8mb4_unicode_ci AND `d`.`language_id` = '" . $language_id . "')";
@@ -448,7 +548,7 @@ class Seo extends \Fcommerce\System\Engine\Model {
 			return '';
 		}
 
-		$sql = "FROM (SELECT `i`.*, IFNULL((SELECT `su`.`keyword` FROM `" . DB_PREFIX . "seo_url` `su` WHERE `su`.`key` = '" . $key . "' AND `su`.`value` = `i`.`value` AND `su`.`store_id` = '" . $store_id . "' AND `su`.`language_id` = '" . $language_id . "' LIMIT 1), '') AS `keyword`, EXISTS (SELECT 1 FROM `" . DB_PREFIX . "seo_page` `sp` WHERE `sp`.`key` = '" . $key . "' AND `sp`.`value` = `i`.`value` AND `sp`.`noindex` = '1') AS `noindex` FROM (" . $inner . ") `i`) `x`";
+		$sql = "FROM (SELECT `i`.*, IF(`i`.`value` = 'common/home', '/', IFNULL((SELECT `su`.`keyword` FROM `" . DB_PREFIX . "seo_url` `su` WHERE `su`.`key` = '" . $key . "' AND `su`.`value` = `i`.`value` AND `su`.`store_id` = '" . $store_id . "' AND `su`.`language_id` = '" . $language_id . "' LIMIT 1), '')) AS `keyword`, EXISTS (SELECT 1 FROM `" . DB_PREFIX . "seo_page` `sp` WHERE `sp`.`key` = '" . $key . "' AND `sp`.`value` = `i`.`value` AND `sp`.`noindex` = '1') AS `noindex` FROM (" . $inner . ") `i`) `x`";
 
 		$where = [];
 
