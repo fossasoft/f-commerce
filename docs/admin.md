@@ -9,11 +9,14 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
 | Design | **Theme Builder** for the shop's look, layouts, the theme editor for single templates, translations, banners and SEO URLs |
+| File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
 | Customers | Customers, groups, approvals and custom fields |
 | Marketing | Affiliates, coupons and mail |
 | System | Settings, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
 | Reports | Reports and who is online |
+
+Every admin page has the title **F-Commerce | page name** in the browser tab.
 
 The moon button at the top switches the admin to dark mode. The flag switches the admin language.
 
@@ -39,6 +42,7 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 ## Pages added by f-commerce
 
 - [Design > Theme Builder](theme-builder.md)
+- File Manager: the image manager as a page of its own
 - [Extensions > Installer](extensions.md): update sources for plugins and themes
 - [System > REST API](rest-api.md#the-admin-page)
 - [System > Maintenance > Updates](updates.md)

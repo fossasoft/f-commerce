@@ -593,10 +593,11 @@ $('#form-register').on('submit', function(e) {
                         $('#input-register-agree').prop('disabled', true);
                     }
 
-                    $('#input-shipping-method').val('');
-                    $('#input-payment-method').val('');
+                    $('#input-shipping-code, #input-payment-code').val('');
 
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $(document).trigger('checkout.address');
+
+                    chain.load('#checkout-confirm', 'index.php?route=checkout/confirm.confirm&language={{ language }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {

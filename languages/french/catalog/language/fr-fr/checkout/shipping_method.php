@@ -5,6 +5,7 @@ $_['heading_title']          = 'Mode d\'Expédition';
 // Texte
 $_['text_shipping_method']   = 'Options de mode d\'expédition';
 $_['text_shipping']          = 'Veuillez sélectionner le mode d\'expédition préféré à utiliser pour cette commande.';
+$_['text_waiting']          = 'Saisissez vos coordonnées et votre adresse pour voir les modes de livraison.';
 $_['text_success']           = 'Succès: Vous avez modifié le mode d\'expédition!';
 
 // Entrée

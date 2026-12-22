@@ -1,91 +1,91 @@
 <fieldset>
   <legend>{{ heading_title }}</legend>
-  <div class="input-group">
-    <span class="input-group-text"><i class="fa fa-truck"></i></span><input type="text" name="shipping_method" value="{{ shipping_method }}" placeholder="{{ entry_shipping_method }}" id="input-shipping-method" class="form-control" readonly/>
-    <button type="button" id="button-shipping-methods" class="btn btn-primary">{{ button_choose }}</button>
-  </div>
+  <div id="shipping-methods" class="checkout-methods" aria-live="polite"></div>
   <input type="hidden" name="code" value="{{ code }}" id="input-shipping-code"/>
   <div id="error-shipping-method" class="invalid-feedback"></div>
 </fieldset>
 <script type="text/javascript"><!--
-$('#button-shipping-methods').on('click', function() {
-    var element = this;
-
+// The shipping options as radio buttons. The saved one is selected, or else the first, which is saved at once.
+var shippingMethods = function() {
     chain.attach(function() {
         return $.ajax({
             url: 'index.php?route=checkout/shipping_method.quote&language={{ language }}',
             dataType: 'json',
-            beforeSend: function() {
-                $(element).button('loading');
-            },
-            complete: function() {
-                $(element).button('reset');
-            },
             success: function(json) {
-                $('#input-shipping-method').removeClass('is-invalid');
-                $('#error-shipping-method').removeClass('d-block');
+                var list = $('#shipping-methods');
 
-                if (json['error']) {
-                    $('#input-shipping-method').addClass('is-invalid');
-                    $('#error-shipping-method').html(json['error']).addClass('d-block');
+                $('#error-shipping-method').removeClass('d-block').html('');
+
+                if (json['redirect']) {
+                    location = json['redirect'];
                 }
 
-                if (json['shipping_methods']) {
-                    $('#modal-shipping').remove();
+                if (json['waiting']) {
+                    list.html('<p class="text-muted mb-0">' + json['waiting'] + '</p>');
+                    $('#input-shipping-code').val('');
 
-                    html = '<div id="modal-shipping" class="modal">';
-                    html += '  <div class="modal-dialog modal-dialog-centered">';
-                    html += '    <div class="modal-content">';
-                    html += '      <div class="modal-header">';
-                    html += '        <h5 class="modal-title"><i class="fa fa-truck"></i> {{ text_shipping_method|escape('js') }}</h5>';
-                    html += '        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>';
-                    html += '      </div>';
-                    html += '      <div class="modal-body">';
-                    html += '        <form id="form-shipping-method">';
-                    html += '          <p>{{ text_shipping|escape('js') }}</p>';
+                    return;
+                }
 
-                    var first = true;
+                if (json['error']) {
+                    list.html('<div class="alert alert-warning mb-0">' + json['error'] + '</div>');
+                    $('#input-shipping-code').val('');
 
-                    for (i in json['shipping_methods']) {
-                        html += '<p><strong>' + json['shipping_methods'][i]['name'] + '</strong></p>';
+                    return;
+                }
 
-                        if (!json['shipping_methods'][i]['error']) {
-                            for (j in json['shipping_methods'][i]['quote']) {
-                                html += '<div class="form-check">';
+                if (!json['shipping_methods']) {
+                    return;
+                }
 
-                                var code = i + '-' + j.replaceAll('_', '-');
+                var saved = $('#input-shipping-code').val();
+                var found = false;
+                var html = '';
 
-                                html += '<input type="radio" name="shipping_method" value="' + json['shipping_methods'][i]['quote'][j]['code'] + '" id="input-shipping-method-' + code + '"';
+                for (i in json['shipping_methods']) {
+                    var group = json['shipping_methods'][i];
 
-                                var method = $('#input-shipping-code').val();
+                    if (group['error']) {
+                        html += '<div class="alert alert-warning">' + group['error'] + '</div>';
 
-                                if ((json['shipping_methods'][i]['quote'][j]['code'] == method) || (!method && first)) {
-                                    html += ' checked';
-
-                                    first = false;
-                                }
-
-                                html += '/>';
-                                html += '  <label for="input-shipping-method-' + code + '">' + json['shipping_methods'][i]['quote'][j]['name'] + ' - ' + json['shipping_methods'][i]['quote'][j]['text'] + '</label>';
-                                html += '</div>';
-                            }
-                        } else {
-                            html += '<div class="alert alert-danger">' + json['shipping_methods'][i]['error'] + '</div>';
-                        }
+                        continue;
                     }
 
-                    html += '          <div class="text-end">';
-                    html += '            <button type="submit" id="button-shipping-method" class="btn btn-primary">{{ button_continue|escape('js') }}</button>';
-                    html += '          </div>';
-                    html += '        </form>';
-                    html += '      </div>';
-                    html += '    </div>';
-                    html += '  </div>';
-                    html += '</div>';
+                    for (j in group['quote']) {
+                        if (group['quote'][j]['code'] == saved) {
+                            found = true;
+                        }
+                    }
+                }
 
-                    $('body').append(html);
+                var first = true;
 
-                    $('#modal-shipping').modal('show');
+                for (i in json['shipping_methods']) {
+                    var group = json['shipping_methods'][i];
+
+                    if (group['error']) {
+                        continue;
+                    }
+
+                    for (j in group['quote']) {
+                        var quote = group['quote'][j];
+                        var id = 'input-shipping-method-' + i + '-' + j.replaceAll('_', '-');
+                        var checked = found ? quote['code'] == saved : first;
+
+                        html += '<div class="form-check checkout-method">';
+                        html += '  <input type="radio" name="shipping_method" value="' + quote['code'] + '" id="' + id + '" class="form-check-input"' + (checked ? ' checked' : '') + '/>';
+                        html += '  <label for="' + id + '" class="form-check-label"><span>' + quote['name'] + '</span><span class="checkout-method-price">' + quote['text'] + '</span></label>';
+                        html += '</div>';
+
+                        first = false;
+                    }
+                }
+
+                list.html(html);
+
+                // Nothing saved yet, or the saved option is gone: save the selected one
+                if (!found && list.find('input:checked').length) {
+                    saveShippingMethod();
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -93,25 +93,27 @@ $('#button-shipping-methods').on('click', function() {
             }
         });
     });
-});
+};
 
-$(document).on('submit', '#form-shipping-method', function(e) {
-    e.preventDefault();
+var saveShippingMethod = function() {
+    var value = $('#shipping-methods input[name=\'shipping_method\']:checked').val();
 
-    var element = this;
+    if (!value) {
+        return;
+    }
 
     chain.attach(function() {
         return $.ajax({
             url: 'index.php?route=checkout/shipping_method.save&language={{ language }}',
             type: 'post',
-            data: $('#form-shipping-method').serialize(),
+            data: {shipping_method: value},
             dataType: 'json',
             contentType: 'application/x-www-form-urlencoded',
             beforeSend: function() {
-                $('#button-shipping-method').button('loading');
+                $('#shipping-methods input').prop('disabled', true);
             },
             complete: function() {
-                $('#button-shipping-method').button('reset');
+                $('#shipping-methods input').prop('disabled', false);
             },
             success: function(json) {
                 if (json['redirect']) {
@@ -119,21 +121,20 @@ $(document).on('submit', '#form-shipping-method', function(e) {
                 }
 
                 if (json['error']) {
-                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                    $('#error-shipping-method').html(json['error']).addClass('d-block');
                 }
 
                 if (json['success']) {
-                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                    $('#error-shipping-method').removeClass('d-block').html('');
+                    $('#input-shipping-code').val(value);
 
-                    $('#modal-shipping').modal('hide');
+                    // A new shipping method clears the payment method
+                    $('#input-payment-code').val('');
 
-                    $('#input-shipping-method').val($('input[name=\'shipping_method\']:checked').parent().find('label').text());
-                    $('#input-shipping-code').val($('input[name=\'shipping_method\']:checked').val());
+                    chain.load('#cart', 'index.php?route=common/cart.info&language={{ language }}');
+                    chain.load('#checkout-confirm', 'index.php?route=checkout/confirm.confirm&language={{ language }}');
 
-                    $('#input-payment-method').val('');
-
-                    $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $(document).trigger('checkout.shipping');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -141,5 +142,12 @@ $(document).on('submit', '#form-shipping-method', function(e) {
             }
         });
     });
-});
+};
+
+$(document).on('change', '#shipping-methods input[name=\'shipping_method\']', saveShippingMethod);
+
+// Customer details or an address changed
+$(document).on('checkout.address', shippingMethods);
+
+shippingMethods();
 //--></script>

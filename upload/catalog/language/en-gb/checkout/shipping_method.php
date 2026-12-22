@@ -5,6 +5,7 @@ $_['heading_title']          = 'Shipping Method';
 // Text
 $_['text_shipping_method']   = 'Shipping method options';
 $_['text_shipping']          = 'Please select the preferred shipping method to use for this order.';
+$_['text_waiting']          = 'Fill in your details and address to see the shipping options.';
 $_['text_success']           = 'Success: You have changed shipping method!';
 
 // Entry

@@ -20,3 +20,5 @@ $_['error_directory']  = 'Attention: Le répertoire n\'existe pas!';
 $_['error_file_type']  = 'Attention: Type de fichier incorrect!';
 $_['error_upload']     = 'Attention: Le fichier n\'a pas pu être téléversé pour une raison inconnue!';
 $_['error_delete']     = 'Attention: Vous ne pouvez pas supprimer ce répertoire!';
+$_['text_file_manager']      = 'Gestionnaire de fichiers';
+$_['text_file_manager_help'] = 'Téléversez, rangez et supprimez les images de votre boutique. Ouvrez un dossier pour y entrer, cochez des fichiers ou des dossiers pour les supprimer.';

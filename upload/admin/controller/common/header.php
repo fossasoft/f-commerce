@@ -17,7 +17,10 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['lang'] = $this->language->get('code');
 		$data['direction'] = $this->language->get('direction');
 
-		$data['title'] = $this->document->getTitle();
+		// Every admin page: F-Commerce | Page title
+		$title = trim(strip_tags($this->document->getTitle()));
+
+		$data['title'] = $title === '' || strcasecmp($title, 'f-commerce') == 0 ? 'F-Commerce' : 'F-Commerce | ' . $title;
 		$data['base'] = HTTP_SERVER;
 		$data['description'] = $this->document->getDescription();
 		$data['keywords'] = $this->document->getKeywords();

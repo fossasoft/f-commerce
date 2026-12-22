@@ -251,7 +251,8 @@ class Chain {
 
             var jqxhr = call();
 
-            jqxhr.done(function() {
+            // Go on after a failed request too, or every later call would wait for ever
+            jqxhr.always(function() {
                 chain.execute();
             });
         } else {
@@ -261,6 +262,16 @@ class Chain {
 }
 
 var chain = new Chain();
+
+// Reload part of a page in turn with the other checkout requests. The shop writes the whole session at the end of a
+// request, so two requests at the same time can undo each other's changes, such as the shipping options just found.
+chain.load = function(selector, url) {
+    chain.attach(function() {
+        return $.get(url).done(function(html) {
+            $(selector).html(html);
+        });
+    });
+};
 
 // Autocomplete
 +function($) {

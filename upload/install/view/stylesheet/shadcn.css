@@ -314,6 +314,15 @@ a.list-group-item:hover,.list-group-item.active{background:var(--accent);color:v
 .sr-only,.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* Checkout: shipping and payment options */
+.checkout-methods{display:grid;gap:.5rem}
+.checkout-method{min-height:0;margin:0;padding:.75rem .875rem .75rem 2.625rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--background);transition:border-color .15s,background-color .15s}
+.checkout-method:hover{border-color:var(--ring)}
+.checkout-method:has(.form-check-input:checked){border-color:var(--primary);background:var(--accent)}
+.checkout-method .form-check-label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;width:100%;cursor:pointer}
+.checkout-method-price{font-weight:500;white-space:nowrap}
+.checkout-method + .alert,.checkout-methods > .alert{margin:0}
+
 /* Language flags: one size and shape everywhere */
 img[src*="/language/"][src$=".svg"],img[src*="/language/"][src$=".png"]{display:inline-block;width:20px;height:15px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgb(0 0 0 / .1);vertical-align:-2px;flex:none}
 

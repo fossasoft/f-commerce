@@ -3,6 +3,8 @@
 $_['heading_title']    = 'Image Manager';
 
 // Text
+$_['text_file_manager']      = 'File Manager';
+$_['text_file_manager_help'] = 'Upload, organise and delete the images of your shop. Open a folder to go in, tick files or folders to delete them.';
 $_['text_uploaded']    = 'Success: Your file has been uploaded!';
 $_['text_directory']   = 'Success: Directory created!';
 $_['text_delete']      = 'Success: Your file or directory has been deleted!';

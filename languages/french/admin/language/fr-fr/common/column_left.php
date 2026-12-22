@@ -85,3 +85,4 @@ $_['text_other_status']        = 'Autres Statuts';
 $_['text_theme_builder'] = 'Créateur de thème';
 $_['text_rest'] = 'API REST';
 $_['text_update'] = 'Mises à jour';
+$_['text_file_manager']        = 'Gestionnaire de fichiers';

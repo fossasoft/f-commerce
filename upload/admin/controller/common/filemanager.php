@@ -42,7 +42,55 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 
 		$data['user_token'] = $this->session->data['user_token'];
 
+		$data['page'] = false;
+
+		$data['script'] = $this->load->view('common/filemanager_script', $data);
+
 		$this->response->setOutput($this->load->view('common/filemanager', $data));
+	}
+
+	/**
+	 * Page: the file manager as an admin page (menu File Manager), to upload, organise and delete the shop's images
+	 *
+	 * @return void
+	 */
+	public function page(): void {
+		$this->load->language('common/filemanager');
+
+		$this->document->setTitle($this->language->get('text_file_manager'));
+
+		$data['heading_title'] = $this->language->get('text_file_manager');
+
+		$data['breadcrumbs'] = [];
+
+		$data['breadcrumbs'][] = [
+			'text' => $this->language->get('text_home'),
+			'href' => $this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'])
+		];
+
+		$data['breadcrumbs'][] = [
+			'text' => $this->language->get('text_file_manager'),
+			'href' => $this->url->link('common/filemanager.page', 'user_token=' . $this->session->data['user_token'])
+		];
+
+		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), $this->config->get('config_file_max_size'));
+
+		$data['config_file_max_size'] = ((int)$this->config->get('config_file_max_size') * 1024 * 1024);
+
+		$data['target'] = '';
+		$data['thumb'] = '';
+		$data['ckeditor'] = '';
+		$data['page'] = true;
+
+		$data['user_token'] = $this->session->data['user_token'];
+
+		$data['script'] = $this->load->view('common/filemanager_script', $data);
+
+		$data['header'] = $this->load->controller('common/header');
+		$data['column_left'] = $this->load->controller('common/column_left');
+		$data['footer'] = $this->load->controller('common/footer');
+
+		$this->response->setOutput($this->load->view('common/filemanager_page', $data));
 	}
 
 	/**

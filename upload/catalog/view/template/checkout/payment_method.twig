@@ -1,9 +1,6 @@
 <fieldset>
   <legend>{{ heading_title }}</legend>
-  <div class="input-group">
-    <span class="input-group-text"><i class="fa fa-credit-card"></i></span><input type="text" name="payment_method" value="{{ payment_method }}" placeholder="{{ entry_payment_method }}" id="input-payment-method" class="form-control" readonly/>
-    <button type="button" id="button-payment-methods" class="btn btn-primary">{{ button_choose }}</button>
-  </div>
+  <div id="payment-methods" class="checkout-methods" aria-live="polite"></div>
   <input type="hidden" name="code" value="{{ code }}" id="input-payment-code"/>
   <div id="error-payment-method" class="invalid-feedback"></div>
 </fieldset>
@@ -18,84 +15,87 @@
   </div>
 {% endif %}
 <script type="text/javascript"><!--
-$('#button-payment-methods').on('click', function() {
-    var element = this;
-
+// The payment options as radio buttons. The saved one is selected, or else the first, which is saved at once.
+var paymentMethods = function() {
     chain.attach(function() {
         return $.ajax({
             url: 'index.php?route=checkout/payment_method.getMethods&language={{ language }}',
             dataType: 'json',
-            beforeSend: function() {
-                $(element).button('loading');
-            },
-            complete: function() {
-                $(element).button('reset');
-            },
             success: function(json) {
-                $('#input-payment-method').removeClass('is-invalid');
-                $('#error-payment-method').removeClass('d-block');
+                var list = $('#payment-methods');
 
-                if (json['error']) {
-                    $('#input-payment-method').addClass('is-invalid');
-                    $('#error-payment-method').html(json['error']).addClass('d-block');
+                $('#error-payment-method').removeClass('d-block').html('');
+
+                if (json['redirect']) {
+                    location = json['redirect'];
                 }
 
-                if (json['payment_methods']) {
-                    $('#modal-payment').remove();
+                if (json['waiting']) {
+                    list.html('<p class="text-muted mb-0">' + json['waiting'] + '</p>');
+                    $('#input-payment-code').val('');
 
-                    html = '<div id="modal-payment" class="modal">';
-                    html += '  <div class="modal-dialog modal-dialog-centered">';
-                    html += '    <div class="modal-content">';
-                    html += '      <div class="modal-header">';
-                    html += '        <h5 class="modal-title"><i class="fa fa-credit-card"></i> {{ text_payment_method|escape('js') }}</h5>';
-                    html += '        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>';
-                    html += '      </div>';
-                    html += '      <div class="modal-body">';
-                    html += '        <form id="form-payment-method">';
-                    html += '          <p>{{ text_payment|escape('js') }}</p>';
+                    return;
+                }
 
-                    var first = true;
+                if (json['error']) {
+                    list.html('<div class="alert alert-warning mb-0">' + json['error'] + '</div>');
+                    $('#input-payment-code').val('');
 
-                    for (i in json['payment_methods']) {
-                        html += '<p><strong>' + json['payment_methods'][i]['name'] + '</strong></p>';
+                    return;
+                }
 
-                        if (!json['payment_methods'][i]['error']) {
-                            for (j in json['payment_methods'][i]['option']) {
-                                html += '<div class="form-check">';
+                if (!json['payment_methods']) {
+                    return;
+                }
 
-                                var code = i + '-' + j.replaceAll('_', '-');
+                var saved = $('#input-payment-code').val();
+                var found = false;
+                var html = '';
 
-                                html += '<input type="radio" name="payment_method" value="' + json['payment_methods'][i]['option'][j]['code'] + '" id="input-payment-method-' + code + '"';
+                for (i in json['payment_methods']) {
+                    var group = json['payment_methods'][i];
 
-                                var method = $('#input-payment-code').val();
+                    if (group['error']) {
+                        html += '<div class="alert alert-warning">' + group['error'] + '</div>';
 
-                                if ((json['payment_methods'][i]['option'][j]['code'] == method) || (!method && first)) {
-                                    html += ' checked';
-
-                                    first = false;
-                                }
-
-                                html += '/>';
-                                html += '  <label for="input-payment-method-' + code + '">' + json['payment_methods'][i]['option'][j]['name'] + '</label>';
-                                html += '</div>';
-                            }
-                        } else {
-                            html += '<div class="alert alert-danger">' + json['payment_methods'][i]['error'] + '</div>';
-                        }
+                        continue;
                     }
 
-                    html += '          <div class="text-end">';
-                    html += '            <button type="submit" id="button-payment-method" class="btn btn-primary">{{ button_continue|escape('js') }}</button>';
-                    html += '          </div>';
-                    html += '        </form>';
-                    html += '      </div>';
-                    html += '    </div>';
-                    html += '  </div>';
-                    html += '</div>';
+                    for (j in group['option']) {
+                        if (group['option'][j]['code'] == saved) {
+                            found = true;
+                        }
+                    }
+                }
 
-                    $('body').append(html);
+                var first = true;
 
-                    $('#modal-payment').modal('show');
+                for (i in json['payment_methods']) {
+                    var group = json['payment_methods'][i];
+
+                    if (group['error']) {
+                        continue;
+                    }
+
+                    for (j in group['option']) {
+                        var option = group['option'][j];
+                        var id = 'input-payment-method-' + i + '-' + j.replaceAll('_', '-');
+                        var checked = found ? option['code'] == saved : first;
+
+                        html += '<div class="form-check checkout-method">';
+                        html += '  <input type="radio" name="payment_method" value="' + option['code'] + '" id="' + id + '" class="form-check-input"' + (checked ? ' checked' : '') + '/>';
+                        html += '  <label for="' + id + '" class="form-check-label"><span>' + option['name'] + '</span></label>';
+                        html += '</div>';
+
+                        first = false;
+                    }
+                }
+
+                list.html(html);
+
+                // Nothing saved yet, or the saved option is gone: save the selected one
+                if (!found && list.find('input:checked').length) {
+                    savePaymentMethod();
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -103,25 +103,27 @@ $('#button-payment-methods').on('click', function() {
             }
         });
     });
-});
+};
 
-$(document).on('submit', '#form-payment-method', function(e) {
-    e.preventDefault();
+var savePaymentMethod = function() {
+    var value = $('#payment-methods input[name=\'payment_method\']:checked').val();
 
-    var element = this;
+    if (!value) {
+        return;
+    }
 
     chain.attach(function() {
         return $.ajax({
             url: 'index.php?route=checkout/payment_method.save&language={{ language }}',
             type: 'post',
-            data: $('#form-payment-method').serialize(),
+            data: {payment_method: value},
             dataType: 'json',
             contentType: 'application/x-www-form-urlencoded',
             beforeSend: function() {
-                $('#button-payment-method').button('loading');
+                $('#payment-methods input').prop('disabled', true);
             },
             complete: function() {
-                $('#button-payment-method').button('reset');
+                $('#payment-methods input').prop('disabled', false);
             },
             success: function(json) {
                 if (json['redirect']) {
@@ -129,18 +131,14 @@ $(document).on('submit', '#form-payment-method', function(e) {
                 }
 
                 if (json['error']) {
-                    $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                    $('#error-payment-method').html(json['error']).addClass('d-block');
                 }
 
                 if (json['success']) {
-                    $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                    $('#error-payment-method').removeClass('d-block').html('');
+                    $('#input-payment-code').val(value);
 
-                    $('#modal-payment').modal('hide');
-
-                    $('#input-payment-method').val($('input[name=\'payment_method\']:checked').parent().find('label').text());
-                    $('#input-payment-code').val($('input[name=\'payment_method\']:checked').val());
-
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    chain.load('#checkout-confirm', 'index.php?route=checkout/confirm.confirm&language={{ language }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -148,7 +146,14 @@ $(document).on('submit', '#form-payment-method', function(e) {
             }
         });
     });
-});
+};
+
+$(document).on('change', '#payment-methods input[name=\'payment_method\']', savePaymentMethod);
+
+// Customer details, an address or the shipping method changed
+$(document).on('checkout.address checkout.shipping', paymentMethods);
+
+paymentMethods();
 
 // Comment
 var timer = '';
@@ -220,7 +225,7 @@ $('#input-checkout-agree').on('change', function() {
                 $('#button-confirm').button('reset');
             },
             success: function(json) {
-                $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                chain.load('#checkout-confirm', 'index.php?route=checkout/confirm.confirm&language={{ language }}');
             },
             error: function(xhr, ajaxOptions, thrownError) {
                 console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);

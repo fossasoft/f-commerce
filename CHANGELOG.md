@@ -4,6 +4,25 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 1.9.0: checkout options, File Manager
+
+Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.9.0) · [Changes since 1.8.0](https://github.com/fossasoft/f-commerce/compare/v1.8.0...v1.9.0)
+
+### Changed
+
+- **Shipping and payment methods are radio buttons** on the checkout page, instead of a box with a Choose button that opened a window. The options show as soon as the customer's details and address are in, the first one is selected and saved, and picking another saves it straight away. Until then the checkout says what is still needed.
+- **Admin page titles** read `F-Commerce | page name`, such as `F-Commerce | Products`.
+- The last OpenCart pictures are gone: the "no image" and placeholder pictures, the default profile picture and the preview of the default theme are new. Three unused OpenCart pictures are removed.
+
+### Added
+
+- **File Manager** in the admin menu: the image manager as a page of its own, to upload images, make folders, open them and delete files without opening a product first.
+
+### Fixed
+
+- Checkout requests no longer run at the same time as the order summary reload. The shop writes the whole session at the end of each request, so a reload could undo the shipping options just found.
+- A failed checkout request no longer stops the ones after it.
+
 ## 1.8.0: Fossasoft demo shop
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v1.8.0) · [Changes since 1.7.0](https://github.com/fossasoft/f-commerce/compare/v1.7.0...v1.8.0)

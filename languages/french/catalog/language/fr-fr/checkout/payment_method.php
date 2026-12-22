@@ -7,6 +7,7 @@ $_['text_payment_method']    = 'Options de mode de paiement';
 $_['text_payment']           = 'Veuillez sélectionner le mode de paiement préféré à utiliser pour cette commande.';
 $_['text_comments']          = 'Ajouter des commentaires sur votre commande';
 $_['text_agree']             = 'J\'ai lu et j\'accepte les <a href="%s" class="modal-link"><b>%s</b></a>';
+$_['text_waiting']          = 'Saisissez vos coordonnées et choisissez un mode de livraison pour voir les modes de paiement.';
 $_['text_success']           = 'Succès: Vous avez modifié le mode de paiement!';
 $_['text_comment']           = 'Succès: Commentaire ajouté!';
 

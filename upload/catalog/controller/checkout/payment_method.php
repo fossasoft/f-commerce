@@ -68,23 +68,23 @@ class PaymentMethod extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			// Validate if customer session data is set
 			if (!isset($this->session->data['customer'])) {
-				$json['error'] = $this->language->get('error_customer');
+				$json['waiting'] = $this->language->get('text_waiting');
 			}
 
 			if ($this->config->get('config_checkout_payment_address') && !isset($this->session->data['payment_address'])) {
-				$json['error'] = $this->language->get('error_payment_address');
+				$json['waiting'] = $this->language->get('text_waiting');
 			}
 
 			// Validate shipping
 			if ($this->cart->hasShipping()) {
 				// Validate shipping address
 				if (!isset($this->session->data['shipping_address']['address_id'])) {
-					$json['error'] = $this->language->get('error_shipping_address');
+					$json['waiting'] = $this->language->get('text_waiting');
 				}
 
 				// Validate shipping method
 				if (!isset($this->session->data['shipping_method'])) {
-					$json['error'] = $this->language->get('error_shipping_method');
+					$json['waiting'] = $this->language->get('text_waiting');
 				}
 			}
 		}

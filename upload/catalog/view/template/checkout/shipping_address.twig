@@ -223,10 +223,11 @@ $('#input-shipping-address').on('change', function() {
                 if (json['success']) {
                     $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                    $('#input-shipping-method').val('');
-                    $('#input-payment-method').val('');
+                    $('#input-shipping-code, #input-payment-code').val('');
 
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $(document).trigger('checkout.address');
+
+                    chain.load('#checkout-confirm', 'index.php?route=checkout/confirm.confirm&language={{ language }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -309,10 +310,11 @@ $('#form-shipping-address').on('submit', function(e) {
 
                     $('#input-payment-existing').trigger('click');
 
-                    $('#input-shipping-method').val('');
-                    $('#input-payment-method').val('');
+                    $('#input-shipping-code, #input-payment-code').val('');
 
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $(document).trigger('checkout.address');
+
+                    chain.load('#checkout-confirm', 'index.php?route=checkout/confirm.confirm&language={{ language }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {

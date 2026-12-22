@@ -333,6 +333,17 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			// File Manager: the shop's images
+			if ($this->user->hasPermission('access', 'common/filemanager')) {
+				$data['menus'][] = [
+					'id'       => 'menu-file-manager',
+					'icon'     => 'fa-solid fa-folder-open',
+					'name'     => $this->language->get('text_file_manager'),
+					'href'     => $this->url->link('common/filemanager.page', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			// Sales
 			$sale = [];
 
