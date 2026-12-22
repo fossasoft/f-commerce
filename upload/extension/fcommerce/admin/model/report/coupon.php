@@ -25,11 +25,11 @@ class Coupon extends \Fcommerce\System\Engine\Model {
 		$implode = [];
 
 		if (!empty($data['filter_date_start'])) {
-			$implode[] = "DATE(`ch`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$implode[] = "`ch`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$implode[] = "DATE(`ch`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$implode[] = "`ch`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if ($implode) {
@@ -75,11 +75,11 @@ class Coupon extends \Fcommerce\System\Engine\Model {
 		$implode = [];
 
 		if (!empty($data['filter_date_start'])) {
-			$implode[] = "DATE(`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$implode[] = "`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$implode[] = "DATE(`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$implode[] = "`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if ($implode) {

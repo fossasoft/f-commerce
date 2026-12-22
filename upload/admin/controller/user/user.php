@@ -621,6 +621,10 @@ class User extends \Fcommerce\System\Engine\Controller {
 				$json['user_id'] = $this->model_user_user->addUser($post_info);
 			} else {
 				$this->model_user_user->editUser($post_info['user_id'], $post_info);
+
+				if ((int)$post_info['user_id'] == $this->user->getId()) {
+					$this->user->keepSession();
+				}
 			}
 
 			$json['success'] = $this->language->get('text_success');

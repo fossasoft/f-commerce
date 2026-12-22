@@ -93,6 +93,11 @@ class Action {
 		$callable = [$object, $this->method];
 
 		if (is_callable($callable)) {
+			// A method that needs arguments is for other code, not an address
+			if (!$args && method_exists($object, $this->method) && (new \ReflectionMethod($object, $this->method))->getNumberOfRequiredParameters() > count($args)) {
+				return new \Exception('Error: Could not call controller ' . $this->route . '!');
+			}
+
 			return $callable(...$args);
 		} else {
 			return new \Exception('Error: Could not call controller ' . $this->route . '!');

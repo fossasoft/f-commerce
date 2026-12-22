@@ -118,7 +118,7 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_account_customer->getExpires();
 	 */
 	public function getExpires(): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND DATE(`date_added`) <= DATE('" . $this->db->escape(date('Y-m-d', strtotime('+' . (int)$this->config->get('config_gdpr_limit') . ' days'))) . "') ORDER BY `date_added` DESC");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `date_added` < DATE_SUB(NOW(), INTERVAL " . (int)$this->config->get('config_gdpr_limit') . " DAY) ORDER BY `date_added` DESC");
 
 		return $query->rows;
 	}

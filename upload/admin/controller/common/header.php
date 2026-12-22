@@ -27,7 +27,7 @@ class Header extends \Fcommerce\System\Engine\Controller {
 
 		// Hard coding css so they can be replaced via the event's system.
 		$data['bootstrap'] = 'view/stylesheet/shadcn.css';
-		$data['icons'] = 'view/stylesheet/fonts/fontawesome/css/all.min.css';
+		$data['icons'] = fc_asset('view/stylesheet/fonts/fontawesome/css/all.min.css', DIR_APPLICATION);
 		$data['stylesheet'] = 'view/stylesheet/stylesheet.css';
 
 		foreach (['bootstrap', 'stylesheet'] as $style) {
@@ -39,7 +39,7 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		}
 
 		// Hard coding scripts so they can be replaced via the event's system.
-		$data['jquery'] = 'view/javascript/jquery/jquery-3.7.1.min.js';
+		$data['jquery'] = fc_asset('view/javascript/jquery/jquery-3.7.1.min.js', DIR_APPLICATION);
 		$data['common'] = 'view/javascript/common.js';
 
 		if (is_file(DIR_APPLICATION . $data['common'])) {

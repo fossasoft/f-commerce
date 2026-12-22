@@ -79,7 +79,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject(sprintf($this->language->get('text_subject'), $store_name));
 			$mail->setHtml($this->load->view('mail/gdpr', $data));
-			$mail->send();
+			$mail->sendLater();
 		}
 	}
 
@@ -197,7 +197,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 				$mail->setSender($store_name);
 				$mail->setSubject($subject);
 				$mail->setHtml($this->load->view('mail/gdpr_delete', $data));
-				$mail->send();
+				$mail->sendLater();
 			}
 		}
 	}

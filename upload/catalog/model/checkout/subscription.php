@@ -402,7 +402,7 @@ class Subscription extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_next_until'])) {
-			$implode[] = "DATE(`s`.`date_next`) <= DATE('" . $this->db->escape($data['filter_date_next_until']) . "')";
+			$implode[] = "`s`.`date_next` < DATE_ADD(DATE('" . $this->db->escape($data['filter_date_next_until']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_subscription_status_id'])) {
@@ -410,11 +410,11 @@ class Subscription extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$implode[] = "DATE(`s`.`date_added`) >= DATE('" . $this->db->escape($data['filter_date_from']) . "')";
+			$implode[] = "`s`.`date_added` >= DATE('" . $this->db->escape($data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$implode[] = "DATE(`s`.`date_added`) <= DATE('" . $this->db->escape($data['filter_date_to']) . "')";
+			$implode[] = "`s`.`date_added` < DATE_ADD(DATE('" . $this->db->escape($data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if ($implode) {

@@ -117,7 +117,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				// Unzip the files
 				$zip = new \ZipArchive();
 
-				if ($zip->open($file, \ZipArchive::RDONLY)) {
+				if ($zip->open($file, \ZipArchive::RDONLY) === true) {
 					$install_info = json_decode($zip->getFromName('install.json'), true);
 
 					if ($install_info) {
@@ -353,7 +353,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			// Unzip the files
 			$zip = new \ZipArchive();
 
-			if ($zip->open($file, \ZipArchive::RDONLY)) {
+			if ($zip->open($file, \ZipArchive::RDONLY) === true) {
 				$install_info = json_decode($zip->getFromName('install.json'), true);
 
 				if ($install_info) {
@@ -643,7 +643,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			// Unzip the files
 			$zip = new \ZipArchive();
 
-			if ($zip->open($file, \ZipArchive::RDONLY)) {
+			if ($zip->open($file, \ZipArchive::RDONLY) === true) {
 				$total = $zip->numFiles;
 				$limit = 200;
 
@@ -777,7 +777,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			// Unzip the files
 			$zip = new \ZipArchive();
 
-			if ($zip->open($file, \ZipArchive::RDONLY)) {
+			if ($zip->open($file, \ZipArchive::RDONLY) === true) {
 				// Modification
 				$this->load->model('setting/modification');
 

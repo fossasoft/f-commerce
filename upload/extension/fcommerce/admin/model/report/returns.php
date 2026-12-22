@@ -29,11 +29,11 @@ class Returns extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_start'])) {
-			$sql .= " AND DATE(`r`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$sql .= " AND `r`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$sql .= " AND DATE(`r`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$sql .= " AND `r`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (isset($data['filter_group'])) {
@@ -119,11 +119,11 @@ class Returns extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_start'])) {
-			$sql .= " AND DATE(`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$sql .= " AND `date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$sql .= " AND DATE(`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$sql .= " AND `date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		$query = $this->db->query($sql);

@@ -200,20 +200,32 @@ function fc_upload_denied(string $filename, string $tmp_name = ''): bool {
  * @return bool true when this request is still within the limit
  */
 function fc_rate_limit(object $cache, string $key, int $max, int $seconds): bool {
-	$name = 'limit.' . hash('sha256', $key);
+	$hash = hash('sha256', $key);
+	$name = 'limit.' . $hash;
+
+	// One at a time, or requests that arrive together all read the same count. A few files serve all keys.
+	$lock = @fopen(DIR_CACHE . 'limit-' . $hash[0] . '.lock', 'c');
+
+	if ($lock) {
+		flock($lock, LOCK_EX);
+	}
 
 	$hits = $cache->get($name);
 	$hits = is_array($hits) ? array_filter($hits, static fn ($time): bool => is_int($time) && $time > time() - $seconds) : [];
 
-	if (count($hits) >= $max) {
-		return false;
+	$allowed = count($hits) < $max;
+
+	if ($allowed) {
+		$hits[] = time();
+
+		$cache->set($name, array_values($hits), $seconds);
 	}
 
-	$hits[] = time();
+	if ($lock) {
+		fclose($lock);
+	}
 
-	$cache->set($name, array_values($hits), $seconds);
-
-	return true;
+	return $allowed;
 }
 
 // Sting functions
@@ -364,6 +376,24 @@ function fc_deferred(string $action, ?callable $task = null): array {
 	}
 
 	return $tasks;
+}
+
+/**
+ * Asset
+ *
+ * The address of a stylesheet or script with its date, so browsers can keep it for a year and still get a new one at once
+ *
+ * @param string $href
+ * @param string $directory the folder that the address starts from
+ *
+ * @return string
+ */
+function fc_asset(string $href, string $directory): string {
+	if ($href === '' || str_contains($href, '?') || str_contains($href, '//') || !is_file($directory . $href)) {
+		return $href;
+	}
+
+	return $href . '?v=' . filemtime($directory . $href);
 }
 
 /**

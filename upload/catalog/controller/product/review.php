@@ -196,6 +196,10 @@ class Review extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		if (!$json && !fc_rate_limit($this->cache, 'review.' . fc_get_ip(), 10, 3600)) {
+			$json['error']['warning'] = $this->language->get('error_limit');
+		}
+
 		if (!$json) {
 			$this->load->model('catalog/review');
 

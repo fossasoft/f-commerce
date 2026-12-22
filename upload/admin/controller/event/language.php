@@ -7,6 +7,11 @@ namespace Fcommerce\Admin\Controller\Event;
  */
 class Language extends \Fcommerce\System\Engine\Controller {
 	/**
+	 * @var array<int, array{0: string, 1: array<string, string>}> the texts of the controllers that are still running
+	 */
+	private static array $backup = [];
+
+	/**
 	 * Index
 	 *
 	 * Dump all the language vars into the template.
@@ -39,11 +44,7 @@ class Language extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function before(string &$route, array &$args): void {
-		$data = $this->language->all();
-
-		if ($data) {
-			$this->language->set('backup', json_encode($data));
-		}
+		self::$backup[] = [$route, $this->language->all()];
 	}
 
 	/**
@@ -60,13 +61,18 @@ class Language extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function after(string &$route, array &$args, &$output): void {
-		$data = json_decode($this->language->get('backup'), true);
+		// A controller that ended early has no "after": skip what it left behind
+		for ($i = count(self::$backup) - 1; $i >= 0; $i--) {
+			if (self::$backup[$i][0] === $route) {
+				$data = self::$backup[$i][1];
 
-		if (is_array($data)) {
-			$this->language->clear();
+				self::$backup = array_slice(self::$backup, 0, $i);
 
-			foreach ($data as $key => $value) {
-				$this->language->set($key, $value);
+				if ($data) {
+					$this->language->replace($data);
+				}
+
+				return;
 			}
 		}
 	}

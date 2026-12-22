@@ -26,3 +26,4 @@ $_['error_rating']     = 'Please select a review rating!';
 $_['error_login']      = 'You must login to review the product!';
 $_['error_purchased']  = 'You must have purchased this product before you can write a review!';
 $_['error_status']     = 'Reviews are disabled!';
+$_['error_limit']      = 'Too many requests. Please try again in an hour.';

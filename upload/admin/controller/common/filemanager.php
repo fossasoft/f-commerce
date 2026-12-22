@@ -134,8 +134,15 @@ class FileManager extends \Fcommerce\System\Engine\Controller {
 		$directories = [];
 		$files = [];
 
+		// Only inside the image folder
+		$real = str_replace('\\', '/', (string)realpath($directory)) . '/';
+
+		if (!is_dir($directory) || !str_starts_with($real, str_replace('\\', '/', (string)realpath($base)) . '/')) {
+			$directory = $base;
+		}
+
 		// Get directories and files
-		$paths = array_diff(scandir($directory), ['..', '.']);
+		$paths = array_diff(scandir($directory) ?: [], ['..', '.']);
 
 		foreach ($paths as $value) {
 			if ($filter_name && !str_starts_with($value, $filter_name)) {

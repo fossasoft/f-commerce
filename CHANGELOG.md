@@ -4,6 +4,36 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.14.0: Speed and security
+
+Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.14.0) · [Changes since 2.13.0](https://github.com/fossasoft/f-commerce/compare/v2.13.0...v2.14.0)
+
+### Faster
+
+- **Big catalogs.** On a test shop with 20,000 products and 500 categories, the home, category, product and cart pages went from about 7 seconds to under 0.05, and search from 7 seconds to 0.07. The pages ask the database far less often: 71 times instead of 503 on the home page.
+- **Orders do not wait for the mail server.** Order, account and other mails go out after the page is sent, and a mail server that fails no longer disturbs an order.
+- **Database indexes.** The update adds about 35. On a shop with many orders the last step of the update can take a little longer.
+- **Browser caching.** CSS and JavaScript carry a version in their address, so browsers keep them until they change. `.htaccess.txt` has new rules for caching and compression. Updates never change your own `.htaccess`: copy the new rules over, or see [the nginx rules](docs/install.md#after-you-install).
+- The file cache no longer reads every file name on every page, and the Redis, Memcached and APCu caches clear only what changed. Redis and Memcached leave the keys of other sites on the same server alone.
+- `llms.txt`, reports and the dashboard use fewer and quicker queries.
+
+### Security
+
+- A new password logs out every other device, for customers and admin users. Devices that were logged in before the update count from their first visit after it.
+- One address can send 10 contact messages, 10 reviews and 5 data requests (GDPR) an hour.
+- A page address cannot call an internal method that needs arguments, and exchange rates are only refreshed by the scheduled task.
+- The list in the file manager stays inside the image folder.
+- Requests that arrive together are counted one by one, so they cannot pass a limit.
+- Affiliate payout files keep every value in its own column, and a spreadsheet never reads one as a formula.
+- The number of products per page in an address is limited to 100, or the shop's own number when that is higher.
+
+### Fixed
+
+- **Data removal requests waited no time at all.** An approved request is now carried out after the number of days in the settings, as the settings page says.
+- An affiliate or campaign visit is counted once per visitor session, not on every page.
+- Restoring a backup clears the whole cache.
+- A mail that the server refuses is written to the error log.
+
 ## 2.13.0: Private GitHub repositories
 
 Released 22 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.13.0) · [Changes since 2.12.1](https://github.com/fossasoft/f-commerce/compare/v2.12.1...v2.13.0)

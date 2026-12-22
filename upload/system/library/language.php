@@ -109,6 +109,19 @@ class Language {
 	}
 
 	/**
+	 * Replace
+	 *
+	 * Puts back a whole set of texts at once
+	 *
+	 * @param array<string, string> $data
+	 *
+	 * @return void
+	 */
+	public function replace(array $data): void {
+		$this->data = $data;
+	}
+
+	/**
 	 * Clear
 	 *
 	 * @return void

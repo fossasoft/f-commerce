@@ -24,11 +24,16 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 
 		// Tracking Code
 		if ($tracking) {
+			// A visit counts once, not on every page
+			$counted = ($this->session->data['tracking_counted'] ?? '') === $tracking;
+
+			$this->session->data['tracking_counted'] = $tracking;
+
 			$this->load->model('marketing/marketing');
 
 			$marketing_info = $this->model_marketing_marketing->getMarketingByCode($tracking);
 
-			if ($marketing_info) {
+			if ($marketing_info && !$counted) {
 				$this->model_marketing_marketing->addReport($marketing_info['marketing_id'], fc_get_ip());
 			}
 
@@ -39,7 +44,9 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 				$affiliate_info = $this->model_account_affiliate->getAffiliateByTracking($tracking);
 
 				if ($affiliate_info && $affiliate_info['status']) {
-					$this->model_account_affiliate->addReport($affiliate_info['customer_id'], fc_get_ip());
+					if (!$counted) {
+						$this->model_account_affiliate->addReport($affiliate_info['customer_id'], fc_get_ip());
+					}
 				}
 
 				if ($marketing_info || ($affiliate_info && $affiliate_info['status'])) {

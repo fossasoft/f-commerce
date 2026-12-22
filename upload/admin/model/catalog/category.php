@@ -98,6 +98,9 @@ class Category extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
+		$this->cache->delete('category');
+		$this->cache->delete('product');
+
 		return $category_id;
 	}
 
@@ -272,6 +275,9 @@ class Category extends \Fcommerce\System\Engine\Model {
 				}
 			}
 		}
+
+		$this->cache->delete('category');
+		$this->cache->delete('product');
 	}
 
 	/**
@@ -327,6 +333,7 @@ class Category extends \Fcommerce\System\Engine\Model {
 		$this->model_catalog_category->deletePaths($category_id);
 
 		$this->cache->delete('category');
+		$this->cache->delete('product');
 	}
 
 	/**
@@ -366,6 +373,9 @@ class Category extends \Fcommerce\System\Engine\Model {
 			$this->model_catalog_category->addPath($category['category_id'], $category['category_id'], $level);
 			$this->model_catalog_category->repairCategories($category['category_id']);
 		}
+
+		$this->cache->delete('category');
+		$this->cache->delete('product');
 	}
 
 	/**

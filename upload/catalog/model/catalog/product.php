@@ -12,6 +12,18 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @var array<string, string>
 	 */
 	protected array $statement = [];
+	/**
+	 * @var array<string, array<int, int>> products per category
+	 */
+	private array $totals = [];
+	/**
+	 * @var array<int, array<int, int>> the deepest category of a product, per store
+	 */
+	private array $main = [];
+	/**
+	 * @var array<string, array<int, array<string, mixed>>> a category with the ones above it, per language
+	 */
+	private array $trees = [];
 
 	/**
 	 * Constructor
@@ -244,7 +256,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $products = $this->model_catalog_product->getProducts();
 	 */
 	public function getProducts(array $data = []): array {
-		$sql = "SELECT DISTINCT *, `pd`.`name`, `p`.`image`, " . $this->statement['discount'] . ", " . $this->statement['special'] . ", " . $this->statement['reward'] . ", " . $this->statement['review'];
+		// First which products, then everything about just those: prices and reviews of the other pages are not worked out
+		$sql = "SELECT `p`.`product_id`";
 
 		if (!empty($data['filter_category_id'])) {
 			$sql .= " FROM `" . DB_PREFIX . "category_to_store` `c2s`";
@@ -375,7 +388,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 			if ($data['sort'] == 'pd.name' || $data['sort'] == 'p.model') {
 				$sql .= " ORDER BY LCASE(" . $data['sort'] . ")";
 			} elseif ($data['sort'] == 'p.price') {
-				$sql .= " ORDER BY (CASE WHEN `special` IS NOT NULL THEN `special` WHEN `discount` IS NOT NULL THEN `discount` ELSE `p`.`price` END)";
+				$sql .= " ORDER BY " . $this->priceSql();
 			} else {
 				$sql .= " ORDER BY " . $data['sort'];
 			}
@@ -404,19 +417,101 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= " LIMIT " . $start . "," . $limit;
 		}
 
-		$key = md5($sql);
+		// The prices are those of the customer group, which the list itself does not always mention
+		$key = md5($sql . implode($this->statement));
 
 		$product_data = $this->cache->get('product.' . $key);
 
 		if (!$product_data) {
-			$query = $this->db->query($sql);
-
-			$product_data = $this->withPrices($query->rows);
+			$product_data = array_values($this->rows(array_column($this->db->query($sql)->rows, 'product_id')));
 
 			$this->cache->set('product.' . $key, $product_data);
 		}
 
+		$this->prefetch(array_column($product_data, 'product_id'));
+
 		return $product_data;
+	}
+
+	/**
+	 * Get Products By Ids
+	 *
+	 * The products that can be bought in this store, in the order that was asked for
+	 *
+	 * @param array<int, int|string> $product_ids
+	 *
+	 * @return array<int, array<string, mixed>> by product ID, each the same as from getProduct()
+	 */
+	public function getProductsByIds(array $product_ids): array {
+		// An extension that changes what getProduct() answers must see every product here too
+		if ($this->event->has('model/catalog/product.getProduct/before') || $this->event->has('model/catalog/product.getProduct/after')) {
+			$this->load->model('catalog/product');
+
+			$found = [];
+
+			foreach (array_unique(array_map('intval', $product_ids)) as $product_id) {
+				$product_info = $this->model_catalog_product->getProduct($product_id);
+
+				if ($product_info) {
+					$found[$product_id] = $product_info;
+				}
+			}
+
+			return $found;
+		}
+
+		$found = $this->rows($product_ids);
+
+		foreach ($found as &$product_info) {
+			$product_info['variant'] = $product_info['variant'] ? json_decode($product_info['variant'], true) : [];
+			$product_info['override'] = $product_info['override'] ? json_decode($product_info['override'], true) : [];
+		}
+
+		unset($product_info);
+
+		return $found;
+	}
+
+	/**
+	 * Rows
+	 *
+	 * @param array<int, int|string> $product_ids
+	 *
+	 * @return array<int, array<string, mixed>> by product ID, as a product list has them
+	 */
+	private function rows(array $product_ids): array {
+		$found = [];
+
+		foreach (array_chunk(array_unique(array_map('intval', $product_ids)), 500) as $chunk) {
+			$query = $this->db->query("SELECT DISTINCT *, `pd`.`name`, `p`.`image`, " . $this->statement['discount'] . ", " . $this->statement['special'] . ", " . $this->statement['reward'] . ", " . $this->statement['review'] . " FROM `" . DB_PREFIX . "product_to_store` `p2s` INNER JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `p2s`.`product_id` AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()) INNER JOIN `" . DB_PREFIX . "product_description` `pd` ON (`pd`.`product_id` = `p`.`product_id`) WHERE `p2s`.`product_id` IN (" . implode(',', $chunk) . ") AND `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'");
+
+			$rows = array_column($this->withPrices($query->rows), null, 'product_id');
+
+			foreach ($chunk as $product_id) {
+				if (isset($rows[$product_id])) {
+					$found[$product_id] = $rows[$product_id];
+				}
+			}
+		}
+
+		$this->prefetch(array_keys($found));
+
+		return $found;
+	}
+
+	/**
+	 * Prefetch
+	 *
+	 * The addresses of a list of products with one query: every list links to its products
+	 *
+	 * @param array<int, int|string> $product_ids
+	 *
+	 * @return void
+	 */
+	private function prefetch(array $product_ids): void {
+		if ($product_ids && $this->registry->has('seo_url')) {
+			$this->registry->get('seo_url')->prefetch('product_id', $product_ids);
+		}
 	}
 
 	/**
@@ -435,9 +530,64 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $product_total = $this->model_catalog_product->getTotalProducts();
 	 */
 	public function getTotalProducts(array $data = []): int {
-		$query = $this->db->query($this->totalSql($data));
+		// How many products a category has: the menu asks this for every category, so they are counted together
+		$filters = array_filter($data, static fn (mixed $value, string $key): bool => $value && str_starts_with($key, 'filter_') && $key != 'filter_sub_category', ARRAY_FILTER_USE_BOTH);
 
-		return (int)$query->row['total'];
+		if (array_keys($filters) == ['filter_category_id'] && $this->config->get('config_product_count')) {
+			return $this->getCategoryTotals(!empty($data['filter_sub_category']))[(int)$data['filter_category_id']] ?? 0;
+		}
+
+		$sql = $this->totalSql($data);
+
+		$key = 'product.total.' . md5($sql);
+
+		$total = $this->cache->get($key);
+
+		if (!isset($total['total'])) {
+			$total = ['total' => (int)$this->db->query($sql)->row['total']];
+
+			$this->cache->set($key, $total);
+		}
+
+		return (int)$total['total'];
+	}
+
+	/**
+	 * Get Category Totals
+	 *
+	 * The number of products of every category, with one query
+	 *
+	 * @param bool $sub with the products of the categories below it
+	 *
+	 * @return array<int, int>
+	 */
+	public function getCategoryTotals(bool $sub = true): array {
+		$store_id = (int)$this->config->get('config_store_id');
+		$language_id = (int)$this->config->get('config_language_id');
+
+		$key = 'product.count.' . $store_id . '.' . $language_id . '.' . (int)$sub;
+
+		if (isset($this->totals[$key])) {
+			return $this->totals[$key];
+		}
+
+		$totals = $this->cache->get($key);
+
+		if (!is_array($totals) || !isset($totals['total'])) {
+			if ($sub) {
+				$sql = "SELECT `cp`.`path_id` AS `category_id`, COUNT(DISTINCT `p`.`product_id`) AS `total` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c2s`.`category_id` = `cp`.`category_id` AND `c2s`.`store_id` = '" . $store_id . "') INNER JOIN `" . DB_PREFIX . "product_to_category` `p2c` ON (`p2c`.`category_id` = `cp`.`category_id`)";
+			} else {
+				$sql = "SELECT `p2c`.`category_id`, COUNT(DISTINCT `p`.`product_id`) AS `total` FROM `" . DB_PREFIX . "product_to_category` `p2c`";
+			}
+
+			$sql .= " INNER JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p2s`.`product_id` = `p2c`.`product_id` AND `p2s`.`store_id` = '" . $store_id . "') INNER JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `p2s`.`product_id` AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()) INNER JOIN `" . DB_PREFIX . "product_description` `pd` ON (`pd`.`product_id` = `p`.`product_id` AND `pd`.`language_id` = '" . $language_id . "') GROUP BY " . ($sub ? "`cp`.`path_id`" : "`p2c`.`category_id`");
+
+			$totals = ['total' => array_column($this->db->query($sql)->rows, 'total', 'category_id')];
+
+			$this->cache->set($key, $totals);
+		}
+
+		return $this->totals[$key] = array_map('intval', $totals['total']);
 	}
 
 	/**
@@ -919,7 +1069,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	public function getRelated(int $product_id): array {
 		$sql = "SELECT DISTINCT *, `pd`.`name` AS `name`, `p`.`image`, " . $this->statement['discount'] . ", " . $this->statement['special'] . ", " . $this->statement['reward'] . ", " . $this->statement['review'] . " FROM `" . DB_PREFIX . "product_related` `pr` LEFT JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p2s`.`product_id` = `pr`.`related_id`) LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `pr`.`related_id` AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()) LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `pr`.`product_id` = '" . (int)$product_id . "' AND `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'";
 
-		$key = md5($sql);
+		// The prices are those of the customer group, which the list itself does not always mention
+		$key = md5($sql . implode($this->statement));
 
 		$product_data = $this->cache->get('product.' . $key);
 
@@ -930,6 +1081,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 			$this->cache->set('product.' . $key, $product_data);
 		}
+
+		$this->prefetch(array_column($product_data, 'product_id'));
 
 		return (array)$product_data;
 	}
@@ -1004,28 +1157,62 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @return array<int, array{category_id: int, name: string, path: string}>
 	 */
 	public function getMainCategories(int $product_id): array {
-		$query = $this->db->query("SELECT `cp`.`category_id`, MAX(`cp`.`level`) AS `depth` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category` `c` ON (`p2c`.`category_id` = `c`.`category_id` AND `c`.`status` = '1') INNER JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c`.`category_id` = `c2s`.`category_id` AND `c2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "') INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`c`.`category_id` = `cp`.`category_id`) WHERE `p2c`.`product_id` = '" . (int)$product_id . "' GROUP BY `cp`.`category_id` ORDER BY `depth` DESC, `cp`.`category_id` ASC LIMIT 1");
+		$this->preloadMainCategories([$product_id]);
 
-		if (!$query->num_rows) {
+		$category_id = $this->main[(int)$this->config->get('config_store_id')][$product_id];
+
+		if (!$category_id) {
 			return [];
 		}
 
-		$categories = [];
-		$path = [];
+		$key = (int)$this->config->get('config_language_id') . '-' . $category_id;
 
-		$results = $this->db->query("SELECT `cp`.`path_id`, `cd`.`name` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_description` `cd` ON (`cp`.`path_id` = `cd`.`category_id` AND `cd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "') WHERE `cp`.`category_id` = '" . (int)$query->row['category_id'] . "' ORDER BY `cp`.`level` ASC")->rows;
+		if (!isset($this->trees[$key])) {
+			$this->trees[$key] = [];
 
-		foreach ($results as $result) {
-			$path[] = (int)$result['path_id'];
+			$path = [];
 
-			$categories[] = [
-				'category_id' => (int)$result['path_id'],
-				'name'        => $result['name'],
-				'path'        => implode('_', $path)
-			];
+			$results = $this->db->query("SELECT `cp`.`path_id`, `cd`.`name` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_description` `cd` ON (`cp`.`path_id` = `cd`.`category_id` AND `cd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "') WHERE `cp`.`category_id` = '" . $category_id . "' ORDER BY `cp`.`level` ASC")->rows;
+
+			foreach ($results as $result) {
+				$path[] = (int)$result['path_id'];
+
+				$this->trees[$key][] = [
+					'category_id' => (int)$result['path_id'],
+					'name'        => $result['name'],
+					'path'        => implode('_', $path)
+				];
+			}
 		}
 
-		return $categories;
+		return $this->trees[$key];
+	}
+
+	/**
+	 * Preload Main Categories
+	 *
+	 * Finds the deepest category of many products with one query, for lists that call getMainCategories() for each
+	 *
+	 * @param array<int, int|string> $product_ids
+	 *
+	 * @return void
+	 */
+	public function preloadMainCategories(array $product_ids): void {
+		$store_id = (int)$this->config->get('config_store_id');
+
+		$product_ids = array_filter(array_unique(array_map('intval', $product_ids)), fn (int $product_id): bool => !isset($this->main[$store_id][$product_id]));
+
+		foreach (array_chunk($product_ids, 500) as $chunk) {
+			foreach ($chunk as $product_id) {
+				$this->main[$store_id][$product_id] = 0;
+			}
+
+			$query = $this->db->query("SELECT `p2c`.`product_id`, `cp`.`category_id`, MAX(`cp`.`level`) AS `depth` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category` `c` ON (`p2c`.`category_id` = `c`.`category_id` AND `c`.`status` = '1') INNER JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c`.`category_id` = `c2s`.`category_id` AND `c2s`.`store_id` = '" . $store_id . "') INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`c`.`category_id` = `cp`.`category_id`) WHERE `p2c`.`product_id` IN (" . implode(',', $chunk) . ") GROUP BY `p2c`.`product_id`, `cp`.`category_id` ORDER BY `depth` DESC, `cp`.`category_id` ASC");
+
+			foreach ($query->rows as $row) {
+				$this->main[$store_id][(int)$row['product_id']] = $this->main[$store_id][(int)$row['product_id']] ?: (int)$row['category_id'];
+			}
+		}
 	}
 
 	/**

@@ -143,6 +143,10 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		if (!$json && !fc_rate_limit($this->cache, 'contact.' . fc_get_ip(), 10, 3600)) {
+			$json['error']['warning'] = $this->language->get('error_limit');
+		}
+
 		if (!$json) {
 			if ($this->config->get('config_mail_engine')) {
 				$mail_option = [

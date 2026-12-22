@@ -117,6 +117,10 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$json['error']['action'] = $this->language->get('error_action');
 		}
 
+		if (!$json && !fc_rate_limit($this->cache, 'gdpr.' . fc_get_ip(), 5, 3600)) {
+			$json['error']['warning'] = $this->language->get('error_limit');
+		}
+
 		if (!$json) {
 			// Added additional check so people are not spamming requests
 			$status = true;

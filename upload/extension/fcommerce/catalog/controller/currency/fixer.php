@@ -14,6 +14,13 @@ class Fixer extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function currency(string $default = ''): void {
+		// Only the scheduled task asks for the rates, never a visitor
+		if (!defined('FC_CRON')) {
+			return;
+		}
+
+		$default = $default ?: (string)$this->config->get('config_currency');
+
 		if ($this->config->get('currency_fixer_status')) {
 			$curl = curl_init();
 
@@ -45,6 +52,11 @@ class Fixer extends \Fcommerce\System\Engine\Controller {
 
 				foreach ($response_info['rates'] as $key => $value) {
 					$currencies[$key] = $value;
+				}
+
+				// A main currency that is not on the list: leave the rates as they are
+				if (empty($currencies[$default])) {
+					return;
 				}
 
 				$this->load->model('localisation/currency');

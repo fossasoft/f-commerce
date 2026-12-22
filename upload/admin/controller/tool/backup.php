@@ -363,7 +363,7 @@ class Backup extends \Fcommerce\System\Engine\Controller {
 			} else {
 				$json['success'] = $this->language->get('text_success') . ($skipped ? ' ' . sprintf($this->language->get('text_skipped'), $skipped) : '');
 
-				$this->cache->delete('*');
+				$this->cache->clear();
 			}
 
 			fclose($handle);

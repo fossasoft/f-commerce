@@ -66,7 +66,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
 			$mail->setHtml($this->load->view('mail/register', $data));
-			$mail->send();
+			$mail->sendLater();
 		}
 	}
 
@@ -136,7 +136,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 				$mail->setSender($store_name);
 				$mail->setSubject($subject);
 				$mail->setHtml($this->load->view('mail/register_alert', $data));
-				$mail->send();
+				$mail->sendLater();
 
 				// Send to additional alert emails if new account email is enabled
 				$emails = explode(',', (string)$this->config->get('config_mail_alert_email'));
@@ -144,7 +144,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 				foreach ($emails as $email) {
 					if (fc_strlen($email) > 0 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
 						$mail->setTo(trim($email));
-						$mail->send();
+						$mail->sendLater();
 					}
 				}
 			}

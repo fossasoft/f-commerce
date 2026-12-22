@@ -223,19 +223,19 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$sql .= " AND DATE(`o`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
+			$sql .= " AND `o`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$sql .= " AND DATE(`o`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_to']) . "')";
+			$sql .= " AND `o`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_date_modified_from'])) {
-			$sql .= " AND DATE(`o`.`date_modified`) >= DATE('" . $this->db->escape((string)$data['filter_date_modified_from']) . "')";
+			$sql .= " AND `o`.`date_modified` >= DATE('" . $this->db->escape((string)$data['filter_date_modified_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_modified_to'])) {
-			$sql .= " AND DATE(`o`.`date_modified`) <= DATE('" . $this->db->escape((string)$data['filter_date_modified_to']) . "')";
+			$sql .= " AND `o`.`date_modified` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_modified_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_total'])) {
@@ -369,19 +369,19 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$sql .= " AND DATE(`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
+			$sql .= " AND `date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$sql .= " AND DATE(`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_to']) . "')";
+			$sql .= " AND `date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_date_modified_from'])) {
-			$sql .= " AND DATE(`date_modified`) >= DATE('" . $this->db->escape((string)$data['filter_date_modified_from']) . "')";
+			$sql .= " AND `date_modified` >= DATE('" . $this->db->escape((string)$data['filter_date_modified_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_modified_to'])) {
-			$sql .= " AND DATE(`date_modified`) <= DATE('" . $this->db->escape((string)$data['filter_date_modified_to']) . "')";
+			$sql .= " AND `date_modified` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_modified_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_total'])) {

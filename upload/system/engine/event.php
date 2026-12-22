@@ -22,6 +22,14 @@ class Event {
 	 * @var array<int, array<string, mixed>>
 	 */
 	protected array $data = [];
+	/**
+	 * @var bool
+	 */
+	protected bool $sorted = true;
+	/**
+	 * @var array<string, array<int, \Fcommerce\System\Engine\Action>>
+	 */
+	protected array $match = [];
 
 	/**
 	 * Constructor
@@ -48,13 +56,8 @@ class Event {
 			'priority' => $priority
 		];
 
-		$sort_order = [];
-
-		foreach ($this->data as $key => $value) {
-			$sort_order[$key] = $value['priority'];
-		}
-
-		array_multisort($sort_order, SORT_ASC, $this->data);
+		$this->sorted = false;
+		$this->match = [];
 	}
 
 	/**
@@ -66,13 +69,51 @@ class Event {
 	 * @return mixed
 	 */
 	public function trigger(string $event, array $args = []) {
-		foreach ($this->data as $value) {
-			if (preg_match('/^' . str_replace(['\*', '\?'], ['.*', '.'], preg_quote($value['trigger'], '/')) . '/', $event)) {
-				$value['action']->execute($this->registry, $args);
-			}
+		foreach ($this->actions($event) as $action) {
+			$action->execute($this->registry, $args);
 		}
 
 		return '';
+	}
+
+	/**
+	 * Has
+	 *
+	 * @param string $event
+	 *
+	 * @return bool whether anything listens to it
+	 */
+	public function has(string $event): bool {
+		return (bool)$this->actions($event);
+	}
+
+	/**
+	 * Actions
+	 *
+	 * @param string $event
+	 *
+	 * @return array<int, \Fcommerce\System\Engine\Action>
+	 */
+	private function actions(string $event): array {
+		if (!$this->sorted) {
+			// Same priority: in the order they came
+			usort($this->data, static fn (array $a, array $b): int => $a['priority'] <=> $b['priority']);
+
+			$this->sorted = true;
+		}
+
+		// Which actions belong to an event is worked out once
+		if (!isset($this->match[$event])) {
+			$this->match[$event] = [];
+
+			foreach ($this->data as $value) {
+				if (preg_match('/^' . str_replace(['\*', '\?'], ['.*', '.'], preg_quote($value['trigger'], '/')) . '/', $event)) {
+					$this->match[$event][] = $value['action'];
+				}
+			}
+		}
+
+		return $this->match[$event];
 	}
 
 	/**
@@ -87,6 +128,8 @@ class Event {
 		foreach ($this->data as $key => $value) {
 			if ($trigger == $value['trigger'] && $value['action']->getId() == $route) {
 				unset($this->data[$key]);
+
+				$this->match = [];
 			}
 		}
 	}
@@ -102,6 +145,8 @@ class Event {
 		foreach ($this->data as $key => $value) {
 			if ($trigger == $value['trigger']) {
 				unset($this->data[$key]);
+
+				$this->match = [];
 			}
 		}
 	}

@@ -23,11 +23,11 @@ class CustomerTransaction extends \Fcommerce\System\Engine\Model {
 		$sql = "SELECT `ct`.`customer_id`, CONCAT(`c`.`firstname`, ' ', `c`.`lastname`) AS `customer`, `c`.`email`, `cgd`.`name` AS `customer_group`, `c`.`status`, SUM(`ct`.`amount`) AS `total` FROM `" . DB_PREFIX . "customer_transaction` `ct` LEFT JOIN `" . DB_PREFIX . "customer` `c` ON (`ct`.`customer_id` = `c`.`customer_id`) LEFT JOIN `" . DB_PREFIX . "customer_group_description` `cgd` ON (`c`.`customer_group_id` = `cgd`.`customer_group_id`) WHERE `cgd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'";
 
 		if (!empty($data['filter_date_start'])) {
-			$sql .= " AND DATE(`ct`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$sql .= " AND `ct`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$sql .= " AND DATE(`ct`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$sql .= " AND `ct`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_customer'])) {
@@ -73,11 +73,11 @@ class CustomerTransaction extends \Fcommerce\System\Engine\Model {
 		$implode = [];
 
 		if (!empty($data['filter_date_start'])) {
-			$implode[] = "DATE(`ct`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$implode[] = "`ct`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$implode[] = "DATE(`ct`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$implode[] = "`ct`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_customer'])) {

@@ -9,6 +9,15 @@ namespace Fcommerce\Catalog\Model\Catalog;
  */
 class Category extends \Fcommerce\System\Engine\Model {
 	/**
+	 * @var array<string, array<int, array<int, array<string, mixed>>>> the categories below a category, per store and language
+	 */
+	private array $children = [];
+	/**
+	 * @var array<string, array<int, array<int, int>>> the categories that were read together with a category
+	 */
+	private array $siblings = [];
+
+	/**
 	 * Get Category
 	 *
 	 * Get the record of the category record in the database.
@@ -45,9 +54,52 @@ class Category extends \Fcommerce\System\Engine\Model {
 	 * $categories = $this->model_catalog_category->getCategories();
 	 */
 	public function getCategories(int $parent_id = 0): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "category` `c` LEFT JOIN `" . DB_PREFIX . "category_description` `cd` ON (`c`.`category_id` = `cd`.`category_id`) LEFT JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c`.`category_id` = `c2s`.`category_id`) WHERE `c`.`parent_id` = '" . (int)$parent_id . "' AND `cd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `c2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `c`.`status` = '1' ORDER BY `c`.`sort_order`, LCASE(`cd`.`name`)");
+		// Menus and lists ask for the categories below every category of a list: read them for the whole list at once
+		$this->preload($this->siblings[$this->scope()][$parent_id] ?? [$parent_id]);
 
-		return $query->rows;
+		return $this->children[$this->scope()][$parent_id];
+	}
+
+	/**
+	 * Preload
+	 *
+	 * Reads the categories below many categories with one query. getCategories() then has them ready.
+	 *
+	 * @param array<int, int|string> $parent_ids
+	 *
+	 * @return void
+	 */
+	private function preload(array $parent_ids): void {
+		$scope = $this->scope();
+
+		$parent_ids = array_filter(array_unique(array_map('intval', $parent_ids)), fn (int $parent_id): bool => !isset($this->children[$scope][$parent_id]));
+
+		if (!$parent_ids) {
+			return;
+		}
+
+		foreach ($parent_ids as $parent_id) {
+			$this->children[$scope][$parent_id] = [];
+		}
+
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "category` `c` LEFT JOIN `" . DB_PREFIX . "category_description` `cd` ON (`c`.`category_id` = `cd`.`category_id`) LEFT JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c`.`category_id` = `c2s`.`category_id`) WHERE `c`.`parent_id` IN (" . implode(',', $parent_ids) . ") AND `cd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `c2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `c`.`status` = '1' ORDER BY `c`.`sort_order`, LCASE(`cd`.`name`)");
+
+		foreach ($query->rows as $row) {
+			$this->children[$scope][(int)$row['parent_id']][] = $row;
+		}
+
+		$list = array_map('intval', array_column($query->rows, 'category_id'));
+
+		$this->siblings[$scope] = array_fill_keys($list, $list) + ($this->siblings[$scope] ?? []);
+	}
+
+	/**
+	 * Scope
+	 *
+	 * @return string the store and language that the categories belong to
+	 */
+	private function scope(): string {
+		return (int)$this->config->get('config_store_id') . '-' . (int)$this->config->get('config_language_id');
 	}
 
 	/**

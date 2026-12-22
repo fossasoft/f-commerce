@@ -29,11 +29,11 @@ class Marketing extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_start'])) {
-			$sql .= " AND DATE(`o1`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$sql .= " AND `o1`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$sql .= " AND DATE(`o1`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$sql .= " AND `o1`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		$sql .= ") AS `orders`, (SELECT SUM(`total`) FROM `" . DB_PREFIX . "order` `o2` WHERE `o2`.`marketing_id` = `m`.`marketing_id`";
@@ -45,11 +45,11 @@ class Marketing extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_start'])) {
-			$sql .= " AND DATE(`o2`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
+			$sql .= " AND `o2`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_start']) . "')";
 		}
 
 		if (!empty($data['filter_date_end'])) {
-			$sql .= " AND DATE(`o2`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_end']) . "')";
+			$sql .= " AND `o2`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_end']) . "'), INTERVAL 1 DAY)";
 		}
 
 		$sql .= " GROUP BY `o2`.`marketing_id`) AS `total` FROM `" . DB_PREFIX . "marketing` m ORDER BY m.`date_added` ASC";

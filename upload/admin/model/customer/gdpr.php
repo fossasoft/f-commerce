@@ -109,11 +109,11 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$implode[] = "DATE(`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
+			$implode[] = "`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$implode[] = "DATE(`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_to']) . "')";
+			$implode[] = "`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if ($implode) {
@@ -203,11 +203,11 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$implode[] = "DATE(`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
+			$implode[] = "`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$implode[] = "DATE(`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_to']) . "')";
+			$implode[] = "`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if ($implode) {
@@ -231,7 +231,7 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_customer_gdpr->getExpires();
 	 */
 	public function getExpires(): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND DATE(`date_added`) <= DATE('" . $this->db->escape(date('Y-m-d', strtotime('+' . (int)$this->config->get('config_gdpr_limit') . ' days'))) . "') ORDER BY `date_added` DESC");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `date_added` < DATE_SUB(NOW(), INTERVAL " . (int)$this->config->get('config_gdpr_limit') . " DAY) ORDER BY `date_added` DESC");
 
 		return $query->rows;
 	}

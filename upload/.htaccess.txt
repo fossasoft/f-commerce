@@ -16,6 +16,27 @@
  IndexIgnore *
 </IfModule>
 
+## Smaller files on the way to the browser. Pages are not here: Settings > Server > Output Compression Level does those.
+<IfModule mod_deflate.c>
+ AddOutputFilterByType DEFLATE text/css text/javascript application/javascript application/x-javascript image/svg+xml application/xml text/xml text/plain
+</IfModule>
+
+## Browsers keep pictures, fonts, styles and scripts. The shop's own styles and scripts have their date in the address (?v=...), so a new version is loaded at once.
+<IfModule mod_headers.c>
+ <FilesMatch "(?i)\.(css|js)$">
+  Header set Cache-Control "public, max-age=3600"
+  <If "%{QUERY_STRING} =~ /(^|&)v=[0-9.]+/">
+   Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+ </FilesMatch>
+ <FilesMatch "(?i)\.(ico|gif|jpe?g|png|webp|avif|svg)$">
+  Header set Cache-Control "public, max-age=604800"
+ </FilesMatch>
+ <FilesMatch "(?i)\.(woff2?|ttf|otf|eot)$">
+  Header set Cache-Control "public, max-age=2592000"
+ </FilesMatch>
+</IfModule>
+
 ## Suppress mime type detection in browsers for unknown types
 <IfModule mod_headers.c>
  Header always set X-Content-Type-Options "nosniff"

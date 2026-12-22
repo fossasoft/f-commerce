@@ -184,6 +184,9 @@ class Profile extends \Fcommerce\System\Engine\Controller {
 
 			$this->model_user_user->editUser($this->user->getId(), $user_data);
 
+			// Everywhere else this person has to log in again
+			$this->user->keepSession();
+
 			$json['success'] = $this->language->get('text_success');
 		}
 

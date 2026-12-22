@@ -22,6 +22,10 @@ class Twig {
 	 * @var array<string, string>
 	 */
 	protected array $path = [];
+	/**
+	 * @var ?\Twig\Environment one for all templates that are files
+	 */
+	protected ?\Twig\Environment $twig = null;
 
 	/**
 	 * Constructor
@@ -112,13 +116,17 @@ class Twig {
 				'cache'            => DIR_CACHE . 'template/'
 			];
 
+			if (!$code) {
+				$this->twig ??= new \Twig\Environment($loader, $config);
+
+				return $this->twig->render($file, $data);
+			}
+
 			$twig = new \Twig\Environment($loader, $config);
 
 			// Template code from the database (Design > Theme Editor) or from an event runs in the sandbox:
 			// only these tags, filters and functions, and no methods or properties of objects.
-			if ($code) {
-				$twig->addExtension(new \Twig\Extension\SandboxExtension(self::policy(), true));
-			}
+			$twig->addExtension(new \Twig\Extension\SandboxExtension(self::policy(), true));
 
 			return $twig->render($file, $data);
 		} catch (\Twig\Sandbox\SecurityError $e) {

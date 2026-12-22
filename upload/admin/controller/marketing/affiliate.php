@@ -889,7 +889,16 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 		if ($this->user->hasPermission('modify', 'marketing/affiliate')) {
 			$this->load->model('marketing/affiliate');
 
-			$csv = '';
+			$file = fopen('php://temp', 'r+');
+
+			// The names and accounts come from the affiliates: each stays in its own column and is never a formula
+			$add = static function (array $row) use ($file): void {
+				fputcsv($file, array_map(static function ($value): string {
+					$value = trim(html_entity_decode((string)$value, ENT_QUOTES, 'UTF-8'));
+
+					return preg_match('/^[=+\-@\t\r]/', $value) ? "'" . $value : $value;
+				}, $row), ',', '"', '');
+			};
 
 			foreach ($selected as $customer_id) {
 				$affiliate_info = $this->model_marketing_affiliate->getAffiliate($customer_id);
@@ -898,18 +907,24 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 					$balance = $this->currency->format($affiliate_info['balance'], $this->config->get('config_currency'), 1.00000000, false);
 
 					if ($affiliate_info['payment_method'] == 'cheque') {
-						$csv .= $affiliate_info['cheque'] . ',' . $balance . ',' . $this->config->get('config_currency') . ',' . $affiliate_info['customer'] . "\n";
+						$add([$affiliate_info['cheque'], $balance, $this->config->get('config_currency'), $affiliate_info['customer']]);
 					}
 
 					if ($affiliate_info['payment_method'] == 'paypal') {
-						$csv .= $affiliate_info['paypal'] . ',' . $balance . ',' . $this->config->get('config_currency') . ',' . $affiliate_info['customer'] . ',Thanks for your business!' . "\n";
+						$add([$affiliate_info['paypal'], $balance, $this->config->get('config_currency'), $affiliate_info['customer'], 'Thanks for your business!']);
 					}
 
 					if ($affiliate_info['payment_method'] == 'bank') {
-						$csv .= $affiliate_info['bank_name'] . ',' . $affiliate_info['bank_branch_number'] . ',' . $affiliate_info['bank_swift_code'] . ',' . $affiliate_info['bank_account_name'] . ',' . $affiliate_info['bank_account_number'] . ',' . $balance . ',' . $this->config->get('config_currency') . ',' . $affiliate_info['customer'] . "\n";
+						$add([$affiliate_info['bank_name'], $affiliate_info['bank_branch_number'], $affiliate_info['bank_swift_code'], $affiliate_info['bank_account_name'], $affiliate_info['bank_account_number'], $balance, $this->config->get('config_currency'), $affiliate_info['customer']]);
 					}
 				}
 			}
+
+			rewind($file);
+
+			$csv = (string)stream_get_contents($file);
+
+			fclose($file);
 
 			if (!headers_sent()) {
 				header('Pragma: public');
@@ -917,7 +932,7 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 				header('Content-Description: File Transfer');
 				header('Content-Type: application/octet-stream');
 				header('Content-Transfer-Encoding: binary');
-				header('Content-Disposition: attachment; filename=payout-' . date('d-m-Y') . '.csv"');
+				header('Content-Disposition: attachment; filename="payout-' . date('d-m-Y') . '.csv"');
 				header('Content-Length: ' . strlen($csv));
 
 				echo $csv;

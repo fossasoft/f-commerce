@@ -91,8 +91,10 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 		if ($items) {
 			$text .= '## ' . $this->language->get('text_products') . "\n\n";
 
+			$products = $this->model_catalog_product->getProductsByIds(array_column($items, 'id'));
+
 			foreach ($items as $item) {
-				$product_info = $this->model_catalog_product->getProduct($item['id']);
+				$product_info = $products[(int)$item['id']] ?? [];
 
 				if (!$product_info) {
 					continue;

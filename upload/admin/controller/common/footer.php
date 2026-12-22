@@ -22,7 +22,7 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 			$data['text_version'] = '';
 		}
 
-		$data['bootstrap'] = 'view/javascript/bootstrap/js/bootstrap.bundle.min.js';
+		$data['bootstrap'] = fc_asset('view/javascript/bootstrap/js/bootstrap.bundle.min.js', DIR_APPLICATION);
 
 		return $this->load->view('common/footer', $data);
 	}

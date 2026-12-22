@@ -9,6 +9,11 @@ namespace Fcommerce\Catalog\Model\Design;
  */
 class Layout extends \Fcommerce\System\Engine\Model {
 	/**
+	 * @var array<string, int>
+	 */
+	private array $layouts = [];
+
+	/**
 	 * Get Layout
 	 *
 	 * Get the record of the layout record in the database.
@@ -24,13 +29,16 @@ class Layout extends \Fcommerce\System\Engine\Model {
 	 * $layout_id = $this->model_design_layout->getLayout($route);
 	 */
 	public function getLayout(string $route): int {
+		// All four columns of a page ask for the same layout
+		$key = (int)$this->config->get('config_store_id') . '-' . $route;
+
+		if (isset($this->layouts[$key])) {
+			return $this->layouts[$key];
+		}
+
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "layout_route` WHERE '" . $this->db->escape($route) . "' LIKE `route` AND `store_id` = '" . (int)$this->config->get('config_store_id') . "' ORDER BY `route` DESC LIMIT 1");
 
-		if ($query->num_rows) {
-			return (int)$query->row['layout_id'];
-		} else {
-			return 0;
-		}
+		return $this->layouts[$key] = (int)($query->row['layout_id'] ?? 0);
 	}
 
 	/**

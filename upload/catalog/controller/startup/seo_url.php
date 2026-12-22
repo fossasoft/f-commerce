@@ -33,6 +33,18 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 	 * @var array<int, array<string, array<string, string>>>
 	 */
 	private array $data = [];
+	/**
+	 * @var array<int, array<string, bool>> kinds of page whose addresses are all loaded, per language
+	 */
+	private array $complete = [];
+	/**
+	 * @var array<string, bool> kinds of page that have addresses at all
+	 */
+	private array $used = [];
+	/**
+	 * @var array<int, array<string, int>> how many addresses were looked up one by one, per language and kind
+	 */
+	private array $asked = [];
 
 	/**
 	 * Index
@@ -143,6 +155,15 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
+	 * Scope
+	 *
+	 * @return string whose addresses these are: a store and a language
+	 */
+	private function scope(): string {
+		return (int)$this->config->get('config_store_id') . '-' . (int)$this->config->get('config_language_id');
+	}
+
+	/**
 	 * Load every address of some kinds of page with one query, for pages that link to many of them
 	 *
 	 * @param array<int, string> $keys
@@ -152,11 +173,87 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 	public function preload(array $keys): void {
 		$this->load->model('design/seo_url');
 
-		$language_id = (int)$this->config->get('config_language_id');
+		$scope = $this->scope();
 
 		foreach ($this->model_design_seo_url->getSeoUrlsByKeys($keys) as $result) {
-			$this->data[$language_id][$result['key'] . '=' . $result['value']] = $result;
+			$this->data[$scope][$result['key'] . '=' . $result['value']] ??= $result;
 		}
+
+		foreach ($keys as $key) {
+			$this->complete[$scope][$key] = true;
+		}
+	}
+
+	/**
+	 * Load the addresses of some pages with one query, for lists that link to them
+	 *
+	 * @param string                 $key
+	 * @param array<int, int|string> $values
+	 *
+	 * @return void
+	 */
+	public function prefetch(string $key, array $values): void {
+		$scope = $this->scope();
+
+		if (!$this->config->get('config_seo_url') || isset($this->complete[$scope][$key])) {
+			return;
+		}
+
+		$this->load->model('design/seo_url');
+
+		$values = array_filter(array_unique(array_map('strval', $values)), fn (string $value): bool => !isset($this->data[$scope][$key . '=' . $value]));
+
+		foreach (array_chunk($values, 500) as $chunk) {
+			foreach ($this->model_design_seo_url->getSeoUrlsByValues($key, $chunk) as $result) {
+				$this->data[$scope][$key . '=' . $result['value']] ??= $result;
+			}
+
+			// The ones without an address do not have to be looked up again either
+			foreach ($chunk as $value) {
+				$this->data[$scope][$key . '=' . $value] ??= [];
+			}
+		}
+	}
+
+	/**
+	 * Find
+	 *
+	 * @param string $key
+	 * @param string $value
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function find(string $key, string $value): array {
+		$scope = $this->scope();
+
+		// Few of these, and every page needs most of them
+		if (!isset($this->complete[$scope])) {
+			$this->complete[$scope] = [];
+
+			$this->preload(['route', 'language', 'information_id', 'topic_id']);
+		}
+
+		$index = $key . '=' . $value;
+
+		if (!isset($this->data[$scope][$index])) {
+			if (isset($this->complete[$scope][$key])) {
+				return [];
+			}
+
+			// A menu links to all categories: from the sixth one on, load them all
+			if (in_array($key, ['path', 'manufacturer_id']) && ($this->asked[$scope][$key] = ($this->asked[$scope][$key] ?? 0) + 1) > 5) {
+				$this->preload([$key]);
+
+				return $this->data[$scope][$index] ?? [];
+			}
+
+			// Sorting, page numbers and the like never have an address of their own
+			$this->used[$key] ??= $this->model_design_seo_url->hasKey($key);
+
+			$this->data[$scope][$index] = $this->used[$key] ? $this->model_design_seo_url->getSeoUrlByKeyValue($key, $value) : [];
+		}
+
+		return $this->data[$scope][$index];
 	}
 
 	/**
@@ -203,8 +300,6 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 			parse_str($url_info['query'], $query);
 		}
 
-		$language_id = $this->config->get('config_language_id');
-
 		// Start changing the URL query into a path
 		$paths = [];
 
@@ -224,14 +319,10 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 				$value = '';
 			}
 
-			$index = $key . '=' . $value;
+			$found = $this->find((string)$key, $value);
 
-			if (!isset($this->data[$language_id][$index])) {
-				$this->data[$language_id][$index] = $this->model_design_seo_url->getSeoUrlByKeyValue((string)$key, (string)$value);
-			}
-
-			if ($this->data[$language_id][$index]) {
-				$paths[] = $this->data[$language_id][$index];
+			if ($found) {
+				$paths[] = $found;
 
 				unset($query[$key]);
 			}

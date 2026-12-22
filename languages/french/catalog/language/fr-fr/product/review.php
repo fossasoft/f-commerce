@@ -26,3 +26,4 @@ $_['error_rating']     = 'Veuillez sélectionner une évaluation pour l\'avis!';
 $_['error_login']      = 'Vous devez être connecté pour laisser un avis sur ce produit!';
 $_['error_purchased']  = 'Vous devez avoir acheté ce produit avant de pouvoir écrire un avis!';
 $_['error_status']     = 'Les avis sont désactivés!';
+$_['error_limit']      = 'Trop de demandes. Réessayez dans une heure.';

@@ -85,8 +85,8 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 			$this->model_tool_online->addOnline(fc_get_ip(), $this->customer->getId(), $url, $referer);
 		}
 
-		$data['bootstrap'] = 'catalog/view/javascript/bootstrap/js/bootstrap.bundle.min.js';
-		$data['scripts'] = $this->document->getScripts('footer');
+		$data['bootstrap'] = fc_asset('catalog/view/javascript/bootstrap/js/bootstrap.bundle.min.js', DIR_FCOMMERCE);
+		$data['scripts'] = array_map(static fn (array $file): array => ['href' => fc_asset($file['href'], DIR_FCOMMERCE)] + $file, $this->document->getScripts('footer'));
 		$data['cookie'] = $this->load->controller('common/cookie');
 
 		// Design > Custom Code, at the end of the page. It goes with the cookie notice, so every theme shows it.

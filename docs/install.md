@@ -64,10 +64,15 @@ Passwords come from the environment, so they do not show in the process list. `p
   location ~* \.md$ { if (-f $request_filename) { return 403; } rewrite ^/(.+)$ /index.php?_route_=$1 last; }
   location ~* ^/(cron\.php|config\.php|admin/config\.php|fc)$ { deny all; }
   location ~* ^/image/.*\.(php\d?|phtml|phar|html?|svgz?)$ { deny all; }
+  location ~* \.(css|js)$ { expires 1h; if ($arg_v) { expires 1y; } }
+  location ~* \.(png|jpe?g|gif|webp|avif|ico|woff2?)$ { expires 7d; }
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml text/plain application/xml;
   location / { try_files $uri $uri/ @shop; }
   location @shop { rewrite ^/(.+)$ /index.php?_route_=$1 last; }
   ```
 
+- **From an older version:** updates never change your own `.htaccess`. Shops installed before 2.14.0 get compression and browser caching when you copy the new rules from `.htaccess.txt`.
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it. [Updates](updates.md) keep working when you do.
 - You may rename the `admin` folder. Updates find it wherever it is.
 - For scheduled tasks (Extensions > Cron Jobs), have your hosting run `php /path/to/shop/cron.php` every hour. `cron.php` only runs from the command line. If your hosting can only call a web address, use the address shown in Extensions > Cron Jobs: it ends in `&key=` and a secret key made at install, and anyone without the key gets "page not found".

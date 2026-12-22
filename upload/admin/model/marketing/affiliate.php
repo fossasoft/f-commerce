@@ -225,11 +225,11 @@ class Affiliate extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$implode[] = "DATE(`ca`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
+			$implode[] = "`ca`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$implode[] = "DATE(`ca`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_to']) . "')";
+			$implode[] = "`ca`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (isset($data['filter_status']) && $data['filter_status'] !== '') {
@@ -334,11 +334,11 @@ class Affiliate extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_from'])) {
-			$implode[] = "DATE(`ca`.`date_added`) >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
+			$implode[] = "`ca`.`date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_from']) . "')";
 		}
 
 		if (!empty($data['filter_date_to'])) {
-			$implode[] = "DATE(`ca`.`date_added`) <= DATE('" . $this->db->escape((string)$data['filter_date_to']) . "')";
+			$implode[] = "`ca`.`date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_to']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (isset($data['filter_status']) && $data['filter_status'] !== '') {

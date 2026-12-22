@@ -493,7 +493,8 @@ class Rule {
 	}
 
 	private function tableExists(string $table): bool {
-		return (bool)$this->db->query("SHOW TABLES LIKE '" . $this->db->escape(DB_PREFIX . $table) . "'")->num_rows;
-	}
+		static $tables = [];
 
+		return $tables[$table] ??= (bool)$this->db->query("SHOW TABLES LIKE '" . $this->db->escape(DB_PREFIX . $table) . "'")->num_rows;
+	}
 }

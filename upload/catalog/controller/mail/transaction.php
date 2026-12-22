@@ -93,7 +93,7 @@ class Transaction extends \Fcommerce\System\Engine\Controller {
 				$mail->setSender($store_name);
 				$mail->setSubject($subject);
 				$mail->setHtml($this->load->view('mail/transaction', $data));
-				$mail->send();
+				$mail->sendLater();
 			}
 		}
 	}

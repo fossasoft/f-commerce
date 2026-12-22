@@ -24,3 +24,4 @@ $_['email_subject']  = 'Demande %s';
 $_['error_name']     = 'Le nom doit comporter entre 3 et 32 caractères!';
 $_['error_email']    = 'L\'adresse e-mail ne semble pas valide!';
 $_['error_enquiry']  = 'La demande doit comporter entre 10 et 3000 caractères!';
+$_['error_limit']    = 'Trop de demandes. Réessayez dans une heure.';

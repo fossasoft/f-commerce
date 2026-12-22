@@ -14,6 +14,10 @@ class Mem {
 	 * @var int
 	 */
 	private int $expire;
+	/**
+	 * @var array<string, string>
+	 */
+	private array $groups = [];
 
 	public const CACHEDUMP_LIMIT = 9999;
 
@@ -37,7 +41,7 @@ class Mem {
 	 * @return mixed
 	 */
 	public function get(string $key) {
-		return $this->memcache->get(CACHE_PREFIX . $key);
+		return $this->memcache->get($this->name($key));
 	}
 
 	/**
@@ -54,7 +58,7 @@ class Mem {
 			$expire = $this->expire;
 		}
 
-		$this->memcache->set(CACHE_PREFIX . $key, $value, MEMCACHE_COMPRESSED, $expire);
+		$this->memcache->set($this->name($key), $value, MEMCACHE_COMPRESSED, $expire);
 	}
 
 	/**
@@ -65,7 +69,8 @@ class Mem {
 	 * @return void
 	 */
 	public function delete(string $key): void {
-		$this->memcache->delete(CACHE_PREFIX . $key);
+		// Memcached cannot list its keys. A new number for the group makes all of its old keys unreachable.
+		$this->renew(explode('.', $key)[0]);
 	}
 
 	/**
@@ -76,6 +81,59 @@ class Mem {
 	 * @return void
 	 */
 	public function clear(): void {
-		$this->memcache->flush();
+		// Every key has the number of the shop's cache in its name. Other sites on the same server keep theirs.
+		$this->renew('');
+	}
+
+	/**
+	 * Name
+	 *
+	 * @param string $key
+	 *
+	 * @return string the key with the number of the whole cache and of its group, which is the part before the first dot
+	 */
+	private function name(string $key): string {
+		return CACHE_PREFIX . $key . '@' . $this->group('') . $this->group(explode('.', $key)[0]);
+	}
+
+	/**
+	 * Group
+	 *
+	 * @param string $group
+	 *
+	 * @return string its number. One that was lost gets a new number, so old keys never come back.
+	 */
+	private function group(string $group): string {
+		if (!isset($this->groups[$group])) {
+			$name = CACHE_PREFIX . 'group.' . $group;
+
+			$number = (string)$this->memcache->get($name);
+
+			if ($number === '') {
+				$number = bin2hex(random_bytes(6));
+
+				// Another request may have been first
+				if (!$this->memcache->add($name, $number, 0, 0)) {
+					$number = (string)$this->memcache->get($name) ?: $number;
+				}
+			}
+
+			$this->groups[$group] = $number;
+		}
+
+		return $this->groups[$group];
+	}
+
+	/**
+	 * Renew
+	 *
+	 * @param string $group
+	 *
+	 * @return void
+	 */
+	private function renew(string $group): void {
+		$this->groups[$group] = bin2hex(random_bytes(6));
+
+		$this->memcache->set(CACHE_PREFIX . 'group.' . $group, $this->groups[$group], 0, 0);
 	}
 }

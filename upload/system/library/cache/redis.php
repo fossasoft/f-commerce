@@ -89,6 +89,9 @@ class Redis {
 	 */
 	public function delete(string $key): void {
 		$this->redis->del(CACHE_PREFIX . $key);
+
+		// Also the keys below it: "product" takes "product.list" with it
+		$this->deleteAll(CACHE_PREFIX . $key . '.');
 	}
 
 	/**
@@ -99,6 +102,26 @@ class Redis {
 	 * @return void
 	 */
 	public function clear(): void {
-		$this->redis->flushAll();
+		// Only our own keys: other sites may use the same server
+		$this->deleteAll(CACHE_PREFIX);
+	}
+
+	/**
+	 * Delete All
+	 *
+	 * @param string $prefix
+	 *
+	 * @return void
+	 */
+	private function deleteAll(string $prefix): void {
+		$iterator = null;
+
+		do {
+			$keys = $this->redis->scan($iterator, addcslashes($prefix, '*?[]\\') . '*', 1000);
+
+			if ($keys) {
+				$this->redis->del($keys);
+			}
+		} while ($iterator);
 	}
 }

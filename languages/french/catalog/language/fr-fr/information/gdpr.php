@@ -23,3 +23,4 @@ $_['entry_email']       = 'E-Mail';
 // Erreur
 $_['error_email']       = 'L\'adresse e-mail ne semble pas valide!';
 $_['error_action']      = 'Vous devez sélectionner une action RGPD valide!';
+$_['error_limit']       = 'Trop de demandes. Réessayez dans une heure.';

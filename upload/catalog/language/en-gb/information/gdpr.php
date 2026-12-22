@@ -23,3 +23,4 @@ $_['entry_email']       = 'E-Mail';
 // Error
 $_['error_email']       = 'E-Mail Address does not appear to be valid!';
 $_['error_action']      = 'You must select a valid GDPR action!';
+$_['error_limit']       = 'Too many requests. Please try again in an hour.';

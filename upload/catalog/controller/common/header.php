@@ -67,9 +67,9 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['keywords'] = $this->document->getKeywords();
 
 		// Hard coding css, so they can be replaced via the event's system.
-		$data['bootstrap'] = 'catalog/view/stylesheet/shadcn.css';
-		$data['icons'] = 'catalog/view/stylesheet/fonts/fontawesome/css/all.min.css';
-		$data['stylesheet'] = 'catalog/view/stylesheet/stylesheet.css';
+		$data['bootstrap'] = fc_asset('catalog/view/stylesheet/shadcn.css', DIR_FCOMMERCE);
+		$data['icons'] = fc_asset('catalog/view/stylesheet/fonts/fontawesome/css/all.min.css', DIR_FCOMMERCE);
+		$data['stylesheet'] = fc_asset('catalog/view/stylesheet/stylesheet.css', DIR_FCOMMERCE);
 
 		// Design > Theme Builder: colours, corners, font and custom CSS for this store
 		$theme = $this->config->get('theme_builder_data');
@@ -85,11 +85,12 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		$data['theme_script'] = $assets['script'];
 
 		// Hard coding scripts, so they can be replaced via the event's system.
-		$data['jquery'] = 'catalog/view/javascript/jquery/jquery-3.7.1.min.js';
+		$data['common'] = fc_asset('catalog/view/javascript/common.js', DIR_FCOMMERCE);
+		$data['jquery'] = fc_asset('catalog/view/javascript/jquery/jquery-3.7.1.min.js', DIR_FCOMMERCE);
 
 		$data['links'] = $this->document->getLinks();
-		$data['styles'] = $this->document->getStyles();
-		$data['scripts'] = $this->document->getScripts('header');
+		$data['styles'] = array_map(static fn (array $file): array => ['href' => fc_asset($file['href'], DIR_FCOMMERCE)] + $file, $this->document->getStyles());
+		$data['scripts'] = array_map(static fn (array $file): array => ['href' => fc_asset($file['href'], DIR_FCOMMERCE)] + $file, $this->document->getScripts('header'));
 
 		$data['name'] = $this->config->get('config_name');
 

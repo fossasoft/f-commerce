@@ -68,7 +68,8 @@ class Customer {
 		if (isset($this->session->data['customer_id'])) {
 			$customer_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$this->session->data['customer_id'] . "' AND `status` = '1'");
 
-			if ($customer_query->num_rows) {
+			// A changed password ends the sessions that were opened with the old one
+			if ($customer_query->num_rows && $this->isCurrent((string)$customer_query->row['password'])) {
 				$this->customer_id = $customer_query->row['customer_id'];
 				$this->firstname = $customer_query->row['firstname'];
 				$this->lastname = $customer_query->row['lastname'];
@@ -79,7 +80,9 @@ class Customer {
 				$this->safe = (bool)$customer_query->row['safe'];
 				$this->commenter = (bool)$customer_query->row['commenter'];
 
-				$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `language_id` = '" . (int)$this->config->get('config_language_id') . "', `ip` = '" . $this->db->escape(fc_get_ip()) . "' WHERE `customer_id` = '" . (int)$this->customer_id . "'");
+				if ((int)$customer_query->row['language_id'] != (int)$this->config->get('config_language_id') || $customer_query->row['ip'] !== fc_get_ip()) {
+					$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `language_id` = '" . (int)$this->config->get('config_language_id') . "', `ip` = '" . $this->db->escape(fc_get_ip()) . "' WHERE `customer_id` = '" . (int)$this->customer_id . "'");
+				}
 			} else {
 				$this->logout();
 			}
@@ -115,11 +118,14 @@ class Customer {
 				}
 
 				if ($rehash) {
-					$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `password` = '" . $this->db->escape(password_hash($password, PASSWORD_DEFAULT)) . "' WHERE `customer_id` = '" . (int)$customer_query->row['customer_id'] . "'");
+					$customer_query->row['password'] = password_hash($password, PASSWORD_DEFAULT);
+
+					$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `password` = '" . $this->db->escape($customer_query->row['password']) . "' WHERE `customer_id` = '" . (int)$customer_query->row['customer_id'] . "'");
 				}
 			}
 
 			$this->session->data['customer_id'] = $customer_query->row['customer_id'];
+			$this->session->data['customer_key'] = self::key((string)$customer_query->row['password']);
 
 			$this->customer_id = $customer_query->row['customer_id'];
 			$this->firstname = $customer_query->row['firstname'];
@@ -140,6 +146,54 @@ class Customer {
 	}
 
 	/**
+	 * Key
+	 *
+	 * A short mark of the password, kept in the session. It says nothing about the password itself.
+	 *
+	 * @param string $password the stored, hashed password
+	 *
+	 * @return string
+	 */
+	private static function key(string $password): string {
+		return substr(hash('sha256', $password), 0, 24);
+	}
+
+	/**
+	 * Is Current
+	 *
+	 * Sessions from before this check get their mark now
+	 *
+	 * @param string $password the stored, hashed password
+	 *
+	 * @return bool
+	 */
+	private function isCurrent(string $password): bool {
+		if (!isset($this->session->data['customer_key'])) {
+			$this->session->data['customer_key'] = self::key($password);
+		}
+
+		return hash_equals(self::key($password), (string)$this->session->data['customer_key']);
+	}
+
+	/**
+	 * Keep Session
+	 *
+	 * Call it after the person who is logged in changed their own password, so this session goes on. The others end.
+	 *
+	 * @return void
+	 */
+	public function keepSession(): void {
+		$query = $this->db->query("SELECT `password` FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$this->customer_id . "'");
+
+		if ($query->num_rows) {
+			$this->session->data['customer_key'] = self::key((string)$query->row['password']);
+
+			// A page that is still loading would write the old mark back under the old ID
+			$this->session->regenerate();
+		}
+	}
+
+	/**
 	 * Logout
 	 *
 	 * @return void
@@ -149,7 +203,7 @@ class Customer {
 	 * $this->customer->logout();
 	 */
 	public function logout(): void {
-		unset($this->session->data['customer_id']);
+		unset($this->session->data['customer_id'], $this->session->data['customer_key']);
 
 		$this->customer_id = 0;
 		$this->firstname = '';
@@ -321,6 +375,10 @@ class Customer {
 	 * $balance = $this->customer->getBalance();
 	 */
 	public function getBalance(): float {
+		if (!$this->customer_id) {
+			return 0;
+		}
+
 		$query = $this->db->query("SELECT SUM(`amount`) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `customer_id` = '" . (int)$this->customer_id . "'");
 
 		return (float)$query->row['total'];
@@ -336,6 +394,10 @@ class Customer {
 	 * $reward_total = $this->customer->getRewardPoints();
 	 */
 	public function getRewardPoints(): float {
+		if (!$this->customer_id) {
+			return 0;
+		}
+
 		$query = $this->db->query("SELECT SUM(`points`) AS `total` FROM `" . DB_PREFIX . "customer_reward` WHERE `customer_id` = '" . (int)$this->customer_id . "'");
 
 		return (float)$query->row['total'];

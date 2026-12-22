@@ -55,7 +55,8 @@ class User {
 		if (isset($this->session->data['user_id'])) {
 			$user_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE `user_id` = '" . (int)$this->session->data['user_id'] . "' AND `status` = '1'");
 
-			if ($user_query->num_rows) {
+			// A changed password ends the sessions that were opened with the old one
+			if ($user_query->num_rows && $this->isCurrent((string)$user_query->row['password'])) {
 				$this->user_id = $user_query->row['user_id'];
 				$this->username = $user_query->row['username'];
 				$this->firstname = $user_query->row['firstname'];
@@ -63,7 +64,9 @@ class User {
 				$this->email = $user_query->row['email'];
 				$this->user_group_id = $user_query->row['user_group_id'];
 
-				$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `ip` = '" . $this->db->escape(fc_get_ip()) . "' WHERE `user_id` = '" . (int)$this->session->data['user_id'] . "'");
+				if ($user_query->row['ip'] !== fc_get_ip()) {
+					$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `ip` = '" . $this->db->escape(fc_get_ip()) . "' WHERE `user_id` = '" . (int)$this->session->data['user_id'] . "'");
+				}
 
 				$user_group_query = $this->db->query("SELECT `permission` FROM `" . DB_PREFIX . "user_group` WHERE `user_group_id` = '" . (int)$user_query->row['user_group_id'] . "'");
 
@@ -107,10 +110,13 @@ class User {
 			}
 
 			if ($rehash) {
-				$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `password` = '" . $this->db->escape(password_hash($password, PASSWORD_DEFAULT)) . "' WHERE `user_id` = '" . (int)$user_query->row['user_id'] . "'");
+				$user_query->row['password'] = password_hash($password, PASSWORD_DEFAULT);
+
+				$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `password` = '" . $this->db->escape($user_query->row['password']) . "' WHERE `user_id` = '" . (int)$user_query->row['user_id'] . "'");
 			}
 
 			$this->session->data['user_id'] = $user_query->row['user_id'];
+			$this->session->data['user_key'] = self::key((string)$user_query->row['password']);
 
 			$this->user_id = $user_query->row['user_id'];
 			$this->username = $user_query->row['username'];
@@ -139,6 +145,54 @@ class User {
 	}
 
 	/**
+	 * Key
+	 *
+	 * A short mark of the password, kept in the session. It says nothing about the password itself.
+	 *
+	 * @param string $password the stored, hashed password
+	 *
+	 * @return string
+	 */
+	private static function key(string $password): string {
+		return substr(hash('sha256', $password), 0, 24);
+	}
+
+	/**
+	 * Is Current
+	 *
+	 * Sessions from before this check get their mark now
+	 *
+	 * @param string $password the stored, hashed password
+	 *
+	 * @return bool
+	 */
+	private function isCurrent(string $password): bool {
+		if (!isset($this->session->data['user_key'])) {
+			$this->session->data['user_key'] = self::key($password);
+		}
+
+		return hash_equals(self::key($password), (string)$this->session->data['user_key']);
+	}
+
+	/**
+	 * Keep Session
+	 *
+	 * Call it after the person who is logged in changed their own password, so this session goes on. The others end.
+	 *
+	 * @return void
+	 */
+	public function keepSession(): void {
+		$query = $this->db->query("SELECT `password` FROM `" . DB_PREFIX . "user` WHERE `user_id` = '" . (int)$this->user_id . "'");
+
+		if ($query->num_rows) {
+			$this->session->data['user_key'] = self::key((string)$query->row['password']);
+
+			// A page that is still loading would write the old mark back under the old ID
+			$this->session->regenerate();
+		}
+	}
+
+	/**
 	 * Logout
 	 *
 	 * @return void
@@ -148,7 +202,7 @@ class User {
 	 * $this->user->logout();
 	 */
 	public function logout(): void {
-		unset($this->session->data['user_id']);
+		unset($this->session->data['user_id'], $this->session->data['user_key']);
 
 		$this->user_id = 0;
 		$this->username = '';

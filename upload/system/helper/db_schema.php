@@ -530,6 +530,15 @@ function fc_db_schema() {
 				'field' => 'language_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'banner_id',
+				'key'  => [
+					'banner_id',
+					'language_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -1358,6 +1367,15 @@ function fc_db_schema() {
 				'field' => 'category_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'path_id',
+				'key'  => [
+					'path_id',
+					'category_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -1678,6 +1696,21 @@ function fc_db_schema() {
 				'field' => 'customer_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'coupon_id',
+				'key'  => [
+					'coupon_id',
+					'customer_id'
+				]
+			],
+			[
+				'name' => 'order_id',
+				'key'  => [
+					'order_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -1923,6 +1956,12 @@ function fc_db_schema() {
 		],
 		'index' => [
 			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added'
+				]
+			],
+			[
 				'name' => 'email',
 				'key'  => [
 					'email'
@@ -1971,6 +2010,14 @@ function fc_db_schema() {
 				'key'   => 'customer_id',
 				'table' => 'customer',
 				'field' => 'customer_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -2114,6 +2161,14 @@ function fc_db_schema() {
 				'key'   => 'store_id',
 				'table' => 'store',
 				'field' => 'store_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -2307,6 +2362,14 @@ function fc_db_schema() {
 		'primary' => [
 			'customer_history_id'
 		],
+		'index' => [
+			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -2411,6 +2474,12 @@ function fc_db_schema() {
 		],
 		'index' => [
 			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
+			],
+			[
 				'name' => 'ip',
 				'key'  => [
 					'ip'
@@ -2470,6 +2539,14 @@ function fc_db_schema() {
 		'primary' => [
 			'ip'
 		],
+		'index' => [
+			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -2520,6 +2597,14 @@ function fc_db_schema() {
 				'key'   => 'order_id',
 				'table' => 'order',
 				'field' => 'order_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -2610,6 +2695,14 @@ function fc_db_schema() {
 				'key'   => 'order_id',
 				'table' => 'order',
 				'field' => 'order_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -4091,6 +4184,14 @@ function fc_db_schema() {
 				'field' => 'store_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'marketing_id',
+				'key'  => [
+					'marketing_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -4697,6 +4798,20 @@ function fc_db_schema() {
 		],
 		'index' => [
 			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id',
+					'store_id'
+				]
+			],
+			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added',
+					'order_status_id'
+				]
+			],
+			[
 				'name' => 'email',
 				'key'  => [
 					'email'
@@ -4758,6 +4873,14 @@ function fc_db_schema() {
 				'key'   => 'order_status_id',
 				'table' => 'order_status',
 				'field' => 'order_status_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'order_id',
+				'key'  => [
+					'order_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -4826,6 +4949,15 @@ function fc_db_schema() {
 				'key'   => 'product_option_value_id',
 				'table' => 'product_option_value',
 				'field' => 'product_option_value_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'order_id',
+				'key'  => [
+					'order_id',
+					'order_product_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -4909,6 +5041,12 @@ function fc_db_schema() {
 			]
 		],
 		'index' => [
+			[
+				'name' => 'product_id',
+				'key'  => [
+					'product_id'
+				]
+			],
 			[
 				'name' => 'order_id',
 				'key'  => [
@@ -5300,6 +5438,26 @@ function fc_db_schema() {
 				'field' => 'length_class_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'master_id',
+				'key'  => [
+					'master_id'
+				]
+			],
+			[
+				'name' => 'model',
+				'key'  => [
+					'model'
+				]
+			],
+			[
+				'name' => 'manufacturer_id',
+				'key'  => [
+					'manufacturer_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -5384,6 +5542,13 @@ function fc_db_schema() {
 			]
 		],
 		'index' => [
+			[
+				'name' => 'value',
+				'key'  => [
+					'value',
+					'product_id'
+				]
+			],
 			[
 				'name' => 'code',
 				'key'  => [
@@ -5578,6 +5743,15 @@ function fc_db_schema() {
 				'field' => 'filter_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'filter_id',
+				'key'  => [
+					'filter_id',
+					'product_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -5669,6 +5843,14 @@ function fc_db_schema() {
 				'field' => 'option_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'product_id',
+				'key'  => [
+					'product_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -5758,6 +5940,15 @@ function fc_db_schema() {
 				'key'   => 'option_value_id',
 				'table' => 'option_value',
 				'field' => 'option_value_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'product_id',
+				'key'  => [
+					'product_id',
+					'product_option_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -5894,6 +6085,14 @@ function fc_db_schema() {
 				'field' => 'store_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'product_id',
+				'key'  => [
+					'product_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -5936,6 +6135,15 @@ function fc_db_schema() {
 				'key'   => 'customer_group_id',
 				'table' => 'customer_group',
 				'field' => 'customer_group_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'product_id',
+				'key'  => [
+					'product_id',
+					'customer_group_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -6247,6 +6455,20 @@ function fc_db_schema() {
 				'field' => 'return_status_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'customer_id',
+				'key'  => [
+					'customer_id'
+				]
+			],
+			[
+				'name' => 'order_id',
+				'key'  => [
+					'order_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -6329,6 +6551,14 @@ function fc_db_schema() {
 				'key'   => 'return_status_id',
 				'table' => 'return_status',
 				'field' => 'return_status_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'return_id',
+				'key'  => [
+					'return_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -6909,6 +7139,14 @@ function fc_db_schema() {
 				'key'   => 'subscription_status_id',
 				'table' => 'subscription_status',
 				'field' => 'subscription_status_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'subscription_id',
+				'key'  => [
+					'subscription_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -8513,6 +8751,14 @@ function fc_db_schema() {
 				'field' => 'country_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'country_id',
+				'key'  => [
+					'country_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -8602,6 +8848,14 @@ function fc_db_schema() {
 				'key'   => 'zone_id',
 				'table' => 'zone',
 				'field' => 'zone_id'
+			]
+		],
+		'index' => [
+			[
+				'name' => 'geo_zone_id',
+				'key'  => [
+					'geo_zone_id'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -8812,7 +9066,7 @@ function fc_db_schema() {
 
 /**
  * Bring an installed database up to date with fc_db_schema(): create missing
- * tables and add missing columns. Nothing is dropped or narrowed.
+ * tables and add missing columns and indexes. Nothing is dropped or narrowed.
  *
  * @param object $db
  * @param string $prefix
@@ -8860,6 +9114,21 @@ function fc_db_sync(object $db, string $prefix): array {
 			}
 
 			$after = $field['name'];
+		}
+
+		// Indexes only make things faster: one that cannot be made does not stop the update
+		$have = array_column($db->query("SHOW INDEX FROM `" . $name . "`")->rows, 'Key_name', 'Key_name');
+
+		foreach ($table['index'] ?? [] as $index) {
+			if (!isset($have[$index['name']])) {
+				try {
+					$db->query("ALTER TABLE `" . $name . "` ADD KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)");
+
+					$done[] = 'index ' . $table['name'] . '.' . $index['name'];
+				} catch (\Exception $e) {
+					error_log('f-commerce: index ' . $table['name'] . '.' . $index['name'] . ' was not made: ' . $e->getMessage());
+				}
+			}
 		}
 	}
 

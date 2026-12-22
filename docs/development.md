@@ -80,6 +80,17 @@ An update runs the scripts newer than the old version and up to the new one, in 
 
 3. Put new admin pages in the seed permissions of the Administrator group in `install/fcommerce-en-gb.sql`, and give them to existing shops in the upgrade script.
 
+New indexes in `upload/system/helper/db_schema.php` are added to existing shops too, by name.
+
+## Keep pages fast
+
+- Read lists in one query, not one query per row. `getProductsByIds()` in `catalog/product` reads many products at once, and `getCategoryTotals()` counts the products of many categories.
+- `$this->cache` keeps results between requests. Give a key everything the answer depends on: store, language, currency, customer group. `delete('product')` clears every key that starts with `product.`.
+- `fc_defer(fn)` runs work after the page is sent. `$mail->sendLater()` does that for a mail.
+- `fc_asset($href, $directory)` adds the date of a stylesheet or script to its address, so browsers can keep it.
+- Compare dates with a range (`date_added >= '2026-01-01' AND date_added < '2026-01-02'`), not `DATE(date_added) = ...`, which cannot use an index.
+- `fc_rate_limit($this->cache, $key, $max, $seconds)` limits a public form or address.
+
 ## The sales map data
 
 The dashboard's sales map draws regions from `extension/fcommerce/admin/view/javascript/map/regions/<ISO>.json`, one file per country, made by `tools/map-data/build.mjs`:

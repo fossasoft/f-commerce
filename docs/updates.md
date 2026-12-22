@@ -26,7 +26,7 @@ The update runs in five steps, each in its own request, so slow hosting does not
 | Unpack and check | Unpacks to `storage/update/`, checks the release version and its declared minimum PHP version, refuses unsafe paths, and checks that the web server can write every file it will replace. It also lists core files that were changed on your shop. |
 | Back up | Saves every file that will be replaced or removed to `storage/update/backup/f-commerce-<version>-<date>.zip`. Turns on maintenance mode. |
 | Copy | Copies the new files. Each file is written next to the old one and then renamed, so no visitor gets half a file. Removes files that older versions had and this one does not, but only when they are unchanged. |
-| Finish | Runs on the new code: adds new database tables and columns, runs the version's upgrade scripts, clears the caches and turns maintenance mode off. |
+| Finish | Runs on the new code: adds new database tables, columns and indexes, runs the version's upgrade scripts, clears the caches and turns maintenance mode off. |
 
 If a step fails before files are copied, nothing has changed and the update is thrown away. If it fails after, the page offers to finish the update, and the backup is there to restore.
 
@@ -36,7 +36,7 @@ From the command line, `php fc core check-update` and `php fc core update` do th
 
 The Backups table lists the backups updates made. **Restore** puts back the files of that version and removes the files the update added. You can also download a backup or delete it.
 
-Database changes stay after a restore. They only add tables and columns, so the older code works with them.
+Database changes stay after a restore. They only add tables, columns and indexes, so the older code works with them.
 
 ## Settings
 

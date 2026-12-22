@@ -96,13 +96,13 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
 
 		if (isset($this->request->get['limit']) && (int)$this->request->get['limit']) {
-			$limit = (int)$this->request->get['limit'];
+			$limit = max(1, min((int)$this->request->get['limit'], max(100, (int)$this->config->get('config_pagination'))));
 		} else {
 			$limit = (int)$this->config->get('config_pagination');
 		}

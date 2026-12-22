@@ -57,7 +57,7 @@ class Review extends \Fcommerce\System\Engine\Controller {
 					$mail->setSender($store_name);
 					$mail->setSubject($subject);
 					$mail->setHtml($this->load->view('mail/review', $data));
-					$mail->send();
+					$mail->sendLater();
 
 					// Send to additional alert emails
 					$emails = explode(',', (string)$this->config->get('config_mail_alert_email'));
@@ -65,7 +65,7 @@ class Review extends \Fcommerce\System\Engine\Controller {
 					foreach ($emails as $email) {
 						if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
 							$mail->setTo(trim($email));
-							$mail->send();
+							$mail->sendLater();
 						}
 					}
 				}

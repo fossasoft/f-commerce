@@ -114,6 +114,9 @@ class Password extends \Fcommerce\System\Engine\Controller {
 
 			$this->model_account_customer->editPassword($this->customer->getEmail(), $post_info['password']);
 
+			// Everywhere else the customer has to log in again
+			$this->customer->keepSession();
+
 			$json['success'] = $this->language->get('text_success');
 		}
 
