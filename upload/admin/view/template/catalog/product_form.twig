@@ -527,7 +527,7 @@
                           {% for product_category in product_categories %}
                             <tr id="product-category-{{ product_category.category_id }}">
                               <td>{{ product_category.name }}<input type="hidden" name="product_category[]" value="{{ product_category.category_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove }}" aria-label="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -556,7 +556,7 @@
                           {% for product_filter in product_filters %}
                             <tr id="product-filter-{{ product_filter.filter_id }}">
                               <td>{{ product_filter.name }}<input type="hidden" name="product_filter[]" value="{{ product_filter.filter_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove }}" aria-label="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -606,7 +606,7 @@
                           {% for product_download in product_downloads %}
                             <tr id="product-download-{{ product_download.download_id }}">
                               <td>{{ product_download.name }}<input type="hidden" name="product_download[]" value="{{ product_download.download_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove }}" aria-label="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -635,7 +635,7 @@
                           {% for product_related in product_relateds %}
                             <tr id="product-related-{{ product_related.product_id }}">
                               <td>{{ product_related.name }}<input type="hidden" name="product_related[]" value="{{ product_related.product_id }}"/></td>
-                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove }}" title="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
+                              <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove }}" aria-label="{{ button_remove }}"><i class="fa-solid fa-xmark"></i></button></td>
                             </tr>
                           {% endfor %}
                         </tbody>
@@ -1395,7 +1395,7 @@ $('#input-category').autocomplete({
 
         html = '<tr id="product-category-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_category[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" aria-label="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-category tbody').append(html);
@@ -1429,7 +1429,7 @@ $('#input-filter').autocomplete({
 
         html = '<tr id="product-filter-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_filter[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" aria-label="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-filter tbody').append(html);
@@ -1463,7 +1463,7 @@ $('#input-download').autocomplete({
 
         html = '<tr id="product-download-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_download[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" aria-label="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-download tbody').append(html);
@@ -1497,7 +1497,7 @@ $('#input-related').autocomplete({
 
         html = '<tr id="product-related-' + item['value'] + '">';
         html += '  <td>' + item['label'] + '<input type="hidden" name="product_related[]" value="' + item['value'] + '"/></td>';
-        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" aria-label="{{ button_remove|escape('js') }}" title="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
+        html += '  <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" aria-label="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td>';
         html += '</tr>';
 
         $('#product-related tbody').append(html);
