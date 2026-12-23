@@ -122,6 +122,7 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 */
 	public function deleteCustomer(int $customer_id): void {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$customer_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "record_list_member` WHERE `record_type` = 'customer' AND `record_id` = '" . $customer_id . "'");
 
 		$this->deleteActivities($customer_id);
 
@@ -225,6 +226,10 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 */
 	public function getCustomers(array $data = []): array {
 		$sql = "SELECT *, CONCAT(`c`.`firstname`, ' ', `c`.`lastname`) AS `name`, `cgd`.`name` AS `customer_group` FROM `" . DB_PREFIX . "customer` `c` LEFT JOIN `" . DB_PREFIX . "customer_group_description` `cgd` ON (`c`.`customer_group_id` = `cgd`.`customer_group_id`) WHERE `cgd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'";
+
+		if (!empty($data['filter_list_id'])) {
+			$sql .= ' AND ' . $this->listFilter((int)$data['filter_list_id']);
+		}
 
 		if (!empty($data['filter_name'])) {
 			$sql .= " AND LCASE(CONCAT(`c`.`firstname`, ' ', `c`.`lastname`)) LIKE '" . $this->db->escape('%' . fc_strtolower($data['filter_name']) . '%') . "'";
@@ -335,6 +340,10 @@ class Customer extends \Fcommerce\System\Engine\Model {
 		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer` `c`";
 
 		$implode = [];
+
+		if (!empty($data['filter_list_id'])) {
+			$implode[] = $this->listFilter((int)$data['filter_list_id']);
+		}
 
 		if (!empty($data['filter_name'])) {
 			$implode[] = "LCASE(CONCAT(`c`.`firstname`, ' ', `c`.`lastname`)) LIKE '" . $this->db->escape('%' . fc_strtolower($data['filter_name']) . '%') . "'";
@@ -1499,4 +1508,9 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	public function deleteTokenByCode(string $code): void {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_token` WHERE `code` = '" . $this->db->escape($code) . "'");
 	}
+
+	private function listFilter(int $list_id): string {
+		return "`c`.`customer_id` IN (SELECT m.`record_id` FROM `" . DB_PREFIX . "record_list_member` m JOIN `" . DB_PREFIX . "record_list` l ON (l.`list_id` = m.`list_id`) WHERE m.`list_id` = '" . $list_id . "' AND m.`record_type` = 'customer')";
+	}
+
 }

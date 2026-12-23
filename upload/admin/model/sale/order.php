@@ -31,6 +31,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, []);
 
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "record_list_member` WHERE `record_type` = 'order' AND `record_id` = '" . $order_id . "'");
 	}
 
 	/**
@@ -181,7 +182,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_sale_order->getOrders($filter_data);
 	 */
 	public function getOrders(array $data = []): array {
-		$sql = "SELECT `o`.`order_id`, `o`.`email`, `o`.`telephone`, CONCAT(`o`.`firstname`, ' ', `o`.`lastname`) AS `customer`, (SELECT `os`.`name` FROM `" . DB_PREFIX . "order_status` `os` WHERE `os`.`order_status_id` = `o`.`order_status_id` AND `os`.`language_id` = '" . (int)$this->config->get('config_language_id') . "') AS `order_status`, `o`.`store_name`, `o`.`custom_field`, `o`.`payment_method`, `o`.`payment_custom_field`, `o`.`shipping_method`, `o`.`shipping_custom_field`, `o`.`total`, `o`.`currency_code`, `o`.`currency_value`, `o`.`date_added`, `o`.`date_modified` FROM `" . DB_PREFIX . "order` `o`";
+		$sql = "SELECT `o`.`order_id`, `o`.`customer_id`, `o`.`email`, `o`.`telephone`, CONCAT(`o`.`firstname`, ' ', `o`.`lastname`) AS `customer`, (SELECT `os`.`name` FROM `" . DB_PREFIX . "order_status` `os` WHERE `os`.`order_status_id` = `o`.`order_status_id` AND `os`.`language_id` = '" . (int)$this->config->get('config_language_id') . "') AS `order_status`, `o`.`store_name`, `o`.`custom_field`, `o`.`payment_method`, `o`.`payment_custom_field`, `o`.`shipping_method`, `o`.`shipping_custom_field`, `o`.`total`, `o`.`currency_code`, `o`.`currency_value`, `o`.`date_added`, `o`.`date_modified` FROM `" . DB_PREFIX . "order` `o`";
 
 		if (!empty($data['filter_order_status'])) {
 			$implode = [];
@@ -200,6 +201,10 @@ class Order extends \Fcommerce\System\Engine\Model {
 			$sql .= " WHERE `o`.`order_status_id` = '" . (int)$data['filter_order_status_id'] . "'";
 		} else {
 			$sql .= " WHERE `o`.`order_status_id` > '0'";
+		}
+
+		if (!empty($data['filter_list_id'])) {
+			$sql .= ' AND ' . $this->listFilter((int)$data['filter_list_id']);
 		}
 
 		if (!empty($data['filter_order_id'])) {
@@ -327,7 +332,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 	 * $order_total = $this->model_sale_order->getTotalOrders($filter_data);
 	 */
 	public function getTotalOrders(array $data = []): int {
-		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order`";
+		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order` `o`";
 
 		if (!empty($data['filter_order_status'])) {
 			$implode = [];
@@ -346,6 +351,10 @@ class Order extends \Fcommerce\System\Engine\Model {
 			$sql .= " WHERE `order_status_id` = '" . (int)$data['filter_order_status_id'] . "'";
 		} else {
 			$sql .= " WHERE `order_status_id` > '0'";
+		}
+
+		if (!empty($data['filter_list_id'])) {
+			$sql .= ' AND ' . $this->listFilter((int)$data['filter_list_id']);
 		}
 
 		if (!empty($data['filter_order_id'])) {
@@ -1098,4 +1107,11 @@ class Order extends \Fcommerce\System\Engine\Model {
 
 		return (int)$query->row['total'];
 	}
+
+	private function listFilter(int $list_id): string {
+		$members = "SELECT m.`record_id` FROM `" . DB_PREFIX . "record_list_member` m JOIN `" . DB_PREFIX . "record_list` l ON (l.`list_id` = m.`list_id`) WHERE m.`list_id` = '" . $list_id . "' AND m.`record_type` = ";
+
+		return "(`o`.`order_id` IN (" . $members . "'order') OR `o`.`customer_id` IN (" . $members . "'customer'))";
+	}
+
 }

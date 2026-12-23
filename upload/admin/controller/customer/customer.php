@@ -60,7 +60,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 			$filter_date_to = '';
 		}
 
-		$url = '';
+		$url = !empty($this->request->get['filter_list_id']) && $this->user->hasPermission('access', 'tool/record_list') ? '&filter_list_id=' . (int)$this->request->get['filter_list_id'] : '';
 
 		if (isset($this->request->get['filter_name'])) {
 			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
@@ -137,6 +137,17 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
+
+		if ($this->user->hasPermission('access', 'tool/record_list')) {
+			$this->load->model('tool/record_list');
+			$labels = $this->load->language('tool/record_list', 'record_list');
+			$data['record_lists'] = $this->model_tool_record_list->getLists();
+			$data['record_list_label'] = $labels['record_list_entry_list'];
+			$data['record_list_any'] = $labels['record_list_text_any'];
+			$data['filter_list_id'] = (int)($this->request->get['filter_list_id'] ?? 0);
+			$data['record_list_manager'] = $this->url->link('tool/record_list', 'user_token=' . $this->session->data['user_token']);
+			$data['record_list_manage'] = $labels['record_list_button_manage'];
+		}
 
 		$this->response->setOutput($this->load->view('customer/customer', $data));
 	}
@@ -218,7 +229,10 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 			$page = 1;
 		}
 
-		$url = '';
+		$can_use_lists = $this->user->hasPermission('access', 'tool/record_list');
+		$filter_list_id = $can_use_lists ? (int)($this->request->get['filter_list_id'] ?? 0) : 0;
+		$list_url = $filter_list_id ? '&filter_list_id=' . $filter_list_id : '';
+		$url = $list_url;
 
 		if (isset($this->request->get['filter_name'])) {
 			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
@@ -271,6 +285,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 		$data['customers'] = [];
 
 		$filter_data = [
+			'filter_list_id'           => $filter_list_id,
 			'filter_name'              => $filter_name,
 			'filter_email'             => $filter_email,
 			'filter_customer_group_id' => $filter_customer_group_id,
@@ -287,6 +302,13 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 		$this->load->model('customer/customer');
 
 		$results = $this->model_customer_customer->getCustomers($filter_data);
+
+		$customer_lists = [];
+
+		if ($can_use_lists) {
+			$this->load->model('tool/record_list');
+			$customer_lists = $this->model_tool_record_list->getMemberships('customer', array_column($results, 'customer_id'));
+		}
 
 		foreach ($results as $result) {
 			$login_info = $this->model_customer_customer->getTotalLoginAttempts($result['email']);
@@ -314,6 +336,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$data['customers'][] = [
+				'record_lists' => $customer_lists[$result['customer_id']] ?? [],
 				'customer_id'    => $result['customer_id'],
 				'name'           => $result['name'],
 				'email'          => $result['email'],
@@ -327,7 +350,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 			];
 		}
 
-		$url = '';
+		$url = $list_url;
 
 		if (isset($this->request->get['filter_name'])) {
 			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
@@ -370,7 +393,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 		$data['sort_status'] = $this->url->link('customer/customer.list', 'user_token=' . $this->session->data['user_token'] . '&sort=c.status' . $url);
 		$data['sort_date_added'] = $this->url->link('customer/customer.list', 'user_token=' . $this->session->data['user_token'] . '&sort=c.date_added' . $url);
 
-		$url = '';
+		$url = $list_url;
 
 		if (isset($this->request->get['filter_name'])) {
 			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
@@ -444,7 +467,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 		$data['config_file_max_size'] = ((int)$this->config->get('config_file_max_size') * 1024 * 1024);
 		$data['config_telephone_required'] = $this->config->get('config_telephone_required');
 
-		$url = '';
+		$url = !empty($this->request->get['filter_list_id']) && $this->user->hasPermission('access', 'tool/record_list') ? '&filter_list_id=' . (int)$this->request->get['filter_list_id'] : '';
 
 		if (isset($this->request->get['filter_name'])) {
 			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
@@ -652,6 +675,8 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
+
+		$data['record_list_panel'] = $this->load->controller('tool/record_list.panel', 'customer', (int)$data['customer_id']);
 
 		$this->response->setOutput($this->load->view('customer/customer_form', $data));
 	}

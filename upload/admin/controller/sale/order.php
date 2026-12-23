@@ -82,7 +82,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
-		$url = '';
+		$url = !empty($this->request->get['filter_list_id']) && $this->user->hasPermission('access', 'tool/record_list') ? '&filter_list_id=' . (int)$this->request->get['filter_list_id'] : '';
 
 		if (isset($this->request->get['filter_order_id'])) {
 			$url .= '&filter_order_id=' . $this->request->get['filter_order_id'];
@@ -198,6 +198,17 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
 
+		if ($this->user->hasPermission('access', 'tool/record_list')) {
+			$this->load->model('tool/record_list');
+			$labels = $this->load->language('tool/record_list', 'record_list');
+			$data['record_lists'] = $this->model_tool_record_list->getLists();
+			$data['record_list_label'] = $labels['record_list_entry_list'];
+			$data['record_list_any'] = $labels['record_list_text_any'];
+			$data['filter_list_id'] = (int)($this->request->get['filter_list_id'] ?? 0);
+			$data['record_list_manager'] = $this->url->link('tool/record_list', 'user_token=' . $this->session->data['user_token']);
+			$data['record_list_manage'] = $labels['record_list_button_manage'];
+		}
+
 		$this->response->setOutput($this->load->view('sale/order', $data));
 	}
 
@@ -302,7 +313,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$page = 1;
 		}
 
-		$url = '';
+		$can_use_lists = $this->user->hasPermission('access', 'tool/record_list');
+		$filter_list_id = $can_use_lists ? (int)($this->request->get['filter_list_id'] ?? 0) : 0;
+		$list_url = $filter_list_id ? '&filter_list_id=' . $filter_list_id : '';
+		$url = $list_url;
 
 		if (isset($this->request->get['filter_order_id'])) {
 			$url .= '&filter_order_id=' . $this->request->get['filter_order_id'];
@@ -366,6 +380,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['orders'] = [];
 
 		$filter_data = [
+			'filter_list_id'           => $filter_list_id,
 			'filter_order_id'           => $filter_order_id,
 			'filter_customer_id'        => $filter_customer_id,
 			'filter_customer'           => $filter_customer,
@@ -387,6 +402,14 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$results = $this->model_sale_order->getOrders($filter_data);
 
+		$order_lists = $customer_lists = [];
+
+		if ($can_use_lists) {
+			$this->load->model('tool/record_list');
+			$order_lists = $this->model_tool_record_list->getMemberships('order', array_column($results, 'order_id'));
+			$customer_lists = $this->model_tool_record_list->getMemberships('customer', array_column($results, 'customer_id'));
+		}
+
 		// Customers > Flags
 		$flags = (new \Fcommerce\System\Library\CustomerFlag($this->registry))->findAll($results);
 
@@ -398,6 +421,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$data['orders'][] = [
+				'record_lists' => $order_lists[$result['order_id']] ?? [],
+				'customer_lists' => array_diff_key(array_column($customer_lists[$result['customer_id']] ?? [], null, 'list_id'), array_column($order_lists[$result['order_id']] ?? [], null, 'list_id')),
 				'order_status'    => $result['order_status'] ? $result['order_status'] : $this->language->get('text_missing'),
 				'total'           => $this->currency->format($result['total'], $result['currency_code'], $result['currency_value']),
 				'date_added'      => date($this->language->get('date_format_short'), strtotime($result['date_added'])),
@@ -408,7 +433,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			] + $result;
 		}
 
-		$url = '';
+		$url = $list_url;
 
 		if (isset($this->request->get['filter_order_id'])) {
 			$url .= '&filter_order_id=' . $this->request->get['filter_order_id'];
@@ -469,7 +494,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['sort_date_added'] = $this->url->link('sale/order.list', 'user_token=' . $this->session->data['user_token'] . '&sort=o.date_added' . $url);
 		$data['sort_date_modified'] = $this->url->link('sale/order.list', 'user_token=' . $this->session->data['user_token'] . '&sort=o.date_modified' . $url);
 
-		$url = '';
+		$url = $list_url;
 
 		if (isset($this->request->get['filter_order_id'])) {
 			$url .= '&filter_order_id=' . $this->request->get['filter_order_id'];
@@ -567,7 +592,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['config_file_max_size'] = ((int)$this->config->get('config_file_max_size') * 1024 * 1024);
 		$data['config_telephone_required'] = $this->config->get('config_telephone_required');
 
-		$url = '';
+		$url = !empty($this->request->get['filter_list_id']) && $this->user->hasPermission('access', 'tool/record_list') ? '&filter_list_id=' . (int)$this->request->get['filter_list_id'] : '';
 
 		if (isset($this->request->get['filter_order_id'])) {
 			$url .= '&filter_order_id=' . $this->request->get['filter_order_id'];
@@ -1151,6 +1176,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
+
+		$data['record_list_panel'] = $order_info ? $this->load->controller('tool/record_list.panel', 'order', (int)$order_id, (int)$order_info['customer_id']) : '';
 
 		$this->response->setOutput($this->load->view('sale/order_info', $data));
 	}

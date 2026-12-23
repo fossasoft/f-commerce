@@ -416,6 +416,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 			// Customer
 			$customer = [];
 
+			if ($this->user->hasPermission('access', 'tool/record_list')) {
+				$customer[] = [
+					'name'     => $this->language->get('text_record_lists'),
+					'href'     => $this->url->link('tool/record_list', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'customer/customer')) {
 				$customer[] = [
 					'name'     => $this->language->get('text_customer'),

@@ -9,6 +9,7 @@ $_['text_list']            = 'Liste des tâches Cron';
 $_['text_cron_1']          = 'Les tâches CRON sont des tâches que le serveur exécute à heures fixes. Demandez à votre hébergeur comment en ajouter une.';
 $_['text_cron_2']          = 'Vous devez configurer votre tâche cron pour s\'exécuter toutes les heures.';
 $_['text_info']            = 'Informations CRON';
+$_['text_minute']          = 'Minute';
 $_['text_hour']            = 'Heure';
 $_['text_day']             = 'Jour';
 $_['text_month']           = 'Mois';

@@ -1,0 +1,54 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ home }}">{{ text_home }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ heading_title }}</li>
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if notice %}<div class="alert {{ notice.error ? 'alert-danger' : 'alert-success' }}" role="status">{{ notice.text }}</div>{% endif %}
+    {% if can_edit %}
+      <section class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5">{{ text_create }}</h2>
+          <form action="{{ save }}" method="post" class="d-flex flex-wrap align-items-end gap-2">
+            <div><label for="new-list-name" class="form-label">{{ entry_name }}</label><input id="new-list-name" name="name" class="form-control" maxlength="80" required></div>
+            <div><label for="new-list-colour" class="form-label">{{ entry_colour }}</label><input type="color" id="new-list-colour" name="colour" class="form-control form-control-color" value="#2563eb" required></div>
+            <button type="submit" class="btn btn-primary">{{ button_create }}</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+    <div class="row g-3">
+      {% for list in lists %}
+        <div class="col-lg-6">
+          <article class="card h-100">
+            <div class="card-body">
+              <h2 class="h5">{% include '@application/tool/record_list_badge.twig' %}</h2>
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                {% if list.order_url %}<a href="{{ list.order_url }}" class="btn btn-outline-secondary btn-sm">{{ button_orders }}</a>{% endif %}
+                {% if list.customer_url %}<a href="{{ list.customer_url }}" class="btn btn-outline-secondary btn-sm">{{ button_customers }}</a>{% endif %}
+              </div>
+              {% if can_edit %}
+                <form action="{{ save }}" method="post" class="d-flex flex-wrap align-items-end gap-2">
+                  <input type="hidden" name="list_id" value="{{ list.list_id }}">
+                  <div><label for="list-name-{{ list.list_id }}" class="form-label">{{ entry_name }}</label><input id="list-name-{{ list.list_id }}" name="name" value="{{ list.name|e('html_attr') }}" class="form-control" maxlength="80" required></div>
+                  <div><label for="list-colour-{{ list.list_id }}" class="form-label">{{ entry_colour }}</label><input type="color" id="list-colour-{{ list.list_id }}" name="colour" value="{{ list.colour|e('html_attr') }}" class="form-control form-control-color" required></div>
+                  <button type="submit" class="btn btn-outline-secondary">{{ button_save }}</button>
+                  <button type="submit" class="btn btn-outline-danger" name="operation" value="delete" formnovalidate onclick="return confirm(this.dataset.confirm)" data-confirm="{{ text_confirm|e('html_attr') }}">{{ button_delete }}</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% else %}
+        <div class="col"><p>{{ text_empty }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{{ footer }}

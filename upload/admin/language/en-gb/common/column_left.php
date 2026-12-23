@@ -99,3 +99,5 @@ $_['text_file_manager']        = 'File Manager';
 
 $_['text_shop_health'] = 'Shop health';
 $_['text_payment_exception'] = 'Payment exceptions';
+
+$_['text_record_lists'] = 'Lists';

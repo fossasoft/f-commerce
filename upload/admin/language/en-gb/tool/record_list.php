@@ -1,0 +1,21 @@
+<?php
+$_['heading_title'] = 'Lists';
+$_['text_create'] = 'Create a list';
+$_['text_empty'] = 'No lists yet.';
+$_['text_order'] = 'Order lists';
+$_['text_customer'] = 'Customer lists';
+$_['text_saved'] = 'List saved.';
+$_['text_deleted'] = 'List removed.';
+$_['text_confirm'] = 'Remove this list from all customers and orders?';
+$_['text_any'] = 'All lists';
+$_['entry_name'] = 'List name';
+$_['entry_colour'] = 'Colour';
+$_['entry_list'] = 'List';
+$_['button_create'] = 'Create list';
+$_['button_manage'] = 'Manage lists';
+$_['button_add_list'] = 'Add to list';
+$_['button_remove_list'] = 'Remove from %s';
+$_['button_orders'] = 'View orders';
+$_['button_customers'] = 'View customers';
+$_['error_permission'] = 'You do not have permission to change lists.';
+$_['error_list'] = 'Enter a list name of up to 80 characters and a valid colour.';

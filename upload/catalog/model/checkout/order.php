@@ -345,6 +345,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$this->model_checkout_order->addHistory($order_id, (int)$this->config->get('config_void_status_id'));
 
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "record_list_member` WHERE `record_type` = 'order' AND `record_id` = '" . $order_id . "'");
 
 		$this->model_checkout_order->deleteProducts($order_id);
 		$this->model_checkout_order->deleteTotals($order_id);

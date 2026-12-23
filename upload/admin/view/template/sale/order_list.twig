@@ -21,7 +21,14 @@
               <td class="text-center"><input type="checkbox" name="selected[]" value="{{ order.order_id }}" class="form-check-input"/><input type="hidden" name="shipping_method[]" value="{% if order.shipping_method %}1{% else %}0{% endif %}"/></td>
               <td class="text-end">{{ order.order_id }}</td>
               <td>{{ order.store_name }}</td>
-              <td>{{ order.customer }}{% if order.flag %} <i class="fa-solid fa-flag {% if order.flag.type == 'warning' %}text-danger{% elseif order.flag.type == 'good' %}text-success{% else %}text-info{% endif %}" data-bs-toggle="tooltip" title="{{ order.flag.comment|striptags|e }}"></i>{% endif %}</td>
+              <td>{{ order.customer }}{% if order.flag %} <i class="fa-solid fa-flag {% if order.flag.type == 'warning' %}text-danger{% elseif order.flag.type == 'good' %}text-success{% else %}text-info{% endif %}" data-bs-toggle="tooltip" title="{{ order.flag.comment|striptags|e }}"></i>{% endif %}
+                {% if order.record_lists or order.customer_lists %}
+                  <div class="d-flex flex-wrap gap-1 mt-1">
+                    {% for list in order.record_lists %}{% include '@application/tool/record_list_badge.twig' %}{% endfor %}
+                    {% for list in order.customer_lists %}{% include '@application/tool/record_list_badge.twig' %}{% endfor %}
+                  </div>
+                {% endif %}
+              </td>
               <td>{{ order.order_status }}</td>
               <td class="text-end d-none d-lg-table-cell">{{ order.total }}</td>
               <td class="d-none d-lg-table-cell">{{ order.date_added }}</td>

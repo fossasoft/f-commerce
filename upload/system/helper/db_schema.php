@@ -9114,6 +9114,35 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	$tables[] = [
+		'name'  => 'record_list',
+		'field' => [
+			['name' => 'list_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(80)', 'not_null' => true],
+			['name' => 'colour', 'type' => 'char(7)', 'not_null' => true]
+		],
+		'primary' => ['list_id'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'record_list_member',
+		'field' => [
+			['name' => 'list_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'record_type', 'type' => 'varchar(8)', 'not_null' => true],
+			['name' => 'record_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['list_id', 'record_type', 'record_id'],
+		'index' => [
+			['name' => 'record', 'key' => ['record_type', 'record_id']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	return $tables;
 }
 

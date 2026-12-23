@@ -1,0 +1,9 @@
+{% if record_lists %}
+  <div class="mb-3">
+    <label for="input-record-list" class="form-label">{{ record_list_label }}</label>
+    <select name="filter_list_id" id="input-record-list" class="form-select">
+      <option value="">{{ record_list_any }}</option>
+      {% for list in record_lists %}<option value="{{ list.list_id }}"{% if list.list_id == filter_list_id %} selected{% endif %}>{{ list.name|e('html') }}</option>{% endfor %}
+    </select>
+  </div>
+{% endif %}

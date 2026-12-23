@@ -107,6 +107,11 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 				// Validate options that have been sent are part of the product
 				foreach ($option as $product_option_id => $value) {
+					// A name instead of a number: kept for the extension that sent it
+					if (!is_numeric($product_option_id)) {
+						continue;
+					}
+
 					$product_option_info = $this->model_catalog_product->getOption($product_id, (int)$product_option_id);
 
 					if ($product_option_info) {
@@ -308,6 +313,11 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 			// Validate the options that have been sent are part of the product
 			foreach ($option as $product_option_id => $value) {
+				// A name instead of a number: kept for the extension that sent it
+				if (!is_numeric($product_option_id)) {
+					continue;
+				}
+
 				$product_option_info = $this->model_catalog_product->getOption($product_id, $product_option_id);
 
 				if ($product_option_info) {

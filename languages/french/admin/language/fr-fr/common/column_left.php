@@ -90,3 +90,5 @@ $_['text_file_manager']        = 'Gestionnaire de fichiers';
 
 $_['text_shop_health'] = 'État de la boutique';
 $_['text_payment_exception'] = 'Paiements à examiner';
+
+$_['text_record_lists'] = 'Listes';

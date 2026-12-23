@@ -121,3 +121,44 @@ check('the upgrade grants the matching permissions once', json_decode(value('SEL
 	'access' => ['sale/order', 'tool/backup', 'sale/payment_exception', 'tool/shop_health'],
 	'modify' => ['sale/order', 'sale/payment_exception']
 ]);
+
+echo "\nColour-coded lists\n";
+adminRequest('tool/record_list.save' . $session, ['name' => 'Priority & Follow-up', 'colour' => '#764ba2']);
+$list = (int)value("SELECT list_id FROM fc_record_list WHERE name = 'Priority & Follow-up'");
+check('staff can create a named list with a chosen colour', $list > 0, true);
+$manager = adminRequest('tool/record_list' . $session);
+check('manager renders a safely escaped label and a link to each filtered view', str_contains($manager, 'Priority &amp; Follow-up') && substr_count($manager, 'filter_list_id=' . $list) === 2, true);
+
+$customer = (int)value('SELECT MIN(customer_id) FROM fc_customer WHERE status = 1');
+$orders = array_column(sql('SELECT order_id FROM fc_order WHERE order_status_id > 0 ORDER BY order_id LIMIT 4'), 'order_id');
+[$first, $second, $direct, $unlisted] = array_map('intval', $orders);
+sql('UPDATE fc_order SET customer_id = ' . $customer . ' WHERE order_id IN (' . $first . ',' . $second . ')');
+sql('UPDATE fc_order SET customer_id = 0 WHERE order_id IN (' . $direct . ',' . $unlisted . ')');
+
+adminRequest('tool/record_list.assign' . $session, ['scope' => 'customer', 'record_id' => $customer, 'list_id' => $list]);
+adminRequest('tool/record_list.assign' . $session, ['scope' => 'order', 'record_id' => $direct, 'list_id' => $list]);
+adminRequest('tool/record_list.assign' . $session, ['scope' => 'order', 'record_id' => $direct, 'list_id' => $list]);
+check('one list can contain a customer and a guest order, with duplicate requests ignored', value('SELECT COUNT(*) FROM fc_record_list_member WHERE list_id = ' . $list), '2');
+$customer_page = adminRequest('customer/customer.form&customer_id=' . $customer . $session);
+$order_page = adminRequest('sale/order.info&order_id=' . $first . $session);
+check('customer and inherited order badges render from their normal pages', str_contains($customer_page, 'Priority &amp; Follow-up') && str_contains($order_page, 'Priority &amp; Follow-up'), true);
+
+$filtered = adminRequest('sale/order.list&filter_list_id=' . $list . $session);
+foreach ([$first, $second, $direct] as $matched) {
+	check('orders filter includes order ' . $matched, str_contains($filtered, 'name="selected[]" value="' . $matched . '"'), true);
+}
+check('orders filter excludes an unrelated order', str_contains($filtered, 'name="selected[]" value="' . $unlisted . '"'), false);
+check('customers can be filtered by list', str_contains(adminRequest('customer/customer.list&filter_list_id=' . $list . $session), 'name="selected[]" value="' . $customer . '"'), true);
+adminRequest('tool/record_list.assign' . $session, ['scope' => 'order', 'record_id' => $direct, 'list_id' => $list, 'operation' => 'remove']);
+check('removing an order preserves the customer membership', value('SELECT record_type FROM fc_record_list_member WHERE list_id = ' . $list), 'customer');
+adminRequest('tool/record_list.save' . $session, ['list_id' => $list, 'name' => 'Review again', 'colour' => '#1e40af']);
+$order_page = html_entity_decode(adminRequest('sale/order.info&order_id=' . $first . $session), ENT_QUOTES, 'UTF-8');
+check('editing a list recolours its existing membership', str_contains($order_page, 'Review again') && str_contains($order_page, 'background-color:#1e40af'), true);
+adminRequest('tool/record_list.save' . $session, ['list_id' => $list, 'operation' => 'delete']);
+check('deleting a list removes its memberships', value('SELECT COUNT(*) FROM fc_record_list_member WHERE list_id = ' . $list), '0');
+
+$list_upgrade = require DIR_SYSTEM . 'upgrade/2.17.0.php';
+$list_upgrade($registry);
+$list_upgrade($registry);
+$permissions = json_decode(value('SELECT permission FROM fc_user_group WHERE user_group_id = ' . $group), true);
+check('upgraded order staff receive list permissions once', array_count_values($permissions['access'])['tool/record_list'] ?? 0, 1);

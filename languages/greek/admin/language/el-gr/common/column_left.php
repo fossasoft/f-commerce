@@ -100,3 +100,5 @@ $_['text_customer_flag'] = 'Σημάνσεις';
 
 $_['text_shop_health'] = 'Κατάσταση καταστήματος';
 $_['text_payment_exception'] = 'Εκκρεμότητες πληρωμών';
+
+$_['text_record_lists'] = 'Λίστες';

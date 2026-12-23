@@ -9,6 +9,7 @@ $_['text_list']            = 'CRON List';
 $_['text_cron_1']          = 'CRON jobs are tasks that the server runs at set times. Ask your hosting company how to add one.';
 $_['text_cron_2']          = 'You need to set your CRON task to run every hour.';
 $_['text_info']            = 'CRON Information';
+$_['text_minute']          = 'Minute';
 $_['text_hour']            = 'Hour';
 $_['text_day']             = 'Day';
 $_['text_month']           = 'Month';

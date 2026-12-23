@@ -1,0 +1,43 @@
+<section id="record-lists" class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h2 class="h5 mb-0">{{ scope == 'order' ? record_list_text_order : record_list_text_customer }}</h2>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ manager }}">{{ record_list_button_manage }}</a>
+    </div>
+    {% if memberships %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        {% for list in memberships %}
+          <span class="d-inline-flex align-items-center gap-1">
+            {% include '@application/tool/record_list_badge.twig' %}
+            {% if can_edit %}
+              <form action="{{ assign }}" method="post">
+                <input type="hidden" name="scope" value="{{ scope }}">
+                <input type="hidden" name="record_id" value="{{ record_id }}">
+                <input type="hidden" name="list_id" value="{{ list.list_id }}">
+                <button class="btn btn-outline-secondary btn-sm" name="operation" value="remove" aria-label="{{ record_list_button_remove_list|format(list.name)|e('html_attr') }}">×</button>
+              </form>
+            {% endif %}
+          </span>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if inherited %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <strong class="small">{{ record_list_text_customer }}</strong>
+        {% for list in inherited %}{% include '@application/tool/record_list_badge.twig' %}{% endfor %}
+      </div>
+    {% endif %}
+    {% if can_edit and available %}
+      <form class="d-flex flex-wrap align-items-center gap-2" action="{{ assign }}" method="post">
+        <input type="hidden" name="scope" value="{{ scope }}">
+        <input type="hidden" name="record_id" value="{{ record_id }}">
+        <label class="visually-hidden" for="select-record-list">{{ record_list_entry_list }}</label>
+        <select class="form-select w-auto mw-100" id="select-record-list" name="list_id" required>
+          <option value="">{{ record_list_entry_list }}</option>
+          {% for list in available %}<option value="{{ list.list_id }}">{{ list.name|e('html') }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline-secondary" type="submit">{{ record_list_button_add_list }}</button>
+      </form>
+    {% endif %}
+  </div>
+</section>

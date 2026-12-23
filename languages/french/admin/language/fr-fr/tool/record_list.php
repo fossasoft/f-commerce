@@ -1,0 +1,21 @@
+<?php
+$_['heading_title'] = 'Listes';
+$_['text_create'] = 'Créer une liste';
+$_['text_empty'] = 'Aucune liste pour le moment.';
+$_['text_order'] = 'Listes de la commande';
+$_['text_customer'] = 'Listes du client';
+$_['text_saved'] = 'Liste enregistrée.';
+$_['text_deleted'] = 'Liste supprimée.';
+$_['text_confirm'] = 'Retirer cette liste de tous les clients et de toutes les commandes ?';
+$_['text_any'] = 'Toutes les listes';
+$_['entry_name'] = 'Nom de la liste';
+$_['entry_colour'] = 'Couleur';
+$_['entry_list'] = 'Liste';
+$_['button_create'] = 'Créer la liste';
+$_['button_manage'] = 'Gérer les listes';
+$_['button_add_list'] = 'Ajouter à une liste';
+$_['button_remove_list'] = 'Retirer de la liste %s';
+$_['button_orders'] = 'Voir les commandes';
+$_['button_customers'] = 'Voir les clients';
+$_['error_permission'] = 'Vous ne pouvez pas modifier les listes.';
+$_['error_list'] = 'Saisissez un nom de 80 caractères maximum et une couleur valide.';

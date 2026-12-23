@@ -148,6 +148,7 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 */
 	public function deleteCustomer(int $customer_id): void {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$customer_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "record_list_member` WHERE `record_type` = 'customer' AND `record_id` = '" . $customer_id . "'");
 
 		// Activities
 		$this->load->model('account/activity');

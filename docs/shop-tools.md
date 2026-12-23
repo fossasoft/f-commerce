@@ -60,3 +60,11 @@ Put commas, spaces or new lines between them. With only exceptions, every other 
 | Availability of a product | `$this->model_localisation_stock_status->getAvailability($product_info)`, in the shop |
 | Can the cart be ordered with the stock there is? | `$this->cart->hasOrderStock()`, or `isStockCheckout($stock_status_id)` for one status |
 | Scripts that wait for cookies | [Cookies and scripts](extensions.md#cookies-and-scripts) |
+
+## Colour-coded lists
+
+Open **Customers > Lists** or use **Manage lists** from the Customers or Orders filters. Give the list a name and a colour. You can rename it or change its colour later.
+
+Add a registered customer from their profile, or add an individual order from its order page. Customer lists appear on every order linked to that account. An order-specific list applies to that order alone, including guest orders. A list can hold both types of records, and a record can belong to more than one list.
+
+Use the **List** filter in Customers or Orders. The Orders filter includes both directly assigned orders and orders linked to a customer on that list. Lists are visible to staff only and sit alongside customer flags.
