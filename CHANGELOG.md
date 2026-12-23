@@ -11,7 +11,6 @@ Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/rel
 - **Lists for customers and orders.** Make lists with a name and a colour, and put customers or single orders in them. The badges show in both lists and on the pages of the customer and the order, and the filters find everything in a list. A customer's lists show on all their orders. [More](docs/shop-tools.md#colour-coded-lists)
 - **Scheduled tasks no longer wait for each other.** A long task can have its own cron line with `--task`, and the same task never runs twice at the same time. Tasks can run every minute. [More](docs/install.md)
 - **Extensions can add a choice of their own to a product**, and it stays with the order when you edit it in the admin.
-- **New extension: [SoftOne](https://github.com/fossasoft/f-commerce-softone).** Products, prices, stock and photos come from the ERP, and orders become documents in it. It needs this version.
 
 ## 2.16.0: Shop health and payment exceptions
 

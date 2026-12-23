@@ -114,7 +114,7 @@ It runs every hour, and f-commerce decides which tasks are due. Use PHP 8.5 or n
 | Data removal requests (GDPR) | Every day | Approved requests are never carried out |
 | Subscriptions | Every day, off at first | Renewals are not charged. Turn this task on if you sell subscriptions |
 
-Extensions can add their own tasks. Piraeus Bank adds one that asks the bank about payments whose answer got lost. Some tasks can run every minute, such as the ones of the [SoftOne extension](https://github.com/fossasoft/f-commerce-softone). They need `* * * * *` in place of `0 * * * *`: the other tasks still run only when they are due. See all tasks, and turn them on or off, in **Extensions > Cron Jobs**.
+Extensions can add their own tasks. Piraeus Bank adds one that asks the bank about payments whose answer got lost. Some extensions have tasks that run every minute. They need `* * * * *` in place of `0 * * * *`: the other tasks still run only when they are due. See all tasks, and turn them on or off, in **Extensions > Cron Jobs**.
 
 A task that takes long can have its own line, so the others do not wait for it: `php cron.php --task=<code>`. The same task never runs twice at the same time.
 

@@ -101,7 +101,6 @@ Each one lives in its own repository and updates from there. In the admin, open 
 | [**myPOS**](https://github.com/fossasoft/f-commerce-mypos) | Cards and IRIS, with refunds from the order page |
 | [**ACS Courier**](https://github.com/fossasoft/f-commerce-acs-courier) | Vouchers, labels and pickup lists |
 | [**ELTA Courier**](https://github.com/fossasoft/f-commerce-elta-courier) | Vouchers and labels from the order page |
-| [**SoftOne**](https://github.com/fossasoft/f-commerce-softone) | Products and stock from the ERP, orders to it |
 | [**Skroutz**](https://github.com/fossasoft/f-commerce-skroutz) | Product feed and Skroutz Analytics |
 | [**BestPrice**](https://github.com/fossasoft/f-commerce-bestprice) | Product feed, BestPrice 360 and the badge |
 | [**Product Feeds**](https://github.com/fossasoft/f-commerce-product-feeds) | Google Merchant Center and the Meta catalog |
