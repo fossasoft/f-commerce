@@ -13,7 +13,7 @@
           <div class="col-sm">
             <div class="image magnific-popup">
               {% if thumb %}
-                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ image_alt }}" class="img-thumbnail mb-3"/></a>
+                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" {{ thumb_size }} title="{{ heading_title }}" alt="{{ image_alt }}" fetchpriority="high" class="img-thumbnail mb-3"/></a>
               {% endif %}
               {% if images %}
                 <div>

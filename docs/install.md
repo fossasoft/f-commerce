@@ -16,7 +16,8 @@ For production, keep PHP's built-in OPcache enabled (`opcache.enable=1`) so PHP 
 4. It asks you to open one file on your server and copy a code from it. This proves that the site is yours.
 5. Enter the database details from your hosting company.
 6. Enter the shop name and make your admin account. The shop is installed in English: add other languages afterwards with [language packs](languages.md).
-7. Delete the `install` folder.
+7. Enter your mail server (SMTP), so customers get their order emails. The installer sends a test message to your address and saves the details only when it works. You can skip this step and do it later in **System > Settings > Mail**.
+8. Delete the `install` folder.
 
 The installer never deletes existing tables. If the database already has a shop, it stops and tells you.
 
@@ -45,12 +46,19 @@ Passwords come from the environment, so they do not show in the process list. `p
 | `--db_port` | `3306` | |
 | `--db_prefix` | `fc_` | Small letters, numbers and `_` |
 | `--db_driver` | `mysqli` | or `pdo` |
-| `--db_ssl_key`, `--db_ssl_cert`, `--db_ssl_ca` | | For a database that needs TLS |
+| `--db_ssl_key`, `--db_ssl_cert`, `--db_ssl_ca` | | For a database that needs TLS: the text of the certificate, such as `"$(cat ca.pem)"`. With a CA certificate, the shop also checks that it talks to the right server |
+| `--smtp_hostname` | | Your mail server, such as `smtp.example.com`. Without it the shop sends no emails until you add one in System > Settings > Mail |
+| `--smtp_security` | `tls` | `tls` (STARTTLS), `ssl` or `none` |
+| `--smtp_port` | `587` | `465` with `ssl`, `25` with `none` |
+| `--smtp_username` | | Usually your full email address |
 
 | Environment | |
 |---|---|
 | `FC_PASSWORD` | Admin password, at least 10 characters |
 | `FC_DB_PASSWORD` | Database password |
+| `FC_SMTP_PASSWORD` | Password of the mail account |
+
+With `--smtp_hostname`, the installer sends a test message to `--email`. If that fails, the shop is still installed, with email off, and the installer says why.
 
 ## After you install
 
@@ -91,6 +99,7 @@ Passwords come from the environment, so they do not show in the process list. `p
 
   Test and load them with `nginx -t && nginx -s reload`. Then open `/system/config/check.html` on your shop: it must say "403 Forbidden". The admin dashboard tries the same address and shows a red warning when the file opens. For a shop in a subfolder, put the folder in front of each address, such as `/shop/system/`.
 
+- **Speed:** new shops send compressed pages. A shop installed before 2.18.0 keeps its own setting: put `5` in **System > Settings > Server > Output Compression Level**, unless your server already compresses pages.
 - **From an older version:** updates never change your own `.htaccess`. Shops installed before 2.14.0 get compression and browser caching when you copy the new rules from `.htaccess.txt`.
 - The admin offers to move the storage folder out of the web folder. Say yes if your hosting allows it. [Updates](updates.md) keep working when you do.
 - You may rename the `admin` folder. Updates find it wherever it is.

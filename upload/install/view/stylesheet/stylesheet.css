@@ -11,7 +11,7 @@ body{display:flex;flex-direction:column;min-height:100vh;background:var(--muted)
 .setup h1{margin-bottom:.5rem;font-size:1.5rem}
 .setup h2{margin:1.5rem 0 .75rem;font-size:.9375rem}
 .setup-step{margin-bottom:.5rem;color:var(--muted-foreground);font-size:.8125rem}
-.setup-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem;margin-bottom:1.5rem}
+.setup-bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;margin-bottom:1.5rem}
 .setup-bar span{height:.25rem;border-radius:1rem;background:var(--border)}
 .setup-bar .on{background:var(--primary)}
 .setup-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
@@ -22,6 +22,6 @@ body{display:flex;flex-direction:column;min-height:100vh;background:var(--muted)
 .setup-next{margin:0;padding-inline-start:1.125rem}
 .setup-next li{padding:.25rem 0}
 .setup details{margin-bottom:1rem}
-.setup summary{margin-bottom:1rem;color:var(--muted-foreground);cursor:pointer}
+.setup details[open]>summary{margin-bottom:1rem}
 .setup-foot{margin:auto auto 0;padding:1.5rem 1rem 2rem;color:var(--muted-foreground);font-size:.8125rem}
 @media(max-width:479px){.setup-pair{grid-template-columns:1fr}.setup .card-body{padding:1.25rem}}

@@ -12,7 +12,8 @@ test -f "$zip" || { echo "There is no $zip. Run ./build.sh first, or FC_UNSIGNED
 run=$(command -v podman || command -v docker)
 name=fc-nginx-$$
 work=$(mktemp -d)
-trap '"$run" rm -f "$name" "$name-php" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
+# One after the other: the first one uses the network of the second, which cannot go before it
+trap '"$run" rm -f "$name" >/dev/null 2>&1 || true; "$run" rm -f "$name-php" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 
 unzip -q "$zip" -d "$work"
 shop=$work/f-commerce

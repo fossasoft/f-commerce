@@ -322,6 +322,15 @@ class Loader {
 			// Trigger the pre events
 			$this->event->trigger('model/' . $trigger . '/before', [&$route, &$args]);
 
+			// A changed copy of a model, made from an older version, does not have the newest methods: use the shop's own
+			if ($route !== $trigger && str_starts_with($route, 'extension/fcmod/')) {
+				$class = 'Fcommerce\\' . $this->config->get('application') . '\\Model\\' . str_replace(['_', '/'], ['', '\\'], ucwords(substr($route, 0, (int)strrpos($route, '.')), '_/'));
+
+				if (class_exists($class) && !method_exists($class, substr($route, strrpos($route, '.') + 1))) {
+					$route = $trigger;
+				}
+			}
+
 			// Find last `/` so we can remove and find the method
 			$pos = strrpos($route, '.');
 

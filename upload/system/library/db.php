@@ -43,6 +43,53 @@ class DB {
 	}
 
 	/**
+	 * Certificates
+	 *
+	 * The database extensions of PHP read certificates from files only. The files are there while $connect runs, no longer.
+	 *
+	 * @template T
+	 *
+	 * @param string                                         $key
+	 * @param string                                         $cert
+	 * @param string                                         $ca
+	 * @param callable(string $key, string $cert, string $ca): T $connect gets the names of the files, '' for a text that is empty
+	 *
+	 * @return T
+	 */
+	public static function certificates(string $key, string $cert, string $ca, callable $connect): mixed {
+		$files = ['', '', ''];
+
+		try {
+			foreach ([$key, $cert, $ca] as $i => $text) {
+				$text = trim($text);
+
+				if ($text === '') {
+					continue;
+				}
+
+				// A certificate can come without its first and last line
+				if ($i && !str_contains($text, '-----BEGIN')) {
+					$text = "-----BEGIN CERTIFICATE-----\n" . $text . "\n-----END CERTIFICATE-----";
+				}
+
+				$file = tempnam(sys_get_temp_dir(), 'fc_db_');
+
+				if ($file === false || file_put_contents($file, $text . "\n") === false) {
+					throw new \Exception('Error: Could not write the database certificate to ' . sys_get_temp_dir() . '!');
+				}
+
+				$files[$i] = $file;
+			}
+
+			return $connect(...$files);
+		} finally {
+			foreach (array_filter($files) as $file) {
+				@unlink($file);
+			}
+		}
+	}
+
+	/**
 	 * Query
 	 *
 	 * @param string $sql SQL statement to be executed

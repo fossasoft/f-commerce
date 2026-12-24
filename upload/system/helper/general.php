@@ -397,6 +397,18 @@ function fc_asset(string $href, string $directory): string {
 }
 
 /**
+ * The size of a resized picture for its <img> tag, so the page does not move when the picture arrives.
+ * The size is in the name of the file: shoe-400x400.jpg
+ *
+ * @param string $url from the model tool/image
+ *
+ * @return string width="400" height="400", or empty for another picture
+ */
+function fc_image_size(string $url): string {
+	return preg_match('/-(\d+)x(\d+)\.[a-z.]+(\?|$)/i', $url, $match) ? 'width="' . $match[1] . '" height="' . $match[2] . '"' : '';
+}
+
+/**
  * Defer
  *
  * @param callable $task

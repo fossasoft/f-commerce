@@ -205,7 +205,7 @@ php fc install --url=https://shop.example/ --name="My shop" --firstname=Anna --l
   --email=anna@example.com --db_username=shop --db_database=shop
 ```
 
-This is the command line installer of [install](install.md#from-the-command-line). Passwords come from the environment, so they stay out of your shell history. Delete the `install` folder afterwards.
+This is the command line installer of [install](install.md#from-the-command-line). Passwords come from the environment, so they stay out of your shell history. Add `--smtp_hostname`, `--smtp_username` and `FC_SMTP_PASSWORD` to set up email too. Delete the `install` folder afterwards.
 
 ## Scripts and cron
 

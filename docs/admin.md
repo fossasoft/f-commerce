@@ -48,6 +48,14 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 - [System > REST API](rest-api.md#the-admin-page)
 - [System > Maintenance > Updates](updates.md)
 
+## Email
+
+**System > Settings > Mail** has the mail server (SMTP) of the shop. Your email company calls it the outgoing server. **Send test email** sends a real message to the address of the shop with the details on the page, before you save them, and says what is wrong when it does not work: the server, its certificate, the password or the sender.
+
+The saved password is never shown. Leave the field empty to keep it. When you change the server, its security or the username, type the password again.
+
+While email is off, the dashboard says so: customers get no order confirmation, and you cannot reset your password by email.
+
 ## Shop health and payment exceptions
 
 Open **Shop health** from the dashboard or **System > Maintenance**. It shows the last scheduled runner check-in, results of individual cron tasks, the last customer order email attempt per store, the last SQL export result, and the newest SQL backup file in shop storage. Mail acceptance and backup file presence are separate from delivery and a successful test restore. Payments show recorded provider activity. A quiet provider can simply mean no recent orders.

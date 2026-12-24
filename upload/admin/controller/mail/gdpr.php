@@ -213,7 +213,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail_option = [
 				'parameter'     => $this->config->get('config_mail_parameter'),
 				'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
-				'smtp_username' => $this->config->get('config_mail_smtp_username'),
+				'smtp_username' => html_entity_decode($this->config->get('config_mail_smtp_username'), ENT_QUOTES, 'UTF-8'),
 				'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
 				'smtp_port'     => $this->config->get('config_mail_smtp_port'),
 				'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
@@ -310,7 +310,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail_option = [
 				'parameter'     => $this->config->get('config_mail_parameter'),
 				'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
-				'smtp_username' => $this->config->get('config_mail_smtp_username'),
+				'smtp_username' => html_entity_decode($this->config->get('config_mail_smtp_username'), ENT_QUOTES, 'UTF-8'),
 				'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
 				'smtp_port'     => $this->config->get('config_mail_smtp_port'),
 				'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
@@ -407,7 +407,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail_option = [
 				'parameter'     => $this->config->get('config_mail_parameter'),
 				'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
-				'smtp_username' => $this->config->get('config_mail_smtp_username'),
+				'smtp_username' => html_entity_decode($this->config->get('config_mail_smtp_username'), ENT_QUOTES, 'UTF-8'),
 				'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
 				'smtp_port'     => $this->config->get('config_mail_smtp_port'),
 				'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
@@ -502,7 +502,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail_option = [
 				'parameter'     => $this->config->get('config_mail_parameter'),
 				'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
-				'smtp_username' => $this->config->get('config_mail_smtp_username'),
+				'smtp_username' => html_entity_decode($this->config->get('config_mail_smtp_username'), ENT_QUOTES, 'UTF-8'),
 				'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
 				'smtp_port'     => $this->config->get('config_mail_smtp_port'),
 				'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')

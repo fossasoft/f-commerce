@@ -91,13 +91,15 @@ class Cart {
 
 			$cart_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "cart` WHERE `store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `customer_id` = '" . (int)$this->customer->getId() . "' AND `session_id` = '" . $this->db->escape($this->session->getId()) . "'");
 
+			$lines = $this->lines($cart_query->rows);
+
 			foreach ($cart_query->rows as $cart) {
 				$stock_status = true;
 
-				$product_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_to_store` `p2s` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p2s`.`product_id` = `p`.`product_id`) LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `p2s`.`product_id` = '" . (int)$cart['product_id'] . "' AND `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `p`.`date_available` <= NOW() AND `p`.`status` = '1'");
+				$product_info = $lines['product'][(int)$cart['product_id']] ?? [];
 
-				if ($product_query->num_rows && ($cart['quantity'] > 0)) {
-					$stock = $product_query->row['quantity'];
+				if ($product_info && ($cart['quantity'] > 0)) {
+					$stock = $product_info['quantity'];
 
 					$option_price = 0;
 					$option_points = 0;
@@ -105,99 +107,80 @@ class Cart {
 
 					$option_data = [];
 
-					$product_options = (array)json_decode(!empty($cart['option']) ? $cart['option'] : '{}', true);
+					$product_id = (int)($product_info['master_id'] ?: $cart['product_id']);
 
-					$variant = json_decode(!empty($product_query->row['variant']) ? $product_query->row['variant'] : '{}', true);
-					$override = json_decode(!empty($product_query->row['override']) ? $product_query->row['override'] : '{}', true);
+					foreach ($this->options($cart, $product_info) as $product_option_id => $value) {
+						$option_info = $lines['option'][$product_id][(int)$product_option_id] ?? [];
 
-					if ($variant) {
-						foreach ($variant as $key => $value) {
-							if (!empty($override[$key])) {
-								if (!empty($value)) {
-									$product_options[$key] = $value;
-								}
-							}
-						}
-					}
+						if ($option_info) {
+							if ($option_info['type'] == 'select' || $option_info['type'] == 'radio') {
+								$option_value_info = $lines['value'][(int)$product_option_id][(int)$value] ?? [];
 
-					if (!$product_query->row['master_id']) {
-						$product_id = $cart['product_id'];
-					} else {
-						$product_id = $product_query->row['master_id'];
-					}
-
-					foreach ($product_options as $product_option_id => $value) {
-						$option_query = $this->db->query("SELECT `po`.`product_option_id`, `po`.`option_id`, `od`.`name`, `o`.`type` FROM `" . DB_PREFIX . "product_option` `po` LEFT JOIN `" . DB_PREFIX . "option` `o` ON (`po`.`option_id` = `o`.`option_id`) LEFT JOIN `" . DB_PREFIX . "option_description` `od` ON (`o`.`option_id` = `od`.`option_id`) WHERE `po`.`product_option_id` = '" . (int)$product_option_id . "' AND `po`.`product_id` = '" . (int)$product_id . "' AND `od`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'");
-
-						if ($option_query->num_rows) {
-							if ($option_query->row['type'] == 'select' || $option_query->row['type'] == 'radio') {
-								$option_value_query = $this->db->query("SELECT `pov`.`option_value_id`, `ovd`.`name`, `pov`.`quantity`, `pov`.`subtract`, `pov`.`price`, `pov`.`price_prefix`, `pov`.`points`, `pov`.`points_prefix`, `pov`.`weight`, `pov`.`weight_prefix` FROM `" . DB_PREFIX . "product_option_value` `pov` LEFT JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) LEFT JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`ov`.`option_value_id` = `ovd`.`option_value_id`) WHERE `pov`.`product_option_value_id` = '" . (int)$value . "' AND `pov`.`product_option_id` = '" . (int)$product_option_id . "' AND `ovd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'");
-
-								if ($option_value_query->num_rows) {
-									if ($option_value_query->row['price_prefix'] == '+') {
-										$option_price += $option_value_query->row['price'];
-									} elseif ($option_value_query->row['price_prefix'] == '-') {
-										$option_price -= $option_value_query->row['price'];
+								if ($option_value_info) {
+									if ($option_value_info['price_prefix'] == '+') {
+										$option_price += $option_value_info['price'];
+									} elseif ($option_value_info['price_prefix'] == '-') {
+										$option_price -= $option_value_info['price'];
 									}
 
-									if ($option_value_query->row['points_prefix'] == '+') {
-										$option_points += $option_value_query->row['points'];
-									} elseif ($option_value_query->row['points_prefix'] == '-') {
-										$option_points -= $option_value_query->row['points'];
+									if ($option_value_info['points_prefix'] == '+') {
+										$option_points += $option_value_info['points'];
+									} elseif ($option_value_info['points_prefix'] == '-') {
+										$option_points -= $option_value_info['points'];
 									}
 
-									if ($option_value_query->row['weight_prefix'] == '+') {
-										$option_weight += $option_value_query->row['weight'];
-									} elseif ($option_value_query->row['weight_prefix'] == '-') {
-										$option_weight -= $option_value_query->row['weight'];
+									if ($option_value_info['weight_prefix'] == '+') {
+										$option_weight += $option_value_info['weight'];
+									} elseif ($option_value_info['weight_prefix'] == '-') {
+										$option_weight -= $option_value_info['weight'];
 									}
 
-									if ($option_value_query->row['subtract'] && (!$option_value_query->row['quantity'] || ($option_value_query->row['quantity'] < $cart['quantity']))) {
+									if ($option_value_info['subtract'] && (!$option_value_info['quantity'] || ($option_value_info['quantity'] < $lines['wanted'][(int)$value]))) {
 										$stock_status = false;
 									}
 
 									$option_data[] = [
 										'product_option_id'       => $product_option_id,
 										'product_option_value_id' => $value,
-										'value'                   => $option_value_query->row['name']
-									] + $option_query->row + $option_value_query->row;
+										'value'                   => $option_value_info['name']
+									] + $option_info + $option_value_info;
 								}
-							} elseif ($option_query->row['type'] == 'checkbox' && is_array($value)) {
+							} elseif ($option_info['type'] == 'checkbox' && is_array($value)) {
 								// Each box counts once, however often it was sent
 								foreach (array_unique(array_map('intval', array_filter($value, 'is_scalar'))) as $product_option_value_id) {
-									$option_value_query = $this->db->query("SELECT `pov`.`option_value_id`, `pov`.`quantity`, `pov`.`subtract`, `pov`.`price`, `pov`.`price_prefix`, `pov`.`points`, `pov`.`points_prefix`, `pov`.`weight`, `pov`.`weight_prefix`, `ovd`.`name` FROM `" . DB_PREFIX . "product_option_value` `pov` LEFT JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`pov`.`option_value_id` = `ovd`.option_value_id) WHERE `pov`.product_option_value_id = '" . (int)$product_option_value_id . "' AND `pov`.product_option_id = '" . (int)$product_option_id . "' AND `ovd`.language_id = '" . (int)$this->config->get('config_language_id') . "'");
+									$option_value_info = $lines['value'][(int)$product_option_id][$product_option_value_id] ?? [];
 
-									if ($option_value_query->num_rows) {
-										if ($option_value_query->row['price_prefix'] == '+') {
-											$option_price += $option_value_query->row['price'];
-										} elseif ($option_value_query->row['price_prefix'] == '-') {
-											$option_price -= $option_value_query->row['price'];
+									if ($option_value_info) {
+										if ($option_value_info['price_prefix'] == '+') {
+											$option_price += $option_value_info['price'];
+										} elseif ($option_value_info['price_prefix'] == '-') {
+											$option_price -= $option_value_info['price'];
 										}
 
-										if ($option_value_query->row['points_prefix'] == '+') {
-											$option_points += $option_value_query->row['points'];
-										} elseif ($option_value_query->row['points_prefix'] == '-') {
-											$option_points -= $option_value_query->row['points'];
+										if ($option_value_info['points_prefix'] == '+') {
+											$option_points += $option_value_info['points'];
+										} elseif ($option_value_info['points_prefix'] == '-') {
+											$option_points -= $option_value_info['points'];
 										}
 
-										if ($option_value_query->row['weight_prefix'] == '+') {
-											$option_weight += $option_value_query->row['weight'];
-										} elseif ($option_value_query->row['weight_prefix'] == '-') {
-											$option_weight -= $option_value_query->row['weight'];
+										if ($option_value_info['weight_prefix'] == '+') {
+											$option_weight += $option_value_info['weight'];
+										} elseif ($option_value_info['weight_prefix'] == '-') {
+											$option_weight -= $option_value_info['weight'];
 										}
 
-										if ($option_value_query->row['subtract'] && (!$option_value_query->row['quantity'] || ($option_value_query->row['quantity'] < $cart['quantity']))) {
+										if ($option_value_info['subtract'] && (!$option_value_info['quantity'] || ($option_value_info['quantity'] < $lines['wanted'][$product_option_value_id]))) {
 											$stock_status = false;
 										}
 
 										$option_data[] = [
 											'product_option_id'       => $product_option_id,
 											'product_option_value_id' => $product_option_value_id,
-											'value'                   => $option_value_query->row['name']
-										] + $option_query->row + $option_value_query->row;
+											'value'                   => $option_value_info['name']
+										] + $option_info + $option_value_info;
 									}
 								}
-							} elseif ($option_query->row['type'] == 'text' || $option_query->row['type'] == 'textarea' || $option_query->row['type'] == 'file' || $option_query->row['type'] == 'date' || $option_query->row['type'] == 'datetime' || $option_query->row['type'] == 'time') {
+							} elseif ($option_info['type'] == 'text' || $option_info['type'] == 'textarea' || $option_info['type'] == 'file' || $option_info['type'] == 'date' || $option_info['type'] == 'datetime' || $option_info['type'] == 'time') {
 								$option_data[] = [
 									'product_option_id'       => $product_option_id,
 									'product_option_value_id' => 0,
@@ -211,99 +194,79 @@ class Cart {
 									'points_prefix'           => '',
 									'weight'                  => 0,
 									'weight_prefix'           => ''
-								] + $option_query->row;
+								] + $option_info;
 							}
 						}
 					}
 
-					// Get total products of the same product but with different options
-					$product_total = 0;
+					// All lines of the same product together, whatever their options
+					$product_total = $lines['total'][(int)$cart['product_id']];
 
-					foreach ($cart_query->rows as $cart_2) {
-						if ($cart_2['product_id'] == $cart['product_id']) {
-							$product_total += $cart_2['quantity'];
-						}
-					}
-
-					$price = $product_query->row['price'] + $option_price;
+					$price = $product_info['price'] + $option_price;
 
 					$subscription_data = [];
 
-					$subscription_query = !$cart['subscription_plan_id'] ? null : $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_subscription` `ps` LEFT JOIN `" . DB_PREFIX . "subscription_plan` `sp` ON (`ps`.`subscription_plan_id` = `sp`.`subscription_plan_id`) LEFT JOIN `" . DB_PREFIX . "subscription_plan_description` `spd` ON (`sp`.`subscription_plan_id` = `spd`.`subscription_plan_id`) WHERE `ps`.`product_id` = '" . (int)$cart['product_id'] . "' AND `ps`.`subscription_plan_id` = '" . (int)$cart['subscription_plan_id'] . "' AND `ps`.`customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `spd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `sp`.`status` = '1'");
+					$subscription_info = $lines['subscription'][(int)$cart['product_id']][(int)$cart['subscription_plan_id']] ?? [];
 
-					if ($subscription_query && $subscription_query->num_rows) {
-						$subscription_data = ['remaining' => $subscription_query->row['duration']] + $subscription_query->row;
+					if ($subscription_info) {
+						$subscription_data = ['remaining' => $subscription_info['duration']] + $subscription_info;
 
 						// Set the new price if is subscription product
-						$price = $subscription_query->row['price'];
+						$price = $subscription_info['price'];
 
-						if ($subscription_query->row['trial_status']) {
-							$price = $subscription_query->row['trial_price'];
+						if ($subscription_info['trial_status']) {
+							$price = $subscription_info['trial_price'];
 						}
 					}
 
 					// Product Discounts
-					$product_discount_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` = '" . (int)$cart['product_id'] . "' AND `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `quantity` <= '" . (int)$product_total . "' AND ((`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW())) ORDER BY `quantity` DESC, `priority` ASC, `price` ASC LIMIT 1");
-
-					if ($product_discount_query->num_rows) {
-						if ($product_discount_query->row['type'] == 'F') {
-							// Fixed Price
-							$price = $product_discount_query->row['price'] + $option_price;
-						} elseif ($product_discount_query->row['type'] == 'P') {
-							// Percentage
-							$price -= ($price * ($product_discount_query->row['price'] / 100));
-						} elseif ($product_discount_query->row['type'] == 'S') {
-							// Subtract
-							$price -= $product_discount_query->row['price'];
+					foreach ($lines['discount'][(int)$cart['product_id']] ?? [] as $discount) {
+						if ($discount['quantity'] > $product_total) {
+							continue;
 						}
+
+						if ($discount['type'] == 'F') {
+							// Fixed Price
+							$price = $discount['price'] + $option_price;
+						} elseif ($discount['type'] == 'P') {
+							// Percentage
+							$price -= ($price * ($discount['price'] / 100));
+						} elseif ($discount['type'] == 'S') {
+							// Subtract
+							$price -= $discount['price'];
+						}
+
+						break;
 					}
 
 					// Stock
-					if (!$product_query->row['quantity'] || ($product_query->row['quantity'] < $product_total)) {
+					if (!$product_info['quantity'] || ($product_info['quantity'] < $product_total)) {
 						$stock_status = false;
 					}
 
 					// Minimum Quantity
-					if ($product_query->row['minimum'] > $product_total) {
+					if ($product_info['minimum'] > $product_total) {
 						$minimum = false;
 					} else {
 						$minimum = true;
-					}
-
-					// Reward Points
-					$product_reward_query = $this->db->query("SELECT `points` FROM `" . DB_PREFIX . "product_reward` WHERE `product_id` = '" . (int)$cart['product_id'] . "' AND `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "'");
-
-					if ($product_reward_query->num_rows) {
-						$reward = $product_reward_query->row['points'];
-					} else {
-						$reward = 0;
-					}
-
-					// Downloads
-					$download_data = [];
-
-					$download_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_to_download` `p2d` LEFT JOIN `" . DB_PREFIX . "download` `d` ON (`p2d`.`download_id` = `d`.`download_id`) LEFT JOIN `" . DB_PREFIX . "download_description` `dd` ON (`d`.`download_id` = `dd`.`download_id`) WHERE `p2d`.`product_id` = '" . (int)$cart['product_id'] . "' AND `dd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'");
-
-					foreach ($download_query->rows as $download) {
-						$download_data[] = $download;
 					}
 
 					$this->data[$cart['cart_id']] = [
 						'cart_id'        => $cart['cart_id'],
 						'option'         => $option_data,
 						'subscription'   => $subscription_data,
-						'download'       => $download_data,
+						'download'       => $lines['download'][(int)$cart['product_id']] ?? [],
 						'quantity'       => $cart['quantity'],
 						'minimum_status' => $minimum,
 						'stock'          => $stock,
 						'stock_status'   => $stock_status,
-						'stock_checkout' => $this->isStockCheckout((int)$product_query->row['stock_status_id']),
+						'stock_checkout' => $this->isStockCheckout((int)$product_info['stock_status_id']),
 						'price'          => $price,
 						'total'          => $price * $cart['quantity'],
-						'reward'         => $reward * $cart['quantity'],
-						'points'         => $product_query->row['points'] ? ($product_query->row['points'] + $option_points) * $cart['quantity'] : 0,
-						'weight'         => ($product_query->row['weight'] + $option_weight) * $cart['quantity'],
-					] + $product_query->row;
+						'reward'         => ($lines['reward'][(int)$cart['product_id']] ?? 0) * $cart['quantity'],
+						'points'         => $product_info['points'] ? ($product_info['points'] + $option_points) * $cart['quantity'] : 0,
+						'weight'         => ($product_info['weight'] + $option_weight) * $cart['quantity'],
+					] + $product_info;
 
 					// Use with order editor and subscriptions
 					if ($cart['override']) {
@@ -322,6 +285,159 @@ class Cart {
 		}
 
 		return $this->data;
+	}
+
+	/**
+	 * What a cart line was ordered with: the options the customer chose and the fixed ones of a variant
+	 *
+	 * @param array<string, mixed> $cart         the cart record
+	 * @param array<string, mixed> $product_info the product record
+	 *
+	 * @return array<int, mixed> value by product option ID
+	 */
+	private function options(array $cart, array $product_info): array {
+		$options = (array)json_decode(!empty($cart['option']) ? $cart['option'] : '{}', true);
+
+		$variant = json_decode(!empty($product_info['variant']) ? $product_info['variant'] : '{}', true);
+		$override = json_decode(!empty($product_info['override']) ? $product_info['override'] : '{}', true);
+
+		if ($variant) {
+			foreach ($variant as $key => $value) {
+				if (!empty($override[$key]) && !empty($value)) {
+					$options[$key] = $value;
+				}
+			}
+		}
+
+		return $options;
+	}
+
+	/**
+	 * Everything the lines of a cart need, with one query for each kind of record instead of several for each line.
+	 * The cart is on every page.
+	 *
+	 * @param array<int, array<string, mixed>> $carts the cart records
+	 *
+	 * @return array<string, array<int, mixed>>
+	 */
+	private function lines(array $carts): array {
+		$lines = ['product' => [], 'option' => [], 'value' => [], 'wanted' => [], 'subscription' => [], 'discount' => [], 'reward' => [], 'download' => [], 'total' => []];
+
+		foreach ($carts as $cart) {
+			$lines['total'][(int)$cart['product_id']] = ($lines['total'][(int)$cart['product_id']] ?? 0) + $cart['quantity'];
+		}
+
+		if (!$lines['total']) {
+			return $lines;
+		}
+
+		$language_id = (int)$this->config->get('config_language_id');
+		$customer_group_id = (int)$this->config->get('config_customer_group_id');
+
+		$product_ids = implode(',', array_keys($lines['total']));
+
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_to_store` `p2s` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p2s`.`product_id` = `p`.`product_id`) LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `p2s`.`product_id` IN (" . $product_ids . ") AND `pd`.`language_id` = '" . $language_id . "' AND `p`.`date_available` <= NOW() AND `p`.`status` = '1'");
+
+		foreach ($query->rows as $row) {
+			$lines['product'][(int)$row['product_id']] = $row;
+		}
+
+		// The options of all lines. Whether they belong to the product and to each other is checked by how they are filed.
+		$option_ids = [];
+		$value_ids = [];
+
+		foreach ($carts as $cart) {
+			$product_info = $lines['product'][(int)$cart['product_id']] ?? [];
+
+			if (!$product_info) {
+				continue;
+			}
+
+			foreach ($this->options($cart, $product_info) as $product_option_id => $value) {
+				$option_ids[(int)$product_option_id] = true;
+
+				// A list is from checkboxes. Its (int) is asked for as well: that is how a select reads it.
+				foreach (is_array($value) ? array_filter($value, 'is_scalar') : [] as $product_option_value_id) {
+					$value_ids[(int)$product_option_value_id] = true;
+				}
+
+				$value_ids[(int)$value] = true;
+			}
+		}
+
+		if ($option_ids) {
+			$query = $this->db->query("SELECT `po`.`product_option_id`, `po`.`option_id`, `od`.`name`, `o`.`type`, `po`.`product_id` FROM `" . DB_PREFIX . "product_option` `po` LEFT JOIN `" . DB_PREFIX . "option` `o` ON (`po`.`option_id` = `o`.`option_id`) LEFT JOIN `" . DB_PREFIX . "option_description` `od` ON (`o`.`option_id` = `od`.`option_id`) WHERE `po`.`product_option_id` IN (" . implode(',', array_keys($option_ids)) . ") AND `od`.`language_id` = '" . $language_id . "'");
+
+			foreach ($query->rows as $row) {
+				$lines['option'][(int)$row['product_id']][(int)$row['product_option_id']] = array_diff_key($row, ['product_id' => '']);
+			}
+
+			$query = $this->db->query("SELECT `pov`.`option_value_id`, `ovd`.`name`, `pov`.`quantity`, `pov`.`subtract`, `pov`.`price`, `pov`.`price_prefix`, `pov`.`points`, `pov`.`points_prefix`, `pov`.`weight`, `pov`.`weight_prefix`, `pov`.`product_option_id`, `pov`.`product_option_value_id` FROM `" . DB_PREFIX . "product_option_value` `pov` INNER JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) INNER JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`ov`.`option_value_id` = `ovd`.`option_value_id`) WHERE `pov`.`product_option_value_id` IN (" . implode(',', array_keys($value_ids)) . ") AND `ovd`.`language_id` = '" . $language_id . "'");
+
+			foreach ($query->rows as $row) {
+				$lines['value'][(int)$row['product_option_id']][(int)$row['product_option_value_id']] = array_diff_key($row, ['product_option_id' => '', 'product_option_value_id' => '']);
+			}
+
+			// Lines that differ in another option take from the same stock of a size
+			foreach ($carts as $cart) {
+				$product_info = $lines['product'][(int)$cart['product_id']] ?? [];
+
+				if (!$product_info) {
+					continue;
+				}
+
+				$product_id = (int)($product_info['master_id'] ?: $cart['product_id']);
+
+				foreach ($this->options($cart, $product_info) as $product_option_id => $value) {
+					$type = $lines['option'][$product_id][(int)$product_option_id]['type'] ?? '';
+
+					if ($type == 'select' || $type == 'radio') {
+						$chosen = [(int)$value];
+					} elseif ($type == 'checkbox' && is_array($value)) {
+						$chosen = array_unique(array_map('intval', array_filter($value, 'is_scalar')));
+					} else {
+						continue;
+					}
+
+					foreach ($chosen as $product_option_value_id) {
+						if (isset($lines['value'][(int)$product_option_id][$product_option_value_id])) {
+							$lines['wanted'][$product_option_value_id] = ($lines['wanted'][$product_option_value_id] ?? 0) + max(0, (int)$cart['quantity']);
+						}
+					}
+				}
+			}
+		}
+
+		$plan_ids = array_filter(array_unique(array_map('intval', array_column($carts, 'subscription_plan_id'))));
+
+		if ($plan_ids) {
+			$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_subscription` `ps` LEFT JOIN `" . DB_PREFIX . "subscription_plan` `sp` ON (`ps`.`subscription_plan_id` = `sp`.`subscription_plan_id`) LEFT JOIN `" . DB_PREFIX . "subscription_plan_description` `spd` ON (`sp`.`subscription_plan_id` = `spd`.`subscription_plan_id`) WHERE `ps`.`product_id` IN (" . $product_ids . ") AND `ps`.`subscription_plan_id` IN (" . implode(',', $plan_ids) . ") AND `ps`.`customer_group_id` = '" . $customer_group_id . "' AND `spd`.`language_id` = '" . $language_id . "' AND `sp`.`status` = '1'");
+
+			foreach ($query->rows as $row) {
+				$lines['subscription'][(int)$row['product_id']][(int)$row['subscription_plan_id']] = $row;
+			}
+		}
+
+		// The best discount comes first: the largest quantity that is reached, then priority and price
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` IN (" . $product_ids . ") AND `customer_group_id` = '" . $customer_group_id . "' AND ((`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW())) ORDER BY `quantity` DESC, `priority` ASC, `price` ASC");
+
+		foreach ($query->rows as $row) {
+			$lines['discount'][(int)$row['product_id']][] = $row;
+		}
+
+		$query = $this->db->query("SELECT `product_id`, `points` FROM `" . DB_PREFIX . "product_reward` WHERE `product_id` IN (" . $product_ids . ") AND `customer_group_id` = '" . $customer_group_id . "'");
+
+		foreach ($query->rows as $row) {
+			$lines['reward'][(int)$row['product_id']] ??= $row['points'];
+		}
+
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_to_download` `p2d` LEFT JOIN `" . DB_PREFIX . "download` `d` ON (`p2d`.`download_id` = `d`.`download_id`) LEFT JOIN `" . DB_PREFIX . "download_description` `dd` ON (`d`.`download_id` = `dd`.`download_id`) WHERE `p2d`.`product_id` IN (" . $product_ids . ") AND `dd`.`language_id` = '" . $language_id . "'");
+
+		foreach ($query->rows as $row) {
+			$lines['download'][(int)$row['product_id']][] = $row;
+		}
+
+		return $lines;
 	}
 
 	/**

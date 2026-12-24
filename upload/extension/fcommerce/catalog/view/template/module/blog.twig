@@ -4,7 +4,7 @@
     <div class="col mb-4">
       <div class="product-thumb">
         <div class="image">
-          <a href="{{ blog.href }}"><img src="{{ blog.thumb }}" alt="{{ blog.name }}" title="{{ blog.name }}" class="img-fluid"/></a>
+          <a href="{{ blog.href }}"><img src="{{ blog.thumb }}" {{ blog.thumb_size }} alt="{{ blog.name }}" title="{{ blog.name }}" loading="lazy" class="img-fluid"/></a>
         </div>
         <div class="content">
           <div class="description">

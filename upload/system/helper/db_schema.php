@@ -1200,6 +1200,12 @@ function fc_db_schema() {
 					'product_id',
 					'subscription_plan_id'
 				]
+			],
+			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added'
+				]
 			]
 		],
 		'engine'  => 'InnoDB',
@@ -4314,6 +4320,15 @@ function fc_db_schema() {
 		'primary' => [
 			'notification_id'
 		],
+		'index' => [
+			[
+				'name' => 'status',
+				'key'  => [
+					'status',
+					'date_added'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
@@ -4821,6 +4836,12 @@ function fc_db_schema() {
 				'name' => 'order_status_id',
 				'key'  => [
 					'order_status_id'
+				]
+			],
+			[
+				'name' => 'date_modified',
+				'key'  => [
+					'date_modified'
 				]
 			]
 		],
@@ -7087,6 +7108,13 @@ function fc_db_schema() {
 				'name' => 'order_id',
 				'key'  => [
 					'order_id'
+				]
+			],
+			[
+				'name' => 'subscription_status_id',
+				'key'  => [
+					'subscription_status_id',
+					'date_next'
 				]
 			]
 		],

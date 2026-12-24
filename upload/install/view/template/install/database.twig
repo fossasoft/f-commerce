@@ -4,7 +4,7 @@
     <div class="card-body">
       {% if progress %}
         <p class="setup-step">{{ progress }}</p>
-        <div class="setup-bar" aria-hidden="true">{% for i in 1..5 %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..steps %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
       {% endif %}
       <h1>{{ heading_database }}</h1>
       {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
@@ -21,10 +21,10 @@
         <p class="text-muted">{{ text_database }}</p>
         <form action="{{ action }}" method="post">
           <div class="mb-3"><label for="input-db_database" class="form-label">{{ entry_db_database }}</label><input type="text" name="db_database" id="input-db_database" value="{{ values.db_database|e }}" class="form-control" required/></div><div class="mb-3"><label for="input-db_username" class="form-label">{{ entry_db_username }}</label><input type="text" name="db_username" id="input-db_username" value="{{ values.db_username|e }}" class="form-control" autocomplete="off" required/></div><div class="mb-3"><label for="input-db_password" class="form-label">{{ entry_db_password }}</label><input type="password" name="db_password" id="input-db_password" class="form-control" autocomplete="new-password"/></div><div class="mb-3"><label for="input-db_hostname" class="form-label">{{ entry_db_hostname }}</label><input type="text" name="db_hostname" id="input-db_hostname" value="{{ values.db_hostname|e }}" class="form-control" required/><div class="form-text">{{ help_db_hostname }}</div></div>
-          <details{% if error %} open{% endif %}>
+          <details class="disclosure"{% if error %} open{% endif %}>
             <summary>{{ text_advanced }}</summary>
             <div class="mb-3"><label for="input-db_prefix" class="form-label">{{ entry_db_prefix }}</label><input type="text" name="db_prefix" id="input-db_prefix" value="{{ values.db_prefix|e }}" class="form-control" required/><div class="form-text">{{ help_db_prefix }}</div></div><div class="mb-3"><label for="input-db_port" class="form-label">{{ entry_db_port }}</label><input type="text" name="db_port" id="input-db_port" value="{{ values.db_port|e }}" class="form-control" inputmode="numeric" required/></div>
-            <div class="mb-3"><label for="input-db_ssl_ca" class="form-label">{{ entry_db_ssl_ca }}</label><textarea name="db_ssl_ca" id="input-db_ssl_ca" class="form-control" rows="3" spellcheck="false">{{ values.db_ssl_ca|e }}</textarea></div>
+            <div class="mb-3"><label for="input-db_ssl_ca" class="form-label">{{ entry_db_ssl_ca }}</label><textarea name="db_ssl_ca" id="input-db_ssl_ca" class="form-control" rows="3" spellcheck="false">{{ values.db_ssl_ca|e }}</textarea><div class="form-text">{{ help_db_ssl_ca }}</div></div>
           </details>
           <div class="setup-actions"><a href="{{ back }}" class="btn btn-light">{{ button_back }}</a><button type="submit" class="btn btn-primary">{{ button_continue }}</button></div>
         </form>

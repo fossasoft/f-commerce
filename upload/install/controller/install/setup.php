@@ -3,11 +3,13 @@ namespace Fcommerce\Install\Controller\Install;
 /**
  * Class Setup
  *
- * The five install screens: welcome, check, database, shop, done. Plain forms, no JavaScript needed.
+ * The six install screens: welcome, check, database, shop, email, done. Plain forms, no JavaScript needed.
  *
  * @package Fcommerce\Install\Controller\Install
  */
 class Setup extends \Fcommerce\System\Engine\Controller {
+	private const STEPS = 6;
+
 	/**
 	 * Welcome
 	 *
@@ -46,6 +48,11 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 	public function unlock(): void {
 		$installed = \Setup::configured() && !\Setup::pending();
 		$error = '';
+
+		// Nothing to unlock any more, and a finished shop needs no code file
+		if ($installed && !\Setup::mailing()) {
+			$this->response->redirect($this->link('done', true));
+		}
 
 		if (!\Setup::folder()) {
 			$this->load->language('install/setup');
@@ -220,9 +227,9 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 
 				try {
 					\Setup::install(\Setup::readConfig(), $shop, \Setup::begin());
-					\Setup::finish();
+					\Setup::finish(true);
 
-					$this->response->redirect($this->link('done', true));
+					$this->response->redirect($this->link('email', true));
 				} catch (\Throwable $e) {
 					error_log('f-commerce setup: ' . $e->getMessage());
 
@@ -246,6 +253,73 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
+	 * Email
+	 *
+	 * The mail server of the new shop. The shop is ready by now, so this screen can be skipped.
+	 *
+	 * @return void
+	 */
+	public function email(): void {
+		if (!\Setup::mailing() || !\Fcommerce\Install\Controller\Startup\Guard::unlocked($this->request)) {
+			$this->response->redirect($this->link('done', true));
+		}
+
+		$config = \Setup::readConfig();
+		$db = \Setup::connect($config);
+		$shop = \Setup::sender($db, $config['db_prefix']);
+
+		$data = [
+			'hostname' => '',
+			'security' => 'tls',
+			'port'     => '',
+			'username' => $shop['email'],
+			'password' => ''
+		];
+
+		$error = '';
+
+		if ($this->request->server['REQUEST_METHOD'] == 'POST') {
+			if (isset($this->request->post['skip'])) {
+				\Setup::finish();
+
+				$this->response->redirect($this->link('done', true) . '&mail=off');
+			}
+
+			foreach (array_keys($data) as $key) {
+				$data[$key] = $this->input($key, $key != 'password');
+			}
+
+			$data = \Fcommerce\System\Library\SmtpSettings::clean($data);
+			$error = \Fcommerce\System\Library\SmtpSettings::check($data);
+
+			if (!$error) {
+				$this->load->language('install/setup');
+
+				$error = \Fcommerce\System\Library\SmtpSettings::test($data, $shop['email'], $shop['name'], sprintf($this->language->get('mail_subject'), $shop['name']), $this->language->get('mail_text'));
+			}
+
+			if (!$error) {
+				\Setup::mail($db, $config['db_prefix'], $data);
+				\Setup::finish();
+
+				$this->response->redirect($this->link('done', true) . '&mail=on');
+			}
+		}
+
+		// The usual port follows the security, so do not hold on to it when only the security changes
+		if ($data['port'] === (string)(\Fcommerce\System\Library\SmtpSettings::PORTS[$data['security']] ?? '')) {
+			$data['port'] = '';
+		}
+
+		$this->page('email', 5, [
+			'error'  => $error ? 'error_mail_' . $error : '',
+			'values' => ['password' => ''] + $data,
+			'email'  => $shop['email'],
+			'action' => $this->link('email')
+		]);
+	}
+
+	/**
 	 * Done
 	 *
 	 * @return void
@@ -255,7 +329,11 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 			$this->response->redirect($this->link('index', true));
 		}
 
-		$this->page('done', 5, ['shop' => HTTP_FCOMMERCE, 'admin' => is_dir(DIR_FCOMMERCE . 'admin') ? HTTP_FCOMMERCE . 'admin/' : '']);
+		$this->page('done', self::STEPS, [
+			'shop'  => HTTP_FCOMMERCE,
+			'admin' => is_dir(DIR_FCOMMERCE . 'admin') ? HTTP_FCOMMERCE . 'admin/' : '',
+			'mail'  => in_array($this->request->get['mail'] ?? '', ['on', 'off'], true) ? $this->request->get['mail'] : ''
+		]);
 	}
 
 	/**
@@ -306,7 +384,8 @@ class Setup extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['step'] = $step;
-		$data['progress'] = $step ? sprintf($text['text_step'], $step, 5) : '';
+		$data['steps'] = self::STEPS;
+		$data['progress'] = $step ? sprintf($text['text_step'], $step, self::STEPS) : '';
 		$data['header'] = $this->load->controller('common/header');
 		$data['footer'] = $this->load->controller('common/footer');
 

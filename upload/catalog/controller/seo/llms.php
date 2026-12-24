@@ -74,8 +74,10 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 		if ($items) {
 			$text .= '## ' . $this->language->get('text_categories') . "\n\n";
 
+			$categories = $this->model_catalog_category->getDescriptions(array_column($items, 'id'));
+
 			foreach ($items as $item) {
-				$category_info = $this->model_catalog_category->getCategory($item['id']);
+				$category_info = $categories[(int)$item['id']] ?? [];
 
 				if ($category_info) {
 					$text .= $this->item($item, $category_info['meta_description'] ?: $category_info['description']);
@@ -91,7 +93,14 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 		if ($items) {
 			$text .= '## ' . $this->language->get('text_products') . "\n\n";
 
-			$products = $this->model_catalog_product->getProductsByIds(array_column($items, 'id'));
+			$ids = array_column($items, 'id');
+
+			$products = $this->model_catalog_product->getProductsByIds($ids);
+			$attributes = $full ? $this->model_catalog_product->getAttributesByIds($ids) : [];
+
+			if ($full) {
+				$this->model_design_seo_text->preload('product', $ids);
+			}
 
 			foreach ($items as $item) {
 				$product_info = $products[(int)$item['id']] ?? [];
@@ -110,7 +119,7 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 				$text .= '- ' . $this->language->get('text_price') . ': ' . implode(', ', array_filter([$this->model_design_markdown->getPrice($product_info), $this->model_design_markdown->getStock($product_info)])) . "\n";
 				$text .= '- ' . $this->language->get('text_model') . ': ' . Markdown::line($product_info['model']) . "\n";
 
-				foreach ($this->model_catalog_product->getAttributes($item['id']) as $attribute_group) {
+				foreach ($attributes[(int)$item['id']] ?? [] as $attribute_group) {
 					foreach ($attribute_group['attribute'] as $attribute) {
 						$text .= '- ' . Markdown::line($attribute['name']) . ': ' . Markdown::line($attribute['text']) . "\n";
 					}

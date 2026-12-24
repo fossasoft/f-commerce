@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Admin\Controller\Setting;
+
+use Fcommerce\System\Library\SmtpSettings;
+
 /**
  * Class Setting
  *
@@ -442,10 +445,27 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 		// Mail
 		$data['config_mail_engine'] = $this->config->get('config_mail_engine');
 		$data['config_mail_parameter'] = $this->config->get('config_mail_parameter');
-		$data['config_mail_smtp_hostname'] = $this->config->get('config_mail_smtp_hostname');
+
+		$smtp = SmtpSettings::stored($this->config);
+
+		$data['config_mail_smtp_hostname'] = htmlspecialchars($smtp['hostname'], ENT_QUOTES, 'UTF-8');
 		$data['config_mail_smtp_username'] = $this->config->get('config_mail_smtp_username');
-		$data['config_mail_smtp_password'] = $this->config->get('config_mail_smtp_password');
-		$data['config_mail_smtp_port'] = $this->config->get('config_mail_smtp_port');
+		$data['config_mail_smtp_port'] = $smtp['port'];
+		$data['smtp_security'] = $smtp['security'];
+
+		// The password never goes to the page, only that there is one
+		$data['smtp_password_saved'] = $smtp['password'] !== '';
+
+		$data['smtp_securities'] = [];
+
+		foreach (SmtpSettings::PORTS as $security => $port) {
+			$data['smtp_securities'][] = [
+				'value' => $security,
+				'port'  => $port,
+				'text'  => $this->language->get('text_security_' . $security)
+			];
+		}
+
 		$data['config_mail_smtp_timeout'] = $this->config->get('config_mail_smtp_timeout');
 		$data['config_mail_alert'] = (array)$this->config->get('config_mail_alert');
 
@@ -644,6 +664,16 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_user_2fa');
 		}
 
+		$smtp = $this->smtp();
+
+		if ($this->request->post['config_mail_engine'] == 'smtp') {
+			$error = SmtpSettings::check($smtp);
+
+			if ($error) {
+				$json['error']['mail_smtp_' . $error] = $this->language->get('error_mail_' . $error);
+			}
+		}
+
 		if (!$this->request->post['config_file_max_size']) {
 			$json['error']['file_max_size'] = $this->language->get('error_file_max_size');
 		}
@@ -702,6 +732,9 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 				$post[$key] = (string)$this->config->get($key);
 			}
 
+			// The form has the security next to the server name, the setting has both in one
+			$post = ['config_mail_smtp_timeout' => (string)$this->timeout()] + array_diff_key(SmtpSettings::settings($smtp), ['config_mail_engine' => '']) + $post;
+
 			$this->model_setting_setting->editSetting('config', $post);
 
 			$json['success'] = $this->language->get('text_success');
@@ -709,6 +742,111 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Mail
+	 *
+	 * Sends a test message with the details in the form, before they are saved
+	 *
+	 * @return void
+	 */
+	public function mail(): void {
+		$this->load->language('setting/setting');
+
+		$json = [];
+
+		$engine = (string)($this->request->post['config_mail_engine'] ?? '');
+		$email = html_entity_decode((string)($this->request->post['config_email'] ?? ''), ENT_QUOTES, 'UTF-8');
+		$name = html_entity_decode((string)($this->request->post['config_name'] ?? ''), ENT_QUOTES, 'UTF-8');
+
+		if (!$this->user->hasPermission('modify', 'setting/setting')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!in_array($engine, ['mail', 'smtp'], true)) {
+			$json['error'] = $this->language->get('error_mail_engine');
+		} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			$json['error'] = $this->language->get('error_email');
+		}
+
+		if (!$json) {
+			$subject = sprintf($this->language->get('text_mail_test_subject'), $name);
+			$text = $this->language->get('text_mail_test_message');
+
+			if ($engine == 'smtp') {
+				$smtp = $this->smtp();
+
+				$error = SmtpSettings::check($smtp) ?: SmtpSettings::test($smtp, $email, $name, $subject, $text, $this->timeout());
+			} else {
+				$error = '';
+
+				try {
+					$mail = new \Fcommerce\System\Library\Mail('mail', ['parameter' => html_entity_decode((string)($this->request->post['config_mail_parameter'] ?? ''), ENT_QUOTES, 'UTF-8')]);
+					$mail->setTo($email);
+					$mail->setFrom($email);
+					$mail->setSender($name);
+					$mail->setSubject($subject);
+					$mail->setText($text);
+
+					if (!$mail->send()) {
+						$error = 'php';
+					}
+				} catch (\Throwable $e) {
+					error_log('f-commerce mail test: ' . $e->getMessage());
+
+					$error = 'php';
+				}
+			}
+
+			if ($error) {
+				$json['error'] = $this->language->get('error_mail_' . $error);
+			} else {
+				$json['success'] = sprintf($this->language->get('text_mail_sent'), htmlspecialchars($email, ENT_QUOTES, 'UTF-8'));
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * How long the shop waits for the mail server
+	 *
+	 * @return int seconds
+	 */
+	private function timeout(): int {
+		$timeout = $this->request->post['config_mail_smtp_timeout'] ?? '';
+
+		return min(60, max(0, is_string($timeout) ? (int)$timeout : 0)) ?: 5;
+	}
+
+	/**
+	 * The mail server details in the form
+	 *
+	 * An empty password means the saved one, but only for the same server, security and username: otherwise it could be sent
+	 * to another server without anyone typing it.
+	 *
+	 * @return array{hostname: string, security: string, port: string, username: string, password: string}
+	 */
+	private function smtp(): array {
+		$value = fn (string $key): string => is_string($this->request->post[$key] ?? '') ? html_entity_decode($this->request->post[$key] ?? '', ENT_QUOTES, 'UTF-8') : '';
+
+		$smtp = SmtpSettings::clean([
+			'hostname' => $value('config_mail_smtp_hostname'),
+			'security' => $value('smtp_security'),
+			'port'     => $value('config_mail_smtp_port'),
+			'username' => $value('config_mail_smtp_username'),
+			'password' => $value('config_mail_smtp_password')
+		]);
+
+		$stored = SmtpSettings::stored($this->config);
+
+		if ($smtp['username'] === '') {
+			$smtp['password'] = '';
+		} elseif ($smtp['password'] === '' && SmtpSettings::address($smtp) === SmtpSettings::address($stored) && $smtp['username'] === $stored['username']) {
+			$smtp['password'] = $stored['password'];
+		}
+
+		return $smtp;
 	}
 
 	/**

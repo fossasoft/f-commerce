@@ -129,6 +129,8 @@ A copy gets exactly the same data as the default template: look at the default t
 
 Templates are [Twig](https://twig.symfony.com/doc/3.x/templates.html). They cannot run PHP.
 
+The default header loads the icon font without holding up the page, and the built-in icons do not need it. An older copy of `common/header.twig` keeps working. Copy the icon lines from the default header to get the same speed.
+
 If you copy `common/header.twig`, keep these lines from the default header, or your stylesheet and script are not loaded and search engines miss the [SEO](seo.md) part:
 
 ```twig

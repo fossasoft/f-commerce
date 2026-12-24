@@ -14,6 +14,10 @@ class DB {
 	 * @var object
 	 */
 	private object $config;
+	/**
+	 * @var array{id: string, data: string, expire: int} the session as it was read
+	 */
+	private array $stored = ['id' => '', 'data' => '', 'expire' => 0];
 
 	/**
 	 * Constructor
@@ -33,9 +37,13 @@ class DB {
 	 * @return array<mixed>
 	 */
 	public function read(string $session_id): array {
-		$query = $this->db->query("SELECT `data` FROM `" . DB_PREFIX . "session` WHERE `session_id` = '" . $this->db->escape($session_id) . "' AND `expire` > '" . $this->db->escape(gmdate('Y-m-d H:i:s')) . "'");
+		$this->stored = ['id' => '', 'data' => '', 'expire' => 0];
+
+		$query = $this->db->query("SELECT `data`, `expire` FROM `" . DB_PREFIX . "session` WHERE `session_id` = '" . $this->db->escape($session_id) . "' AND `expire` > '" . $this->db->escape(gmdate('Y-m-d H:i:s')) . "'");
 
 		if ($query->num_rows) {
+			$this->stored = ['id' => $session_id, 'data' => (string)$query->row['data'], 'expire' => (int)strtotime($query->row['expire'] . ' UTC')];
+
 			$data = json_decode($query->row['data'], true);
 
 			return is_array($data) ? $data : [];
@@ -47,6 +55,9 @@ class DB {
 	/**
 	 * Write
 	 *
+	 * Most pages change nothing in the session. Then only its end moves, and not every time: it ends a little later than
+	 * it must, so it is enough to do that every few minutes. The data stays as it is, another page may just have changed it.
+	 *
 	 * @param string       $session_id
 	 * @param array<mixed> $data
 	 *
@@ -54,7 +65,22 @@ class DB {
 	 */
 	public function write(string $session_id, array $data): bool {
 		if ($session_id) {
-			$this->db->query("REPLACE INTO `" . DB_PREFIX . "session` SET `session_id` = '" . $this->db->escape($session_id) . "', `data` = '" . $this->db->escape($data ? json_encode($data) : '') . "', `expire` = '" . $this->db->escape(gmdate('Y-m-d H:i:s', time() + $this->config->get('session_expire'))) . "'");
+			$text = $data ? (string)json_encode($data) : '';
+			$least = time() + (int)$this->config->get('session_expire');
+			$expire = $least + (int)min(300, (int)$this->config->get('session_expire') / 10);
+
+			if ($session_id === $this->stored['id'] && $text === $this->stored['data']) {
+				// Not when it ends much later than it should either: then the shop has a shorter session now
+				if ($this->stored['expire'] >= $least && $this->stored['expire'] <= $expire) {
+					return true;
+				}
+
+				$this->db->query("UPDATE `" . DB_PREFIX . "session` SET `expire` = '" . $this->db->escape(gmdate('Y-m-d H:i:s', $expire)) . "' WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
+			} else {
+				$this->db->query("REPLACE INTO `" . DB_PREFIX . "session` SET `session_id` = '" . $this->db->escape($session_id) . "', `data` = '" . $this->db->escape($text) . "', `expire` = '" . $this->db->escape(gmdate('Y-m-d H:i:s', $expire)) . "'");
+			}
+
+			$this->stored = ['id' => $session_id, 'data' => $text, 'expire' => $expire];
 		}
 
 		return true;
@@ -68,6 +94,8 @@ class DB {
 	 * @return bool
 	 */
 	public function destroy(string $session_id): bool {
+		$this->stored = ['id' => '', 'data' => '', 'expire' => 0];
+
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "session` WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
 
 		return true;

@@ -1066,6 +1066,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 
 			$order_history_id = $this->db->getLastId();
 
+			// The product lists have the stock in them
 			$this->cache->delete('product');
 		}
 

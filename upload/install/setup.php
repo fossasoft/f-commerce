@@ -11,6 +11,7 @@ require_once __DIR__ . '/../system/helper/currency_seed.php';
 class Setup {
 	private const PENDING = 'install-pending.php';
 	private const CODE = 'install-code.php';
+	private const MAIL = 'install-mail.php';
 
 	/**
 	 * Seed tables that only hold demo content.
@@ -127,9 +128,50 @@ class Setup {
 		return $id;
 	}
 
-	public static function finish(): void {
-		self::remove(self::PENDING);
-		self::remove(self::CODE);
+	/**
+	 * Close the installer. With $mail the email screen, and nothing else, stays open for a day.
+	 */
+	public static function finish(bool $mail = false): void {
+		if ($mail) {
+			self::store(self::MAIL, (string)time());
+			self::remove(self::PENDING);
+		} else {
+			self::remove(self::PENDING);
+			self::remove(self::MAIL);
+			self::remove(self::CODE);
+		}
+	}
+
+	/**
+	 * The shop is ready and only its email is left to set up
+	 */
+	public static function mailing(): bool {
+		return self::configured() && !self::pending() && (int)self::read(self::MAIL) > time() - 86400;
+	}
+
+	/**
+	 * Name and email address of the new shop
+	 *
+	 * @return array{name: string, email: string}
+	 */
+	public static function sender(object $db, string $prefix): array {
+		$rows = array_column($db->query("SELECT `key`, `value` FROM `" . $prefix . "setting` WHERE `store_id` = '0' AND `code` = 'config' AND `key` IN('config_name', 'config_email')")->rows, 'value', 'key');
+
+		return [
+			'name'  => html_entity_decode($rows['config_name'] ?? 'f-commerce', ENT_QUOTES, 'UTF-8'),
+			'email' => html_entity_decode($rows['config_email'] ?? '', ENT_QUOTES, 'UTF-8')
+		];
+	}
+
+	/**
+	 * Save the mail server
+	 *
+	 * @param array<string, string> $mail from SmtpSettings::clean()
+	 */
+	public static function mail(object $db, string $prefix, array $mail): void {
+		foreach (\Fcommerce\System\Library\SmtpSettings::settings($mail) as $key => $value) {
+			$db->query("UPDATE `" . $prefix . "setting` SET `value` = '" . $db->escape($value) . "' WHERE `store_id` = '0' AND `code` = 'config' AND `key` = '" . $key . "'");
+		}
 	}
 
 	/**
@@ -196,11 +238,23 @@ class Setup {
 					$link->real_connect($data['db_hostname'], $data['db_username'], $data['db_password'], $data['db_database'], (int)$data['db_port']);
 					$link->close();
 				}
-			} else {
+			} elseif (!$data['db_ssl_ca'] && !$data['db_ssl_key'] && !$data['db_ssl_cert']) {
 				new \PDO('mysql:host=' . $data['db_hostname'] . ';port=' . (int)$data['db_port'] . ';dbname=' . $data['db_database'], $data['db_username'], $data['db_password'], [\PDO::ATTR_TIMEOUT => 8]);
 			}
 
-			$db = self::connect($data);
+			try {
+				$db = self::connect($data);
+			} catch (\Exception $e) {
+				error_log('f-commerce setup: ' . $e->getMessage());
+
+				// Without a certificate the connection was already tried above
+				return match ((int)$e->getCode()) {
+					1045, 1698, 1251 => 'error_db_login',
+					1044, 1049       => 'error_db_name',
+					default          => $data['db_ssl_ca'] ? 'error_db_ssl' : 'error_db_other'
+				};
+			}
+
 			$name = $data['db_prefix'] . 'fc_test_' . bin2hex(random_bytes(3));
 			$db->query("CREATE TABLE `" . $name . "` (`id` int(11) NOT NULL) ENGINE=InnoDB");
 			$db->query("DROP TABLE `" . $name . "`");

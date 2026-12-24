@@ -100,16 +100,22 @@ class Response {
 	private function compress(string $data, int $level = 0): string {
 		$encoding = '';
 
-		if (isset($_SERVER['HTTP_ACCEPT_ENCODING']) && strpos($_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip') !== false) {
-			$encoding = 'gzip';
-		}
-
-		if (isset($_SERVER['HTTP_ACCEPT_ENCODING']) && strpos($_SERVER['HTTP_ACCEPT_ENCODING'], 'x-gzip') !== false) {
-			$encoding = 'x-gzip';
+		// q=0 means: not this one
+		foreach (explode(',', strtolower((string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''))) as $part) {
+			if (preg_match('/^\s*(x-gzip|gzip)\s*(;\s*q\s*=\s*([\d.]+)\s*)?$/', $part, $match) && (!isset($match[3]) || (float)$match[3] > 0)) {
+				$encoding = $match[1];
+			}
 		}
 
 		if (!$encoding || $level < -1 || $level > 9) {
 			return $data;
+		}
+
+		// A download says how long it is, and something that is compressed already stays as it is
+		foreach ($this->headers as $header) {
+			if (preg_match('/^Content-(Length|Encoding|Range):/i', $header)) {
+				return $data;
+			}
 		}
 
 		if (!extension_loaded('zlib') || ini_get('zlib.output_compression')) {
@@ -143,6 +149,11 @@ class Response {
 			if (!headers_sent()) {
 				foreach ($this->headers as $header) {
 					header($header, true);
+				}
+
+				// Caches on the way keep the compressed and the plain page apart
+				if ($this->level) {
+					header('Vary: Accept-Encoding', false);
 				}
 
 				// Work waits to run after the page: without FastCGI or LiteSpeed to end the request, tell the browser

@@ -1,0 +1,27 @@
+{{ header }}
+<main class="setup">
+  <div class="card">
+    <div class="card-body">
+      {% if progress %}
+        <p class="setup-step">{{ progress }}</p>
+        <div class="setup-bar" aria-hidden="true">{% for i in 1..steps %}<span{% if i <= step %} class="on"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+      <h1>{{ heading_email }}</h1>
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <p class="text-muted">{{ text_email }}</p>
+      <form action="{{ action }}" method="post">
+        <div class="mb-3"><label for="input-hostname" class="form-label">{{ entry_smtp_hostname }}</label><input type="text" name="hostname" id="input-hostname" value="{{ values.hostname|e }}" class="form-control" placeholder="smtp.example.com" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="253" aria-describedby="help-hostname" required/><div id="help-hostname" class="form-text">{{ help_smtp_hostname }}</div></div>
+        <div class="mb-3"><label for="input-username" class="form-label">{{ entry_smtp_username }}</label><input type="text" name="username" id="input-username" value="{{ values.username|e }}" class="form-control" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="help-username"/><div id="help-username" class="form-text">{{ help_smtp_username }}</div></div>
+        <div class="mb-3"><label for="input-password" class="form-label">{{ entry_smtp_password }}</label><input type="password" name="password" id="input-password" class="form-control" autocomplete="new-password" aria-describedby="help-password"/><div id="help-password" class="form-text">{{ help_smtp_password }}</div></div>
+        <div class="mb-3"><label for="input-security" class="form-label">{{ entry_smtp_security }}</label><select name="security" id="input-security" class="form-select">{% for name in ['tls', 'ssl', 'none'] %}<option value="{{ name }}"{% if name == values.security %} selected{% endif %}>{{ _context['text_security_' ~ name] }}</option>{% endfor %}</select></div>
+        <details class="disclosure"{% if error %} open{% endif %}>
+          <summary>{{ text_advanced }}</summary>
+          <div class="mb-3"><label for="input-port" class="form-label">{{ entry_smtp_port }}</label><input type="text" name="port" id="input-port" value="{{ values.port|e }}" class="form-control" inputmode="numeric" maxlength="5" aria-describedby="help-port"/><div id="help-port" class="form-text">{{ help_smtp_port }}</div></div>
+        </details>
+        <p class="form-text">{{ text_email_test|format(email|e) }} {{ text_email_skip }}</p>
+        <div class="setup-actions"><button type="submit" class="btn btn-primary">{{ button_email }}</button><button type="submit" name="skip" value="1" class="btn btn-light" formnovalidate>{{ button_skip }}</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+{{ footer }}

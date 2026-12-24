@@ -24,12 +24,12 @@
     {% if install_url %}<a href="{{ install_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-link btn-sm px-0">{{ github_button_repositories }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endif %}
   {% elseif modify %}
     <p class="form-text" data-github-waiting hidden>{{ github_text_waiting }}</p>
-    <details>
+    <details class="disclosure">
       <summary>{{ github_text_organization }}</summary>
       <p class="form-text">{{ github_help_organization }}</p>
       <input type="text" data-github-organization class="form-control mt-2" placeholder="my-company" aria-label="{{ github_entry_organization }}" autocomplete="off" spellcheck="false" maxlength="39" pattern="[A-Za-z0-9-]+">
     </details>
-    <details>
+    <details class="disclosure">
       <summary>{{ github_text_use_token }}</summary>
       <p class="form-text">{{ github_help_token }} <a href="https://github.com/settings/personal-access-tokens/new?name=f-commerce&amp;contents=read" target="_blank" rel="noopener noreferrer">{{ github_text_make_token }}</a></p>
       <form class="fc-extension-form" data-github-token>

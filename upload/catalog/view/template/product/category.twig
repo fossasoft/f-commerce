@@ -11,7 +11,7 @@
       {% if image or description %}
         <div class="row">
           {% if image %}
-            <div class="col-3"><img src="{{ image }}" alt="{{ image_alt }}" title="{{ heading_title }}" class="img-thumbnail"/></div>
+            <div class="col-3"><img src="{{ image }}" {{ image_size }} alt="{{ image_alt }}" title="{{ heading_title }}" class="img-thumbnail"/></div>
           {% endif %}
           {% if description %}
             <div class="col-9">{{ description }}</div>

@@ -37,15 +37,37 @@ class SeoText extends \Fcommerce\System\Engine\Model {
 		$index = $type . ':' . $id . ':' . $language_id;
 
 		if (!isset($this->data[$index])) {
-			$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "seo_page_description` WHERE `key` = '" . $this->db->escape(Library::PAGES[$type]['key'] ?? 'route') . "' AND `value` = '" . $this->db->escape($id) . "' AND `language_id` = '" . $language_id . "'");
-
-			$this->data[$index] = [];
-
-			foreach (['meta_title' => 0, 'meta_description' => 0] + Library::TEXTS as $name => $length) {
-				$this->data[$index][$name] = (string)($query->row[$name] ?? '');
-			}
+			$this->preload($type, [$id]);
 		}
 
 		return $this->data[$index];
+	}
+
+	/**
+	 * Preload
+	 *
+	 * Read the texts of several pages with one query, before getTexts() is asked for each of them
+	 *
+	 * @param string                 $type
+	 * @param array<int, int|string> $ids
+	 *
+	 * @return void
+	 */
+	public function preload(string $type, array $ids): void {
+		$language_id = (int)$this->config->get('config_language_id');
+
+		foreach (array_chunk(array_map('strval', $ids), 500) as $chunk) {
+			$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "seo_page_description` WHERE `key` = '" . $this->db->escape(Library::PAGES[$type]['key'] ?? 'route') . "' AND `value` IN ('" . implode("','", array_map([$this->db, 'escape'], $chunk)) . "') AND `language_id` = '" . $language_id . "'");
+
+			$rows = array_column($query->rows, null, 'value');
+
+			foreach ($chunk as $id) {
+				$row = $rows[$id] ?? (count($chunk) == 1 ? $query->row : []);
+
+				foreach (['meta_title' => 0, 'meta_description' => 0] + Library::TEXTS as $name => $length) {
+					$this->data[$type . ':' . $id . ':' . $language_id][$name] = (string)($row[$name] ?? '');
+				}
+			}
+		}
 	}
 }

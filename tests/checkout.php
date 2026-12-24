@@ -248,6 +248,18 @@ if ($option) {
 	$answer = $buyer->post('checkout/cart.add', ['product_id' => $product_id, 'option' => [$option['product_option_id'] => [1, 2]]]);
 	check('a list where one value belongs is refused', isset($answer['error']), true);
 
+	// Two lines with another text take from the same stock of the size. A text that looks like its number does not.
+	sql('INSERT INTO fc_product_option SET product_id = ' . $product_id . ", option_id = (SELECT MIN(option_id) FROM fc_option WHERE type = 'text'), value = '', required = 0");
+	$text = (int)value('SELECT MAX(product_option_id) FROM fc_product_option');
+	$line = static fn (string $words): array => ['product_id' => $product_id, 'quantity' => 2, 'option' => [$option['product_option_id'] => $option['product_option_value_id'], $text => $words]];
+	$warned = static fn (Buyer $buyer): bool => str_contains($buyer->post('checkout/cart.list')['body'] ?? '', '***');
+	sql('UPDATE fc_product_option_value SET quantity = 3 WHERE product_option_value_id = ' . $option['product_option_value_id']);
+	$buyer = new Buyer($line($option['product_option_value_id'])['option'], 2, $product_id);
+	check('two of a size with three in stock are fine', $warned($buyer), false);
+	$buyer->post('checkout/cart.add', $line('second'));
+	check('two more of it in another line are not', $warned($buyer), true);
+	sql('DELETE FROM fc_product_option WHERE product_option_id = ' . $text);
+
 	// The same box ticked many times must not count many times
 	sql("UPDATE fc_option SET type = 'checkbox' WHERE option_id = (SELECT option_id FROM fc_product_option WHERE product_option_id = " . $option['product_option_id'] . ')');
 	sql("UPDATE fc_product_option_value SET quantity = 50, price = 5, price_prefix = '-' WHERE product_option_value_id = " . $option['product_option_value_id']);

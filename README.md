@@ -133,7 +133,8 @@ Bank transfer, cash on delivery, flat rate, weight based shipping, store pickup 
 2. Open your site in a browser. The installer starts by itself.
 3. It asks you to open one file on your server and copy a code from it. This proves that the site is yours.
 4. Enter the database details from your hosting company, then the shop name and your admin account.
-5. Delete the `install` folder.
+5. Add your mail server (SMTP), or skip it and do it later.
+6. Delete the `install` folder.
 
 The installer never deletes existing tables. If the database already has a shop, it stops and tells you.
 

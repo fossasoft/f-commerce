@@ -80,11 +80,18 @@ class Event {
 	 * Has
 	 *
 	 * @param string $event
+	 * @param string $except the route of an action that does not count
 	 *
 	 * @return bool whether anything listens to it
 	 */
-	public function has(string $event): bool {
-		return (bool)$this->actions($event);
+	public function has(string $event, string $except = ''): bool {
+		foreach ($this->actions($event) as $action) {
+			if ($action->getId() !== $except) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

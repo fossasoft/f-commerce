@@ -26,7 +26,14 @@ class Guard extends \Fcommerce\System\Engine\Controller {
 
 		// A finished shop keeps the installer closed. The last screen only links to the shop and the admin.
 		if (\Setup::configured() && !\Setup::pending()) {
-			$this->response->redirect($this->url->link('install/setup.done', $language, true));
+			// Whoever made the shop can still set up its email, and nothing else
+			$mail = \Setup::mailing() && self::unlocked($this->request);
+
+			if ($mail && $route == 'install/setup.email') {
+				return;
+			}
+
+			$this->response->redirect($this->url->link($mail ? 'install/setup.email' : 'install/setup.done', $language, true));
 		}
 
 		// Only the welcome and check screens are open. Every other screen needs the code from the server file.

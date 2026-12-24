@@ -13,7 +13,9 @@
   {% endif %}
   <script src="{{ jquery }}" type="text/javascript"></script>
   <link href="{{ bootstrap }}" type="text/css" rel="stylesheet"/>
-  <link href="{{ icons }}" rel="stylesheet" type="text/css"/>
+  {# The icons of the shop itself are in its own stylesheet. Font Awesome is for extensions and texts: the page does not wait for it. #}
+  <link href="{{ icons }}" rel="stylesheet" type="text/css" media="print" onload="this.media='all'"/>
+  <noscript><link href="{{ icons }}" rel="stylesheet" type="text/css"/></noscript>
   <link href="{{ stylesheet }}" type="text/css" rel="stylesheet"/>
   {% if theme_stylesheet %}
     <link href="{{ theme_stylesheet }}" type="text/css" rel="stylesheet"/>

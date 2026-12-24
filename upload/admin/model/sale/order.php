@@ -886,11 +886,11 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_date_added'])) {
-			$sql .= " AND DATE(`date_added`) = DATE('" . $this->db->escape((string)$data['filter_date_added']) . "')";
+			$sql .= " AND `date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_added']) . "') AND `date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_added']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_date_modified'])) {
-			$sql .= " AND DATE(`date_modified`) = DATE('" . $this->db->escape((string)$data['filter_date_modified']) . "')";
+			$sql .= " AND `date_modified` >= DATE('" . $this->db->escape((string)$data['filter_date_modified']) . "') AND `date_modified` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_modified']) . "'), INTERVAL 1 DAY)";
 		}
 
 		if (!empty($data['filter_total'])) {

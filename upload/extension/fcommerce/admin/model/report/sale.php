@@ -23,7 +23,7 @@ class Sale extends \Fcommerce\System\Engine\Model {
 		$sql = "SELECT SUM(`total`) AS `total` FROM `" . DB_PREFIX . "order` WHERE `order_status_id` > '0'";
 
 		if (!empty($data['filter_date_added'])) {
-			$sql .= " AND DATE(`date_added`) = DATE('" . $this->db->escape((string)$data['filter_date_added']) . "')";
+			$sql .= " AND `date_added` >= DATE('" . $this->db->escape((string)$data['filter_date_added']) . "') AND `date_added` < DATE_ADD(DATE('" . $this->db->escape((string)$data['filter_date_added']) . "'), INTERVAL 1 DAY)";
 		}
 
 		$query = $this->db->query($sql);
@@ -71,7 +71,7 @@ class Sale extends \Fcommerce\System\Engine\Model {
 			];
 		}
 
-		$query = $this->db->query("SELECT COUNT(*) AS `total`, HOUR(`date_added`) AS hour FROM `" . DB_PREFIX . "order` WHERE `order_status_id` IN(" . implode(",", $implode) . ") AND DATE(`date_added`) = DATE(NOW()) GROUP BY HOUR(`date_added`) ORDER BY `date_added` ASC");
+		$query = $this->db->query("SELECT COUNT(*) AS `total`, HOUR(`date_added`) AS hour FROM `" . DB_PREFIX . "order` WHERE `order_status_id` IN(" . implode(",", $implode) . ") AND `date_added` >= CURDATE() AND `date_added` < DATE_ADD(CURDATE(), INTERVAL 1 DAY) GROUP BY HOUR(`date_added`) ORDER BY `date_added` ASC");
 
 		foreach ($query->rows as $result) {
 			$order_data[$result['hour']] = [

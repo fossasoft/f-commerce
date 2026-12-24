@@ -21,6 +21,22 @@ class Mail {
 	}
 
 	/**
+	 * Parameter
+	 *
+	 * sendmail has switches that write files or read another configuration. Only the ones for the sender pass.
+	 *
+	 * @param string $parameter such as -f shop@example.com
+	 *
+	 * @return string '' when something else is in it
+	 */
+	public static function parameter(string $parameter): string {
+		$parameter = trim($parameter);
+		$switch = '(?:-[fr] ?\w[\w.+=-]*@\w[\w.-]*|-F ?\w[\w.-]*|-oi|-i|-t)';
+
+		return preg_match('/^' . $switch . '(?: +' . $switch . ')*$/D', $parameter) ? $parameter : '';
+	}
+
+	/**
 	 * Send
 	 *
 	 * @return bool
@@ -47,7 +63,7 @@ class Mail {
 		}
 
 		$header .= 'Return-Path: ' . $this->option['from'] . $eol;
-		$header .= 'X-Mailer: PHP/' . PHP_VERSION . $eol;
+		$header .= 'X-Mailer: f-commerce' . $eol;
 		$header .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . $eol . $eol;
 
 		$message = '--' . $boundary . $eol;
@@ -109,8 +125,10 @@ class Mail {
 
 		ini_set('sendmail_from', $this->option['from']);
 
-		if (!empty($this->option['parameter'])) {
-			return mail($to, '=?UTF-8?B?' . base64_encode($this->option['subject']) . '?=', $message, $header, $this->option['parameter']);
+		$parameter = self::parameter((string)($this->option['parameter'] ?? ''));
+
+		if ($parameter !== '') {
+			return mail($to, '=?UTF-8?B?' . base64_encode($this->option['subject']) . '?=', $message, $header, $parameter);
 		} else {
 			return mail($to, '=?UTF-8?B?' . base64_encode($this->option['subject']) . '?=', $message, $header);
 		}

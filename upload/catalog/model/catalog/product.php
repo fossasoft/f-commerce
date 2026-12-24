@@ -140,7 +140,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 */
 	protected function withPrices(array $rows): array {
 		foreach ($rows as $key => $row) {
-			$rows[$key]['price'] = (float)($row['discount'] ?? 0) ?: (float)$row['price'];
+			// A discount can make a product free
+			$rows[$key]['price'] = (float)($row['discount'] ?? $row['price']);
 			$rows[$key]['price_value'] = $rows[$key]['price'];
 			$rows[$key]['special_value'] = (float)($row['special'] ?? 0);
 		}
@@ -183,6 +184,54 @@ class Product extends \Fcommerce\System\Engine\Model {
 		$this->cache->set($key, $facets);
 
 		return $facets;
+	}
+
+	/**
+	 * Get Filter Totals
+	 *
+	 * How many products of a list have each filter, with one query
+	 *
+	 * @param array<string, mixed> $data       the filters of getProducts()
+	 * @param array<int, int>      $filter_ids the filters to count
+	 *
+	 * @return array<int, int> by filter ID, without the filters that no product has
+	 *
+	 * @example
+	 *
+	 * $this->load->model('catalog/product');
+	 *
+	 * $totals = $this->model_catalog_product->getFilterTotals($filter_data, $filter_ids);
+	 */
+	public function getFilterTotals(array $data, array $filter_ids): array {
+		if (!$filter_ids) {
+			return [];
+		}
+
+		if ($this->hooked('getTotalProducts')) {
+			$this->load->model('catalog/product');
+
+			$totals = [];
+
+			foreach ($filter_ids as $filter_id) {
+				$totals[(int)$filter_id] = (int)$this->model_catalog_product->getTotalProducts(['filter_filter' => $filter_id] + $data);
+			}
+
+			return array_filter($totals);
+		}
+
+		$inner = str_replace("SELECT COUNT(DISTINCT `p`.`product_id`) AS `total`", "SELECT DISTINCT `p`.`product_id`", $this->totalSql($data));
+
+		$key = 'product.total.filter.' . md5($inner);
+
+		$totals = $this->cache->get($key);
+
+		if (!isset($totals['total'])) {
+			$totals = ['total' => array_column($this->db->query("SELECT `pf`.`filter_id`, COUNT(*) AS `total` FROM (" . $inner . ") `x` INNER JOIN `" . DB_PREFIX . "product_filter` `pf` ON (`pf`.`product_id` = `x`.`product_id`) GROUP BY `pf`.`filter_id`")->rows, 'total', 'filter_id')];
+
+			$this->cache->set($key, $totals);
+		}
+
+		return array_intersect_key(array_map('intval', $totals['total']), array_flip($filter_ids));
 	}
 
 	/**
@@ -443,8 +492,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @return array<int, array<string, mixed>> by product ID, each the same as from getProduct()
 	 */
 	public function getProductsByIds(array $product_ids): array {
-		// An extension that changes what getProduct() answers must see every product here too
-		if ($this->event->has('model/catalog/product.getProduct/before') || $this->event->has('model/catalog/product.getProduct/after')) {
+		if ($this->hooked('getProduct')) {
 			$this->load->model('catalog/product');
 
 			$found = [];
@@ -470,6 +518,24 @@ class Product extends \Fcommerce\System\Engine\Model {
 		unset($product_info);
 
 		return $found;
+	}
+
+	/**
+	 * Hooked
+	 *
+	 * An extension that changes what a method answers must see every product, not a list of them: with an event, or with
+	 * its own version of this model. The shop's own handler, which looks for such a version, listens to every model.
+	 *
+	 * @param string $method
+	 *
+	 * @return bool
+	 */
+	private function hooked(string $method): bool {
+		if (static::class !== 'Fcommerce\Catalog\Model\Catalog\Product' || class_exists('Fcommerce\Catalog\Model\Extension\Fcmod\Catalog\Product')) {
+			return true;
+		}
+
+		return $this->event->has('model/catalog/product.' . $method . '/before', 'event/modification.model') || $this->event->has('model/catalog/product.' . $method . '/after');
 	}
 
 	/**
@@ -609,7 +675,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 				$sql .= " LEFT JOIN `" . DB_PREFIX . "product_to_category` `p2c` ON (`p2c`.`category_id` = `c2s`.`category_id`)";
 			}
 
-			$sql .= " INNER JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p2s`.`product_id` = `p2c`.`product_id`)";
+			$sql .= " INNER JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p2s`.`product_id` = `p2c`.`product_id` AND `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "')";
 
 			if (!empty($data['filter_filter'])) {
 				$filters = explode(',', $data['filter_filter']);
@@ -813,17 +879,71 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $attribute_groups = $this->model_catalog_product->getAttributes($product_id);
 	 */
 	public function getAttributes(int $product_id): array {
-		$product_attribute_group_data = [];
+		return $this->attributes([$product_id])[$product_id] ?? [];
+	}
 
-		$product_attribute_group_query = $this->db->query("SELECT `ag`.`attribute_group_id`, `agd`.`name` FROM `" . DB_PREFIX . "product_attribute` `pa` LEFT JOIN `" . DB_PREFIX . "attribute` `a` ON (`pa`.`attribute_id` = `a`.`attribute_id`) LEFT JOIN `" . DB_PREFIX . "attribute_group` `ag` ON (`a`.`attribute_group_id` = `ag`.`attribute_group_id`) LEFT JOIN `" . DB_PREFIX . "attribute_group_description` `agd` ON (`ag`.`attribute_group_id` = `agd`.`attribute_group_id`) WHERE `pa`.`product_id` = '" . (int)$product_id . "' AND `agd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' GROUP BY `ag`.`attribute_group_id` ORDER BY `ag`.`sort_order`, `agd`.`name`");
+	/**
+	 * Get Attributes By IDs
+	 *
+	 * The attributes of several products at once
+	 *
+	 * @param array<int, int|string> $product_ids
+	 *
+	 * @return array<int, array<int, array<string, mixed>>> by product ID, each the same as from getAttributes()
+	 */
+	public function getAttributesByIds(array $product_ids): array {
+		if ($this->hooked('getAttributes')) {
+			$this->load->model('catalog/product');
 
-		foreach ($product_attribute_group_query->rows as $product_attribute_group) {
-			$product_attribute_query = $this->db->query("SELECT `a`.`attribute_id`, `ad`.`name`, `pa`.`text` FROM `" . DB_PREFIX . "product_attribute` `pa` LEFT JOIN `" . DB_PREFIX . "attribute` `a` ON (`pa`.`attribute_id` = `a`.`attribute_id`) LEFT JOIN `" . DB_PREFIX . "attribute_description` `ad` ON (`a`.`attribute_id` = `ad`.`attribute_id`) WHERE `pa`.`product_id` = '" . (int)$product_id . "' AND `a`.`attribute_group_id` = '" . (int)$product_attribute_group['attribute_group_id'] . "' AND `ad`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `pa`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' ORDER BY `a`.`sort_order`, `ad`.`name`");
+			$data = [];
 
-			$product_attribute_group_data[] = ['attribute' => $product_attribute_query->rows] + $product_attribute_group;
+			foreach (array_unique(array_map('intval', $product_ids)) as $product_id) {
+				$data[$product_id] = $this->model_catalog_product->getAttributes($product_id);
+			}
+
+			return $data;
 		}
 
-		return $product_attribute_group_data;
+		return $this->attributes($product_ids);
+	}
+
+	/**
+	 * Attributes
+	 *
+	 * @param array<int, int|string> $product_ids
+	 *
+	 * @return array<int, array<int, array<string, mixed>>> by product ID
+	 */
+	private function attributes(array $product_ids): array {
+		$data = [];
+
+		$language_id = (int)$this->config->get('config_language_id');
+
+		foreach (array_chunk(array_unique(array_map('intval', $product_ids)), 500) as $chunk) {
+			$groups = $this->db->query("SELECT `pa`.`product_id`, `ag`.`attribute_group_id`, `agd`.`name` FROM `" . DB_PREFIX . "product_attribute` `pa` INNER JOIN `" . DB_PREFIX . "attribute` `a` ON (`pa`.`attribute_id` = `a`.`attribute_id`) INNER JOIN `" . DB_PREFIX . "attribute_group` `ag` ON (`a`.`attribute_group_id` = `ag`.`attribute_group_id`) INNER JOIN `" . DB_PREFIX . "attribute_group_description` `agd` ON (`ag`.`attribute_group_id` = `agd`.`attribute_group_id`) WHERE `pa`.`product_id` IN (" . implode(',', $chunk) . ") AND `agd`.`language_id` = '" . $language_id . "' GROUP BY `pa`.`product_id`, `ag`.`attribute_group_id` ORDER BY `ag`.`sort_order`, `agd`.`name`")->rows;
+
+			if (!$groups) {
+				continue;
+			}
+
+			$attributes = [];
+
+			$query = $this->db->query("SELECT `pa`.`product_id`, `a`.`attribute_group_id`, `a`.`attribute_id`, `ad`.`name`, `pa`.`text` FROM `" . DB_PREFIX . "product_attribute` `pa` INNER JOIN `" . DB_PREFIX . "attribute` `a` ON (`pa`.`attribute_id` = `a`.`attribute_id`) INNER JOIN `" . DB_PREFIX . "attribute_description` `ad` ON (`a`.`attribute_id` = `ad`.`attribute_id`) WHERE `pa`.`product_id` IN (" . implode(',', $chunk) . ") AND `ad`.`language_id` = '" . $language_id . "' AND `pa`.`language_id` = '" . $language_id . "' ORDER BY `a`.`sort_order`, `ad`.`name`");
+
+			foreach ($query->rows as $row) {
+				$attributes[$row['product_id']][$row['attribute_group_id']][] = ['attribute_id' => $row['attribute_id'], 'name' => $row['name'], 'text' => $row['text']];
+			}
+
+			foreach ($groups as $group) {
+				$data[(int)$group['product_id']][] = [
+					'attribute'          => $attributes[$group['product_id']][$group['attribute_group_id']] ?? [],
+					'attribute_group_id' => $group['attribute_group_id'],
+					'name'               => $group['name']
+				];
+			}
+		}
+
+		return $data;
 	}
 
 	/**
@@ -890,8 +1010,22 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$product_option_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_option` `po` LEFT JOIN `" . DB_PREFIX . "option` `o` ON (`po`.`option_id` = `o`.`option_id`) LEFT JOIN `" . DB_PREFIX . "option_description` `od` ON (`o`.`option_id` = `od`.`option_id`) WHERE `po`.`product_id` = '" . (int)$product_id . "' AND `od`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' ORDER BY `o`.`sort_order`");
 
+		if (!$product_option_query->num_rows) {
+			return [];
+		}
+
+		// The values of all options with one query
+		$values = [];
+
+		$product_option_value_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_option_value` `pov` LEFT JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) LEFT JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`ov`.`option_value_id` = `ovd`.`option_value_id`) WHERE `pov`.`product_id` = '" . (int)$product_id . "' AND `ovd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' ORDER BY `ov`.`sort_order`");
+
+		foreach ($product_option_value_query->rows as $product_option_value) {
+			$values[$product_option_value['product_option_id']][] = $product_option_value;
+		}
+
 		foreach ($product_option_query->rows as $product_option) {
-			$product_option_data[] = $product_option + ['product_option_value' => $this->getOptionValues($product_id, $product_option['product_option_id'])];
+			// Another version of this model may have its own idea of the values
+			$product_option_data[] = $product_option + ['product_option_value' => static::class === 'Fcommerce\Catalog\Model\Catalog\Product' ? $values[$product_option['product_option_id']] ?? [] : $this->getOptionValues($product_id, (int)$product_option['product_option_id'])];
 		}
 
 		return $product_option_data;

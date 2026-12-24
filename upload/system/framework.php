@@ -165,6 +165,9 @@ if (isset($request->get['route'])) {
 	$request->get['route'] = $route;
 }
 
+// Do not tell the world which PHP version runs here
+header_remove('X-Powered-By');
+
 // Response
 $response = new \Fcommerce\System\Library\Response();
 $registry->set('response', $response);

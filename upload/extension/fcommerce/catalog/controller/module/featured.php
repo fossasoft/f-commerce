@@ -27,17 +27,7 @@ class Featured extends \Fcommerce\System\Engine\Controller {
 		$this->load->model('tool/image');
 
 		if (!empty($setting['product'])) {
-			$products = [];
-
-			foreach ($setting['product'] as $product_id) {
-				$product_info = $this->model_catalog_product->getProduct($product_id);
-
-				if ($product_info) {
-					$products[] = $product_info;
-				}
-			}
-
-			foreach ($products as $product) {
+			foreach ($this->model_catalog_product->getProductsByIds((array)$setting['product']) as $product) {
 				if ($product['image']) {
 					$image = $this->model_tool_image->resize(html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'), $setting['width'], $setting['height']);
 				} else {

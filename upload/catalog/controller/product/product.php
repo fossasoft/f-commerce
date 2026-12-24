@@ -324,6 +324,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 				$data['thumb'] = '';
 			}
 
+			$data['thumb_size'] = fc_image_size($data['thumb']);
+
 			$data['images'] = [];
 
 			$results = $this->model_catalog_product->getImages($product_id);

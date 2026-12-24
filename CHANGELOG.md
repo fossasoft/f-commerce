@@ -4,6 +4,44 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.18.0: Email in the setup, and a faster shop
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.18.0) · [Changes since 2.17.0](https://github.com/fossasoft/f-commerce/compare/v2.17.0...v2.18.0)
+
+### Setup and email
+
+- **The setup asks for your mail server (SMTP).** It sends a test message and saves the details only when it works. You can skip the step. The command line installer has `--smtp_hostname` and friends. [More](docs/install.md)
+- **System > Settings > Mail** has a **Send test email** button that says what is wrong: the server, its certificate, the password or the sender. Security is a choice now, in place of a prefix in the server name.
+- The dashboard says so while email is off.
+- "More options" in the setup has a clean chevron.
+- Mail servers without a login work.
+
+### Speed
+
+- **The first view on a phone is about twice as fast.** On a slow phone the main picture shows after 1.1 seconds in place of 2.2, and nothing moves while the page loads.
+- **The cart and the checkout** read everything at once: 39 database queries in place of 133 for a full cart.
+- **Large shops:** with 20,000 products and 50,000 orders the product list of the admin opens in 45 ms in place of 150, and `llms-full.txt` in 90 ms in place of 450. New indexes help orders, carts, subscriptions and notifications.
+- New shops send compressed pages. In an existing shop, put `5` in **System > Settings > Server > Output Compression Level**, unless your server compresses pages already.
+
+### Security
+
+- The password of the mail account is not sent to the browser any more, and is only used for the server it was saved for.
+- The size limit for files from customers is checked by the server too, and one address can send 60 files an hour.
+- The parameters for PHP's mail function can only set the sender.
+- Pages and emails do not show the PHP version.
+- Deleting the `install` folder from the dashboard also deletes what the setup left in the storage folder.
+- Certificates for a database with TLS work: they were ignored or refused before.
+
+### Fixed
+
+- In a shop with more than one store, the number of products in a filtered list counted the products of the other stores.
+- A discount that makes a product free shows as free in product lists too, not only on its own page.
+- Backups of updates download whole when pages are compressed.
+- Emails are sent when the mail timeout is empty, and with a mail username that has a character such as `&`.
+- Two cart lines that take the same size, for example with a different text, count together against its stock.
+- Two pages that load at the same moment do not undo each other's changes to the session, such as a chosen address.
+- After an update, a shop with changed copies of core files (Extensions > Modifications) keeps working until they are refreshed.
+
 ## 2.17.0: Colour-coded lists
 
 Released 23 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.17.0) · [Changes since 2.16.0](https://github.com/fossasoft/f-commerce/compare/v2.16.0...v2.17.0)

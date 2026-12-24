@@ -27,16 +27,29 @@ class PDO {
 	 * @param string $password
 	 * @param string $database
 	 * @param string $port
+	 * @param string $ssl_key
+	 * @param string $ssl_cert
+	 * @param string $ssl_ca
 	 */
-	public function __construct(string $hostname, string $username, string $password, string $database, string $port = '') {
+	public function __construct(string $hostname, string $username, string $password, string $database, string $port = '', string $ssl_key = '', string $ssl_cert = '', string $ssl_ca = '') {
 		if (!$port) {
 			$port = '3306';
 		}
 
 		try {
-			$pdo = new \PDO('mysql:host=' . $hostname . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4', $username, $password, [\PDO::ATTR_PERSISTENT => false, \Pdo\Mysql::ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci']);
+			$connect = static fn (array $option = []): \PDO => new \PDO('mysql:host=' . $hostname . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4', $username, $password, $option + [\PDO::ATTR_PERSISTENT => false, \Pdo\Mysql::ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci']);
+
+			if ($ssl_key || $ssl_cert || $ssl_ca) {
+				$pdo = \Fcommerce\System\Library\DB::certificates($ssl_key, $ssl_cert, $ssl_ca, static fn (string $key, string $cert, string $ca): \PDO => $connect(array_filter([
+					\Pdo\Mysql::ATTR_SSL_KEY  => $key,
+					\Pdo\Mysql::ATTR_SSL_CERT => $cert,
+					\Pdo\Mysql::ATTR_SSL_CA   => $ca
+				])));
+			} else {
+				$pdo = $connect();
+			}
 		} catch (\PDOException $e) {
-			throw new \Exception('Error: Could not make a database link using ' . $username . '@' . $hostname . '!');
+			throw new \Exception('Error: Could not make a database link using ' . $username . '@' . $hostname . '!', (int)($e->errorInfo[1] ?? $e->getCode()));
 		}
 
 		$this->connection = $pdo;

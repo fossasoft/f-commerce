@@ -1,6 +1,6 @@
 <div class="product-thumb">
   <div class="image">
-    <a href="{{ href }}"><img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" loading="lazy" class="img-fluid"/></a>
+    <a href="{{ href }}"><img src="{{ thumb }}" {{ thumb_size }} alt="{{ name }}" title="{{ name }}"{% if thumb_lazy %} loading="lazy"{% endif %} class="img-fluid"/></a>
     {% if badges %}<ul class="badges">{% for badge in badges %}<li class="badge-{{ badge.code }}">{{ badge.text }}</li>{% endfor %}</ul>{% endif %}
   </div>
   <div class="content">

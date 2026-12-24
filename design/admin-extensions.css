@@ -177,9 +177,7 @@
   overflow-y: auto;
 }
 .fc-github summary {
-  color: var(--muted-foreground);
   font-size: .8125rem;
-  cursor: pointer;
 }
 .fc-github details .fc-extension-form {
   margin-top: 8px;

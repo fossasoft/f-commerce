@@ -92,6 +92,9 @@ class Dashboard extends \Fcommerce\System\Engine\Controller {
 
 		$data['shop_health'] = $this->user->hasPermission('access', 'tool/shop_health') ? $this->url->link('tool/shop_health', 'user_token=' . $this->session->data['user_token']) : '';
 
+		// Without a mail engine customers get no order emails, and nothing else tells the owner
+		$data['mail_setting'] = !$this->config->get('config_mail_engine') && $this->user->hasPermission('access', 'setting/setting') ? $this->url->link('setting/setting', 'user_token=' . $this->session->data['user_token']) . '#tab-mail' : '';
+
 		$data['security'] = $this->load->controller('common/security');
 
 		$data['user_token'] = $this->session->data['user_token'];

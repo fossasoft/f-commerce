@@ -13,9 +13,10 @@
 - **Admin rights:** nobody can create, edit or promote a user into a group with rights they do not have, or make a REST key with scopes beyond their own rights.
 - **Templates:** theme templates edited in the admin run in a sandbox: they can print data but not call PHP.
 - **Pages:** every page sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a basic `Content-Security-Policy`, and `Strict-Transport-Security` on HTTPS. PHP errors go to the log, never to visitors.
-- **Uploads:** files that a server could run or a browser could open as a page (`.php`, `.phtml`, `.phar`, `.htaccess`, `.svg`, `.html` and similar) are refused, whatever the allowed-extension settings say, and every part of the name is checked. Images in the file manager must really be images.
+- **Uploads:** files that a server could run or a browser could open as a page (`.php`, `.phtml`, `.phar`, `.htaccess`, `.svg`, `.html` and similar) are refused, whatever the allowed-extension settings say, and every part of the name is checked. Images in the file manager must really be images. Files from customers must fit the **Max File Size** setting, and one address can send 60 an hour.
 - **Orders:** coupons, reward points and store credit are checked again when the order is confirmed, and orders are confirmed one at a time, so the same balance cannot be spent twice. The same goes for the last item in stock: one order gets it, and the other buyers are told. One address can try 30 coupon codes in 10 minutes.
 - **Scheduled tasks:** `cron.php` runs only from the command line. The web address needs a secret key, two full runs never overlap, and neither do two runs of the same task.
+- **Email:** the password of the mail account is never sent back to the browser. If the server, its security or the username changes, the password has to be typed again, so nobody can send it to a server of their own. With TLS the shop checks the certificate of the mail server. Of the extra parameters for PHP's own mail function, only the ones for the sender are used, because others can write files.
 - **Theme builder:** takes colours and numbers only, plus custom CSS that cannot close its `<style>` element. Fonts come from your own server, never from other sites.
 
 ## What you should do

@@ -20,6 +20,9 @@
   </div>
   <div class="container-fluid dashboard-widgets">
     <div id="update-notice"></div>
+    {% if mail_setting %}
+      <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2"><span><i class="fa-solid fa-envelope"></i> {{ text_mail_off }}</span><a href="{{ mail_setting }}" class="btn btn-primary btn-sm ms-auto">{{ button_mail }}</a></div>
+    {% endif %}
     {% for row in rows %}
       <div class="row">
         {% for dashboard_1 in row %}

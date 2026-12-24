@@ -8,6 +8,7 @@ function adminRequest(string $route, ?array $post = null): string {
 		CURLOPT_RETURNTRANSFER => true,
 		CURLOPT_USERAGENT => 'Mozilla/5.0 admin operations test',
 		CURLOPT_TIMEOUT => 20,
+		CURLOPT_ENCODING => 'gzip',
 		CURLOPT_COOKIE => implode('; ', $cookies),
 		CURLOPT_HEADERFUNCTION => static function (CurlHandle $curl, string $line) use (&$cookies): int {
 			if (preg_match('/^Set-Cookie: ([^=]+)=[^;\r\n]*/i', $line, $match)) {
@@ -122,6 +123,113 @@ check('the upgrade grants the matching permissions once', json_decode(value('SEL
 	'modify' => ['sale/order', 'sale/payment_exception']
 ]);
 
+echo "\nEmail settings\n";
+require DIR_SYSTEM . 'library/smtp_settings.php';
+require DIR_SYSTEM . 'library/mail/mail.php';
+$smtp = Fcommerce\System\Library\SmtpSettings::clean(['hostname' => ' SSL://Smtp.Example.com:465/ ', 'security' => 'tls', 'username' => ' a@example.com ', 'password' => ' p ']);
+check('a pasted mail server address is taken apart', $smtp, ['hostname' => 'smtp.example.com', 'security' => 'ssl', 'port' => '465', 'username' => 'a@example.com', 'password' => ' p ']);
+check('a mail server name with other characters is refused', Fcommerce\System\Library\SmtpSettings::check(['hostname' => "smtp.example.com\r\nX", 'port' => '25', 'username' => '', 'password' => '']), 'hostname');
+check('only the sender switches of sendmail pass', [Fcommerce\System\Library\Mail\Mail::parameter('-f shop@example.com'), Fcommerce\System\Library\Mail\Mail::parameter('-f shop@example.com -X/tmp/file')], ['-f shop@example.com', '']);
+
+setting('config_mail_engine', '');
+check('the dashboard says that email is off', str_contains(adminRequest('common/dashboard' . $session), '#tab-mail'), true);
+setting('config_mail_engine', 'smtp');
+setting('config_mail_smtp_hostname', 'tls://127.0.0.1');
+setting('config_mail_smtp_port', '9');
+setting('config_mail_smtp_username', 'shop@example.com');
+setting('config_mail_smtp_password', 'secret-mail-password');
+check('the dashboard is quiet when email is on', str_contains(adminRequest('common/dashboard' . $session), '#tab-mail'), false);
+$page = adminRequest('setting/setting' . $session);
+check('the settings page has the mail server but never its password', str_contains($page, 'value="127.0.0.1"') && !str_contains($page, 'secret-mail-password'), true);
+$mail = ['config_name' => 'Test', 'config_email' => 'shop@example.com', 'config_mail_engine' => 'smtp', 'config_mail_smtp_hostname' => '127.0.0.1', 'smtp_security' => 'tls', 'config_mail_smtp_port' => '9', 'config_mail_smtp_username' => 'shop@example.com', 'config_mail_smtp_password' => ''];
+$answer = static fn (array $change = []): string => (string)(json_decode(adminRequest('setting/setting.mail' . $session, $change + $mail), true)['error'] ?? '');
+check('the saved password is used for the saved server', $answer() !== '' && !str_contains($answer(), 'Enter the password'), true);
+check('another server, security or user needs the password again', [str_contains($answer(['config_mail_smtp_hostname' => 'localhost']), 'Enter the password'), str_contains($answer(['smtp_security' => 'none']), 'Enter the password'), str_contains($answer(['config_mail_smtp_username' => 'x@example.com']), 'Enter the password')], [true, true, true]);
+setting('config_mail_engine', '');
+
+echo "\nCompression\n";
+@mkdir('/var/www/html/system/storage/update/backup', 0755, true);
+file_put_contents('/var/www/html/system/storage/update/backup/f-commerce-test.zip', str_repeat('backup ', 20000));
+check('a download is as long as it says when pages are compressed', adminRequest('tool/update.downloadBackup&name=f-commerce-test.zip' . $session) === str_repeat('backup ', 20000), true);
+unlink('/var/www/html/system/storage/update/backup/f-commerce-test.zip');
+$encoding = static function (string $accept): string {
+	$curl = request('common/home');
+	curl_setopt_array($curl, [CURLOPT_HEADER => true, CURLOPT_HTTPHEADER => ['Accept-Encoding: ' . $accept]]);
+
+	return preg_match('/^Content-Encoding: (\S+)/im', (string)curl_exec($curl), $match) ? $match[1] : '';
+};
+check('pages are compressed only for browsers that want it', [$encoding('gzip, deflate, br'), $encoding('br, gzip;q=0'), $encoding('identity')], ['gzip', '', '']);
+
+echo "\nSessions\n";
+require DIR_SYSTEM . 'library/session/db.php';
+$registry->set('config', new class {
+	public int $expire = 86400;
+
+	public function get(string $key): int {
+		return $key == 'session_expire' ? $this->expire : 1;
+	}
+});
+$visit = static function (int $expire) use ($registry): int {
+	$registry->get('config')->expire = $expire;
+	$handler = new Fcommerce\System\Library\Session\DB($registry);
+	$data = $handler->read('shorter-session-test');
+	$handler->write('shorter-session-test', $data ?: ['a' => 1]);
+
+	return strtotime(value("SELECT expire FROM fc_session WHERE session_id = 'shorter-session-test'") . ' UTC') - time();
+};
+check('a session lasts as long as the setting says', $visit(86400) >= 86399, true);
+check('a shorter setting also shortens sessions that are open', $visit(600) <= 660, true);
+sql("DELETE FROM fc_session WHERE session_id = 'shorter-session-test'");
+
+echo "\nStock in lists and changed models\n";
+$category = (int)value('SELECT category_id FROM fc_product_to_category WHERE product_id = ' . PRODUCT . ' LIMIT 1');
+curl_exec(request('product/category&path=' . $category));
+$cached = static fn (): int => count(array_filter(glob('/var/www/html/system/storage/cache/*product.*') ?: [], 'is_file'));
+check('product lists are cached', $cached() > 0, true);
+$paid_order = (int)value('SELECT MAX(order_id) FROM fc_order WHERE order_status_id > 0');
+shop('order', 'status', (string)$paid_order, (string)value('SELECT order_status_id FROM fc_order WHERE order_id = ' . $paid_order), '--comment=test');
+check('an order clears the lists, which have the stock in them', $cached(), 0);
+
+// A copy of the product model that an extension changed before an update does not have the newest methods
+$copy = str_replace('namespace Fcommerce\Catalog\Model\Catalog;', 'namespace Fcommerce\Catalog\Model\Extension\Fcmod\Catalog;', (string)file_get_contents('/var/www/html/catalog/model/catalog/product.php'));
+$copy = str_replace(['function getProductsByIds', 'function getFilterTotals', 'function getAttributesByIds'], ['function oldProducts', 'function oldTotals', 'function oldAttributes'], $copy);
+$price = '$product_data[\'price_value\'] = $product_data[\'price\'];';
+$copy = str_replace($price, $price . ' $product_data[\'name\'] = \'Changed \' . $product_data[\'name\'];', $copy, $changes);
+check('the copy is changed', $changes, 1);
+@mkdir('/var/www/html/extension/fcmod/catalog/model/catalog', 0755, true);
+file_put_contents('/var/www/html/extension/fcmod/catalog/model/catalog/product.php', $copy);
+$home = (string)curl_exec(request('common/home'));
+check('the shop still works with it, and shows its changes', str_contains($home, 'Changed ') && str_contains($home, '</html>'), true);
+unlink('/var/www/html/extension/fcmod/catalog/model/catalog/product.php');
+
+echo "\nCustomer files\n";
+sql("INSERT INTO fc_product_option SET product_id = " . PRODUCT . ", option_id = (SELECT MIN(option_id) FROM fc_option WHERE type = 'file'), value = '', required = 0");
+setting('config_file_max_size', '1');
+$page = curl_init(URL . 'product/product&product_id=' . PRODUCT);
+curl_setopt_array($page, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_USERAGENT => 'Mozilla/5.0 upload test']);
+$html = (string)curl_exec($page);
+check('pages do not show the PHP version', stripos($html, 'X-Powered-By'), false);
+preg_match('/Set-Cookie: (FCSESSID=\w+)/i', $html, $cookie);
+preg_match('/upload_token=(\w+)/', $html, $upload_token);
+$send = static function (int $size) use ($cookie, $upload_token): array {
+	$file = tempnam('/tmp', 'up');
+	file_put_contents($file, str_repeat('a', $size));
+	$curl = curl_init(URL . 'tool/upload&upload_token=' . ($upload_token[1] ?? ''));
+	curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_USERAGENT => 'Mozilla/5.0 upload test', CURLOPT_COOKIE => $cookie[1] ?? '', CURLOPT_POSTFIELDS => ['file' => new CURLFile($file, 'text/plain', 'note.txt')]]);
+	$answer = json_decode((string)curl_exec($curl), true) ?: [];
+	unlink($file);
+
+	return $answer;
+};
+check('a file within the limit is taken', isset($send(1000)['code']), true);
+check('a larger file is refused by the server too', str_contains($send(1024 * 1024 + 1)['error'] ?? '', '1mb'), true);
+
+for ($n = 1; $n < 60; $n++) {
+	$send(10);
+}
+
+check('one address can send 60 files an hour', str_contains($send(10)['error'] ?? '', 'Too many requests'), true);
+
 echo "\nColour-coded lists\n";
 adminRequest('tool/record_list.save' . $session, ['name' => 'Priority & Follow-up', 'colour' => '#764ba2']);
 $list = (int)value("SELECT list_id FROM fc_record_list WHERE name = 'Priority & Follow-up'");
@@ -162,3 +270,6 @@ $list_upgrade($registry);
 $list_upgrade($registry);
 $permissions = json_decode(value('SELECT permission FROM fc_user_group WHERE user_group_id = ' . $group), true);
 check('upgraded order staff receive list permissions once', array_count_values($permissions['access'])['tool/record_list'] ?? 0, 1);
+
+$errors = array_filter(is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [], static fn (string $line): bool => (bool)preg_match('/PHP (Warning|Notice|Deprecated|Fatal|Parse)/', $line));
+check('no PHP warnings in the log after the admin tests', array_slice(array_values(array_unique($errors)), 0, 5), []);

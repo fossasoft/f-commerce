@@ -167,6 +167,11 @@ class Security extends \Fcommerce\System\Engine\Controller {
 
 			rmdir($path);
 
+			// What the installer kept between its screens
+			foreach (fc_glob(DIR_STORAGE . 'install-*.php') as $file) {
+				unlink($file);
+			}
+
 			$json['success'] = $this->language->get('text_install_success');
 		}
 

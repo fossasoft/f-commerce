@@ -43,17 +43,19 @@ class Filter extends \Fcommerce\System\Engine\Controller {
 			$this->load->model('catalog/category');
 
 			$active = explode(',', $chosen['filter_filter'] ?? '');
+			$filter_groups = $this->model_catalog_category->getFilters($scope['filter_category_id']);
+			$filter_ids = array_map('intval', array_column(array_merge(...array_values(array_column($filter_groups, 'filter'))), 'filter_id'));
 
-			foreach ($this->model_catalog_category->getFilters($scope['filter_category_id']) as $filter_group) {
+			$totals = $this->config->get('config_product_count') ? $this->model_catalog_product->getFilterTotals($others(['filter_filter']), $filter_ids) : [];
+
+			foreach ($filter_groups as $filter_group) {
 				$children = [];
 
 				foreach ($filter_group['filter'] as $filter) {
-					$total = $this->config->get('config_product_count') ? $this->model_catalog_product->getTotalProducts(['filter_filter' => $filter['filter_id']] + $others(['filter_filter'])) : 0;
-
 					$children[] = [
 						'filter_id' => $filter['filter_id'],
 						'name'      => $filter['name'],
-						'total'     => $total,
+						'total'     => $totals[(int)$filter['filter_id']] ?? 0,
 						'checked'   => in_array($filter['filter_id'], $active)
 					];
 				}

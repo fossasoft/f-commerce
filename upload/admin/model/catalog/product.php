@@ -1053,13 +1053,13 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_catalog_product->getProducts($filter_data);
 	 */
 	public function getProducts(array $data = []): array {
-		$sql = "SELECT `p`.*, `pd`.*";
+		$select = "SELECT `p`.*, `pd`.*";
 
 		if (!empty($data['filter_model'])) {
-			$sql .= ", `pc`.`product_code_id`, `pc`.`code`, `pc`.`value`";
+			$select .= ", `pc`.`product_code_id`, `pc`.`code`, `pc`.`value`";
 		}
 
-		$sql .= " FROM `" . DB_PREFIX . "product` `p` LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`)";
+		$sql = " FROM `" . DB_PREFIX . "product` `p` LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`)";
 
 		if (!empty($data['filter_model'])) {
 			$sql .= " LEFT JOIN `" . DB_PREFIX . "product_code` `pc` ON (`p`.`product_id` = `pc`.`product_id`)";
@@ -1122,7 +1122,10 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= " AND `p`.`status` = '" . (int)$data['filter_status'] . "'";
 		}
 
-		$sql .= " GROUP BY `p`.`product_id`";
+		// Only the codes can find a product twice. Without them the database can read the first page from an index.
+		if (!empty($data['filter_model'])) {
+			$sql .= " GROUP BY `p`.`product_id`";
+		}
 
 		$sort_data = [
 			'pd.name',
@@ -1140,9 +1143,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (isset($data['order']) && ($data['order'] == 'DESC')) {
-			$sql .= " DESC";
+			$sql .= " DESC, `pd`.`product_id` DESC";
 		} else {
-			$sql .= " ASC";
+			$sql .= " ASC, `pd`.`product_id` ASC";
 		}
 
 		if (isset($data['start']) || isset($data['limit'])) {
@@ -1159,9 +1162,22 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$product_data = [];
 
-		$query = $this->db->query($sql);
+		if (empty($data['filter_model']) && isset($data['limit'])) {
+			// First which products are on the page, then their texts: sorting whole descriptions takes long in a large shop
+			$product_ids = array_column($this->db->query("SELECT `p`.`product_id`" . $sql)->rows, 'product_id');
 
-		foreach ($query->rows as $key => $result) {
+			if (!$product_ids) {
+				return [];
+			}
+
+			$rows = array_column($this->db->query($select . " FROM `" . DB_PREFIX . "product` `p` LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `p`.`product_id` IN (" . implode(',', array_map('intval', $product_ids)) . ")")->rows, null, 'product_id');
+
+			$results = array_values(array_filter(array_map(static fn ($product_id): array => $rows[$product_id] ?? [], $product_ids)));
+		} else {
+			$results = $this->db->query($select . $sql)->rows;
+		}
+
+		foreach ($results as $key => $result) {
 			$product_data[$key] = $result;
 
 			$product_data[$key]['variant'] = $result['variant'] ? json_decode($result['variant'], true) : [];
@@ -1201,7 +1217,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $product_total = $this->model_catalog_product->getTotalProducts();
 	 */
 	public function getTotalProducts(array $data = []): int {
-		$sql = "SELECT COUNT(DISTINCT `p`.`product_id`) AS `total` FROM `" . DB_PREFIX . "product` `p` LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`)";
+		$sql = "SELECT COUNT(" . (!empty($data['filter_model']) ? "DISTINCT `p`.`product_id`" : "*") . ") AS `total` FROM `" . DB_PREFIX . "product` `p` LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`)";
 
 		if (!empty($data['filter_model'])) {
 			$sql .= " LEFT JOIN `" . DB_PREFIX . "product_code` `pc` ON (`p`.`product_id` = `pc`.`product_id`)";
@@ -1989,6 +2005,17 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$product_option_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_option` `po` LEFT JOIN `" . DB_PREFIX . "option` `o` ON (`po`.`option_id` = `o`.`option_id`) LEFT JOIN `" . DB_PREFIX . "option_description` `od` ON (`o`.`option_id` = `od`.`option_id`) WHERE `po`.`product_id` = '" . (int)$product_id . "' AND `od`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' ORDER BY `o`.`sort_order` ASC");
 
+		// The values of all options with one query
+		$values = [];
+
+		if ($product_option_query->num_rows) {
+			$product_option_value_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_option_value` `pov` LEFT JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) WHERE `pov`.`product_id` = '" . (int)$product_id . "' ORDER BY `ov`.`sort_order` ASC");
+
+			foreach ($product_option_value_query->rows as $product_option_value) {
+				$values[$product_option_value['product_option_id']][] = $product_option_value;
+			}
+		}
+
 		foreach ($product_option_query->rows as $product_option) {
 			$value = $product_option['value'];
 
@@ -2004,10 +2031,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 				$value = date('Y-m-d H:i:s', strtotime($value));
 			}
 
-			$product_option_value_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_option_value` `pov` LEFT JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) WHERE `pov`.`product_option_id` = '" . (int)$product_option['product_option_id'] . "' ORDER BY `ov`.`sort_order` ASC");
-
 			$product_option_data[] = [
-				'product_option_value' => $product_option_value_query->rows,
+				'product_option_value' => $values[$product_option['product_option_id']] ?? [],
 				'value'                => $value
 			] + $product_option;
 		}

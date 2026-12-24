@@ -1329,33 +1329,57 @@
                 <div class="row mb-3">
                   <label for="input-mail-smtp-hostname" class="col-sm-2 col-form-label">{{ entry_mail_smtp_hostname }}</label>
                   <div class="col-sm-10">
-                    <input type="text" name="config_mail_smtp_hostname" value="{{ config_mail_smtp_hostname }}" placeholder="{{ entry_mail_smtp_hostname }}" id="input-mail-smtp-hostname" class="form-control"/>
+                    <input type="text" name="config_mail_smtp_hostname" value="{{ config_mail_smtp_hostname }}" placeholder="smtp.example.com" id="input-mail-smtp-hostname" autocapitalize="none" spellcheck="false" class="form-control"/>
                     <div class="form-text">{{ help_mail_smtp_hostname }}</div>
+                    <div id="error-mail-smtp-hostname" class="invalid-feedback"></div>
                   </div>
                 </div>
                 <div class="row mb-3">
-                  <label for="input-mail-smtp-username" class="col-sm-2 col-form-label">{{ entry_mail_smtp_username }}</label>
+                  <label for="input-mail-smtp-security" class="col-sm-2 col-form-label">{{ entry_mail_smtp_security }}</label>
                   <div class="col-sm-10">
-                    <input type="text" name="config_mail_smtp_username" value="{{ config_mail_smtp_username }}" placeholder="{{ entry_mail_smtp_username }}" id="input-mail-smtp-username" class="form-control"/>
-                  </div>
-                </div>
-                <div class="row mb-3">
-                  <label for="input-mail-smtp-password" class="col-sm-2 col-form-label">{{ entry_mail_smtp_password }}</label>
-                  <div class="col-sm-10">
-                    <input type="text" name="config_mail_smtp_password" value="{{ config_mail_smtp_password }}" placeholder="{{ entry_mail_smtp_password }}" id="input-mail-smtp-password" class="form-control"/>
-                    <div class="form-text">{{ help_mail_smtp_password }}</div>
+                    <select name="smtp_security" id="input-mail-smtp-security" class="form-select">
+                      {% for security in smtp_securities %}
+                        <option value="{{ security.value }}" data-port="{{ security.port }}"{% if security.value == smtp_security %} selected{% endif %}>{{ security.text }}</option>
+                      {% endfor %}
+                    </select>
                   </div>
                 </div>
                 <div class="row mb-3">
                   <label for="input-mail-smtp-port" class="col-sm-2 col-form-label">{{ entry_mail_smtp_port }}</label>
                   <div class="col-sm-10">
-                    <input type="text" name="config_mail_smtp_port" value="{{ config_mail_smtp_port }}" placeholder="{{ entry_mail_smtp_port }}" id="input-mail-smtp-port" class="form-control"/>
+                    <input type="text" name="config_mail_smtp_port" value="{{ config_mail_smtp_port }}" inputmode="numeric" id="input-mail-smtp-port" class="form-control"/>
+                    <div id="error-mail-smtp-port" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-mail-smtp-username" class="col-sm-2 col-form-label">{{ entry_mail_smtp_username }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_smtp_username" value="{{ config_mail_smtp_username }}" id="input-mail-smtp-username" autocapitalize="none" autocomplete="off" spellcheck="false" class="form-control"/>
+                    <div class="form-text">{{ help_mail_smtp_username }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-mail-smtp-password" class="col-sm-2 col-form-label">{{ entry_mail_smtp_password }}</label>
+                  <div class="col-sm-10">
+                    <input type="password" name="config_mail_smtp_password" value=""{% if smtp_password_saved %} placeholder="{{ text_password_saved }}"{% endif %} id="input-mail-smtp-password" autocomplete="new-password" class="form-control"/>
+                    <div class="form-text">{{ help_mail_smtp_password }}</div>
+                    <div id="error-mail-smtp-password" class="invalid-feedback"></div>
                   </div>
                 </div>
                 <div class="row mb-3">
                   <label for="input-mail-smtp-timeout" class="col-sm-2 col-form-label">{{ entry_mail_smtp_timeout }}</label>
                   <div class="col-sm-10">
                     <input type="text" name="config_mail_smtp_timeout" value="{{ config_mail_smtp_timeout }}" placeholder="{{ entry_mail_smtp_timeout }}" id="input-mail-smtp-timeout" class="form-control"/>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_mail_test }}</legend>
+                <div class="row mb-3">
+                  <div class="col-sm-10 offset-sm-2">
+                    <button type="button" id="button-mail-test" class="btn btn-light"><i class="fa-solid fa-paper-plane"></i> {{ button_mail_test }}</button>
+                    <div class="form-text">{{ help_mail_test }}</div>
+                    <div id="mail-test" role="status" class="mt-2"></div>
                   </div>
                 </div>
               </fieldset>
@@ -1554,6 +1578,13 @@
   </div>
 </div>
 <script type="text/javascript"><!--
+// A link such as #tab-mail opens that tab
+$(document).ready(function() {
+    if (/^#tab-[a-z]+$/.test(location.hash)) {
+        document.querySelector('a[data-bs-toggle="tab"][href="' + location.hash + '"]')?.click();
+    }
+});
+
 $('#input-theme').on('change', function() {
     var element = this;
 
@@ -1576,6 +1607,42 @@ $('#input-theme').on('change', function() {
 });
 
 $('#input-theme').trigger('change');
+
+// The usual port of the kind of security, unless the shop has its own
+$('#input-mail-smtp-security').on('change', function() {
+    var port = $('#input-mail-smtp-port');
+    var usual = $(this).find('option').map(function() {
+        return String($(this).data('port'));
+    }).get();
+
+    if (!port.val() || usual.indexOf(port.val()) != -1) {
+        port.val($(this).find('option:selected').data('port'));
+    }
+});
+
+$('#button-mail-test').on('click', function() {
+    var element = this;
+
+    $.ajax({
+        url: 'index.php?route=setting/setting.mail&user_token={{ user_token }}',
+        type: 'post',
+        dataType: 'json',
+        data: $('#tab-mail :input, #input-email, #input-name').serialize(),
+        beforeSend: function() {
+            $(element).button('loading');
+            $('#mail-test').empty();
+        },
+        complete: function() {
+            $(element).button('reset');
+        },
+        success: function(json) {
+            $('<div class="alert mb-0"></div>').addClass(json['error'] ? 'alert-danger' : 'alert-success').text(json['error'] || json['success']).appendTo('#mail-test');
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
 
 $('#input-country').on('change', function() {
     var element = this;

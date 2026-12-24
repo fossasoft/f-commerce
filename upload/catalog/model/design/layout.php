@@ -12,6 +12,10 @@ class Layout extends \Fcommerce\System\Engine\Model {
 	 * @var array<string, int>
 	 */
 	private array $layouts = [];
+	/**
+	 * @var array<int, array<string, array<int, array<string, mixed>>>>
+	 */
+	private array $modules = [];
 
 	/**
 	 * Get Layout
@@ -58,8 +62,17 @@ class Layout extends \Fcommerce\System\Engine\Model {
 	 * $modules = $this->model_design_banner->getModules($layout_id, $position);
 	 */
 	public function getModules(int $layout_id, string $position): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "layout_module` WHERE `layout_id` = '" . (int)$layout_id . "' AND `position` = '" . $this->db->escape($position) . "' ORDER BY `sort_order`");
+		// One query for the four columns of a page
+		if (!isset($this->modules[$layout_id])) {
+			$this->modules[$layout_id] = [];
 
-		return $query->rows;
+			$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "layout_module` WHERE `layout_id` = '" . (int)$layout_id . "' ORDER BY `sort_order`");
+
+			foreach ($query->rows as $row) {
+				$this->modules[$layout_id][$row['position']][] = $row;
+			}
+		}
+
+		return $this->modules[$layout_id][$position] ?? [];
 	}
 }

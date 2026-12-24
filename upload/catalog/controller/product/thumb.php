@@ -38,6 +38,12 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 
 		$data['review_status'] = (int)$this->config->get('config_review_status');
 
+		// Pictures further down wait until they are scrolled to. The first ones are what a visitor sees first in a list.
+		static $shown = 0;
+
+		$data['thumb_size'] = fc_image_size((string)($data['thumb'] ?? ''));
+		$data['thumb_lazy'] = ++$shown > 2 || ($this->request->get['route'] ?? '') == 'product/product';
+
 		// Sale, new, free shipping...
 		$this->load->model('catalog/badge');
 
