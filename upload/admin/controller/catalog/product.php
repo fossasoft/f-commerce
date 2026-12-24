@@ -1081,6 +1081,39 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			] + $product_discount;
 		}
 
+		// Price history, of the group that visitors have
+		$data['price_history'] = [];
+		$data['price_sale'] = '';
+
+		if ($product_id) {
+			$customer_group_id = (int)$this->config->get('config_customer_group_id');
+			$history = new \Fcommerce\System\Library\PriceHistory($this->registry);
+
+			foreach ($history->getHistory($product_id, $customer_group_id) as $row) {
+				$data['price_history'][] = [
+					'price'      => $this->currency->format((float)$row['price'], $this->config->get('config_currency')),
+					'date_start' => date($this->language->get('datetime_format'), strtotime($row['date_start'])),
+					'date_end'   => $row['date_end'] ? date($this->language->get('datetime_format'), strtotime($row['date_end'])) : ''
+				];
+			}
+
+			// What the shop shows for the sale of now
+			$price = $history->getPrice($product_id, $customer_group_id);
+
+			if ($this->config->get('config_price_lowest') && $price && (float)$price['special'] > 0) {
+				$lowest = $history->lowest([$product_id => round((float)$price['special'], 4)], $customer_group_id)[$product_id] ?? null;
+				$shown = \Fcommerce\System\Library\PriceHistory::compare($price['price'], (float)$price['special'], $lowest);
+
+				if ($lowest === null) {
+					$data['price_sale'] = $this->language->get('text_price_unknown');
+				} elseif ($shown['sale'] === null) {
+					$data['price_sale'] = sprintf($this->language->get('text_price_no_sale'), $this->currency->format((float)$lowest, $this->config->get('config_currency')));
+				} elseif (abs($shown['price'] - $price['price']) >= 0.0001) {
+					$data['price_sale'] = sprintf($this->language->get('text_price_sale'), $this->currency->format($shown['price'], $this->config->get('config_currency')));
+				}
+			}
+		}
+
 		// Image
 		if (!empty($product_info)) {
 			$data['image'] = $product_info['image'];

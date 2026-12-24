@@ -1,0 +1,24 @@
+<dl class="row mb-3">
+  {% if date_added %}
+    <dt class="col-sm-4">{{ column_date }}</dt>
+    <dd class="col-sm-8">{{ date_added }}</dd>
+  {% endif %}
+  <dt class="col-sm-4">{{ entry_name }}</dt>
+  <dd class="col-sm-8 text-break">{{ name }}</dd>
+  <dt class="col-sm-4">{{ entry_order_number }}</dt>
+  <dd class="col-sm-8 text-break">{{ order_number }}</dd>
+  <dt class="col-sm-4">{{ entry_scope }}</dt>
+  <dd class="col-sm-8 text-break">
+    {% if products %}
+      <ul class="list-unstyled mb-0">
+        {% for product in products %}
+          <li>{% if product.text %}{{ product.text }}{% else %}{{ product.quantity }} x {{ product.name }}{% if product.option %} ({{ product.option }}){% endif %}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ text_all }}
+    {% endif %}
+  </dd>
+  <dt class="col-sm-4">{{ entry_email }}</dt>
+  <dd class="col-sm-8 text-break">{{ email }}</dd>
+</dl>

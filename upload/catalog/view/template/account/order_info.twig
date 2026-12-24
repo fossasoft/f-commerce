@@ -159,6 +159,18 @@
           {{ comment }}
         </div>
       {% endif %}
+      {% if withdrawal or withdrawals %}
+        <div id="order-withdrawal" class="mb-3">
+          <h2>{{ text_withdrawal_heading }}</h2>
+          {% for sent in withdrawals %}
+            <p class="mb-2">{{ sent.text }} <strong>{{ sent.status }}</strong>{% if sent.comment %}<br/>{{ sent.comment }}{% endif %}</p>
+          {% endfor %}
+          {% if withdrawal %}
+            <p class="mb-2">{{ text_withdrawal_help }}</p>
+            <a href="{{ withdrawal }}" class="btn btn-primary">{{ text_withdrawal }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
       <h2>{{ text_history }}</h2>
       <div id="history">{{ history }}</div>
       <div class="text-end mt-3"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>

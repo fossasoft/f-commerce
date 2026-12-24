@@ -1,0 +1,23 @@
+{{ header }}
+<div id="account-withdrawal" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <p>{{ text_statement }}</p>
+      {% include '@application/account/withdrawal_statement.twig' %}
+      <p>{{ text_check }}</p>
+      <form id="form-withdrawal" action="{{ save }}" method="post" data-fc-toggle="ajax">
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+          <a href="{{ back }}" class="btn btn-light">{{ button_change }}</a>
+          <button type="submit" class="btn btn-primary">{{ button_confirm_withdrawal }}</button>
+        </div>
+      </form>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

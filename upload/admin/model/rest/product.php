@@ -244,6 +244,11 @@ class Product extends Resource {
 			}
 		}
 
+		// What the product costs may have changed: the prices of campaigns and the price history follow
+		if ($categories !== null || array_intersect(['price', 'status', 'date_available', 'manufacturer_id'], array_keys($fields))) {
+			(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
+		}
+
 		$this->cache->delete('product');
 
 		return $this->get($product_id);

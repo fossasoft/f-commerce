@@ -67,6 +67,7 @@ The details are under [Install](#install). To look around first, open the [live 
 
 - **One place for everything.** Products, orders, customers, taxes, coupons, invoices and reports, in light and dark. [More](docs/admin.md)
 - **Shop health and payment exceptions.** See scheduled job, email and backup results, and review paid orders that need attention. [More](docs/admin.md#shop-health-and-payment-exceptions)
+- **Ready for EU law.** A button to withdraw from an order, the lowest price of 30 days in a sale, a clear order button and a cookie choice that visitors can change. [More](docs/legal.md)
 - **Shipping and payment rules.** Your own prices and fees by cart value, weight, products or coupon, with badges and free shipping. [More](docs/extensions.md#cash-on-delivery-and-checkout-rules)
 - **Updates.** f-commerce updates itself from signed GitHub releases. Files are backed up first and can be restored. Your plugins, themes and settings are never touched. [More](docs/updates.md)
 - **Command line.** `php fc` does what the admin does, for scripts and servers. [More](docs/cli.md)

@@ -461,8 +461,23 @@ $(document).ready(function() {
         });
     });
 
-    // Cookie Policy
-    $('#cookie button').on('click', function() {
+    // Cookie Policy: "Cookie settings" shows the notice again, to change the answer
+    $(document).on('click', '[data-fc-cookie]', function(e) {
+        e.preventDefault();
+
+        var element = this;
+
+        $.ajax({
+            url: $(element).attr('href'),
+            dataType: 'html',
+            success: function(html) {
+                $('#cookie').remove();
+                $(html).appendTo('body').find('button').first().trigger('focus');
+            }
+        });
+    });
+
+    $(document).on('click', '#cookie button', function() {
         var element = this;
 
         $.ajax({
@@ -488,6 +503,13 @@ $(document).ready(function() {
                     });
 
                     $(document).trigger('fc:consent', [!!json['agree']]);
+
+                    // The answer changed: a new page has the right code
+                    if (json['reload']) {
+                        location.reload();
+
+                        return;
+                    }
 
                     $('#cookie').fadeOut(400, function() {
                         $('#cookie').remove();

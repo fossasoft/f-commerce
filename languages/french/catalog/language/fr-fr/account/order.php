@@ -27,6 +27,14 @@ $_['text_date_next']             = 'Prochaine Date';
 $_['text_remaining']             = 'Restant';
 $_['text_comment']               = 'Commentaires sur la commande';
 $_['text_history']               = 'Historique des commandes';
+$_['text_withdrawal_heading']    = 'Rétractation';
+$_['text_withdrawal']            = 'Renoncer au contrat ici';
+$_['text_withdrawal_help']       = 'Vous avez changé d’avis ? Vous n’avez pas à donner de raison.';
+$_['text_withdrawal_sent']       = 'Rétractation %s, envoyée le %s :';
+$_['text_withdrawal_new']        = 'reçue';
+$_['text_withdrawal_accepted']   = 'acceptée';
+$_['text_withdrawal_done']       = 'terminée';
+$_['text_withdrawal_refused']    = 'non acceptée';
 $_['text_success']               = 'Succès: Vous avez ajouté <a href="%s">%s</a> à votre <a href="%s">panier</a>!';
 $_['text_no_results']            = 'Vous n\'avez passé aucune commande précédente!';
 

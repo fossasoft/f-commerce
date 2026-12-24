@@ -1,0 +1,88 @@
+{{ header }}
+<div id="account-withdrawal" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <p>{{ text_intro }}{% if terms %} <a href="{{ terms }}">{{ terms_title }}</a>{% endif %}</p>
+      {% if orders %}
+        <p class="mb-1">{{ products ? text_orders_other : text_orders }}</p>
+        <ul class="list-unstyled">
+          {% for order in orders %}
+            <li><a href="{{ order.href }}">{{ order.text }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <form id="form-withdrawal" action="{{ check }}" method="post" data-fc-toggle="ajax">
+        <div class="row mb-3 required">
+          <label for="input-name" class="col-sm-3 col-form-label">{{ entry_name }}</label>
+          <div class="col-sm-9">
+            <input type="text" name="name" value="{{ name }}" id="input-name" maxlength="96" autocomplete="name" class="form-control"/>
+            <div id="error-name" class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="row mb-3 required">
+          <label for="input-order-number" class="col-sm-3 col-form-label">{{ entry_order_number }}</label>
+          <div class="col-sm-9">
+            <input type="text" name="order_number" value="{{ order_number }}" id="input-order-number" maxlength="32" inputmode="numeric"{% if products %} readonly{% endif %} class="form-control"/>
+            <div id="error-order-number" class="invalid-feedback"></div>
+            {% if not products %}<div class="form-text">{{ help_order_number }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="row mb-3 required">
+          <label for="input-email" class="col-sm-3 col-form-label">{{ entry_email }}</label>
+          <div class="col-sm-9">
+            <input type="email" name="email" value="{{ email }}" id="input-email" maxlength="96" autocomplete="email" class="form-control"/>
+            <div id="error-email" class="invalid-feedback"></div>
+            <div class="form-text">{{ help_email }}</div>
+          </div>
+        </div>
+        <fieldset class="row mb-3">
+          <legend class="col-sm-3 col-form-label">{{ entry_scope }}</legend>
+          <div class="col-sm-9">
+            <div class="form-check">
+              <input type="radio" name="scope" value="all" id="input-scope-all" class="form-check-input"{% if not some %} checked{% endif %}/> <label for="input-scope-all" class="form-check-label">{{ text_all }}</label>
+            </div>
+            <div class="form-check">
+              <input type="radio" name="scope" value="some" id="input-scope-some" aria-controls="withdrawal-some" class="form-check-input"{% if some %} checked{% endif %}/> <label for="input-scope-some" class="form-check-label">{{ text_some }}</label>
+            </div>
+            <div id="withdrawal-some" class="mt-2"{% if not some %} hidden{% endif %}>
+              {% if products %}
+                {% for product in products %}
+                  <div class="d-flex align-items-start gap-3 py-2 border-bottom">
+                    <div class="form-check flex-grow-1">
+                      <input type="checkbox" name="lines[]" value="{{ product.order_product_id }}" id="input-line-{{ product.order_product_id }}" class="form-check-input"{% if product.selected %} checked{% endif %}/>
+                      <label for="input-line-{{ product.order_product_id }}" class="form-check-label">{{ product.name }}{% if product.option %} <small class="d-block text-muted">{{ product.option }}</small>{% endif %}</label>
+                    </div>
+                    {% if product.quantity > 1 %}
+                      <select name="quantity[{{ product.order_product_id }}]" aria-label="{{ entry_quantity }}" class="form-select w-auto">
+                        {% for number in 1..product.quantity %}
+                          <option value="{{ number }}"{% if number == product.chosen %} selected{% endif %}>{{ number }}</option>
+                        {% endfor %}
+                      </select>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              {% else %}
+                <label for="input-detail" class="form-label">{{ entry_detail }}</label>
+                <textarea name="detail" rows="3" id="input-detail" maxlength="500" class="form-control">{{ detail }}</textarea>
+              {% endif %}
+              <div id="error-detail" class="invalid-feedback"></div>
+            </div>
+          </div>
+        </fieldset>
+        <div class="text-end"><button type="submit" class="btn btn-primary">{{ button_continue }}</button></div>
+      </form>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+<script type="text/javascript"><!--
+$('#form-withdrawal input[name=\'scope\']').on('change', function() {
+    $('#withdrawal-some').prop('hidden', $('#input-scope-all').prop('checked'));
+});
+//--></script>
+{{ footer }}

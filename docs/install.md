@@ -120,6 +120,8 @@ It runs every hour, and f-commerce decides which tasks are due. Use PHP 8.5 or n
 |---|---|---|
 | Campaigns | Every hour | Products that start to match a campaign later may not get its sale price. Campaigns still end on time |
 | Currency rates | Every day | Exchange rates stay old |
+| Prices in the past | Every hour, with the campaigns | Sales that begin or end by their date, and imports, are missing from the [lowest price of 30 days](legal.md#the-lowest-price-of-30-days) |
+| Withdrawals | Every hour | A [confirmation](legal.md#withdraw-from-an-order) that could not be sent is not tried again |
 | Data removal requests (GDPR) | Every day | Approved requests are never carried out |
 | Subscriptions | Every day, off at first | Renewals are not charged. Turn this task on if you sell subscriptions |
 

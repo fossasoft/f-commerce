@@ -12,6 +12,15 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function index(): void {
+		$consent = \Fcommerce\System\Library\Storefront::consent($this->config, $this->request);
+
+		// A no to cookies is a no to this too
+		if ($consent === false) {
+			unset($this->session->data['tracking'], $this->session->data['tracking_counted']);
+
+			return;
+		}
+
 		$tracking = '';
 
 		if (isset($this->request->get['tracking'])) {
@@ -20,6 +29,11 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->cookie['tracking'])) {
 			$tracking = (string)$this->request->cookie['tracking'];
+		}
+
+		// The cookie waits for a yes to cookies. Until then the visit remembers the code.
+		if (!$tracking && $consent) {
+			$tracking = (string)($this->session->data['tracking'] ?? '');
 		}
 
 		// Tracking Code
@@ -52,7 +66,7 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 				if ($marketing_info || ($affiliate_info && $affiliate_info['status'])) {
 					$this->session->data['tracking'] = $tracking;
 
-					if (!isset($this->request->cookie['tracking'])) {
+					if ($consent && !isset($this->request->cookie['tracking'])) {
 						$option = [
 							'expires'  => $this->config->get('config_affiliate_expire') ? time() + (int)$this->config->get('config_affiliate_expire') : 0,
 							'path'     => $this->config->get('session_path'),

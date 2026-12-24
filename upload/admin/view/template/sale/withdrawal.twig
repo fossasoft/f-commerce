@@ -1,0 +1,62 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if not active %}<div class="alert alert-warning">{{ text_off }}{% if setting %} <a href="{{ setting }}" class="alert-link">{{ text_setting }}</a>{% endif %}</div>{% endif %}
+    <p class="text-muted">{{ text_help }}</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a class="btn {{ all ? 'btn-outline-secondary' : 'btn-primary' }}" href="{{ url_new }}"{% if not all %} aria-current="page"{% endif %}>{{ text_new }}</a>
+      <a class="btn {{ all ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ url_all }}"{% if all %} aria-current="page"{% endif %}>{{ text_all_withdrawals }}</a>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th class="text-end">{{ column_number }}</th>
+                <th>{{ column_date_added }}</th>
+                <th>{{ column_customer }}</th>
+                <th>{{ column_order }}</th>
+                <th class="d-none d-lg-table-cell">{{ column_products }}</th>
+                <th>{{ column_status }}</th>
+                <th class="text-end">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for withdrawal in withdrawals %}
+                <tr>
+                  <td class="text-end">{{ withdrawal.withdrawal_id }}</td>
+                  <td>{{ withdrawal.date_added }}</td>
+                  <td class="text-break">{{ withdrawal.name }}<br/><small class="text-muted">{{ withdrawal.email }}</small></td>
+                  <td class="text-break">{% if withdrawal.order %}<a href="{{ withdrawal.order }}">{{ withdrawal.order_id }}</a>{% else %}{{ withdrawal.order_number }}{% endif %}{% if not withdrawal.order_id %}<br/><small class="text-danger">{{ text_no_order }}</small>{% endif %}</td>
+                  <td class="d-none d-lg-table-cell text-break">{{ withdrawal.products ? text_some : text_all }}</td>
+                  <td><span class="badge bg-{{ withdrawal.colour }}">{{ withdrawal.status_text }}</span>{% if not withdrawal.date_mailed %}<br/><small class="text-danger">{{ text_not_mailed_short }}</small>{% endif %}</td>
+                  <td class="text-end"><a href="{{ withdrawal.href }}" data-bs-toggle="tooltip" title="{{ button_open }}" aria-label="{{ button_open }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i></a></td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td class="text-center" colspan="7">{% include '@application/common/empty_state.twig' with {icon: 'fa-rotate-left', title: all ? text_empty_all : text_empty_new} %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

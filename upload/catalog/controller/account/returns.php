@@ -236,6 +236,9 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['order_id'] = $order_info ? $order_info['order_id'] : '';
+
+		// Who changed their mind does not need this form
+		$data['withdrawal'] = $this->config->get('config_withdrawal_status') ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : '') . ($order_info ? '&order_id=' . $order_info['order_id'] : '')) : '';
 		$data['product_id'] = $product_info ? $product_info['product_id'] : '';
 		$data['date_ordered'] = $order_info ? date('Y-m-d', strtotime($order_info['date_added'])) : '';
 		$data['firstname'] = $order_info ? $order_info['firstname'] : $this->customer->getFirstName();

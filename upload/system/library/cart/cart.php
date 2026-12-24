@@ -418,8 +418,9 @@ class Cart {
 			}
 		}
 
-		// The best discount comes first: the largest quantity that is reached, then priority and price
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` IN (" . $product_ids . ") AND `customer_group_id` = '" . $customer_group_id . "' AND ((`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW())) ORDER BY `quantity` DESC, `priority` ASC, `price` ASC");
+		// The best discount comes first: the largest quantity that is reached, then the sale price before the price of the customer
+		// group, as the product page shows it, then priority and price
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` IN (" . $product_ids . ") AND `customer_group_id` = '" . $customer_group_id . "' AND ((`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW())) ORDER BY `quantity` DESC, `special` DESC, `priority` ASC, `price` ASC");
 
 		foreach ($query->rows as $row) {
 			$lines['discount'][(int)$row['product_id']][] = $row;

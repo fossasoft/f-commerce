@@ -377,6 +377,20 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 			$data['comment'] = nl2br($order_info['comment']);
 
+			// Withdrawal
+			$this->load->model('account/withdrawal');
+
+			$data['withdrawal'] = $this->model_account_withdrawal->isOpen($order_id) ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'] . '&order_id=' . $order_id) : '';
+			$data['withdrawals'] = [];
+
+			foreach ($this->model_account_withdrawal->getWithdrawalsByOrderId($order_id) as $withdrawal) {
+				$data['withdrawals'][] = [
+					'text'    => sprintf($this->language->get('text_withdrawal_sent'), $withdrawal['withdrawal_id'], date($this->language->get('date_format_short'), strtotime($withdrawal['date_added']))),
+					'status'  => $this->language->get('text_withdrawal_' . $withdrawal['status']),
+					'comment' => nl2br($withdrawal['comment'])
+				] + $withdrawal;
+			}
+
 			// History
 			$data['history'] = $this->getHistory();
 

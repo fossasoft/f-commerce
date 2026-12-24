@@ -48,6 +48,10 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 - [System > REST API](rest-api.md#the-admin-page)
 - [System > Maintenance > Updates](updates.md)
 
+## Withdrawals
+
+**Sales > Withdrawals** has the customers who withdraw from an order with the button of the shop, as EU law allows. Open one to see the order and to answer. [More](legal.md)
+
 ## Email
 
 **System > Settings > Mail** has the mail server (SMTP) of the shop. Your email company calls it the outgoing server. **Send test email** sends a real message to the address of the shop with the details on the page, before you save them, and says what is wrong when it does not work: the server, its certificate, the password or the sender.

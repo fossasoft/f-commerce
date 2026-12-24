@@ -27,6 +27,9 @@
           <li><a href="{{ reward }}">{{ text_reward }}</a></li>
         {% endif %}
         <li><a href="{{ return }}">{{ text_return }}</a></li>
+        {% if withdrawal %}
+          <li><a href="{{ withdrawal }}">{{ text_withdrawal }}</a></li>
+        {% endif %}
         <li><a href="{{ transaction }}">{{ text_transaction }}</a></li>
       </ul>
       {% if affiliate %}

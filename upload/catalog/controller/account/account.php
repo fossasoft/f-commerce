@@ -59,6 +59,7 @@ class Account extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['return'] = $this->url->link('account/returns', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
+		$data['withdrawal'] = $this->config->get('config_withdrawal_status') ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']) : '';
 		$data['transaction'] = $this->url->link('account/transaction', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 		$data['newsletter'] = $this->url->link('account/newsletter', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 

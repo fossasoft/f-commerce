@@ -34,3 +34,5 @@ $_['text_year']                  = 'year';
 $_['text_download']              = 'Once your payment has been confirmed you can click on the link below to access your downloadable products:';
 $_['text_comment']               = 'The comments for your order are:';
 $_['text_footer']                = 'Please reply to this e-mail if you have any questions.';
+$_['text_withdrawal_help']       = 'You can withdraw from this order within %s days from the day you receive it, without a reason:';
+$_['text_withdrawal']            = 'Withdraw from contract here';

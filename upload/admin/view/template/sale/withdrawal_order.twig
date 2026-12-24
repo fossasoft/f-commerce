@@ -1,0 +1,5 @@
+{% for withdrawal in withdrawals %}
+  <div class="alert {{ withdrawal.status == 'new' ? 'alert-warning' : 'alert-info' }} mb-3">
+    <i class="fa-solid fa-rotate-left"></i> {{ withdrawal.text }} <a href="{{ withdrawal.href }}" class="alert-link">{{ button_view }}</a>
+  </div>
+{% endfor %}

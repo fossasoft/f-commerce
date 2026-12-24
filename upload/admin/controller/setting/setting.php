@@ -202,6 +202,9 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 		// Legal
 		$data['config_cookie_id'] = $this->config->get('config_cookie_id');
 		$data['config_gdpr_id'] = $this->config->get('config_gdpr_id');
+		$data['config_withdrawal_status'] = $this->config->get('config_withdrawal_status');
+		$data['config_withdrawal_days'] = $this->config->get('config_withdrawal_days');
+		$data['config_price_lowest'] = $this->config->get('config_price_lowest');
 		$data['config_gdpr_limit'] = $this->config->get('config_gdpr_limit');
 
 		// Tax
@@ -582,6 +585,12 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 
 		if (!$this->request->post['config_autocomplete_limit']) {
 			$json['error']['autocomplete_limit'] = $this->language->get('error_autocomplete_limit');
+		}
+
+		$days = $this->request->post['config_withdrawal_days'] ?? '14';
+
+		if (!is_string($days) || !ctype_digit($days) || (int)$days < 1 || (int)$days > 365) {
+			$json['error']['withdrawal_days'] = $this->language->get('error_withdrawal_days');
 		}
 
 		if (!$this->request->post['config_article_description_length']) {

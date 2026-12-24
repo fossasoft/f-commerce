@@ -1,0 +1,22 @@
+{{ header }}
+<div id="account-withdrawal" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ text_received }}</h1>
+      <p class="alert {{ date_mailed ? 'alert-success' : 'alert-warning' }}" role="status">{{ text_mail }}</p>
+      <p>{{ text_statement }}</p>
+      {% include '@application/account/withdrawal_statement.twig' %}
+      <p>{{ text_next }}</p>
+      <div class="d-flex flex-wrap justify-content-end gap-2">
+        <button type="button" onclick="window.print();" class="btn btn-light">{{ button_print }}</button>
+        <a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a>
+      </div>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

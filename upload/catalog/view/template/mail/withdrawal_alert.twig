@@ -1,0 +1,14 @@
+{{ text_alert|format(order_number) }}<br/>
+<br/>
+{{ text_number }}: {{ withdrawal_id }}<br/>
+{{ text_date }}: {{ date_added }}<br/>
+{{ text_name }}: {{ name }}<br/>
+{{ text_order }}: {{ order_number }}{% if not order_id %} ({{ text_alert_unknown }}){% endif %}<br/>
+{{ text_scope }}: {% if products %}<br/>
+{% for product in products %}
+- {% if product.text %}{{ product.text }}{% else %}{{ product.quantity }} x {{ product.name }} ({{ product.model }}){% if product.option %}, {{ product.option }}{% endif %}{% endif %}<br/>
+{% endfor %}{% else %}{{ text_all }}<br/>{% endif %}
+{{ text_email }}: {{ email }}<br/>
+<br/>
+{{ text_alert_todo }}<br/>
+{{ date_mailed ? text_alert_mailed : text_alert_not_mailed }}

@@ -513,6 +513,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$this->model_catalog_product->editMasterId($product_id, 0);
 
+		(new \Fcommerce\System\Library\PriceHistory($this->registry))->delete($product_id);
+
 		$this->cache->delete('product');
 	}
 
@@ -526,6 +528,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 */
 	public function editStatus(int $product_id, int $status): void {
 		$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `status` = '" . (int)$status . "', `date_modified` = NOW() WHERE `product_id` = '" . (int)$product_id . "'");
+
+		(new \Fcommerce\System\Library\PriceHistory($this->registry))->record($product_id);
 
 		$this->cache->delete('product');
 	}

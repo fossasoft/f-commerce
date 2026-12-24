@@ -507,6 +507,32 @@
                           <div class="form-text">{{ help_gdpr_limit }}</div>
                         </div>
                       </div>
+                      <div class="row mb-3">
+                        <label for="input-withdrawal-status" class="col-sm-2 col-form-label">{{ entry_withdrawal_status }}</label>
+                        <div class="col-sm-10">
+                          <div class="form-check form-switch form-switch-lg">
+                            <input type="hidden" name="config_withdrawal_status" value="0"/> <input type="checkbox" name="config_withdrawal_status" value="1" id="input-withdrawal-status" class="form-check-input"{% if config_withdrawal_status %} checked{% endif %}/>
+                          </div>
+                          <div class="form-text">{{ help_withdrawal_status }}</div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-withdrawal-days" class="col-sm-2 col-form-label">{{ entry_withdrawal_days }}</label>
+                        <div class="col-sm-10">
+                          <input type="number" name="config_withdrawal_days" value="{{ config_withdrawal_days ?: 14 }}" min="1" max="365" id="input-withdrawal-days" class="form-control"/>
+                          <div id="error-withdrawal-days" class="invalid-feedback"></div>
+                          <div class="form-text">{{ help_withdrawal_days }}</div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-price-lowest" class="col-sm-2 col-form-label">{{ entry_price_lowest }}</label>
+                        <div class="col-sm-10">
+                          <div class="form-check form-switch form-switch-lg">
+                            <input type="hidden" name="config_price_lowest" value="0"/> <input type="checkbox" name="config_price_lowest" value="1" id="input-price-lowest" class="form-check-input"{% if config_price_lowest %} checked{% endif %}/>
+                          </div>
+                          <div class="form-text">{{ help_price_lowest }}</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -18,6 +18,7 @@ $_['text_subscription']   = 'Abonnements';
 $_['text_download']       = 'Téléchargements';
 $_['text_reward']         = 'Vos points de récompenses';
 $_['text_return']         = 'Voir vos demandes de retour';
+$_['text_withdrawal']     = 'Renoncer au contrat ici';
 $_['text_transaction']    = 'Vos transactions';
 $_['text_newsletter']     = 'S\'abonner / se désabonner de la newsletter';
 $_['text_transactions']   = 'Transactions';

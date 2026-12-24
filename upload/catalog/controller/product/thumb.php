@@ -12,6 +12,7 @@ namespace Fcommerce\Catalog\Controller\Product;
  *     'thumb'       => '',
  *     'price'       => 1.00,
  *     'special'     => 0.00,
+ *     'price_lowest' => false,
  *     'tax'         => 0.00,
  *     'minimum'     => 1,
  *     'href'        => ''

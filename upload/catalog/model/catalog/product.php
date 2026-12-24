@@ -83,7 +83,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_special'])) {
-			$sql .= " AND EXISTS " . substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
+			$sql .= " AND " . $this->saleSql();
 		}
 
 		$min = (float)($data['filter_price_min'] ?? 0);
@@ -103,6 +103,21 @@ class Product extends \Fcommerce\System\Engine\Model {
 		}
 
 		return $sql;
+	}
+
+	/**
+	 * Is the product on sale? The same products that withPrices() shows with a crossed-out price.
+	 *
+	 * @return string SQL
+	 */
+	protected function saleSql(): string {
+		$sql = "EXISTS " . substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
+
+		if ($this->config->get('config_price_lowest')) {
+			$sql .= " AND NOT " . \Fcommerce\System\Library\PriceHistory::notReducedSql((int)$this->config->get('config_customer_group_id'));
+		}
+
+		return "(" . $sql . ")";
 	}
 
 	/**
@@ -134,6 +149,10 @@ class Product extends \Fcommerce\System\Engine\Model {
 	/**
 	 * Adds the prices as numbers to product records: price_value, and special_value when it is on sale
 	 *
+	 * On sale, the price is the one to cross out: not higher than the lowest price of the 30 days before the sale. A product
+	 * that already cost as little in those days is not on sale. price_lowest says that the price is that lowest one, and
+	 * price_normal is what the product costs without the sale.
+	 *
 	 * @param array<int, array<string, mixed>> $rows
 	 *
 	 * @return array<int, array<string, mixed>>
@@ -143,7 +162,36 @@ class Product extends \Fcommerce\System\Engine\Model {
 			// A discount can make a product free
 			$rows[$key]['price'] = (float)($row['discount'] ?? $row['price']);
 			$rows[$key]['price_value'] = $rows[$key]['price'];
+			$rows[$key]['price_normal'] = $rows[$key]['price'];
+			$rows[$key]['price_lowest'] = false;
 			$rows[$key]['special_value'] = (float)($row['special'] ?? 0);
+		}
+
+		if (!$this->config->get('config_price_lowest')) {
+			return $rows;
+		}
+
+		$sale = array_column(array_filter($rows, static fn (array $row): bool => $row['special_value'] > 0), 'special_value', 'product_id');
+
+		if (!$sale) {
+			return $rows;
+		}
+
+		$lowest = (new \Fcommerce\System\Library\PriceHistory($this->registry))->lowest($sale, (int)$this->config->get('config_customer_group_id'));
+
+		foreach ($rows as $key => $row) {
+			if (isset($sale[$row['product_id']])) {
+				$shown = \Fcommerce\System\Library\PriceHistory::compare($row['price'], $row['special_value'], $lowest[$row['product_id']] ?? null);
+
+				$rows[$key]['price'] = $shown['price'];
+				$rows[$key]['price_value'] = $shown['price'];
+				$rows[$key]['price_lowest'] = $shown['lowest'];
+
+				if ($shown['sale'] === null) {
+					$rows[$key]['special'] = null;
+					$rows[$key]['special_value'] = 0.0;
+				}
+			}
 		}
 
 		return $rows;
@@ -158,11 +206,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @return array{total: int, price_min: float, price_max: float, special: int, stock: int, manufacturers: array<int, array<string, mixed>>}
 	 */
 	public function getFacets(array $data): array {
-		$special = substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
+		$inner = str_replace("SELECT COUNT(DISTINCT `p`.`product_id`) AS `total`", "SELECT DISTINCT `p`.`product_id`, `p`.`manufacturer_id`, `p`.`quantity`, " . $this->displayPriceSql() . " AS `amount`, " . $this->saleSql() . " AS `sale`", $this->totalSql($data));
 
-		$inner = str_replace("SELECT COUNT(DISTINCT `p`.`product_id`) AS `total`", "SELECT DISTINCT `p`.`product_id`, `p`.`manufacturer_id`, `p`.`quantity`, " . $this->displayPriceSql() . " AS `amount`, " . $special . " AS `sale`", $this->totalSql($data));
-
-		$key = 'product.facet.' . md5($inner);
+		$key = 'product.facet.' . md5($inner . date('Y-m-d'));
 
 		$facets = $this->cache->get($key);
 
@@ -170,7 +216,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 			return $facets;
 		}
 
-		$row = $this->db->query("SELECT COUNT(*) AS `total`, MIN(`amount`) AS `price_min`, MAX(`amount`) AS `price_max`, SUM(`sale` IS NOT NULL) AS `special`, SUM(`quantity` > 0) AS `stock` FROM (" . $inner . ") `x`")->row;
+		$row = $this->db->query("SELECT COUNT(*) AS `total`, MIN(`amount`) AS `price_min`, MAX(`amount`) AS `price_max`, SUM(`sale`) AS `special`, SUM(`quantity` > 0) AS `stock` FROM (" . $inner . ") `x`")->row;
 
 		$facets = [
 			'total'         => (int)$row['total'],
@@ -221,7 +267,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$inner = str_replace("SELECT COUNT(DISTINCT `p`.`product_id`) AS `total`", "SELECT DISTINCT `p`.`product_id`", $this->totalSql($data));
 
-		$key = 'product.total.filter.' . md5($inner);
+		$key = 'product.total.filter.' . md5($inner . date('Y-m-d'));
 
 		$totals = $this->cache->get($key);
 
@@ -273,13 +319,10 @@ class Product extends \Fcommerce\System\Engine\Model {
 		$query = $this->db->query("SELECT DISTINCT *, `pd`.`name`, `p`.`image`, " . $this->statement['discount'] . ", " . $this->statement['special'] . ", " . $this->statement['reward'] . ", " . $this->statement['review'] . " FROM `" . DB_PREFIX . "product_to_store` `p2s` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `p2s`.`product_id` AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()) LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `p2s`.`product_id` = '" . (int)$product_id . "' AND `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'");
 
 		if ($query->num_rows) {
-			$product_data = $query->row;
+			$product_data = $this->withPrices([$query->row])[0];
 
 			$product_data['variant'] = $query->row['variant'] ? json_decode($query->row['variant'], true) : [];
 			$product_data['override'] = $query->row['override'] ? json_decode($query->row['override'], true) : [];
-			$product_data['price'] = (float)($query->row['discount'] ?: $query->row['price']);
-			$product_data['price_value'] = $product_data['price'];
-			$product_data['special_value'] = (float)$query->row['special'];
 			$product_data['rating'] = (float)$query->row['rating'];
 			$product_data['reviews'] = (int)$query->row['reviews'] ? $query->row['reviews'] : 0;
 
@@ -466,8 +509,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= " LIMIT " . $start . "," . $limit;
 		}
 
-		// The prices are those of the customer group, which the list itself does not always mention
-		$key = md5($sql . implode($this->statement));
+		// The prices are those of the customer group, which the list itself does not always mention, and sales begin and end at midnight
+		$key = md5($sql . implode($this->statement) . (int)$this->config->get('config_price_lowest') . date('Y-m-d'));
 
 		$product_data = $this->cache->get('product.' . $key);
 
@@ -605,7 +648,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$sql = $this->totalSql($data);
 
-		$key = 'product.total.' . md5($sql);
+		$key = 'product.total.' . md5($sql . date('Y-m-d'));
 
 		$total = $this->cache->get($key);
 
@@ -1203,8 +1246,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	public function getRelated(int $product_id): array {
 		$sql = "SELECT DISTINCT *, `pd`.`name` AS `name`, `p`.`image`, " . $this->statement['discount'] . ", " . $this->statement['special'] . ", " . $this->statement['reward'] . ", " . $this->statement['review'] . " FROM `" . DB_PREFIX . "product_related` `pr` LEFT JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p2s`.`product_id` = `pr`.`related_id`) LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `pr`.`related_id` AND `p`.`status` = '1' AND `p`.`date_available` <= NOW()) LEFT JOIN `" . DB_PREFIX . "product_description` `pd` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `pr`.`product_id` = '" . (int)$product_id . "' AND `p2s`.`store_id` = '" . (int)$this->config->get('config_store_id') . "' AND `pd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "'";
 
-		// The prices are those of the customer group, which the list itself does not always mention
-		$key = md5($sql . implode($this->statement));
+		// The prices are those of the customer group, which the list itself does not always mention, and sales begin and end at midnight
+		$key = md5($sql . implode($this->statement) . (int)$this->config->get('config_price_lowest') . date('Y-m-d'));
 
 		$product_data = $this->cache->get('product.' . $key);
 

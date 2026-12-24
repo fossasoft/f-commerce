@@ -403,6 +403,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'sale/withdrawal')) {
+				$sale[] = [
+					'name'     => $this->language->get('text_withdrawal'),
+					'href'     => $this->url->link('sale/withdrawal', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($sale) {
 				$data['menus'][] = [
 					'id'       => 'menu-sale',

@@ -9,6 +9,7 @@ $_['text_points']                = 'Prix en points de récompenses:';
 $_['text_stock']                 = 'Disponibilité:';
 $_['text_tax']                   = 'Hors taxes:';
 $_['text_discount']              = ' ou plus ';
+$_['text_price_lowest']          = 'Prix le plus bas des 30 jours précédant la promotion';
 $_['text_option']                = 'Options disponibles';
 $_['text_minimum']               = 'Ce produit a une quantité minimum de %s';
 $_['text_reviews']               = '%s avis';

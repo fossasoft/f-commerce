@@ -10,6 +10,8 @@ The sale price shows everywhere like any other: in lists, the "On sale" filter, 
 
 A product that has its own sale price keeps it, unless you turn that off in the campaign. When a product is in two campaigns, the one with the lower order number wins.
 
+The crossed-out price is the lowest one of the 30 days before the sale. See [selling in the EU](legal.md#the-lowest-price-of-30-days).
+
 ## Availability
 
 Each stock status can have a colour (System > Localisation > Stock Statuses), such as green for "In Stock" and orange for "2-3 Days". The product page shows it. To show it on every product in lists too, turn on **Availability on each product** in Design > Storefront.

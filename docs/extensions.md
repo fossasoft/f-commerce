@@ -185,6 +185,8 @@ $(document).on('fc:consent', function(e, agree) {
 
 In PHP, `\Fcommerce\System\Library\Storefront::consent($this->config, $this->request)` gives `true`, `false`, or `null` when the visitor has not answered. Use it before you send something about the visitor from the server.
 
+From 2.19.0 visitors can change their answer with **Cookie settings** at the bottom of the page. Then the page loads again, with or without your code.
+
 ### What visitors do
 
 From f-commerce 2.9.0 the shop reports what visitors do in one form, so an analytics extension does not have to search the pages for it. In the browser:

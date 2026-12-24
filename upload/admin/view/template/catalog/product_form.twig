@@ -1132,6 +1132,33 @@
                   </tfoot>
                 </table>
               </div>
+              {% if price_history %}
+                <fieldset>
+                  <legend>{{ text_price_history }}</legend>
+                  {% if price_sale %}<div class="alert alert-warning" role="status">{{ price_sale }}</div>{% endif %}
+                  <p class="text-muted">{{ help_price_history }}</p>
+                  <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                      <thead>
+                        <tr>
+                          <th>{{ entry_date_start }}</th>
+                          <th>{{ entry_date_end }}</th>
+                          <th class="text-end">{{ entry_price }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for row in price_history %}
+                          <tr>
+                            <td>{{ row.date_start }}</td>
+                            <td>{{ row.date_end ?: text_price_now }}</td>
+                            <td class="text-end">{{ row.price }}</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </fieldset>
+              {% endif %}
             </div>
             <div id="tab-image" class="tab-pane">
               <fieldset>

@@ -28,7 +28,10 @@ class Maintenance extends \Fcommerce\System\Engine\Controller {
 			// Show site if logged in as admin
 			$user = new \Fcommerce\System\Library\Cart\User($this->registry);
 
-			if (substr($route, 0, 3) != 'api' && !in_array($route, $ignore) && !$user->isLogged()) {
+			// The right to withdraw from an order does not wait, and neither does the cookie choice on that page
+			$open = in_array(explode('.', (string)$route)[0], ['account/withdrawal', 'common/cookie']);
+
+			if (substr($route, 0, 3) != 'api' && !$open && !in_array($route, $ignore) && !$user->isLogged()) {
 				return new \Fcommerce\System\Engine\Action('common/maintenance');
 			}
 		}

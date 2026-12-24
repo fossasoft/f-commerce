@@ -15,6 +15,7 @@ $_['text_subscription'] = 'Συνδρομές';
 $_['text_download'] = 'Αρχεία λήψης';
 $_['text_reward'] = 'Οι πόντοι επιβράβευσής σας';
 $_['text_return'] = 'Τα αιτήματα επιστροφής σας';
+$_['text_withdrawal'] = 'Πατήστε εδώ για υπαναχώρηση';
 $_['text_transaction'] = 'Οι συναλλαγές σας';
 $_['text_newsletter'] = 'Εγγραφή / διαγραφή από το newsletter';
 $_['text_transactions'] = 'Συναλλαγές';

@@ -1,8 +1,8 @@
-<div id="cookie">
+<div id="cookie" role="region" aria-label="{{ text_settings }}">
   <div class="container">
     <div class="row mt-2">
-      <div class="col-12 p-2 text-center"><p>{{ text_cookie }}</p>
-        <button type="button" value="{{ agree }}" class="btn btn-primary">{{ button_agree }}</button>&nbsp;&nbsp;&nbsp;<button type="button" value="{{ disagree }}" class="btn btn-light">{{ button_disagree }}</button>
+      <div class="col-12 p-2 text-center"><p>{{ text_cookie }}{% if answer %} <strong>{{ answer }}</strong>{% endif %}</p>
+        <button type="button" value="{{ disagree }}" class="btn btn-light">{{ button_disagree }}</button>&nbsp;&nbsp;&nbsp;<button type="button" value="{{ agree }}" class="btn btn-light">{{ button_agree }}</button>
       </div>
     </div>
   </div>

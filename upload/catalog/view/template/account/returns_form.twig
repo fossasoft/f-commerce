@@ -9,6 +9,9 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <p>{{ text_description }}</p>
+      {% if withdrawal %}
+        <p class="alert alert-info">{{ text_withdrawal_help }} <a href="{{ withdrawal }}" class="alert-link">{{ text_withdrawal }}</a></p>
+      {% endif %}
       <form id="form-return" action="{{ save }}" method="post" data-fc-toggle="ajax">
         <fieldset>
           <legend>{{ text_order }}</legend>

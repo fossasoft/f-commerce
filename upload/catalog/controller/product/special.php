@@ -169,14 +169,14 @@ class Special extends \Fcommerce\System\Engine\Controller {
 
 		$data['sorts'][] = [
 			'text'  => $this->language->get('text_price_asc'),
-			'value' => 'ps.price-ASC',
-			'href'  => $this->url->link('product/special', 'language=' . $this->config->get('config_language') . '&sort=ps.price&order=ASC' . $url)
+			'value' => 'p.price-ASC',
+			'href'  => $this->url->link('product/special', 'language=' . $this->config->get('config_language') . '&sort=p.price&order=ASC' . $url)
 		];
 
 		$data['sorts'][] = [
 			'text'  => $this->language->get('text_price_desc'),
-			'value' => 'ps.price-DESC',
-			'href'  => $this->url->link('product/special', 'language=' . $this->config->get('config_language') . '&sort=ps.price&order=DESC' . $url)
+			'value' => 'p.price-DESC',
+			'href'  => $this->url->link('product/special', 'language=' . $this->config->get('config_language') . '&sort=p.price&order=DESC' . $url)
 		];
 
 		if ($this->config->get('config_review_status')) {

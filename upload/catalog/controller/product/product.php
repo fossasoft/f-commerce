@@ -351,6 +351,9 @@ class Product extends \Fcommerce\System\Engine\Controller {
 				$data['special'] = false;
 			}
 
+			// The crossed-out price is the lowest of the 30 days before the sale
+			$data['price_lowest'] = $data['special'] && !empty($product_info['price_lowest']);
+
 			if ($this->config->get('config_tax')) {
 				$data['tax'] = $this->currency->format((float)$product_info['special'] ? $product_info['special'] : $product_info['price'], $this->session->data['currency']);
 			} else {

@@ -1089,6 +1089,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['flag'] = $order_id && !empty($order_info) ? $this->load->controller('customer/flag.order', $order_info) : '';
+		$data['withdrawal'] = $order_id && !empty($order_info) ? $this->load->controller('sale/withdrawal.order', (int)$order_id) : '';
 		$data['business'] = $order_id && !empty($order_info) ? $this->businessForm($order_id, $order_info['business']) : '';
 
 		$data['complete_status'] = in_array($data['order_status_id'], (array)$this->config->get('config_complete_status'));

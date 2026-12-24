@@ -59,6 +59,7 @@ $_['text_product'] = 'Προϊόντα';
 $_['text_reports'] = 'Αναφορές';
 $_['text_review'] = 'Κριτικές';
 $_['text_return'] = 'Επιστροφές';
+$_['text_withdrawal'] = 'Υπαναχωρήσεις';
 $_['text_return_action'] = 'Ενέργειες επιστροφής';
 $_['text_return_reason'] = 'Λόγοι επιστροφής';
 $_['text_return_status'] = 'Καταστάσεις επιστροφής';

@@ -4,6 +4,28 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 2.19.0: Selling in the EU
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.19.0) · [Changes since 2.18.0](https://github.com/fossasoft/f-commerce/compare/v2.18.0...v2.19.0)
+
+What EU law asks from shops that sell to consumers. Everything is on after the update; the settings are in **System > Settings > Option > Legal**. [More](docs/legal.md)
+
+- **A button to withdraw from an order.** Shops in the EU need one since 19 June 2026. Customers find it at the bottom of every page, in the order email and on the page of the order, and it works without an account. They get a confirmation by email with the date and time, and the shop tries again when the mail server does not answer.
+- **Sales > Withdrawals** shows each statement with its order, if it came in time, and until when to pay back. Answer the customer from there.
+- **The lowest price of 30 days.** The shop writes down every price, and in a sale it crosses out the lowest one of the 30 days before. A price that is not lower than before does not show as a sale, and is not on the Specials page. The product form shows the price history. What customers pay does not change.
+- **The order button** says "Order with obligation to pay".
+- **Visitors can change their answer about cookies** at any time, with a link at the bottom of every page. Both buttons look the same. After a no, the cookies of analytics and advertising are removed. Affiliate and campaign links wait for a yes.
+- Themes with their own footer get the new links by themselves. [Put them where you want](docs/themes.md#templates)
+
+### Fixes
+
+- **The cart charges the sale price that the product page shows**, also when the customer's group has its own price for the product. Before, the cart could take the group price.
+- The Specials page sorts by price.
+- Product lists show a sale from its first minute, and no longer from the next hour.
+- Products in the lists "Latest" and "Bestsellers" show their badges.
+
+**After the update:** check that the [cron job](docs/install.md#add-the-cron-job) runs, and let a lawyer read your texts.
+
 ## 2.18.0: Email in the setup, and a faster shop
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.18.0) · [Changes since 2.17.0](https://github.com/fossasoft/f-commerce/compare/v2.17.0...v2.18.0)

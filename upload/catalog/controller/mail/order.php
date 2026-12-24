@@ -156,6 +156,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$data['download'] = '';
 		}
 
+		// Consumers can withdraw, companies not
+		$data['withdrawal'] = $this->config->get('config_withdrawal_status') && !$order_info['business'] ? $order_info['store_url'] . 'index.php?route=account/withdrawal&language=' . $language_code . '&order_id=' . $order_info['order_id'] : '';
+		$data['text_withdrawal_help'] = sprintf($this->language->get('mail_text_withdrawal_help'), (int)$this->config->get('config_withdrawal_days') ?: 14);
+
 		$data['order_id'] = $order_info['order_id'];
 		$data['date_added'] = date($this->language->get('date_format_short'), strtotime($order_info['date_added']));
 		$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language, $language_code);

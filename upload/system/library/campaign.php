@@ -15,6 +15,10 @@ class Campaign {
 	 * @var object
 	 */
 	private object $cache;
+	/**
+	 * @var PriceHistory
+	 */
+	private PriceHistory $history;
 
 	/**
 	 * Constructor
@@ -24,6 +28,7 @@ class Campaign {
 	public function __construct(\Fcommerce\System\Engine\Registry $registry) {
 		$this->db = $registry->get('db');
 		$this->cache = $registry->get('cache');
+		$this->history = new PriceHistory($registry);
 	}
 
 	/**
@@ -53,6 +58,9 @@ class Campaign {
 
 			throw $e;
 		}
+
+		// Every price that changed by now, for the lowest price of the last 30 days
+		$this->history->record($product_id);
 
 		$this->cache->delete('product');
 	}

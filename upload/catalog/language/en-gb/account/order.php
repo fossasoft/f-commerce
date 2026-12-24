@@ -27,6 +27,14 @@ $_['text_date_next']             = 'Date Next';
 $_['text_remaining']             = 'Remaining';
 $_['text_comment']               = 'Note';
 $_['text_history']               = 'Order History';
+$_['text_withdrawal_heading']    = 'Withdrawal';
+$_['text_withdrawal']            = 'Withdraw from contract here';
+$_['text_withdrawal_help']       = 'You changed your mind? You do not have to give a reason.';
+$_['text_withdrawal_sent']       = 'Withdrawal %s, sent on %s:';
+$_['text_withdrawal_new']        = 'received';
+$_['text_withdrawal_accepted']   = 'accepted';
+$_['text_withdrawal_done']       = 'completed';
+$_['text_withdrawal_refused']    = 'not accepted';
 $_['text_success']               = 'Success: You have added <a href="%s">%s</a> to your <a href="%s">shopping cart</a>!';
 $_['text_no_results']            = 'You have not made any previous orders!';
 

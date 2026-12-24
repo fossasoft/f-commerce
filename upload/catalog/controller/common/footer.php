@@ -9,6 +9,11 @@ namespace Fcommerce\Catalog\Controller\Common;
  */
 class Footer extends \Fcommerce\System\Engine\Controller {
 	/**
+	 * Marks the place of the legal links in a footer that does not have them
+	 */
+	private const LEGAL = '<!--fc:legal-->';
+
+	/**
 	 * Index
 	 *
 	 * @return string
@@ -40,6 +45,12 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 
 		$data['contact'] = $this->url->link('information/contact', 'language=' . $this->config->get('config_language'));
 		$data['return'] = $this->url->link('account/returns.add', 'language=' . $this->config->get('config_language'));
+
+		// Withdraw from an order, on every page as EU law asks
+		$data['withdrawal'] = $this->config->get('config_withdrawal_status') ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : '')) : '';
+
+		// Change the answer about cookies
+		$data['cookie_settings'] = $this->config->get('config_cookie_id') ? $this->url->link('common/cookie.settings', 'language=' . $this->config->get('config_language')) : '';
 
 		if ($this->config->get('config_gdpr_id')) {
 			$data['gdpr'] = $this->url->link('information/gdpr', 'language=' . $this->config->get('config_language'));
@@ -96,6 +107,25 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 			$data['cookie'] .= $this->config->get('custom_code_body_consent') ? \Fcommerce\System\Library\Storefront::afterConsent($code, \Fcommerce\System\Library\Storefront::consent($this->config, $this->request)) : $code;
 		}
 
-		return $this->load->view('common/footer', $data);
+		// A theme with its own footer may not have the two links yet. They go where it prints the cookie notice.
+		$data['cookie'] = self::LEGAL . $data['cookie'];
+
+		$output = $this->load->view('common/footer', $data);
+
+		$legal = [
+			'withdrawal'      => $data['withdrawal'] && !str_contains($output, 'data-fc-withdrawal') ? $data['withdrawal'] : '',
+			'cookie_settings' => $data['cookie_settings'] && !str_contains($output, 'data-fc-cookie') ? $data['cookie_settings'] : ''
+		];
+
+		$strip = array_filter($legal) ? $this->load->view('common/legal', $legal) : '';
+
+		// Not even the cookie notice is in this theme: then at the end of the page
+		if ($strip !== '' && !str_contains($output, self::LEGAL)) {
+			$end = strripos($output, '</body>');
+
+			return $end === false ? $output . $strip : substr_replace($output, $strip, $end, 0);
+		}
+
+		return str_replace(self::LEGAL, $strip, $output);
 	}
 }

@@ -193,7 +193,7 @@ check('an order clears the lists, which have the stock in them', $cached(), 0);
 // A copy of the product model that an extension changed before an update does not have the newest methods
 $copy = str_replace('namespace Fcommerce\Catalog\Model\Catalog;', 'namespace Fcommerce\Catalog\Model\Extension\Fcmod\Catalog;', (string)file_get_contents('/var/www/html/catalog/model/catalog/product.php'));
 $copy = str_replace(['function getProductsByIds', 'function getFilterTotals', 'function getAttributesByIds'], ['function oldProducts', 'function oldTotals', 'function oldAttributes'], $copy);
-$price = '$product_data[\'price_value\'] = $product_data[\'price\'];';
+$price = '$product_data = $this->withPrices([$query->row])[0];';
 $copy = str_replace($price, $price . ' $product_data[\'name\'] = \'Changed \' . $product_data[\'name\'];', $copy, $changes);
 check('the copy is changed', $changes, 1);
 @mkdir('/var/www/html/extension/fcmod/catalog/model/catalog', 0755, true);

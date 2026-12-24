@@ -104,6 +104,8 @@ main h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);letter-spacing:-.025em;margin-
 .shop-footer a{color:var(--muted-foreground);text-decoration:none}
 .shop-footer a:hover{color:var(--foreground);text-decoration:underline}
 .shop-footer p{margin:0;color:var(--muted-foreground)}
+.shop-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.5rem;padding:1rem;font-size:.875rem}
+.shop-legal a{color:inherit}
 
 #cookie{position:fixed;inset-inline:1rem;bottom:1rem;z-index:1030;max-width:30rem;margin-inline:auto;padding:.5rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-lg);font-size:.875rem}
 @media(max-width:767.98px){
@@ -114,7 +116,7 @@ main h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);letter-spacing:-.025em;margin-
   #checkout-cart .input-group .form-control{width:2.75rem;min-width:2.75rem;padding-inline:.25rem}
   #checkout-cart .table .btn{padding-inline:.4rem}
 }
-@media print{#top,.shop-header,.shop-nav,.shop-footer,#cookie{display:none!important}}
+@media print{#top,.shop-header,.shop-nav,.shop-footer,.shop-legal,#cookie{display:none!important}}
 .buy{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.5rem;max-width:28rem}
 
 /* Badges */

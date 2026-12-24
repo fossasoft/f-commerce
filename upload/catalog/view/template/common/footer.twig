@@ -20,10 +20,16 @@
         <ul class="list-unstyled">
           <li><a href="{{ contact }}">{{ text_contact }}</a></li>
           <li><a href="{{ return }}">{{ text_return }}</a></li>
+          {% if withdrawal %}
+            <li><a href="{{ withdrawal }}" data-fc-withdrawal>{{ text_withdrawal }}</a></li>
+          {% endif %}
           {% if gdpr %}
             <li><a href="{{ gdpr }}">{{ text_gdpr }}</a></li>
           {% endif %}
           <li><a href="{{ sitemap }}">{{ text_sitemap }}</a></li>
+          {% if cookie_settings %}
+            <li><a href="{{ cookie_settings }}" rel="nofollow" data-fc-cookie>{{ text_cookie_settings }}</a></li>
+          {% endif %}
         </ul>
       </div>
       <div class="col-6 col-md-3 mb-3">

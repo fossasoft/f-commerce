@@ -144,6 +144,15 @@ If you copy `common/header.twig`, keep these lines from the default header, or y
 {{ seo }}
 ```
 
+If you copy `common/footer.twig`, add the links for [withdrawals and cookies](legal.md). Without them the shop puts both in a strip where your copy prints `{{ cookie }}`, or at the end of the page:
+
+```twig
+{% if withdrawal %}<a href="{{ withdrawal }}" data-fc-withdrawal>{{ text_withdrawal }}</a>{% endif %}
+{% if cookie_settings %}<a href="{{ cookie_settings }}" rel="nofollow" data-fc-cookie>{{ text_cookie_settings }}</a>{% endif %}
+```
+
+In a copy of `product/product.twig`, `price_lowest` is true when the crossed-out price is the lowest one of the 30 days before the sale, and `text_price_lowest` says so. Copies of `account/order_info.twig` and `mail/order_add.twig` have `withdrawal`, the address of the button.
+
 ### Add data to a template
 
 A template copy cannot get data that the page does not give. For that, add an event in the controller's `install()` method, and a catalog controller that adds the data:

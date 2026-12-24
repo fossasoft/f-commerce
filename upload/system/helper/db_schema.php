@@ -9143,6 +9143,58 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'product_price_history',
+		'field' => [
+			['name' => 'product_price_history_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'customer_group_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'price', 'type' => 'decimal(15,4)', 'not_null' => true],
+			['name' => 'special', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'date_start', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_end', 'type' => 'datetime']
+		],
+		'primary' => ['product_price_history_id'],
+		'index' => [
+			['name' => 'product_id', 'key' => ['product_id', 'customer_group_id', 'date_start']],
+			['name' => 'date_end', 'key' => ['date_end']]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'withdrawal',
+		'field' => [
+			['name' => 'withdrawal_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'code', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
+			['name' => 'store_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'order_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'customer_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'order_number', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'name', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'email', 'type' => 'varchar(96)', 'not_null' => true],
+			['name' => 'products', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'status', 'type' => 'varchar(16)', 'not_null' => true, 'default' => 'new'],
+			['name' => 'comment', 'type' => 'text', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_mailed', 'type' => 'datetime']
+		],
+		'primary' => ['withdrawal_id'],
+		'index' => [
+			['name' => 'code', 'key' => ['code']],
+			['name' => 'order_id', 'key' => ['order_id']],
+			['name' => 'status', 'key' => ['status', 'date_added']],
+			['name' => 'date_mailed', 'key' => ['date_mailed']]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'record_list',
 		'field' => [
 			['name' => 'list_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],

@@ -59,7 +59,7 @@
               {% if not special %}
                 <li><h2><span class="price-new">{{ price }}</span></h2></li>
               {% else %}
-                <li><span class="price-old">{{ price }}</span></li>
+                <li><span class="price-old">{{ price }}</span>{% if price_lowest %} <small class="text-body-secondary">{{ text_price_lowest }}</small>{% endif %}</li>
                 <li><h2><span class="price-new">{{ special }}</span></h2></li>
               {% endif %}
               {% if tax %}
