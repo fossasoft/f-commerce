@@ -1,0 +1,7 @@
+{% if items %}
+  <div class="fcb-row fcb-align-{{ align }}{% if stretch %} fcb-stretch{% endif %}">
+    {% for item in items %}
+      {% if item.text and (item.link.href or item.edit.text) %}<a href="{{ item.link.href }}"{{ item.link.attributes }} class="btn {{ {'primary': 'btn-primary', 'outline': 'btn-light', 'soft': 'btn-secondary', 'link': 'btn-link'}[item.style] }}{% if size == 'large' %} btn-lg{% elseif size == 'small' %} btn-sm{% endif %}">{{ item.icon }}<span{{ item.edit.text }}>{{ item.text }}</span></a>{% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

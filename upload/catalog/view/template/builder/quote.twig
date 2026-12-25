@@ -1,0 +1,12 @@
+{% if text %}
+  <figure class="fcb-quote-{{ style }} fcb-align-{{ align }}">
+    {% if stars %}<div class="fcb-stars" role="img" aria-label="{{ text_stars|format(stars) }}">{% for i in 1..5 %}<span{% if i > stars %} class="fcb-off"{% endif %}></span>{% endfor %}</div>{% endif %}
+    <blockquote{{ edit.text }}>{{ text }}</blockquote>
+    {% if name or about or picture %}
+      <figcaption>
+        {% if picture %}{{ picture.html }}{% endif %}
+        <span>{% if name %}<strong{{ edit.name }}>{{ name }}</strong>{% endif %}{% if about %}<small{{ edit.about }}>{{ about }}</small>{% endif %}</span>
+      </figcaption>
+    {% endif %}
+  </figure>
+{% endif %}

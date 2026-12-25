@@ -49,10 +49,13 @@ The details are under [Install](#install). To look around first, open the [live 
 
 - **Cart and search.** A slide-out cart with suggestions and a free shipping bar, search while typing, and filters by price, brand and stock without loading the page. [More](docs/storefront.md)
 - **Themes.** Upload a theme package, choose it for each store, update or remove it. The [Starter theme](themes/README.md) is an example to copy. [Make a theme](docs/themes.md#make-a-theme)
+- **Page Builder.** Build the home page, information pages and campaign pages out of blocks, in the real page of your shop. Ready designs, texts in every language, drafts, dates and older versions. [More](docs/page-builder.md)
 - **Theme builder.** Presets, colours for light and dark, corners, font, page width and custom CSS, with a live preview. [More](docs/theme-builder.md)
 - **SEO.** Clean page addresses with 301s from old ones, titles and descriptions for every page in one list, structured data, `hreflang`, Open Graph, sitemaps, `robots.txt` and `llms.txt`. [More](docs/seo.md)
 
 ![The home page of a shop](docs/shop.png)
+
+![The Page Builder with a banner selected](docs/page-builder.png)
 
 ## The admin
 

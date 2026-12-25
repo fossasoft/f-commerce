@@ -88,6 +88,7 @@ $_['text_complete_status']     = 'Orders Completed';
 $_['text_processing_status']   = 'Orders Processing';
 $_['text_other_status']        = 'Other Statuses';
 $_['text_theme_builder'] = 'Theme Builder';
+$_['text_page_builder']          = 'Page Builder';
 $_['text_business']              = 'Invoices';
 $_['text_storefront']            = 'Storefront';
 $_['text_custom_code']           = 'Custom Code';

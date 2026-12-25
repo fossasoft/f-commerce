@@ -230,7 +230,10 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 			case 'information/contact':
 				return ['schema' => [$this->webpage('ContactPage', $route), $this->breadcrumb([[$this->document->getTitle(), $this->link($route)]])]];
 			case 'common/home':
-				return ['schema' => [$this->webpage('WebPage', $route, '', ['about' => ['@id' => $this->id('organization')]])]];
+				$this->load->model('design/builder');
+
+				// Questions and answers of a home page made in the Page Builder
+				return ['schema' => array_merge([$this->webpage('WebPage', $route, '', ['about' => ['@id' => $this->id('organization')]])], $this->questions($this->model_design_builder->getText('home'), $this->link($route)))];
 			default:
 				return ['schema' => [$this->webpage('CollectionPage', $route), $this->breadcrumb([[$this->document->getTitle(), $this->link($route)]])]];
 		}
@@ -688,6 +691,11 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 
 		$args = '&information_id=' . $information_id;
 		$url = $this->link('information/information', $args);
+
+		// The words of the page as it is shown, also when it was made in the Page Builder
+		$this->load->model('design/builder');
+
+		$information_info['description'] = $this->model_design_builder->getText('information', $information_id, $information_info['description']);
 
 		return [
 			'key'         => 'information_id',

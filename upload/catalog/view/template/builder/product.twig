@@ -1,0 +1,20 @@
+{% if product %}
+  <div class="fcb-one fcb-one-{{ style }} fcb-one-{{ side }}">
+    <a href="{{ product.href }}" class="fcb-one-picture">{{ picture.html }}</a>
+    <div class="fcb-one-text">
+      {% if label %}<p class="fcb-label"{{ edit.label }}>{{ label }}</p>{% endif %}
+      <h2><a href="{{ product.href }}">{{ product.name }}</a></h2>
+      {% if product.price %}
+        <div class="price">
+          {% if product.special %}<span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>{% else %}<span class="price-new">{{ product.price }}</span>{% endif %}
+          {% if product.tax %}<span class="price-tax">{{ text_tax }} {{ product.tax }}</span>{% endif %}
+        </div>
+      {% endif %}
+      {% if text and product.description %}<p>{{ product.description }}</p>{% endif %}
+      <form method="post" data-fc-toggle="ajax" data-fc-load="{{ cart }}" data-fc-target="#cart">
+        <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.minimum }}"/>
+        <button type="submit" formaction="{{ cart_add }}" class="btn btn-primary btn-lg">{{ button_cart }}</button>
+      </form>
+    </div>
+  </div>
+{% endif %}

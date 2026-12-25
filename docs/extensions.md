@@ -230,6 +230,90 @@ if ($visit !== null) {
 
 `takeVisit()` answers once for each order and extension, and only when the customer accepted cookies. The id of the purchase is the same as in the browser, so the ad network counts the two as one. Send it inside `fc_defer()` so the customer does not wait.
 
+### Blocks for the Page Builder
+
+From f-commerce 3.0.0 an extension can add blocks to the [Page Builder](page-builder.md). A block is a list of settings in `builder/<name>.php` and a Twig template. The editor makes the form, the shop cleans and translates the values.
+
+```
+gift_wrap.fcmod.zip
+├── builder/papers.php                                 the settings
+├── admin/language/en-gb/builder/papers.php            the words in the editor
+├── catalog/view/template/builder/papers.twig          what visitors see
+└── catalog/controller/builder/papers.php              optional: data from the shop
+```
+
+```php
+<?php
+// builder/papers.php
+return [
+	'icon'       => 'gift',
+	'controller' => true,
+	'fields'     => [
+		'title' => ['type' => 'line', 'translate' => true, 'default' => 'Choose your paper'],
+		'text'  => ['type' => 'rich', 'translate' => true],
+		'limit' => ['type' => 'number', 'min' => 1, 'max' => 12, 'default' => 4],
+		'style' => ['type' => 'select', 'options' => ['plain', 'card'], 'default' => 'card', 'tab' => 'look'],
+		'link'  => ['type' => 'link']
+	]
+];
+```
+
+```php
+<?php
+// admin/language/en-gb/builder/papers.php
+$_['heading_title']      = 'Gift papers';
+$_['text_help']          = 'The papers a customer can choose from.';
+$_['entry_title']        = 'Title';
+$_['entry_limit']        = 'How many papers';
+$_['option_style_plain'] = 'Plain';
+$_['option_style_card']  = 'Card';
+```
+
+```twig
+{# catalog/view/template/builder/papers.twig #}
+<h3{{ edit.title }}>{{ title }}</h3>
+<div{{ edit.text }}>{{ text }}</div>
+<ul>{% for paper in papers %}<li>{{ paper.name }}</li>{% endfor %}</ul>
+{% if link.href %}<a href="{{ link.href }}"{{ link.attributes }} class="btn btn-primary">{{ title }}</a>{% endif %}
+```
+
+| Type | In the editor | In the template |
+|---|---|---|
+| `line`, `text` | One line, or more lines | Safe to print |
+| `rich` | Text with bold, links, lists and headings | Clean HTML |
+| `select`, `toggle` | A choice of `options`, a switch | The option, true or false |
+| `number` | A slider from `min` to `max`, with `step` and `unit` | A number |
+| `color` | A colour of the theme or an own one | A CSS value, or nothing |
+| `image` | A picture from the file manager | The path below `image/` |
+| `icon` | One of the shop's icons | An `<svg>` |
+| `link` | A page of the shop or an address | `link.href` and `link.attributes` |
+| `ids` | `'of' => 'product'`, `'category'` or `'manufacturer'`, up to `max` | A list of ids |
+| `items` | A list of things with `fields` of their own, up to `max` | A list |
+
+- `translate` gives a text for each language. The template gets the one of the visitor.
+- `tab` is `content` (default) or `look`. `if` shows a field only with some values of another one: `'if' => ['style' => ['card']]`.
+- `{{ edit.title }}` in the tag around a translated text lets people click it and write. Visitors never get it.
+- `'group' => 'shop'` puts the block in another group of the editor: `layout`, `content`, `shop` or `extension`.
+- `'container' => true` makes a block that other blocks go into. The template prints them with `{{ blocks }}`.
+
+With `'controller' => true` the shop asks your controller for data first. Return a list, or `false` when there is nothing to show. The page then goes without the block:
+
+```php
+namespace Fcommerce\Catalog\Controller\Extension\GiftWrap\Builder;
+
+class Papers extends \Fcommerce\System\Engine\Controller {
+	public function index(array $props, array $data): array|false {
+		$this->load->model('extension/gift_wrap/module/papers');
+
+		$papers = $this->model_extension_gift_wrap_module_papers->getPapers($props['limit']);
+
+		return $papers ? ['papers' => $papers] : false;
+	}
+}
+```
+
+The block stands in a `<div class="fcb fcb-gift-wrap-papers">`. When it fails, the page is shown without it and the error log says why. A package may have nothing but blocks: it works as soon as it is installed.
+
 ### Publish updates on GitHub
 
 1. Raise `version` in `install.json`.

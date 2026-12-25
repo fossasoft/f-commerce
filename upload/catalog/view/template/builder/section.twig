@@ -1,0 +1,2 @@
+{% if picture %}<div class="fcb-back" style="--fcb-overlay:{{ overlay / 100 }}">{{ picture.html }}</div>{% endif %}
+<div class="fcb-inner container{% if width == 'wide' %}-fluid{% endif %} fcb-gap-{{ gap }}">{{ blocks }}</div>

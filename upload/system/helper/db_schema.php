@@ -57,7 +57,7 @@ function fc_db_create(string $db_driver, string $db_hostname, string $db_usernam
 					$index_data[] = "`" . $key . "`";
 				}
 
-				$sql .= "  KEY `" . $index['name'] . "` (" . implode(",", $index_data) . "),\n";
+				$sql .= "  " . (!empty($index['unique']) ? "UNIQUE " : "") . "KEY `" . $index['name'] . "` (" . implode(",", $index_data) . "),\n";
 			}
 		}
 
@@ -3575,6 +3575,56 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	// Design > Page Builder: one row for each page that was opened there
+	$tables[] = [
+		'name'  => 'builder_page',
+		'field' => [
+			['name' => 'page_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'kind', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'target_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'store_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'landing', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'draft', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'version', 'type' => 'int(11)', 'not_null' => true, 'default' => '1'],
+			['name' => 'published_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'scheduled_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'date_publish', 'type' => 'datetime'],
+			['name' => 'lock_token', 'type' => 'varchar(32)', 'not_null' => true, 'default' => ''],
+			['name' => 'lock_name', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'lock_date', 'type' => 'datetime'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['page_id'],
+		'index' => [
+			['name' => 'target', 'key' => ['kind', 'target_id', 'store_id'], 'unique' => true]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// Older versions of a page. A version is never changed.
+	$tables[] = [
+		'name'  => 'builder_revision',
+		'field' => [
+			['name' => 'revision_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'page_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'type', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'username', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'document', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['revision_id'],
+		'index' => [
+			['name' => 'page_id', 'key' => ['page_id']]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	$tables[] = [
 		'name'  => 'information',
 		'field' => [
@@ -3590,6 +3640,11 @@ function fc_db_schema() {
 			],
 			[
 				'name'    => 'status',
+				'type'    => 'tinyint(1)',
+				'default' => '1'
+			],
+			[
+				'name'    => 'listed',
 				'type'    => 'tinyint(1)',
 				'default' => '1'
 			]
@@ -9252,7 +9307,7 @@ function fc_db_sync(object $db, string $prefix): array {
 			}
 
 			foreach ($table['index'] ?? [] as $index) {
-				$parts[] = "KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)";
+				$parts[] = (!empty($index['unique']) ? "UNIQUE " : "") . "KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)";
 			}
 
 			$db->query("CREATE TABLE `" . $name . "` (" . implode(", ", $parts) . ") ENGINE=" . $table['engine'] . " CHARSET=" . $table['charset'] . " ROW_FORMAT=DYNAMIC COLLATE=" . $table['collate']);
@@ -9284,7 +9339,7 @@ function fc_db_sync(object $db, string $prefix): array {
 		foreach ($table['index'] ?? [] as $index) {
 			if (!isset($have[$index['name']])) {
 				try {
-					$db->query("ALTER TABLE `" . $name . "` ADD KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)");
+					$db->query("ALTER TABLE `" . $name . "` ADD " . (!empty($index['unique']) ? "UNIQUE " : "") . "KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)");
 
 					$done[] = 'index ' . $table['name'] . '.' . $index['name'];
 				} catch (\Exception $e) {

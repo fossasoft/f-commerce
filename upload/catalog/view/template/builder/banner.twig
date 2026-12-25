@@ -1,0 +1,11 @@
+{% if picture or heading or text or button %}
+  <div class="fcb-cover fcb-cover-{{ height }} fcb-corners-{{ corners }} fcb-align-{{ align }} fcb-valign-{{ valign }}">
+    {% if picture %}<div class="fcb-back" style="--fcb-overlay:{{ overlay / 100 }}">{{ picture.html }}</div>{% endif %}
+    <div class="fcb-cover-text">
+      {% if heading %}<{{ level }}{{ edit.heading }}>{{ heading }}</{{ level }}>{% endif %}
+      {% if text %}<p{{ edit.text }}>{{ text }}</p>{% endif %}
+      {% if button and (link.href or edit.button) %}<a href="{{ link.href }}"{{ link.attributes }} class="btn btn-primary btn-lg"><span{{ edit.button }}>{{ button }}</span></a>{% endif %}
+    </div>
+    {% if link.href and not button %}<a href="{{ link.href }}"{{ link.attributes }} class="fcb-cover-link" aria-label="{{ heading|striptags }}"></a>{% endif %}
+  </div>
+{% endif %}

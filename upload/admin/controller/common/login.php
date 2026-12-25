@@ -42,8 +42,8 @@ class Login extends \Fcommerce\System\Engine\Controller {
 			$data['success'] = '';
 		}
 
-		// Create a login token to prevent brute force attacks
-		$this->session->data['login_token'] = fc_token(32);
+		// Create a login token to prevent brute force attacks. A second tab keeps it, so that both forms work
+		$this->session->data['login_token'] ??= fc_token(32);
 
 		$data['login'] = $this->url->link('common/login.login', 'login_token=' . $this->session->data['login_token'], true);
 

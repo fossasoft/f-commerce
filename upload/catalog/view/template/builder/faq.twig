@@ -1,0 +1,12 @@
+{% if items %}
+  <div class="fcb-faq-{{ style }}">
+    {% for item in items %}
+      {% if item.question %}
+        <details{% if (open and loop.first) %} open{% endif %}>
+          <summary><span{{ item.edit.question }}>{{ item.question }}</span></summary>
+          <div class="fcb-rich"{{ item.edit.answer }}>{{ item.answer }}</div>
+        </details>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

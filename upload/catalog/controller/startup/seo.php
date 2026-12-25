@@ -33,7 +33,8 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function index(): void {
-		if (!$this->config->get('config_seo_url') || !$this->config->get('seo_redirect') || !$this->plain()) {
+		// A preview of the Page Builder stays at the address it was opened with
+		if (!$this->config->get('config_seo_url') || !$this->config->get('seo_redirect') || !$this->plain() || isset($this->request->get['builder'])) {
 			return;
 		}
 

@@ -52,7 +52,8 @@ class Information extends \Fcommerce\System\Engine\Model {
 		if (!$information_data) {
 			$query = $this->db->query($sql);
 
-			$information_data = $query->rows;
+			// Campaign pages are only found by their link. During an update the column may still be missing.
+			$information_data = array_values(array_filter($query->rows, static fn (array $row): bool => (bool)($row['listed'] ?? true)));
 
 			$this->cache->set('information.' . $key, $information_data);
 		}

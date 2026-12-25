@@ -27,6 +27,15 @@ class Home extends \Fcommerce\System\Engine\Controller {
 
 		$data['heading_title'] = $this->model_design_seo_text->getTexts('route', 'common/home')['heading'] ?: $this->config->get('config_name');
 
+		// Design > Page Builder
+		$this->load->model('design/builder');
+
+		$page = $this->model_design_builder->getPage('home');
+
+		if ($page && $this->load->controller('common/builder.page', $page, ['page_id' => 'common-home', 'heading_title' => $data['heading_title'], 'breadcrumbs' => []]) === true) {
+			return;
+		}
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');

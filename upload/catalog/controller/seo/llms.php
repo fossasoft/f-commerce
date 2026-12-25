@@ -45,6 +45,7 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 		$this->load->language('seo/llms');
 
 		$this->load->model('design/markdown');
+		$this->load->model('design/builder');
 		$this->load->model('design/seo_text');
 		$this->load->model('design/sitemap');
 		$this->load->model('catalog/product');
@@ -144,7 +145,7 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 					continue;
 				}
 
-				$text .= $full ? '### [' . Markdown::line($item['name']) . '](' . $this->link($item) . ")\n\n" . $this->body('information', $item, $information_info['description'], 6000) . "\n\n" : $this->item($item, (string)$information_info['meta_description']);
+				$text .= $full ? '### [' . Markdown::line($item['name']) . '](' . $this->link($item) . ")\n\n" . $this->body('information', $item, $this->model_design_builder->getText('information', (int)$item['id'], $information_info['description']), 6000) . "\n\n" : $this->item($item, (string)$information_info['meta_description']);
 			}
 
 			$text .= "\n";

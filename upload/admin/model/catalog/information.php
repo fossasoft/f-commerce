@@ -30,7 +30,7 @@ class Information extends \Fcommerce\System\Engine\Model {
 	 * $information_id = $this->model_catalog_information->addInformation($information_data);
 	 */
 	public function addInformation(array $data): int {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "information` SET `sort_order` = '" . (int)$data['sort_order'] . "', `status` = '" . (bool)($data['status'] ?? 0) . "'");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "information` SET `sort_order` = '" . (int)$data['sort_order'] . "', `status` = '" . (bool)($data['status'] ?? 0) . "', `listed` = '" . (int)($data['listed'] ?? 1) . "'");
 
 		$information_id = $this->db->getLastId();
 
@@ -89,7 +89,7 @@ class Information extends \Fcommerce\System\Engine\Model {
 	 * $this->model_catalog_information->editInformation($information_id, $information_data);
 	 */
 	public function editInformation(int $information_id, array $data): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "information` SET `sort_order` = '" . (int)$data['sort_order'] . "', `status` = '" . (bool)($data['status'] ?? 0) . "' WHERE `information_id` = '" . (int)$information_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "information` SET `sort_order` = '" . (int)$data['sort_order'] . "', `status` = '" . (bool)($data['status'] ?? 0) . "'" . (isset($data['listed']) ? ", `listed` = '" . (int)$data['listed'] . "'" : "") . " WHERE `information_id` = '" . (int)$information_id . "'");
 
 		$this->model_catalog_information->deleteDescriptions($information_id);
 
@@ -155,6 +155,11 @@ class Information extends \Fcommerce\System\Engine\Model {
 		$this->load->model('design/seo_url');
 
 		$this->model_design_seo_url->deleteSeoUrlsByKeyValue('information_id', $information_id);
+
+		// Page Builder
+		$this->load->model('design/page_builder');
+
+		$this->model_design_page_builder->deletePageByTarget('information', $information_id);
 
 		$this->cache->delete('information');
 	}

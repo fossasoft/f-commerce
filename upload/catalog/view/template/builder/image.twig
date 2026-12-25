@@ -1,0 +1,6 @@
+{% if picture %}
+  <figure class="fcb-picture fcb-align-{{ align }} fcb-corners-{{ corners }} fcb-ratio-{{ ratio }}{% if shadow %} fcb-shadow{% endif %}" style="--fcb-width:{{ width }}%">
+    {% if link.href %}<a href="{{ link.href }}"{{ link.attributes }}>{{ picture.html }}</a>{% else %}{{ picture.html }}{% endif %}
+    {% if caption %}<figcaption{{ edit.caption }}>{{ caption }}</figcaption>{% endif %}
+  </figure>
+{% endif %}

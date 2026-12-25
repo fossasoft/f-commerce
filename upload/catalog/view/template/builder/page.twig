@@ -1,0 +1,28 @@
+{{ header }}
+<div id="{{ page_id }}" class="fcb-page">
+  {% if breadcrumbs %}
+    <div class="container">
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  {% if column_left or column_right %}
+    <div class="container">
+      <div class="row">{{ column_left }}
+        <div id="content" class="col fcb-content fcb-beside">
+          {% if title %}<h1>{{ heading_title }}</h1>{% elseif heading %}<h1 class="visually-hidden">{{ heading_title }}</h1>{% endif %}
+          <div class="fcb-blocks"{% if edit %} data-fcb-page{% endif %}>{{ builder }}</div>
+        </div>
+        {{ column_right }}</div>
+    </div>
+  {% else %}
+    <div id="content" class="fcb-content">
+      {% if title %}<div class="container"><h1>{{ heading_title }}</h1></div>{% elseif heading %}<h1 class="visually-hidden">{{ heading_title }}</h1>{% endif %}
+      <div class="fcb-blocks"{% if edit %} data-fcb-page{% endif %}>{{ builder }}</div>
+    </div>
+  {% endif %}
+</div>
+{{ footer }}

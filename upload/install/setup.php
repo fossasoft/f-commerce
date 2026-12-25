@@ -518,7 +518,7 @@ class Setup {
 			}
 
 			foreach ($table['index'] ?? [] as $index) {
-				$parts[] = "KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)";
+				$parts[] = (!empty($index['unique']) ? "UNIQUE " : "") . "KEY `" . $index['name'] . "` (`" . implode("`, `", $index['key']) . "`)";
 			}
 
 			$db->query("CREATE TABLE `" . $prefix . $table['name'] . "` (" . implode(", ", $parts) . ") ENGINE=" . $table['engine'] . " CHARSET=" . $table['charset'] . " ROW_FORMAT=DYNAMIC COLLATE=" . $table['collate']);

@@ -144,6 +144,11 @@ class Store extends \Fcommerce\System\Engine\Model {
 
 		$this->model_design_seo_url->deleteSeoUrlsByStoreId($store_id);
 
+		// Page Builder
+		$this->load->model('design/page_builder');
+
+		$this->model_design_page_builder->deletePagesByStoreId($store_id);
+
 		// Setting
 		$this->load->model('setting/setting');
 

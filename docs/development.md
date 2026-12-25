@@ -15,7 +15,7 @@ upload/                 what gets installed
     cli/                the command line: kernel.php starts the admin, command/ has one class per command
     engine/             the framework
     helper/db_schema.php  every table, and fc_db_sync() that adds missing tables and columns
-    library/            libraries, such as theme_builder.php
+    library/            libraries, such as theme_builder.php, and builder/ for the Page Builder
     upgrade/            one script per version, run by updates
     storage/            cache, logs, sessions, uploads, Composer libraries in vendor/
 languages/              the language packs: greek/ is the official pack (see languages.md)
@@ -57,6 +57,14 @@ node design/icons.mjs path/to/lucide-static   # redraws design/icons.css after a
 ```
 
 Node is needed only for this. The shop does not use Node or React.
+
+### The Page Builder
+
+- `system/library/builder/`: `blocks.php` lists the blocks and their settings, `document.php` checks and reads a page, `html.php` cleans texts, `designs.php` has the ready designs, `icons.php` the icons (made with `design/builder-icons.mjs`).
+- `catalog/controller/common/builder.php` draws a page from the templates in `catalog/view/template/builder/`. The editor draws with the same code, so it shows what visitors will see.
+- `admin/controller/design/page_builder.php` and `admin/view/javascript/page_builder.js` are the editor.
+
+A new block is an entry in `blocks.php`, a template, and its words in `admin/language/en-gb/design/page_builder.php`. Never rename a setting: saved pages have it.
 
 ## Texts
 

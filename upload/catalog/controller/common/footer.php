@@ -78,7 +78,7 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 		$data['powered'] = sprintf($this->language->get('text_powered'), $this->config->get('config_name'), date('Y', time()));
 
 		// Who's Online
-		if ($this->config->get('config_customer_online')) {
+		if ($this->config->get('config_customer_online') && !$this->config->get('builder_preview')) {
 			$this->load->model('tool/online');
 
 			if (isset($this->request->server['HTTP_HOST']) && isset($this->request->server['REQUEST_URI'])) {
@@ -98,10 +98,10 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 
 		$data['bootstrap'] = fc_asset('catalog/view/javascript/bootstrap/js/bootstrap.bundle.min.js', DIR_FCOMMERCE);
 		$data['scripts'] = array_map(static fn (array $file): array => ['href' => fc_asset($file['href'], DIR_FCOMMERCE)] + $file, $this->document->getScripts('footer'));
-		$data['cookie'] = $this->load->controller('common/cookie');
+		$data['cookie'] = $this->config->get('builder_preview') ? '' : $this->load->controller('common/cookie');
 
 		// Design > Custom Code, at the end of the page. It goes with the cookie notice, so every theme shows it.
-		if ($this->config->get('custom_code_status')) {
+		if ($this->config->get('custom_code_status') && !$this->config->get('builder_preview')) {
 			$code = html_entity_decode((string)$this->config->get('custom_code_body'), ENT_QUOTES, 'UTF-8');
 
 			$data['cookie'] .= $this->config->get('custom_code_body_consent') ? \Fcommerce\System\Library\Storefront::afterConsent($code, \Fcommerce\System\Library\Storefront::consent($this->config, $this->request)) : $code;

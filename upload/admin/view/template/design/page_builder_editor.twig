@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html dir="{{ direction }}" lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8"/>
+  <title>{{ title }}</title>
+  <base href="{{ base }}"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex"/>
+  <script>try{if(localStorage.getItem('fc_theme')=='dark'){document.documentElement.setAttribute('data-bs-theme','dark')}}catch(e){}</script>
+  <link href="{{ shadcn }}" rel="stylesheet"/>
+  <link href="{{ icons }}" rel="stylesheet"/>
+  <link href="{{ stylesheet }}" rel="stylesheet"/>
+  <link href="{{ builder_css }}" rel="stylesheet"/>
+  <link rel="icon" href="view/image/f-commerce-mark.svg" type="image/svg+xml"/>
+</head>
+<body class="pb">
+<div id="alert"></div>
+<div id="pb-top" class="pb-top"></div>
+<div id="pb-notice" class="pb-notice" role="status" hidden></div>
+<div class="pb-main">
+  <aside id="pb-left" class="pb-side pb-left"></aside>
+  <main id="pb-stage" class="pb-stage">
+    <div id="pb-view" class="pb-view"><iframe id="pb-frame" title="{{ js_page }}"></iframe></div>
+    <div id="pb-over" class="pb-over"></div>
+    <div id="pb-shield" class="pb-shield" hidden></div>
+    <div id="pb-loading" class="pb-loading"></div>
+  </main>
+  <aside id="pb-right" class="pb-side pb-right"></aside>
+</div>
+<nav id="pb-tabs" class="pb-tabs"></nav>
+<div id="pb-say" class="visually-hidden" aria-live="polite"></div>
+<input type="hidden" id="pb-file"/><img id="pb-file-thumb" alt="" hidden/>
+<script type="application/json" id="pb-data">{{ editor }}</script>
+<script src="{{ jquery }}"></script>
+<script src="{{ common }}"></script>
+<script src="{{ bootstrap }}"></script>
+<script src="{{ builder_js }}"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <?php
 // Runs after the checkout fixtures in checkout.php.
 
-function adminRequest(string $route, ?array $post = null): string {
+function adminRequest(string $route, ?array $post = null, string $url = ''): string {
 	static $cookies = [];
-	$curl = curl_init('http://127.0.0.1/admin/index.php?route=' . $route);
+	$curl = curl_init($url ?: 'http://127.0.0.1/admin/index.php?route=' . $route);
 	curl_setopt_array($curl, [
 		CURLOPT_RETURNTRANSFER => true,
 		CURLOPT_USERAGENT => 'Mozilla/5.0 admin operations test',

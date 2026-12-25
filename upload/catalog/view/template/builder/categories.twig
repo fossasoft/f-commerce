@@ -1,0 +1,7 @@
+{% if categories %}
+  <ul class="fcb-grid fcb-cats fcb-cats-{{ style }}" style="--fcb-cols:{{ columns }};--fcb-phone:2">
+    {% for category in categories %}
+      <li><a href="{{ category.href }}">{% if style != 'text' %}<span class="fcb-thumb fcb-ratio-{{ style == 'round' ? '1-1' : ratio }}">{% if category.picture %}{{ category.picture.html }}{% endif %}</span>{% endif %}<span class="fcb-name">{{ category.name }}</span></a></li>
+    {% endfor %}
+  </ul>
+{% endif %}

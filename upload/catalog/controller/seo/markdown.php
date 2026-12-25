@@ -239,13 +239,15 @@ class Markdown extends \Fcommerce\System\Engine\Controller {
 
 		$information_info = $this->model_catalog_information->getInformation($information_id);
 
+		$this->load->model('design/builder');
+
 		return $information_info ? [
 			'type'        => 'information',
 			'id'          => $information_id,
 			'args'        => '&information_id=' . $information_id,
 			'name'        => $information_info['title'],
 			'description' => $information_info['meta_description'],
-			'text'        => $information_info['description']
+			'text'        => $this->model_design_builder->getText('information', $information_id, $information_info['description'])
 		] : [];
 	}
 

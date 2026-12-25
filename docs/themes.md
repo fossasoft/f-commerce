@@ -153,6 +153,16 @@ If you copy `common/footer.twig`, add the links for [withdrawals and cookies](le
 
 In a copy of `product/product.twig`, `price_lowest` is true when the crossed-out price is the lowest one of the 30 days before the sale, and `text_price_lowest` says so. Copies of `account/order_info.twig` and `mail/order_add.twig` have `withdrawal`, the address of the button.
 
+### Pages of the Page Builder
+
+From f-commerce 3.0.0, pages made in the [Page Builder](page-builder.md) take their colours, corners and font from your tokens, and the blocks are as wide as your `.container`. There is nothing to do.
+
+To change a block, copy its template from `catalog/view/template/builder/` to `template/builder/` in your theme. Keep `{{ edit.… }}` in the tags: it lets people write in the page, and visitors never get it. `builder/page.twig` is the page around the blocks.
+
+In your stylesheet, each block has a class with its name, such as `.fcb-banner` or `.fcb-quote`, and a section has its background, such as `.fcb-bg-muted`. `catalog/view/stylesheet/builder.css` is loaded only on these pages, before yours.
+
+A copy of `common/home.twig` or `information/information.twig` is used until the shop owner publishes that page in the Page Builder.
+
 ### Add data to a template
 
 A template copy cannot get data that the page does not give. For that, add an event in the controller's `install()` method, and a catalog controller that adds the data:

@@ -1,0 +1,13 @@
+{% if items %}
+  <ul class="fcb-grid fcb-features fcb-place-{{ place }} fcb-features-{{ style }}{% if place == 'top' %} fcb-align-{{ align }}{% endif %}" style="--fcb-cols:{{ columns }}{% if color %};--fcb-icon:{{ color }}{% endif %}">
+    {% for item in items %}
+      <li>
+        {% if item.icon %}<span class="fcb-icon">{{ item.icon }}</span>{% endif %}
+        <div>
+          {% if item.title %}<h3{% if not item.link.href %}{{ item.edit.title }}{% endif %}>{% if item.link.href %}<a href="{{ item.link.href }}"{{ item.link.attributes }}{{ item.edit.title }}>{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>{% endif %}
+          {% if item.text %}<p{{ item.edit.text }}>{{ item.text }}</p>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

@@ -26,6 +26,12 @@
           </ul>
           <div class="tab-content">
             <div id="tab-general" class="tab-pane active">
+              {% if builder %}
+                <div class="alert alert-info d-flex flex-wrap align-items-center gap-2">
+                  <span class="flex-fill"><i class="fa-solid fa-info-circle"></i> {% if builder_used %}{{ text_builder_used }}{% else %}{{ text_builder }}{% endif %}</span>
+                  <a href="{{ builder }}" class="btn btn-light btn-sm"><i class="fa-solid fa-table-cells-large"></i> {{ button_builder }}</a>
+                </div>
+              {% endif %}
               <ul class="nav nav-tabs">
                 {% for language in languages %}
                   <li class="nav-item"><a href="#language-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}"><img src="{{ language.image }}" title="{{ language.name }}"/> {{ language.name }}</a></li>
@@ -90,6 +96,16 @@
                     <input type="hidden" name="status" value="0"/>
                     <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
                   </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label for="input-listed" class="col-sm-2 col-form-label">{{ entry_listed }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="listed" value="0"/>
+                    <input type="checkbox" name="listed" value="1" id="input-listed" class="form-check-input"{% if listed %} checked{% endif %}/>
+                  </div>
+                  <div class="form-text">{{ help_listed }}</div>
                 </div>
               </div>
               <div class="row mb-3">

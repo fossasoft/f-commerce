@@ -1,0 +1,144 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      {% if modify %}
+        <div class="float-end">
+          <button type="button" data-bs-toggle="modal" data-bs-target="#modal-page" class="btn btn-primary"><i class="fa-solid fa-plus"></i> {{ text_new }}</button>
+        </div>
+      {% endif %}
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <p class="text-muted">{{ text_intro }}</p>
+    {% for group in [{'title': text_homes, 'help': '', 'none': '', 'rows': homes}, {'title': text_landings, 'help': text_landings_help, 'none': text_landings_none, 'rows': landings}, {'title': text_informations, 'help': text_informations_help, 'none': '', 'rows': informations}] %}
+      <div class="card mb-3">
+        <div class="card-header">{{ group.title }}</div>
+        <div class="card-body">
+          {% if group.help %}<p class="form-text mt-0">{{ group.help }}</p>{% endif %}
+          {% if group.rows %}
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>{{ column_page }}</th>
+                    <th>{{ column_status }}</th>
+                    <th class="d-none d-lg-table-cell">{{ column_date }}</th>
+                    <th class="text-end">{{ column_action }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in group.rows %}
+                    <tr>
+                      <td><a href="{{ row.edit }}">{{ row.name }}</a>{% if row.editor %}<br/><small class="text-muted">{{ text_editing|format(row.editor) }}</small>{% endif %}</td>
+                      <td><span class="badge {% if row.status == 'published' %}bg-success{% elseif row.status == 'scheduled' %}bg-info{% elseif row.status == 'changed' %}bg-warning{% else %}bg-secondary{% endif %}">{{ row.text_status }}</span>{% if not row.visible and row.status != 'draft' and row.status != 'scheduled' %} <span class="badge bg-secondary">{{ text_hidden }}</span>{% endif %}</td>
+                      <td class="d-none d-lg-table-cell">{{ row.date_modified }}</td>
+                      <td class="text-end text-nowrap">
+                        {% if row.visible %}<a href="{{ row.view }}" target="_blank" rel="noopener" data-bs-toggle="tooltip" title="{{ button_view }}" aria-label="{{ button_view }}: {{ row.name }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>{% endif %}
+                        {% if row.details %}<a href="{{ row.details }}" data-bs-toggle="tooltip" title="{{ button_details }}" aria-label="{{ button_details }}: {{ row.name }}" class="btn btn-light"><i class="fa-solid fa-cog"></i></a>{% endif %}
+                        {% if row.page_id and modify and loop.parent.loop.index == 2 %}<button type="button" data-page="{{ row.page_id }}" data-bs-toggle="tooltip" title="{{ button_delete }}" aria-label="{{ button_delete }}: {{ row.name }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>{% endif %}
+                        <a href="{{ row.edit }}" data-bs-toggle="tooltip" title="{{ button_edit_page }}" aria-label="{{ button_edit_page }}: {{ row.name }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="mb-0">{{ group.none }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% if modify %}
+  <div id="modal-page" class="modal" tabindex="-1" aria-labelledby="modal-page-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="form-page" action="{{ add }}" method="post" data-fc-toggle="ajax">
+          <div class="modal-header">
+            <h2 class="modal-title" id="modal-page-title">{{ text_new }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="input-name" class="form-label">{{ entry_name }}</label>
+              <input type="text" name="name" id="input-name" class="form-control" maxlength="64" required aria-describedby="help-name"/>
+              <div id="help-name" class="form-text">{{ help_name }}</div>
+              <div id="error-name" class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+              <label for="input-keyword" class="form-label">{{ entry_keyword }}</label>
+              <input type="text" name="keyword" id="input-keyword" class="form-control" maxlength="64" spellcheck="false" autocapitalize="none" aria-describedby="help-keyword"/>
+              <div id="help-keyword" class="form-text">{{ help_keyword }}</div>
+              <div id="error-keyword" class="invalid-feedback"></div>
+            </div>
+            {% if stores|length > 1 %}
+              <div class="mb-3">
+                <label for="input-store" class="form-label">{{ entry_store }}</label>
+                <select name="store_id" id="input-store" class="form-select">
+                  {% for store in stores %}
+                    <option value="{{ store.store_id }}">{{ store.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endif %}
+            <fieldset>
+              <legend class="form-label">{{ entry_design }}</legend>
+              <div class="fc-designs">
+                {% for design in designs %}
+                  <label><input type="radio" name="design" value="{{ design.code }}"{% if design.code == 'campaign' %} checked{% endif %}/>{% if design.image %}<img src="{{ design.image }}" alt="" width="480" height="360" loading="lazy"/>{% endif %}<span>{{ design.name }}</span></label>
+                {% endfor %}
+                <label><input type="radio" name="design" value=""/><span class="fc-design-empty"><i class="fa-solid fa-plus"></i></span><span>{{ text_empty_page }}</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+            <button type="submit" class="btn btn-primary">{{ button_create }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript"><!--
+$('[data-page]').on('click', function() {
+    var element = this;
+
+    if (!confirm('{{ text_delete_confirm|escape('js') }}')) {
+        return;
+    }
+
+    $.ajax({
+        url: '{{ delete }}&page_id=' + $(element).attr('data-page'),
+        type: 'post',
+        dataType: 'json',
+        success: function(json) {
+            $('.alert-dismissible').remove();
+
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['success']) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                $(element).closest('tr').remove();
+            }
+        }
+    });
+});
+
+$('#modal-page').on('shown.bs.modal', function() {
+    $('#input-name').trigger('focus');
+});
+//--></script>
+{% endif %}
+{{ footer }}

@@ -4,6 +4,31 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.0.0: Page Builder
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.0.0) · [Changes since 2.19.0](https://github.com/fossasoft/f-commerce/compare/v2.19.0...v3.0.0)
+
+**Design > Page Builder** builds pages out of blocks, and you see the real page of your shop while you work. [More](docs/page-builder.md)
+
+**The update changes nothing in your shop.** A page looks as before until you open it in the Page Builder and publish it, and one click brings the old page back.
+
+- **Pages:** the home page of each store, information pages, and new campaign pages for an offer or an advertisement.
+- **20 blocks:** sections, columns, boxes, headings, texts, pictures, banners, buttons, icons, questions and answers, products, categories, brands and any module.
+- **Eight ready designs** for whole pages and 20 ready sections.
+- **Drag, click and write.** Move blocks with the mouse, the keyboard or a finger, and write in the page itself. Copy blocks between pages, undo, and look at the page as on a phone, a tablet or a computer.
+- **One layout for all languages**, with texts for each. A block can be shown in some languages only, or hidden on phones.
+- **Drafts are saved while you work.** Publish now or at a date and time, and go back to one of the last 50 versions.
+- **Two people** cannot overwrite each other's work. Preparing pages and publishing them are separate rights.
+- **Fast pages.** The server sends finished HTML, and visitors load no script of the builder.
+- **For developers:** extensions can [add blocks](docs/extensions.md#blocks-for-the-page-builder), and themes can [change them](docs/themes.md#pages-of-the-page-builder).
+
+### Also new
+
+- An information page can stay out of the menus and the footer: **Show in Menus** in its form.
+- The admin's login form works when it is open in two tabs.
+
+**After the update:** Groups that can change the Theme Builder can use the Page Builder and publish. Change this in **System > Users > User Groups**.
+
 ## 2.19.0: Selling in the EU
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v2.19.0) · [Changes since 2.18.0](https://github.com/fossasoft/f-commerce/compare/v2.18.0...v2.19.0)

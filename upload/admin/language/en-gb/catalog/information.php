@@ -11,6 +11,8 @@ $_['text_default']            = 'Default';
 $_['text_general']            = 'General';
 $_['text_meta']               = 'Meta Tags';
 $_['text_keyword']            = 'Do not use spaces, instead replace spaces with - and make sure the SEO URL is globally unique.';
+$_['text_builder']            = 'Build this page out of blocks: pictures, columns, products and more. It stays as it is until you publish it there.';
+$_['text_builder_used']       = 'Visitors see this page as it was made in the Page Builder. The description below is only used when you bring the old page back there.';
 
 // Column
 $_['column_title']            = 'Information Title';
@@ -28,6 +30,13 @@ $_['entry_keyword']           = 'Keyword';
 $_['entry_status']            = 'Status';
 $_['entry_sort_order']        = 'Sort Order';
 $_['entry_layout']            = 'Layout Override';
+$_['entry_listed']            = 'Show in Menus';
+
+// Help
+$_['help_listed']             = 'Switched off, the footer and the lists of the shop leave this page out. People still find it with its link and in search engines.';
+
+// Button
+$_['button_builder']          = 'Open in the Page Builder';
 
 // Error
 $_['error_warning']           = 'Warning: Please check the form carefully for errors!';

@@ -525,6 +525,7 @@ check('no PHP errors in the log', array_slice(array_values(array_unique($errors)
 
 require __DIR__ . '/admin_operations.php';
 require __DIR__ . '/eu_sales.php';
+require __DIR__ . '/builder.php';
 
 echo "\n" . ($failed ? $failed . ' checks failed.' : 'All checks passed.') . "\n";
 exit($failed ? 1 : 0);

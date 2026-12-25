@@ -233,3 +233,49 @@ html:not([data-bs-theme=dark]) .bg-danger.badge {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Design > Page Builder: the ready designs a new page can start with */
+.fc-designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: .75rem;
+}
+.fc-designs label {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, .625rem);
+  background: var(--card);
+  font-size: .8125rem;
+  cursor: pointer;
+}
+.fc-designs label > :last-child {
+  padding: .5rem .625rem;
+}
+.fc-designs input {
+  position: absolute;
+  opacity: 0;
+}
+.fc-designs img, .fc-design-empty {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  object-position: top;
+  background: var(--muted);
+}
+.fc-design-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+.fc-designs label:has(:checked) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.fc-designs label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

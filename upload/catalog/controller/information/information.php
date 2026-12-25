@@ -22,7 +22,12 @@ class Information extends \Fcommerce\System\Engine\Controller {
 
 		$this->load->model('catalog/information');
 
-		$information_info = $this->model_catalog_information->getInformation($information_id);
+		// Design > Page Builder. Asked first: a campaign page may start at this moment.
+		$this->load->model('design/builder');
+
+		$page = $this->model_design_builder->getPage('information', $information_id);
+
+		$information_info = !empty($page['preview']) ? $this->model_design_builder->getDraftInformation($information_id) : $this->model_catalog_information->getInformation($information_id);
 
 		if ($information_info) {
 			$this->document->setTitle($information_info['meta_title']);
@@ -52,6 +57,10 @@ class Information extends \Fcommerce\System\Engine\Controller {
 			$data['description'] = html_entity_decode($information_info['description'], ENT_QUOTES, 'UTF-8');
 
 			$data['continue'] = $this->url->link('common/home', 'language=' . $this->config->get('config_language'));
+
+			if ($page && $this->load->controller('common/builder.page', $page, ['page_id' => 'information-information', 'heading_title' => $data['heading_title'], 'breadcrumbs' => $data['breadcrumbs'], 'content' => $data['description']]) === true) {
+				return null;
+			}
 
 			$data['column_left'] = $this->load->controller('common/column_left');
 			$data['column_right'] = $this->load->controller('common/column_right');
@@ -85,8 +94,10 @@ class Information extends \Fcommerce\System\Engine\Controller {
 		$information_info = $this->model_catalog_information->getInformation($information_id);
 
 		if ($information_info) {
+			$this->load->model('design/builder');
+
 			$data['title'] = $information_info['title'];
-			$data['description'] = html_entity_decode($information_info['description'], ENT_QUOTES, 'UTF-8');
+			$data['description'] = html_entity_decode($this->model_design_builder->getText('information', $information_id, $information_info['description']), ENT_QUOTES, 'UTF-8');
 
 			$this->response->addHeader('X-Robots-Tag: noindex');
 			$this->response->setOutput($this->load->view('information/information_info', $data));

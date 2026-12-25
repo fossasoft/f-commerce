@@ -1,0 +1,6 @@
+{% if items %}
+  {% set tag = style == 'number' ? 'ol' : 'ul' %}
+  <{{ tag }} class="fcb-list fcb-list-{{ style }} fcb-text-{{ size }}"{% if columns > 1 %} style="--fcb-cols:{{ columns }}"{% endif %}>
+    {% for item in items %}{% if item.text or item.edit.text %}<li><span{{ item.edit.text }}>{{ item.text }}</span></li>{% endif %}{% endfor %}
+  </{{ tag }}>
+{% endif %}

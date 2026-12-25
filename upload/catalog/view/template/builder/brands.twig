@@ -1,0 +1,7 @@
+{% if manufacturers %}
+  <ul class="fcb-grid fcb-logos" style="--fcb-cols:{{ columns }};--fcb-phone:3">
+    {% for manufacturer in manufacturers %}
+      <li><a href="{{ manufacturer.href }}">{% if manufacturer.picture %}{{ manufacturer.picture.html }}{% endif %}{% if names or not manufacturer.picture %}<span class="fcb-name">{{ manufacturer.name }}</span>{% endif %}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}

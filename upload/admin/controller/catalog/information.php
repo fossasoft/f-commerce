@@ -258,6 +258,20 @@ class Information extends \Fcommerce\System\Engine\Controller {
 			$data['status'] = true;
 		}
 
+		$data['listed'] = $information_info ? (bool)$information_info['listed'] : true;
+
+		// The same page as blocks
+		$data['builder'] = '';
+
+		if (!empty($information_info) && $this->user->hasPermission('access', 'design/page_builder')) {
+			$this->load->model('design/page_builder');
+
+			$page_info = $this->model_design_page_builder->getPageByTarget('information', (int)$information_info['information_id'], 0);
+
+			$data['builder'] = $this->url->link('design/page_builder.edit', 'user_token=' . $this->session->data['user_token'] . '&kind=information&target_id=' . $information_info['information_id']);
+			$data['builder_used'] = $page_info && $page_info['status'];
+		}
+
 		if (!empty($information_info)) {
 			$data['sort_order'] = $information_info['sort_order'];
 		} else {

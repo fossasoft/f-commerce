@@ -20,7 +20,9 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		// Analytics
 		$data['analytics'] = [];
 
-		$consent = Storefront::consent($this->config, $this->request);
+		// Nothing is counted in a preview of the Page Builder
+		$preview = (bool)$this->config->get('builder_preview');
+		$consent = $preview ? false : Storefront::consent($this->config, $this->request);
 
 		// What happened on this page, for fc.onTrack() in common.js
 		if ($consent !== false && $this->document->getEvents()) {
@@ -44,7 +46,7 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		}
 
 		// Design > Custom Code
-		if ($this->config->get('custom_code_status')) {
+		if ($this->config->get('custom_code_status') && !$preview) {
 			$code = html_entity_decode((string)$this->config->get('custom_code_head'), ENT_QUOTES, 'UTF-8');
 
 			$data['analytics'][] = $this->config->get('custom_code_head_consent') ? Storefront::afterConsent($code, $consent) : $code;
