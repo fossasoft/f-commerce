@@ -3,7 +3,7 @@
     {% if items|length > 6 %}<input type="search" class="form-control" placeholder="{{ search }}" aria-label="{{ search }}" autocomplete="off"/>{% endif %}
     <div>
       {% for item in items %}
-        <div class="form-check">
+        <div class="form-check" data-latin="{{ item.latin|escape }}">
           <input type="checkbox" name="{{ name }}[]" value="{{ item[key] }}" id="input-{{ id }}-{{ item[key] }}" class="form-check-input"{% if item[key] in selected %} checked{% endif %}/>
           <label for="input-{{ id }}-{{ item[key] }}" class="form-check-label">{{ item.name }}</label>
         </div>
@@ -222,11 +222,9 @@
     show();
     badge();
 
-    // Search without accents, and Greek names with Latin letters
-    var greek = {α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o'};
-
+    // Search without accents. Capitals, because some letters have two small ones.
     function plain(text) {
-        return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[α-ω]/g, letter => greek[letter]);
+        return text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
     }
 
     form.on('input', '.fc-checklist input[type=search]', function() {
@@ -235,7 +233,7 @@
         var found = 0;
 
         items.children('.form-check').each(function() {
-            this.hidden = !plain(this.textContent).includes(query);
+            this.hidden = !plain(this.textContent + ' ' + $(this).attr('data-latin')).includes(query);
             found += this.hidden ? 0 : 1;
         });
 

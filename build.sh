@@ -52,7 +52,7 @@ else
 fi
 echo "$out $(du -h "$out" | cut -f1)"
 
-# Official language pack: Greek. Other packs in languages/ are checked, then left unpublished.
+# f-commerce is English only. Official language pack: Greek. Other packs in languages/ are checked, then left unpublished.
 node tools/language-pack/pack.mjs check
 node tools/language-pack/pack.mjs build greek
 rm -f dist/french.fcmod.zip dist/french.fcmod.zip.sha256

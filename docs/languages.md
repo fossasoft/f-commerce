@@ -1,6 +1,6 @@
 # Languages and flags
 
-f-commerce installs in English: the installer, the shop and the admin. Every other language is a **language pack**, a `.fcmod.zip` file that you add yourself. A shop can have as many languages as you like.
+f-commerce is in English only: the installer, the shop and the admin. Every other language is a **language pack**, a `.fcmod.zip` file that you add yourself, with everything that belongs to that language. A shop can have as many languages as you like.
 
 | Part | Languages |
 |---|---|
@@ -26,6 +26,8 @@ A new shop starts with English only. Download the Greek pack from this page, the
 The language is now on. It brings:
 
 - the shop and the admin in that language, with its flag;
+- the words of the text editor;
+- the official EU [notice about the legal guarantee](legal.md#the-guarantee-notice-and-the-label), for the 24 languages of the EU;
 - its texts for order statuses, stock statuses, countries, zones, customer groups, length and weight units and the other built-in lists, and for the demo products if the shop has them. Lists and products that you have already changed keep your text.
 
 Products, categories, information pages and the rest of your own content have a tab for each language. Fill in the new tab: until you do, the new language shows the text that was copied from English.
@@ -49,7 +51,7 @@ Install a pack for each language. Visitors switch language with the flag menu in
 
 A language pack updates the same way as an extension. After it is installed, **Extensions > Installer** shows **Check**. When a newer pack is out, **Update to x.y.z** appears. GitHub installs can also apply new releases automatically if you schedule `php fc package auto-update`. See [extensions](extensions.md#update-an-extension).
 
-Core [updates](updates.md) never touch a pack.
+Core [updates](updates.md) never replace a pack. Update your packs after f-commerce: until then a new text shows in English.
 
 ## Flags
 
@@ -74,6 +76,15 @@ languages/greek/
   catalog/language/el-gr/extension/fcommerce/... the built-in extension's shop texts
   data/el-gr.json                                optional: texts for the built-in lists
 ```
+
+Two things need no work, because the build takes them from `tools/language-pack/` and puts them in the pack:
+
+| In the pack | What | Chosen by |
+|---|---|---|
+| `admin/language/<code>/ckeditor/` | The words of the text editor, in 66 languages | `$_['ckeditor']` in `admin/language/<code>/default.php` |
+| `catalog/language/<code>/guarantee.webp` | The official EU notice about the legal guarantee, in 23 languages | The language code |
+
+A pack that has one of these files itself keeps its own. Without them the editor and the notice are in English.
 
 To start a new one, such as German:
 

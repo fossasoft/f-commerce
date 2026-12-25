@@ -22,6 +22,26 @@ function getURLVar(key) {
     }
 }
 
+// The words of the text editor. English is in the folder of the editor. Another language comes with its language pack, which has
+// the same folders: editor.path is the address, or empty when there are no words in editor.code, and then the editor is English.
+function editorLanguage(editor) {
+    var getUrl = CKEDITOR.getUrl;
+
+    CKEDITOR.lang.languages = {'en': 1, 'en-au': 1, 'en-ca': 1, 'en-gb': 1};
+
+    if (!editor.path) {
+        return;
+    }
+
+    CKEDITOR.lang.languages[editor.code] = 1;
+
+    CKEDITOR.getUrl = function(resource) {
+        var file = resource.replace(CKEDITOR.basePath, '');
+
+        return getUrl.call(CKEDITOR, new RegExp('(^|/)lang/' + editor.code + '\\.js$').test(file) ? editor.path + file : resource);
+    };
+}
+
 // Give Bootstrap's focus trap a focusable dialog, including AJAX dialogs.
 document.addEventListener('show.bs.modal', function(e) {
     if (!e.target.hasAttribute('tabindex')) {

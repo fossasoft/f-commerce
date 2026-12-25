@@ -1754,6 +1754,13 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 			$units = $this->units();
 
+			// How the language of the admin writes grams and kilos
+			$words = [];
+
+			foreach (['g', 'kg'] as $code) {
+				$words[$code] = [$units[$code], ...explode(',', $this->language->get('text_weight_' . $code))];
+			}
+
 			$json['products'] = [];
 
 			$changed = 0;
@@ -1765,7 +1772,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 					continue;
 				}
 
-				$new = $weight ? \Fcommerce\System\Library\UnitPrice::weight((float)$product_info['weight'], $this->weight->getUnit((int)$product_info['weight_class_id'])) : [$contents, $unit];
+				$new = $weight ? \Fcommerce\System\Library\UnitPrice::weight((float)$product_info['weight'], $this->weight->getUnit((int)$product_info['weight_class_id']), $words) : [$contents, $unit];
 
 				// Without a weight there is nothing to write
 				$change = !($weight && !$new[1]) && ($new[0] != (float)$product_info['contents'] || $new[1] != $product_info['contents_unit']);

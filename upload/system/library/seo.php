@@ -151,16 +151,27 @@ class Seo {
 	];
 
 	/**
-	 * A page address made from a name: "Βάση Στήριξης 2" becomes "vasi-stirixis-2"
+	 * Small letters without accents, and Greek and Cyrillic ones as Latin: "Crème Brûlée" becomes "creme brulee"
+	 *
+	 * @param string $text
+	 *
+	 * @return string
+	 */
+	public static function latin(string $text): string {
+		$text = strtr(mb_strtolower($text, 'UTF-8'), self::GREEK + self::LATIN + self::CYRILLIC);
+
+		return (string)preg_replace('/[\x{0300}-\x{036f}\'’`]/u', '', $text);
+	}
+
+	/**
+	 * A page address made from a name: "Crème Brûlée 2" becomes "creme-brulee-2"
 	 *
 	 * @param string $text
 	 *
 	 * @return string
 	 */
 	public static function slug(string $text): string {
-		$text = mb_strtolower(self::plain($text), 'UTF-8');
-		$text = strtr($text, self::GREEK + self::LATIN + self::CYRILLIC);
-		$text = (string)preg_replace('/[\x{0300}-\x{036f}\'’`]/u', '', $text);
+		$text = self::latin(self::plain($text));
 		$text = (string)preg_replace('/[^\p{L}\p{N}]+/u', '-', $text);
 
 		return trim(mb_substr(trim($text, '-'), 0, 100, 'UTF-8'), '-');

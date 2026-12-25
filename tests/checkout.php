@@ -541,6 +541,7 @@ require __DIR__ . '/builder.php';
 require __DIR__ . '/product_details.php';
 require __DIR__ . '/product_pages.php';
 require __DIR__ . '/features.php';
+require __DIR__ . '/languages.php';
 
 echo "\n" . ($failed ? $failed . ' checks failed.' : 'All checks passed.') . "\n";
 exit($failed ? 1 : 0);

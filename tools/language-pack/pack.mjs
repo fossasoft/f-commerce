@@ -12,8 +12,12 @@
 //   catalog/language/<code>/...        the shop, with <code>.svg (the flag) and extension/fcommerce/...
 //   data/<code>.json                   optional: translations of the shop's data (statuses, countries, zones...)
 //
-// The build adds the controller that installs the language (admin/controller/language/<code>.php) and its name
-// for the Extensions > Languages list, and sets the version to the f-commerce version.
+// f-commerce itself is English only, so a pack brings everything else its language needs. The build adds:
+//   admin/controller/language/<code>.php      installs the language, and its name for the Extensions > Languages list
+//   admin/language/<code>/ckeditor/...        the words of the text editor, from ckeditor/ here, in the language that
+//                                             $_['ckeditor'] in admin/language/<code>/default.php names
+//   catalog/language/<code>/guarantee.webp    the official EU notice about the legal guarantee, from guarantee/ here
+// A pack folder that has one of these files itself keeps its own. The version is set to the f-commerce version.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -25,6 +29,8 @@ const root = path.resolve(here, '../..');
 const upload = path.join(root, 'upload');
 const languages = path.join(root, 'languages');
 const dist = path.join(root, 'dist');
+const editor = path.join(here, 'ckeditor');
+const guarantee = path.join(here, 'guarantee');
 
 function version() {
 	const match = fs.readFileSync(path.join(upload, 'index.php'), 'utf8').match(/define\('VERSION', '([^']+)'\)/);
@@ -101,6 +107,26 @@ function keys(file) {
 	const text = fs.readFileSync(file, 'utf8');
 
 	return new Set([...text.matchAll(/\$_\['([^']+)'\]\s*=/g)].map((m) => m[1]));
+}
+
+// The language of the text editor that a pack asks for in admin/language/<code>/default.php, such as el
+function editorCode(folder, code) {
+	const file = path.join(languages, folder, 'admin/language', code, 'default.php');
+	const match = fs.existsSync(file) && fs.readFileSync(file, 'utf8').match(/^\$_\['ckeditor'\]\s*=\s*'([a-z-]+)'/m);
+
+	return match ? match[1] : '';
+}
+
+// What every pack brings besides its texts: [path in the pack, file here]
+function extras(folder, code) {
+	const list = files(editor).filter((file) => path.basename(file) == editorCode(folder, code) + '.js').map((file) => ['admin/language/' + code + '/ckeditor/' + file, path.join(editor, file)]);
+	const notice = path.join(guarantee, code.split('-')[0] + '.webp');
+
+	if (fs.existsSync(notice)) {
+		list.push(['catalog/language/' + code + '/guarantee.webp', notice]);
+	}
+
+	return list;
 }
 
 function php(value) {
@@ -296,6 +322,13 @@ function build(folder) {
 
 		write('admin/controller/language/' + file + '.php', controller(folder, data));
 
+		for (const [target, from] of extras(folder, code)) {
+			if (!fs.existsSync(path.join(stage, target))) {
+				fs.mkdirSync(path.dirname(path.join(stage, target)), { recursive: true });
+				fs.copyFileSync(from, path.join(stage, target));
+			}
+		}
+
 		// The pack's name in Extensions > Languages, in English and in its own language
 		const title = data.language.name + (data.language.english && data.language.english != data.language.name ? ' (' + data.language.english + ')' : '');
 
@@ -348,6 +381,16 @@ function check(folder) {
 		report.push('missing flag  catalog/language/' + code + '/' + code + '.svg');
 	}
 
+	const extra = extras(folder, code).map(([target]) => target);
+
+	if (!extra.includes('admin/language/' + code + '/ckeditor/lang/' + editorCode(folder, code) + '.js') && !fs.existsSync(path.join(source, 'admin/language', code, 'ckeditor/lang'))) {
+		report.push("English editor: no words for $_['ckeditor'] = '" + editorCode(folder, code) + "'. The languages are in tools/language-pack/ckeditor/lang/");
+	}
+
+	if (!extra.includes('catalog/language/' + code + '/guarantee.webp') && !fs.existsSync(path.join(source, 'catalog/language', code, 'guarantee.webp'))) {
+		report.push('English notice about the legal guarantee: the EU has none in this language');
+	}
+
 	console.log(folder + ' (' + code + '): ' + (missingFiles || missingKeys ? missingFiles + ' files and ' + missingKeys + ' texts missing. English shows where a text is missing.' : 'complete'));
 
 	for (const line of report) {
@@ -369,6 +412,15 @@ function create(folder, code, name, locale) {
 	for (const [to, from] of english(code)) {
 		fs.mkdirSync(path.dirname(path.join(target, to)), { recursive: true });
 		fs.copyFileSync(path.join(upload, from), path.join(target, to));
+	}
+
+	// The editor in the same language, when it has it
+	const words = [code, code.split('-')[0]].find((item) => fs.existsSync(path.join(editor, 'lang', item + '.js')));
+
+	if (words) {
+		const file = path.join(target, 'admin/language', code, 'default.php');
+
+		fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^(\$_\['ckeditor'\]\s*=\s*)'[a-z-]+'/m, "$1'" + words + "'"));
 	}
 
 	fs.writeFileSync(path.join(target, 'install.json'), JSON.stringify({

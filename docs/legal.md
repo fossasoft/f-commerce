@@ -126,7 +126,7 @@ Food, medicine, plants, animals, antiques and services do not need it. Turn on *
 
 ## The guarantee notice and the label
 
-From 27 September 2026 every shop in the EU shows [an official notice](https://eur-lex.europa.eu/eli/reg_impl/2025/1960/oj) that says that goods have a legal guarantee of at least two years. The shop has it in the 24 languages of the EU, on the product page and above the order button. A business that asks for an [invoice](invoices.md) does not see it at the checkout.
+From 27 September 2026 every shop in the EU shows [an official notice](https://eur-lex.europa.eu/eli/reg_impl/2025/1960/oj) that says that goods have a legal guarantee of at least two years. The shop shows it on the product page and above the order button, in the language of the page: English is built in, and a [language pack](languages.md) brings the official one of its own language. A business that asks for an [invoice](invoices.md) does not see it at the checkout.
 
 Some makers give a longer guarantee of durability, free and for the whole product. Then the law asks for the label **GARAN** too. Write the years in the tab **Safety** of the product, and the shop shows the label with the brand and the model.
 
@@ -145,7 +145,7 @@ A customer has to get [the terms of the order in a form that nobody can change l
 
 The customer gets them in the order email and sees them on the page of the order. You see them in **Sales > Orders**. When you change a page later, older orders keep the old text. A text that did not change is saved once, so ten thousand orders take little space.
 
-The form has the words of the law in English, Greek and French. For another language, write it in **System > EU law > Orders**, or ask for it in the [language pack](languages.md).
+The form has the words of the law in English. A [language pack](languages.md) brings them in its own language, or write the form yourself in **System > EU law > Orders**.
 
 A business that asks for an [invoice](invoices.md) gets the terms, without the withdrawal form.
 

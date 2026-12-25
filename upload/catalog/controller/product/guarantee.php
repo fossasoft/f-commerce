@@ -65,16 +65,29 @@ class Guarantee extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
-	 * The notice in the language of the page
+	 * The notice in the language of the page. English is here. Another language has it in its language pack, next to the flag:
+	 * catalog/language/<code>/guarantee.webp
 	 *
 	 * @return string
 	 */
 	private function picture(): string {
-		$code = strtolower(substr((string)$this->config->get('config_language'), 0, 2));
+		$this->load->model('localisation/language');
 
-		$file = preg_match('/^[a-z]{2}$/', $code) && is_file(DIR_APPLICATION . 'view/image/guarantee/notice-' . $code . '.webp') ? $code : 'en';
+		$language = $this->model_localisation_language->getLanguages()[$this->config->get('config_language')] ?? [];
 
-		return self::FOLDER . 'notice-' . $file . '.webp';
+		if ($language) {
+			$file = 'language/' . $language['code'] . '/guarantee.webp';
+
+			if ($language['extension'] && is_file(DIR_EXTENSION . $language['extension'] . '/catalog/' . $file)) {
+				return 'extension/' . $language['extension'] . '/catalog/' . $file;
+			}
+
+			if (!$language['extension'] && is_file(DIR_APPLICATION . $file)) {
+				return 'catalog/' . $file;
+			}
+		}
+
+		return self::FOLDER . 'notice-en.webp';
 	}
 
 	/**

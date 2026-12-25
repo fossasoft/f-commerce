@@ -32,6 +32,7 @@
   {% for script in scripts %}
     <script type="text/javascript" src="{{ script.href }}"></script>
   {% endfor %}
+  <script>if (window.CKEDITOR) { editorLanguage({{ editor }}); }</script>
 </head>
 <body>
 <div id="fc-progress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ text_loading }}"><span></span></div>

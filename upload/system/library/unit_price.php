@@ -91,20 +91,29 @@ class UnitPrice {
 	/**
 	 * Contents from a weight, in grams or kilograms
 	 *
-	 * @param float  $weight
-	 * @param string $unit   of the weight class, such as kg
+	 * @param float                             $weight
+	 * @param string                            $unit   of the weight class, such as kg
+	 * @param array<string, array<int, string>> $words  how another language writes g and kg, from its language pack
 	 *
 	 * @return array{0: float, 1: string} like clean()
 	 */
-	public static function weight(float $weight, string $unit): array {
-		$unit = rtrim(mb_strtolower(trim(html_entity_decode($unit, ENT_QUOTES, 'UTF-8'))), '.');
+	public static function weight(float $weight, string $unit, array $words = []): array {
+		$plain = static fn (string $text): string => rtrim(mb_strtolower(trim(html_entity_decode($text, ENT_QUOTES, 'UTF-8'))), '.');
+
+		$unit = $plain($unit);
+
+		if ($unit === '') {
+			return [0.0, ''];
+		}
+
+		$words = array_map(static fn (array $list): array => array_map($plain, $list), $words);
 
 		return match (true) {
-			in_array($unit, ['g', 'gr', 'γρ', 'γραμ'], true)          => self::clean($weight, 'g'),
-			in_array($unit, ['kg', 'kgr', 'κιλά', 'κιλό', 'κ'], true) => self::clean($weight, 'kg'),
-			in_array($unit, ['lb', 'lbs'], true)                      => self::clean(round($weight * 453.59237), 'g'),
-			$unit === 'oz'                                            => self::clean(round($weight * 28.349523), 'g'),
-			default                                                   => [0.0, '']
+			in_array($unit, ['g', 'gr', ...$words['g'] ?? []], true)    => self::clean($weight, 'g'),
+			in_array($unit, ['kg', 'kgr', ...$words['kg'] ?? []], true) => self::clean($weight, 'kg'),
+			in_array($unit, ['lb', 'lbs'], true)                        => self::clean(round($weight * 453.59237), 'g'),
+			$unit === 'oz'                                              => self::clean(round($weight * 28.349523), 'g'),
+			default                                                     => [0.0, '']
 		};
 	}
 

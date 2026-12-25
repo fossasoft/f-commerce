@@ -46,6 +46,9 @@ class Header extends \Fcommerce\System\Engine\Controller {
 			$data['common'] .= '?v=' . filemtime(DIR_APPLICATION . $data['common']);
 		}
 
+		// The words of the text editor
+		$data['editor'] = $this->editor();
+
 		// Fields and tabs of features that are switched off
 		$data['feature_css'] = $this->feature->css();
 
@@ -135,5 +138,33 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		}
 
 		return $this->load->view('common/header', $data);
+	}
+
+	/**
+	 * The language of the text editor and the address of its words. English is with the editor. Another language has them in its
+	 * language pack: admin/language/<code>/ckeditor/
+	 *
+	 * @return string JSON, with an empty address when there is only English
+	 */
+	private function editor(): string {
+		$editor = ['code' => (string)$this->language->get('ckeditor'), 'path' => ''];
+
+		if (preg_match('/^(?!en(-|$))[a-z]{2,3}(-[a-z]+)?$/D', $editor['code'])) {
+			$this->load->model('localisation/language');
+
+			$language_info = $this->model_localisation_language->getLanguageByCode((string)$this->config->get('config_language_admin'));
+
+			if ($language_info) {
+				$path = 'language/' . $language_info['code'] . '/ckeditor/';
+
+				[$folder, $address] = $language_info['extension'] ? [DIR_EXTENSION . $language_info['extension'] . '/admin/', HTTP_CATALOG . 'extension/' . $language_info['extension'] . '/admin/'] : [DIR_APPLICATION, HTTP_SERVER];
+
+				if (is_file($folder . $path . 'lang/' . $editor['code'] . '.js')) {
+					$editor['path'] = $address . $path;
+				}
+			}
+		}
+
+		return (string)json_encode($editor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 	}
 }

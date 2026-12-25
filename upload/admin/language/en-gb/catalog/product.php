@@ -70,6 +70,9 @@ $_['text_missing_contents']      = 'Contents (no price per unit)';
 $_['text_missing_safety']        = 'Safety details';
 $_['text_contents_same']         = 'The same for all';
 $_['text_contents_weight']       = 'From the weight of each product';
+// Every way a shop may write grams and kilos in Localisation > Weight classes, with commas
+$_['text_weight_g']              = 'g, gr';
+$_['text_weight_kg']             = 'kg, kgr';
 $_['text_contents_before']       = 'Now';
 $_['text_contents_after']        = 'New';
 $_['text_contents_keep']         = 'stays';

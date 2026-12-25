@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Admin\Controller\Extension;
+
+use Fcommerce\System\Library\Seo;
+
 /**
  * Class Shipping Rule
  *
@@ -150,6 +153,12 @@ class ShippingRule extends \Fcommerce\System\Engine\Controller {
 		$data['categories'] = $this->model_catalog_category->getCategories(['sort' => 'name']);
 		$data['languages'] = $this->model_localisation_language->getLanguages();
 		$data['methods'] = array_filter($this->methods(), fn (array $method): bool => $method['installed'] || in_array($method['code'], $data['rule_method']));
+
+		// The search in these lists finds a name in Latin letters too
+		foreach (['geo_zones', 'categories', 'methods'] as $list) {
+			$data[$list] = array_map(static fn (array $item): array => ['latin' => Seo::latin(Seo::plain((string)$item['name']))] + $item, $data[$list]);
+		}
+
 		$data['conditions'] = self::CONDITIONS;
 		$data['operators'] = self::OPERATORS;
 		$data['pricings'] = static::PRICINGS;

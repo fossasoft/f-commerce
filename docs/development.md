@@ -72,7 +72,7 @@ A new block is an entry in `blocks.php`, a template, and its words in `admin/lan
 
 ## Texts
 
-Every text is in English in `upload/admin/language/en-gb/` and `upload/catalog/language/en-gb/` (and `extension/fcommerce/.../en-gb/`). When you add one, add its translation to each pack in `languages/` too. `node tools/language-pack/pack.mjs check` lists what is missing. See [make a language pack](languages.md#make-a-language-pack).
+Every text is in English in `upload/admin/language/en-gb/` and `upload/catalog/language/en-gb/` (and `extension/fcommerce/.../en-gb/`). When you add one, add its translation to each pack in `languages/` too. `node tools/language-pack/pack.mjs check` lists what is missing. See [make a language pack](languages.md#make-a-language-pack). f-commerce itself stays English only: whatever belongs to another language goes in its pack, and `tests/languages.php` fails when it finds something else.
 
 ## Database changes
 

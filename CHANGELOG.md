@@ -4,6 +4,21 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.3.2: English only
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.3.2) · [Changes since 3.3.1](https://github.com/fossasoft/f-commerce/compare/v3.3.1...v3.3.2)
+
+**f-commerce is in English only, and a [language pack](docs/languages.md) brings everything of its own language.** The texts were already like that. Now the rest is too, and the download is almost 4 MB smaller.
+
+### Changed
+
+- **The EU notice about the legal guarantee** comes with the language pack. The shop has the English one. The other 23 official ones are ready for the packs, and the tool that builds a pack adds the right one by itself.
+- **The words of the text editor** in the admin come with the language pack too, in 66 languages.
+- **Grams and kilos**, for **Contents for price per unit > From the weight of each product**, are recognised with the words of the language pack.
+- **The search in the lists of the shipping and payment rules** finds names in every alphabet with Latin letters, not only Greek ones.
+
+**After the update:** a shop with another language keeps its notice and its editor, because the update puts them with that language. Then update the language pack in **Extensions > Installer**: from now on it brings its own. A pack that has no notice or no editor shows the English one.
+
 ## 3.3.1: Variants follow their main product
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.3.1) · [Changes since 3.3.0](https://github.com/fossasoft/f-commerce/compare/v3.3.0...v3.3.1)
