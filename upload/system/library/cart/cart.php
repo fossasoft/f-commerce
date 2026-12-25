@@ -94,190 +94,10 @@ class Cart {
 			$lines = $this->lines($cart_query->rows);
 
 			foreach ($cart_query->rows as $cart) {
-				$stock_status = true;
+				$line = $this->line($cart, $lines);
 
-				$product_info = $lines['product'][(int)$cart['product_id']] ?? [];
-
-				if ($product_info && ($cart['quantity'] > 0)) {
-					$stock = $product_info['quantity'];
-
-					$option_price = 0;
-					$option_points = 0;
-					$option_weight = 0;
-
-					$option_data = [];
-
-					$product_id = (int)($product_info['master_id'] ?: $cart['product_id']);
-
-					foreach ($this->options($cart, $product_info) as $product_option_id => $value) {
-						$option_info = $lines['option'][$product_id][(int)$product_option_id] ?? [];
-
-						if ($option_info) {
-							if ($option_info['type'] == 'select' || $option_info['type'] == 'radio') {
-								$option_value_info = $lines['value'][(int)$product_option_id][(int)$value] ?? [];
-
-								if ($option_value_info) {
-									if ($option_value_info['price_prefix'] == '+') {
-										$option_price += $option_value_info['price'];
-									} elseif ($option_value_info['price_prefix'] == '-') {
-										$option_price -= $option_value_info['price'];
-									}
-
-									if ($option_value_info['points_prefix'] == '+') {
-										$option_points += $option_value_info['points'];
-									} elseif ($option_value_info['points_prefix'] == '-') {
-										$option_points -= $option_value_info['points'];
-									}
-
-									if ($option_value_info['weight_prefix'] == '+') {
-										$option_weight += $option_value_info['weight'];
-									} elseif ($option_value_info['weight_prefix'] == '-') {
-										$option_weight -= $option_value_info['weight'];
-									}
-
-									if ($option_value_info['subtract'] && (!$option_value_info['quantity'] || ($option_value_info['quantity'] < $lines['wanted'][(int)$value]))) {
-										$stock_status = false;
-									}
-
-									$option_data[] = [
-										'product_option_id'       => $product_option_id,
-										'product_option_value_id' => $value,
-										'value'                   => $option_value_info['name']
-									] + $option_info + $option_value_info;
-								}
-							} elseif ($option_info['type'] == 'checkbox' && is_array($value)) {
-								// Each box counts once, however often it was sent
-								foreach (array_unique(array_map('intval', array_filter($value, 'is_scalar'))) as $product_option_value_id) {
-									$option_value_info = $lines['value'][(int)$product_option_id][$product_option_value_id] ?? [];
-
-									if ($option_value_info) {
-										if ($option_value_info['price_prefix'] == '+') {
-											$option_price += $option_value_info['price'];
-										} elseif ($option_value_info['price_prefix'] == '-') {
-											$option_price -= $option_value_info['price'];
-										}
-
-										if ($option_value_info['points_prefix'] == '+') {
-											$option_points += $option_value_info['points'];
-										} elseif ($option_value_info['points_prefix'] == '-') {
-											$option_points -= $option_value_info['points'];
-										}
-
-										if ($option_value_info['weight_prefix'] == '+') {
-											$option_weight += $option_value_info['weight'];
-										} elseif ($option_value_info['weight_prefix'] == '-') {
-											$option_weight -= $option_value_info['weight'];
-										}
-
-										if ($option_value_info['subtract'] && (!$option_value_info['quantity'] || ($option_value_info['quantity'] < $lines['wanted'][$product_option_value_id]))) {
-											$stock_status = false;
-										}
-
-										$option_data[] = [
-											'product_option_id'       => $product_option_id,
-											'product_option_value_id' => $product_option_value_id,
-											'value'                   => $option_value_info['name']
-										] + $option_info + $option_value_info;
-									}
-								}
-							} elseif ($option_info['type'] == 'text' || $option_info['type'] == 'textarea' || $option_info['type'] == 'file' || $option_info['type'] == 'date' || $option_info['type'] == 'datetime' || $option_info['type'] == 'time') {
-								$option_data[] = [
-									'product_option_id'       => $product_option_id,
-									'product_option_value_id' => 0,
-									'option_value_id'         => 0,
-									'value'                   => $value,
-									'quantity'                => 0,
-									'subtract'                => 0,
-									'price'                   => 0,
-									'price_prefix'            => '',
-									'points'                  => 0,
-									'points_prefix'           => '',
-									'weight'                  => 0,
-									'weight_prefix'           => ''
-								] + $option_info;
-							}
-						}
-					}
-
-					// All lines of the same product together, whatever their options
-					$product_total = $lines['total'][(int)$cart['product_id']];
-
-					$price = $product_info['price'] + $option_price;
-
-					$subscription_data = [];
-
-					$subscription_info = $lines['subscription'][(int)$cart['product_id']][(int)$cart['subscription_plan_id']] ?? [];
-
-					if ($subscription_info) {
-						$subscription_data = ['remaining' => $subscription_info['duration']] + $subscription_info;
-
-						// Set the new price if is subscription product
-						$price = $subscription_info['price'];
-
-						if ($subscription_info['trial_status']) {
-							$price = $subscription_info['trial_price'];
-						}
-					}
-
-					// Product Discounts
-					foreach ($lines['discount'][(int)$cart['product_id']] ?? [] as $discount) {
-						if ($discount['quantity'] > $product_total) {
-							continue;
-						}
-
-						if ($discount['type'] == 'F') {
-							// Fixed Price
-							$price = $discount['price'] + $option_price;
-						} elseif ($discount['type'] == 'P') {
-							// Percentage
-							$price -= ($price * ($discount['price'] / 100));
-						} elseif ($discount['type'] == 'S') {
-							// Subtract
-							$price -= $discount['price'];
-						}
-
-						break;
-					}
-
-					// Stock
-					if (!$product_info['quantity'] || ($product_info['quantity'] < $product_total)) {
-						$stock_status = false;
-					}
-
-					// Minimum Quantity
-					if ($product_info['minimum'] > $product_total) {
-						$minimum = false;
-					} else {
-						$minimum = true;
-					}
-
-					$this->data[$cart['cart_id']] = [
-						'cart_id'        => $cart['cart_id'],
-						'option'         => $option_data,
-						'subscription'   => $subscription_data,
-						'download'       => $lines['download'][(int)$cart['product_id']] ?? [],
-						'quantity'       => $cart['quantity'],
-						'minimum_status' => $minimum,
-						'stock'          => $stock,
-						'stock_status'   => $stock_status,
-						'stock_checkout' => $this->isStockCheckout((int)$product_info['stock_status_id']),
-						'price'          => $price,
-						'total'          => $price * $cart['quantity'],
-						'reward'         => ($lines['reward'][(int)$cart['product_id']] ?? 0) * $cart['quantity'],
-						'points'         => $product_info['points'] ? ($product_info['points'] + $option_points) * $cart['quantity'] : 0,
-						'weight'         => ($product_info['weight'] + $option_weight) * $cart['quantity'],
-					] + $product_info;
-
-					// Use with order editor and subscriptions
-					if ($cart['override']) {
-						$override = json_decode($cart['override']);
-					} else {
-						$override = [];
-					}
-
-					foreach ($override as $key => $value) {
-						$this->data[$cart['cart_id']][$key] = $value;
-					}
+				if ($line) {
+					$this->data[$cart['cart_id']] = $line;
 				} else {
 					$this->remove($cart['cart_id']);
 				}
@@ -285,6 +105,287 @@ class Cart {
 		}
 
 		return $this->data;
+	}
+
+	/**
+	 * Quote
+	 *
+	 * What a product would be in the cart, without putting it there: its price with these options and for this many, together with
+	 * what is in the cart already
+	 *
+	 * @param int                  $product_id           primary key of the product record
+	 * @param int                  $quantity
+	 * @param array<string, mixed> $option
+	 * @param int                  $subscription_plan_id primary key of the subscription plan record
+	 *
+	 * @return array<string, mixed> the cart line, empty when the product is not for sale
+	 *
+	 * @example
+	 *
+	 * $line = $this->cart->quote($product_id, $quantity, $option);
+	 */
+	public function quote(int $product_id, int $quantity = 1, array $option = [], int $subscription_plan_id = 0): array {
+		$quantity = min(max(1, $quantity), 1000000);
+
+		$total = $quantity;
+
+		foreach ($this->getProducts() as $product) {
+			if ($product['product_id'] == $product_id) {
+				$total += $product['quantity'];
+			}
+		}
+
+		return $this->quotes($product_id, [$total], $quantity, $option, $subscription_plan_id)[0];
+	}
+
+	/**
+	 * Quotes
+	 *
+	 * The same product with several totals in the cart, such as each of its quantity discounts
+	 *
+	 * @param int                  $product_id           primary key of the product record
+	 * @param array<int, int>      $totals               how many of it are in the cart
+	 * @param int                  $quantity             how many of them are this line
+	 * @param array<string, mixed> $option
+	 * @param int                  $subscription_plan_id primary key of the subscription plan record
+	 *
+	 * @return array<int, array<string, mixed>> a cart line for each total, empty when the product is not for sale
+	 */
+	public function quotes(int $product_id, array $totals, int $quantity = 1, array $option = [], int $subscription_plan_id = 0): array {
+		$cart = [
+			'cart_id'              => 0,
+			'product_id'           => $product_id,
+			'quantity'             => $quantity,
+			'option'               => json_encode($option),
+			'subscription_plan_id' => $subscription_plan_id,
+			'override'             => ''
+		];
+
+		$lines = $this->lines([$cart]);
+
+		$quotes = [];
+
+		foreach ($totals as $key => $total) {
+			$lines['total'][$product_id] = $total;
+
+			$quotes[$key] = $this->line($cart, $lines);
+		}
+
+		return $quotes;
+	}
+
+	/**
+	 * One line of a cart, with the price for its options and its quantity
+	 *
+	 * @param array<string, mixed>             $cart  the cart record
+	 * @param array<string, array<int, mixed>> $lines what lines() found
+	 *
+	 * @return array<string, mixed> empty when the product is not for sale any more
+	 */
+	private function line(array $cart, array $lines): array {
+		$product_info = $lines['product'][(int)$cart['product_id']] ?? [];
+
+		if (!$product_info || $cart['quantity'] <= 0) {
+			return [];
+		}
+
+		$stock_status = true;
+
+		$stock = $product_info['quantity'];
+
+		$option_price = 0;
+		$option_points = 0;
+		$option_weight = 0;
+
+		// A size with contents of its own, such as 750 ml, has them instead of the product
+		$contents = [];
+
+		$option_data = [];
+
+		$product_id = (int)($product_info['master_id'] ?: $cart['product_id']);
+
+		// A variant that was given contents of its own keeps them, whatever size it is fixed to
+		$fixed = !empty(((array)json_decode($product_info['override'] ?: '{}', true))['contents']) ? $this->fixed($product_info) : [];
+
+		foreach ($this->options($cart, $product_info) as $product_option_id => $value) {
+			$option_info = $lines['option'][$product_id][(int)$product_option_id] ?? [];
+
+			if ($option_info) {
+				if ($option_info['type'] == 'select' || $option_info['type'] == 'radio') {
+					$option_value_info = $lines['value'][(int)$product_option_id][(int)$value] ?? [];
+
+					if ($option_value_info) {
+						if ($option_value_info['price_prefix'] == '+') {
+							$option_price += $option_value_info['price'];
+						} elseif ($option_value_info['price_prefix'] == '-') {
+							$option_price -= $option_value_info['price'];
+						}
+
+						if ($option_value_info['points_prefix'] == '+') {
+							$option_points += $option_value_info['points'];
+						} elseif ($option_value_info['points_prefix'] == '-') {
+							$option_points -= $option_value_info['points'];
+						}
+
+						if ($option_value_info['weight_prefix'] == '+') {
+							$option_weight += $option_value_info['weight'];
+						} elseif ($option_value_info['weight_prefix'] == '-') {
+							$option_weight -= $option_value_info['weight'];
+						}
+
+						if (!$contents && !isset($fixed[$product_option_id]) && (float)$option_value_info['contents'] > 0) {
+							$contents = ['contents' => $option_value_info['contents'], 'contents_unit' => $option_value_info['contents_unit']];
+						}
+
+						if ($option_value_info['subtract'] && (!$option_value_info['quantity'] || ($option_value_info['quantity'] < $lines['wanted'][(int)$value]))) {
+							$stock_status = false;
+						}
+
+						$option_data[] = [
+							'product_option_id'       => $product_option_id,
+							'product_option_value_id' => $value,
+							'value'                   => $option_value_info['name']
+						] + $option_info + $option_value_info;
+					}
+				} elseif ($option_info['type'] == 'checkbox' && is_array($value)) {
+					// Each box counts once, however often it was sent
+					foreach (array_unique(array_map('intval', array_filter($value, 'is_scalar'))) as $product_option_value_id) {
+						$option_value_info = $lines['value'][(int)$product_option_id][$product_option_value_id] ?? [];
+
+						if ($option_value_info) {
+							if ($option_value_info['price_prefix'] == '+') {
+								$option_price += $option_value_info['price'];
+							} elseif ($option_value_info['price_prefix'] == '-') {
+								$option_price -= $option_value_info['price'];
+							}
+
+							if ($option_value_info['points_prefix'] == '+') {
+								$option_points += $option_value_info['points'];
+							} elseif ($option_value_info['points_prefix'] == '-') {
+								$option_points -= $option_value_info['points'];
+							}
+
+							if ($option_value_info['weight_prefix'] == '+') {
+								$option_weight += $option_value_info['weight'];
+							} elseif ($option_value_info['weight_prefix'] == '-') {
+								$option_weight -= $option_value_info['weight'];
+							}
+
+							if (!$contents && !isset($fixed[$product_option_id]) && (float)$option_value_info['contents'] > 0) {
+								$contents = ['contents' => $option_value_info['contents'], 'contents_unit' => $option_value_info['contents_unit']];
+							}
+
+							if ($option_value_info['subtract'] && (!$option_value_info['quantity'] || ($option_value_info['quantity'] < $lines['wanted'][$product_option_value_id]))) {
+								$stock_status = false;
+							}
+
+							$option_data[] = [
+								'product_option_id'       => $product_option_id,
+								'product_option_value_id' => $product_option_value_id,
+								'value'                   => $option_value_info['name']
+							] + $option_info + $option_value_info;
+						}
+					}
+				} elseif ($option_info['type'] == 'text' || $option_info['type'] == 'textarea' || $option_info['type'] == 'file' || $option_info['type'] == 'date' || $option_info['type'] == 'datetime' || $option_info['type'] == 'time') {
+					$option_data[] = [
+						'product_option_id'       => $product_option_id,
+						'product_option_value_id' => 0,
+						'option_value_id'         => 0,
+						'value'                   => $value,
+						'quantity'                => 0,
+						'subtract'                => 0,
+						'price'                   => 0,
+						'price_prefix'            => '',
+						'points'                  => 0,
+						'points_prefix'           => '',
+						'weight'                  => 0,
+						'weight_prefix'           => ''
+					] + $option_info;
+				}
+			}
+		}
+
+		// All lines of the same product together, whatever their options
+		$product_total = $lines['total'][(int)$cart['product_id']];
+
+		$price = $product_info['price'] + $option_price;
+
+		$subscription_data = [];
+
+		$subscription_info = $lines['subscription'][(int)$cart['product_id']][(int)$cart['subscription_plan_id']] ?? [];
+
+		if ($subscription_info) {
+			$subscription_data = ['remaining' => $subscription_info['duration']] + $subscription_info;
+
+			// Set the new price if is subscription product
+			$price = $subscription_info['price'];
+
+			if ($subscription_info['trial_status']) {
+				$price = $subscription_info['trial_price'];
+			}
+		}
+
+		// Product Discounts
+		foreach ($lines['discount'][(int)$cart['product_id']] ?? [] as $discount) {
+			if ($discount['quantity'] > $product_total) {
+				continue;
+			}
+
+			if ($discount['type'] == 'F') {
+				// Fixed Price
+				$price = $discount['price'] + $option_price;
+			} elseif ($discount['type'] == 'P') {
+				// Percentage
+				$price -= ($price * ($discount['price'] / 100));
+			} elseif ($discount['type'] == 'S') {
+				// Subtract
+				$price -= $discount['price'];
+			}
+
+			break;
+		}
+
+		// Stock
+		if (!$product_info['quantity'] || ($product_info['quantity'] < $product_total)) {
+			$stock_status = false;
+		}
+
+		// Minimum Quantity
+		if ($product_info['minimum'] > $product_total) {
+			$minimum = false;
+		} else {
+			$minimum = true;
+		}
+
+		$line = [
+			'cart_id'        => $cart['cart_id'],
+			'option'         => $option_data,
+			'subscription'   => $subscription_data,
+			'download'       => $lines['download'][(int)$cart['product_id']] ?? [],
+			'quantity'       => $cart['quantity'],
+			'minimum_status' => $minimum,
+			'stock'          => $stock,
+			'stock_status'   => $stock_status,
+			'stock_checkout' => $this->isStockCheckout((int)$product_info['stock_status_id']),
+			'price'          => $price,
+			'total'          => $price * $cart['quantity'],
+			'reward'         => ($lines['reward'][(int)$cart['product_id']] ?? 0) * $cart['quantity'],
+			'points'         => $product_info['points'] ? ($product_info['points'] + $option_points) * $cart['quantity'] : 0,
+			'weight'         => ($product_info['weight'] + $option_weight) * $cart['quantity']
+		] + $contents + $product_info;
+
+		// Use with order editor and subscriptions
+		if ($cart['override']) {
+			$override = json_decode($cart['override']);
+		} else {
+			$override = [];
+		}
+
+		foreach ($override as $key => $value) {
+			$line[$key] = $value;
+		}
+
+		return $line;
 	}
 
 	/**
@@ -296,20 +397,21 @@ class Cart {
 	 * @return array<int, mixed> value by product option ID
 	 */
 	private function options(array $cart, array $product_info): array {
-		$options = (array)json_decode(!empty($cart['option']) ? $cart['option'] : '{}', true);
+		return array_replace((array)json_decode(!empty($cart['option']) ? $cart['option'] : '{}', true), $this->fixed($product_info));
+	}
 
-		$variant = json_decode(!empty($product_info['variant']) ? $product_info['variant'] : '{}', true);
-		$override = json_decode(!empty($product_info['override']) ? $product_info['override'] : '{}', true);
+	/**
+	 * The options that a variant is fixed to. The customer does not choose them.
+	 *
+	 * @param array<string, mixed> $product_info the product record
+	 *
+	 * @return array<int, mixed> value by product option ID
+	 */
+	private function fixed(array $product_info): array {
+		$variant = (array)json_decode(!empty($product_info['variant']) ? $product_info['variant'] : '{}', true);
+		$override = (array)json_decode(!empty($product_info['override']) ? $product_info['override'] : '{}', true);
 
-		if ($variant) {
-			foreach ($variant as $key => $value) {
-				if (!empty($override[$key]) && !empty($value)) {
-					$options[$key] = $value;
-				}
-			}
-		}
-
-		return $options;
+		return array_filter(array_intersect_key($variant, (array)($override['variant'] ?? [])));
 	}
 
 	/**
@@ -372,7 +474,7 @@ class Cart {
 				$lines['option'][(int)$row['product_id']][(int)$row['product_option_id']] = array_diff_key($row, ['product_id' => '']);
 			}
 
-			$query = $this->db->query("SELECT `pov`.`option_value_id`, `ovd`.`name`, `pov`.`quantity`, `pov`.`subtract`, `pov`.`price`, `pov`.`price_prefix`, `pov`.`points`, `pov`.`points_prefix`, `pov`.`weight`, `pov`.`weight_prefix`, `pov`.`product_option_id`, `pov`.`product_option_value_id` FROM `" . DB_PREFIX . "product_option_value` `pov` INNER JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) INNER JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`ov`.`option_value_id` = `ovd`.`option_value_id`) WHERE `pov`.`product_option_value_id` IN (" . implode(',', array_keys($value_ids)) . ") AND `ovd`.`language_id` = '" . $language_id . "'");
+			$query = $this->db->query("SELECT `pov`.`option_value_id`, `ovd`.`name`, `pov`.`quantity`, `pov`.`subtract`, `pov`.`price`, `pov`.`price_prefix`, `pov`.`points`, `pov`.`points_prefix`, `pov`.`weight`, `pov`.`weight_prefix`, `pov`.`contents`, `pov`.`contents_unit`, `pov`.`product_option_id`, `pov`.`product_option_value_id` FROM `" . DB_PREFIX . "product_option_value` `pov` INNER JOIN `" . DB_PREFIX . "option_value` `ov` ON (`pov`.`option_value_id` = `ov`.`option_value_id`) INNER JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`ov`.`option_value_id` = `ovd`.`option_value_id`) WHERE `pov`.`product_option_value_id` IN (" . implode(',', array_keys($value_ids)) . ") AND `ovd`.`language_id` = '" . $language_id . "'");
 
 			foreach ($query->rows as $row) {
 				$lines['value'][(int)$row['product_option_id']][(int)$row['product_option_value_id']] = array_diff_key($row, ['product_option_id' => '', 'product_option_value_id' => '']);

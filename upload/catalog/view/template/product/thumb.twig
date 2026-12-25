@@ -15,6 +15,7 @@
           {% else %}
             <span class="price-new">{{ special }}</span> <span class="price-old"{% if price_lowest %} title="{{ text_price_lowest }}"{% endif %}>{{ price }}</span>
           {% endif %}
+          {{ unit_price }}
           {% if tax %}
             <span class="price-tax">{{ text_tax }} {{ tax }}</span>
           {% endif %}

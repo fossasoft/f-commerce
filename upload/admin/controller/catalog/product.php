@@ -70,6 +70,9 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$filter_status = '';
 		}
 
+		// contents or safety: what the product still needs
+		$filter_missing = in_array($this->request->get['filter_missing'] ?? '', ['contents', 'safety'], true) ? $this->request->get['filter_missing'] : '';
+
 		$this->document->setTitle($this->language->get('heading_title'));
 
 		$url = '';
@@ -110,6 +113,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
+			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
+		}
+
 		if (isset($this->request->get['sort'])) {
 			$url .= '&sort=' . $this->request->get['sort'];
 		}
@@ -137,6 +144,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		$data['add'] = $this->url->link('catalog/product.form', 'user_token=' . $this->session->data['user_token'] . $url);
 		$data['copy'] = $this->url->link('catalog/product.copy', 'user_token=' . $this->session->data['user_token']);
 		$data['delete'] = $this->url->link('catalog/product.delete', 'user_token=' . $this->session->data['user_token']);
+		$data['contents'] = $this->url->link('catalog/product.contents', 'user_token=' . $this->session->data['user_token']);
+		$data['units'] = $this->units();
 
 		$data['list'] = $this->load->controller('catalog/product.getList');
 
@@ -149,6 +158,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		$data['filter_quantity_from'] = $filter_quantity_from;
 		$data['filter_quantity_to'] = $filter_quantity_to;
 		$data['filter_status'] = $filter_status;
+		$data['filter_missing'] = $filter_missing;
 		$data['filter_category'] = '';
 		$data['filter_manufacturer'] = '';
 
@@ -248,6 +258,9 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$filter_status = '';
 		}
 
+		// contents or safety: what the product still needs
+		$filter_missing = in_array($this->request->get['filter_missing'] ?? '', ['contents', 'safety'], true) ? $this->request->get['filter_missing'] : '';
+
 		if (isset($this->request->get['sort'])) {
 			$sort = (string)$this->request->get['sort'];
 		} else {
@@ -304,6 +317,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
+			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
+		}
+
 		if (isset($this->request->get['page'])) {
 			$url .= '&page=' . $this->request->get['page'];
 		}
@@ -323,6 +340,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			'filter_quantity_from'   => $filter_quantity_from,
 			'filter_quantity_to'     => $filter_quantity_to,
 			'filter_status'          => $filter_status,
+			'filter_missing'         => $filter_missing,
 			'sort'                   => $sort,
 			'order'                  => $order,
 			'start'                  => ($page - 1) * $this->config->get('config_pagination_admin'),
@@ -348,7 +366,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$product_discounts = $this->model_catalog_product->getDiscounts($result['product_id'], true);
 
 			foreach ($product_discounts as $product_discount) {
-				if (($product_discount['date_start'] == '0000-00-00' || strtotime($product_discount['date_start']) < time()) && ($product_discount['date_end'] == '0000-00-00' || strtotime($product_discount['date_end']) > time())) {
+				// A price for ten pieces is not a sale
+				if ($product_discount['special'] && $product_discount['quantity'] == 1 && $product_discount['customer_group_id'] == $this->config->get('config_customer_group_id') && ($product_discount['date_start'] == '0000-00-00' || strtotime($product_discount['date_start']) < time()) && ($product_discount['date_end'] == '0000-00-00' || strtotime($product_discount['date_end']) > time())) {
 					switch ($product_discount['type']) {
 						case 'P':
 							$price = $result['price'] - ($result['price'] * ($product_discount['price'] / 100));
@@ -414,6 +433,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
+			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
+		}
+
 		if ($order == 'ASC') {
 			$url .= '&order=DESC';
 		} else {
@@ -462,6 +485,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filter_status'])) {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
+		}
+
+		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
+			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
 		}
 
 		if (isset($this->request->get['sort'])) {
@@ -560,6 +587,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
+			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
+		}
+
 		if (isset($this->request->get['sort'])) {
 			$url .= '&sort=' . $this->request->get['sort'];
 		}
@@ -620,6 +651,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filter_status'])) {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
+		}
+
+		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
+			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
 		}
 
 		if (isset($this->request->get['sort'])) {
@@ -806,6 +841,14 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$data['weight_class_id'] = (int)$this->config->get('config_weight_class_id');
 		}
 
+		// Contents, for the price per unit
+		$data['contents'] = !empty($product_info) && (float)$product_info['contents'] ? (float)$product_info['contents'] : '';
+		$data['contents_unit'] = $product_info['contents_unit'] ?? '';
+		$data['units'] = $this->units();
+
+		// Safety
+		$data['safety'] = $this->getSafety((int)$data['product_id'], (int)$data['master_id']);
+
 		if (!empty($product_info)) {
 			$data['status'] = $product_info['status'];
 		} else {
@@ -982,6 +1025,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 							'name'   => $option_value_info['name'],
 							'points' => round($product_option_value['points']),
 							'weight' => (float)$product_option_value['weight'],
+							'contents' => (float)$product_option_value['contents'] ?: '',
+							'contents_name' => (float)$product_option_value['contents'] ? (float)$product_option_value['contents'] . ' ' . ($data['units'][$product_option_value['contents_unit']] ?? '') : ''
 						] + $product_option_value;
 					}
 				}
@@ -1264,6 +1309,42 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$json['error']['model'] = $this->language->get('error_model');
 		}
 
+		// How much without of what is nothing
+		$contents = static function (array &$data): bool {
+			$number = \Fcommerce\System\Library\UnitPrice::number($data['contents'] ?? '');
+
+			if ($number === null || ($number > 0 && !isset(\Fcommerce\System\Library\UnitPrice::UNITS[$data['contents_unit'] ?? '']))) {
+				return false;
+			}
+
+			if (isset($data['contents'])) {
+				$data['contents'] = $number;
+			}
+
+			return true;
+		};
+
+		if (!$contents($post_info)) {
+			$json['error']['contents'] = $this->language->get('error_contents');
+		}
+
+		foreach ($post_info['product_option'] ?? [] as $row => $product_option) {
+			foreach ($product_option['product_option_value'] ?? [] as $value_row => $product_option_value) {
+				if (!$contents($post_info['product_option'][$row]['product_option_value'][$value_row])) {
+					$json['error']['option-row-' . $row] = $this->language->get('error_contents');
+				}
+			}
+		}
+
+		// Amount and unit are one thing
+		if (!empty($post_info['override']['contents'])) {
+			$post_info['override']['contents_unit'] = 1;
+		}
+
+		if ((int)($post_info['product_safety']['guarantee_years'] ?? 0) > 99) {
+			$json['error']['guarantee_years'] = $this->language->get('error_guarantee_years');
+		}
+
 		// Identifier
 		$this->load->model('catalog/identifier');
 
@@ -1529,6 +1610,177 @@ class Product extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
+	 * The units a package can be measured in
+	 *
+	 * @return array<string, string> name by code
+	 */
+	private function units(): array {
+		$units = [];
+
+		foreach (array_keys(\Fcommerce\System\Library\UnitPrice::UNITS) as $unit) {
+			$units[$unit] = $this->language->get('text_unit_' . $unit);
+		}
+
+		return $units;
+	}
+
+	/**
+	 * The tab Safety
+	 *
+	 * @param int $product_id
+	 * @param int $master_id
+	 *
+	 * @return string
+	 */
+	private function getSafety(int $product_id, int $master_id): string {
+		$data['master'] = $master_id ? $this->url->link('catalog/product.form', 'user_token=' . $this->session->data['user_token'] . '&product_id=' . $master_id) : '';
+
+		$data['product_safety'] = (new \Fcommerce\System\Library\ProductSafety($this->registry))->get($product_id);
+
+		$data['warnings'] = [];
+
+		foreach (\Fcommerce\System\Library\ProductSafety::WARNINGS as $code) {
+			$data['warnings'][$code] = $this->language->get('text_warning_' . $code);
+		}
+
+		$this->load->model('catalog/safety_contact');
+
+		$data['safety_contacts'] = $this->model_catalog_safety_contact->getSafetyContacts();
+		$data['safety_contact'] = $this->user->hasPermission('access', 'catalog/safety_contact') ? $this->url->link('catalog/safety_contact', 'user_token=' . $this->session->data['user_token']) : '';
+
+		$this->load->model('localisation/language');
+
+		$data['languages'] = $this->model_localisation_language->getLanguages();
+
+		$data['upload'] = $this->url->link('catalog/product.document', 'user_token=' . $this->session->data['user_token']);
+		$data['view'] = HTTP_CATALOG . 'index.php?route=product/safety.document&product_document_id=';
+		$data['guarantee_picture'] = HTTP_CATALOG . 'catalog/view/image/guarantee/garan.webp';
+
+		return $this->load->view('catalog/product_safety', $data);
+	}
+
+	/**
+	 * Document
+	 *
+	 * Takes a PDF for the tab Safety
+	 *
+	 * @return void
+	 */
+	public function document(): void {
+		$this->load->language('catalog/product');
+
+		$json = [];
+
+		$file = $this->request->files['file'] ?? [];
+
+		if (!$this->user->hasPermission('modify', 'catalog/product')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!isset($file['error'], $file['tmp_name'], $file['name']) || is_array($file['error']) || $file['error'] != UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+			$json['error'] = $this->language->get('error_document');
+		} elseif (file_get_contents($file['tmp_name'], false, null, 0, 5) !== '%PDF-') {
+			$json['error'] = $this->language->get('error_document_type');
+		}
+
+		if (!$json) {
+			$name = html_entity_decode($file['name'], ENT_QUOTES, 'UTF-8');
+
+			$filename = (new \Fcommerce\System\Library\ProductSafety($this->registry))->store($file['tmp_name'], $name);
+
+			if ($filename) {
+				$json['filename'] = $filename;
+				$json['name'] = fc_substr(preg_replace('/\.pdf$/i', '', $name), 0, 100);
+				$json['success'] = $this->language->get('text_document_upload');
+			} else {
+				$json['error'] = $this->language->get('error_document');
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Contents
+	 *
+	 * Writes what is in the package for several products at once: the same for all, or from the weight of each. First it only
+	 * says what would change.
+	 *
+	 * @return void
+	 */
+	public function contents(): void {
+		$this->load->language('catalog/product');
+
+		$json = [];
+
+		$post = $this->request->post;
+
+		$selected = array_slice(array_unique(array_filter(array_map('intval', array_filter((array)($post['selected'] ?? []), 'is_scalar')))), 0, 1000);
+
+		$weight = !empty($post['weight']);
+
+		$number = \Fcommerce\System\Library\UnitPrice::number($post['contents'] ?? '');
+
+		[$contents, $unit] = \Fcommerce\System\Library\UnitPrice::clean((float)$number, is_string($post['contents_unit'] ?? '') ? $post['contents_unit'] ?? '' : '');
+
+		if (!$this->user->hasPermission('modify', 'catalog/product')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!$selected) {
+			$json['error'] = $this->language->get('error_selected');
+		} elseif (!$weight && ($number === null || ($number > 0 && !$unit))) {
+			$json['error'] = $this->language->get('error_contents');
+		}
+
+		if (!$json) {
+			$this->load->model('catalog/product');
+
+			$units = $this->units();
+
+			$json['products'] = [];
+
+			$changed = 0;
+
+			foreach ($selected as $product_id) {
+				$product_info = $this->model_catalog_product->getProduct($product_id);
+
+				if (!$product_info) {
+					continue;
+				}
+
+				$new = $weight ? \Fcommerce\System\Library\UnitPrice::weight((float)$product_info['weight'], $this->weight->getUnit((int)$product_info['weight_class_id'])) : [$contents, $unit];
+
+				// Without a weight there is nothing to write
+				$change = !($weight && !$new[1]) && ($new[0] != (float)$product_info['contents'] || $new[1] != $product_info['contents_unit']);
+
+				if ($change) {
+					$changed++;
+
+					if (empty($post['preview'])) {
+						$this->model_catalog_product->changeContents($product_id, $new[0], $new[1]);
+					}
+				}
+
+				$show = static fn (float $amount, string $code): string => $amount > 0 ? $amount . ' ' . ($units[$code] ?? $code) : '—';
+
+				$json['products'][] = [
+					'name'   => $product_info['name'],
+					'before' => $show((float)$product_info['contents'], $product_info['contents_unit']),
+					'after'  => $change ? $show($new[0], $new[1]) : ''
+				];
+			}
+
+			$json['changed'] = $changed;
+			$json['summary'] = sprintf($this->language->get('text_contents_summary'), $changed, count($json['products']));
+
+			if (empty($post['preview'])) {
+				$json['success'] = sprintf($this->language->get('text_contents_success'), $changed);
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
 	 * Export
 	 *
 	 * The products of the list, with its filters, as an Excel file
@@ -1548,7 +1800,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		$filter_data = ['sort' => 'pd.name', 'order' => 'ASC'];
 
-		foreach (['name', 'model', 'category_id', 'manufacturer_id', 'price_from', 'price_to', 'quantity_from', 'quantity_to', 'status'] as $key) {
+		foreach (['name', 'model', 'category_id', 'manufacturer_id', 'price_from', 'price_to', 'quantity_from', 'quantity_to', 'status', 'missing'] as $key) {
 			$filter_data['filter_' . $key] = (string)($this->request->get['filter_' . $key] ?? '');
 		}
 
@@ -1567,11 +1819,15 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		// "Shoes > Sandals"
 		$categories = array_column($this->db->query("SELECT `cp`.`category_id`, GROUP_CONCAT(`cd`.`name` ORDER BY `cp`.`level` SEPARATOR ' > ') AS `name` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_description` `cd` ON (`cd`.`category_id` = `cp`.`path_id`) WHERE `cd`.`language_id` = '" . $language_id . "' GROUP BY `cp`.`category_id`")->rows, 'name', 'category_id');
 
+		// The maker of a product, or of its brand
+		$contacts = array_column($this->db->query("SELECT `safety_contact_id`, `name` FROM `" . DB_PREFIX . "safety_contact`")->rows, 'name', 'safety_contact_id');
+		$makers = array_column($this->db->query("SELECT `manufacturer_id`, `maker_id` FROM `" . DB_PREFIX . "manufacturer` WHERE `maker_id` > 0")->rows, 'maker_id', 'manufacturer_id');
+
 		$codes = array_column($this->db->query("SELECT DISTINCT `code` FROM `" . DB_PREFIX . "product_code` WHERE `value` != '' ORDER BY `code`")->rows, 'code');
 
 		$sheet = new \Fcommerce\System\Library\Spreadsheet((string)$this->language->get('heading_title'));
 
-		$sheet->row(array_merge(['ID', $this->language->get('entry_name'), $this->language->get('entry_model')], $codes, array_map(fn (string $key): string => (string)$this->language->get($key), ['entry_manufacturer', 'entry_category', 'entry_price', 'text_export_special', 'entry_tax_class', 'entry_quantity', 'entry_stock_status', 'entry_weight', 'entry_status', 'entry_date_available', 'column_date_added', 'text_export_link', 'text_export_image'])), true);
+		$sheet->row(array_merge(['ID', $this->language->get('entry_name'), $this->language->get('entry_model')], $codes, array_map(fn (string $key): string => (string)$this->language->get($key), ['entry_manufacturer', 'entry_category', 'entry_price', 'text_export_special', 'entry_tax_class', 'entry_quantity', 'entry_stock_status', 'entry_weight', 'entry_status', 'entry_date_available', 'column_date_added', 'text_export_link', 'text_export_image', 'entry_contents', 'entry_contents_unit', 'text_maker'])), true);
 
 		$this->load->model('marketing/seo');
 
@@ -1592,6 +1848,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_discount` WHERE `product_id` IN (" . $ids . ") AND `special` = '1' AND `quantity` = '1' AND `customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND (`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW()) ORDER BY `priority`, `price`")->rows as $row) {
 				$special[$row['product_id']] ??= $row;
 			}
+
+			$own = array_column($this->db->query("SELECT `product_id`, `maker_id` FROM `" . DB_PREFIX . "product_safety` WHERE `product_id` IN (" . $ids . ") AND `maker_id` > 0")->rows, 'maker_id', 'product_id');
 
 			foreach ($products as $product) {
 				$product_id = (int)$product['product_id'];
@@ -1622,7 +1880,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 					$product['date_available'],
 					$product['date_added'],
 					$text($this->model_marketing_seo->getLink('product', (string)$product_id, $language_id)),
-					$product['image'] ? HTTP_CATALOG . 'image/' . $text($product['image']) : ''
+					$product['image'] ? HTTP_CATALOG . 'image/' . $text($product['image']) : '',
+					(float)$product['contents'] ?: '',
+					$product['contents_unit'],
+					$text($contacts[$own[$product_id] ?? $makers[$product['manufacturer_id']] ?? 0] ?? '')
 				]));
 			}
 		}

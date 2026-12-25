@@ -1,0 +1,19 @@
+<?php
+$_['text_per_kg'] = '%s / kg';
+$_['text_per_l'] = '%s / l';
+$_['text_per_m'] = '%s / m';
+$_['text_per_m2'] = '%s / m²';
+$_['text_per_m3'] = '%s / m³';
+$_['text_per_piece'] = '%s / pièce';
+$_['text_per_wash'] = '%s / lavage';
+$_['text_g'] = '%s g';
+$_['text_kg'] = '%s kg';
+$_['text_ml'] = '%s ml';
+$_['text_cl'] = '%s cl';
+$_['text_l'] = '%s l';
+$_['text_cm'] = '%s cm';
+$_['text_m'] = '%s m';
+$_['text_m2'] = '%s m²';
+$_['text_m3'] = '%s m³';
+$_['text_piece'] = '%s pièces';
+$_['text_wash'] = '%s lavages';

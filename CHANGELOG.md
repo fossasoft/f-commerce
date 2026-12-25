@@ -4,6 +4,31 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.1.0: Prices per unit and product safety
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.1.0) · [Changes since 3.0.0](https://github.com/fossasoft/f-commerce/compare/v3.0.0...v3.1.0)
+
+More of what EU law asks from shops that sell to consumers. [More](docs/legal.md)
+
+- **The price per kilo, litre, metre or piece.** Write what is in the package, and the shop shows the price per unit next to the price: on the product page, in lists, search, cart and checkout. It is the price that the customer pays, also in a sale, for ten pieces or for another size.
+- **Many products at once.** Fill in the contents for the products you tick, the same for all or from their weight. You see what changes before you save.
+- **Product safety.** Write each maker once in **Catalog > Safety Contacts**, choose it for a brand, and every product of the brand shows who makes it and who answers for it in the EU. The new tab **Safety** of a product has warnings with the words of the EU, manuals as PDF, repair and software updates.
+- **The EU notice about the legal guarantee**, in 24 languages, on the product page and above the order button. Shops need it from 27 September 2026.
+- **The label GARAN** for makers that give more than two years. The shop fills in the brand, the model and the years.
+- **Shop health** counts the products without a maker or without contents, and a filter in the product list finds them.
+- **For developers:** the new fields are in the REST API, with `/v1/safety-contacts`, and in `php fc`. Themes with templates of their own get everything by themselves, and can [choose the place](docs/themes.md#templates).
+
+### Corrected
+
+- Requests to delete personal data: the customer gets the email that the request was approved, the list filters by status, and a new request is possible after an old one is finished. New shops delete the data 28 days after the request instead of 180, because the law gives one month.
+- When only buyers can write reviews, guests cannot write one any more.
+- The product list in the admin showed a price for ten pieces, or one of another customer group, as a sale price.
+- The comparison page showed sale prices to visitors in shops where only customers see prices.
+- When you delete a product with variants, the variants stay as products of their own.
+- Shop health shows a shop name with `&` right.
+
+**After the update:** the guarantee notice shows at once. Turn it off in **System > Settings > Option > Legal** if you do not sell to consumers in the EU. Prices per unit and safety details show when you fill them in. If Shop health says that your **GDPR Limit** is too high, change it on the same page.
+
 ## 3.0.0: Page Builder
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.0.0) · [Changes since 2.19.0](https://github.com/fossasoft/f-commerce/compare/v2.19.0...v3.0.0)

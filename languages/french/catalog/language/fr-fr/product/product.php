@@ -33,3 +33,5 @@ $_['entry_rating']               = 'Évaluation';
 $_['tab_description']            = 'Description';
 $_['tab_attribute']              = 'Spécifications';
 $_['tab_review']                 = 'Avis (%s)';
+$_['text_contents'] = 'Contenu :';
+$_['text_safety'] = 'Fabricant, avertissements et sécurité';

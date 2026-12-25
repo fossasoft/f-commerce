@@ -41,7 +41,7 @@
                     {{ product.price }}
                   {% else %}
                     <span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>
-                  {% endif %}</td>
+                  {% endif %} {{ product.unit_price }}</td>
               {% endfor %}
             </tr>
             <tr>

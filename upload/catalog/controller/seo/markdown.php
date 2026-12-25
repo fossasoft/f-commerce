@@ -128,6 +128,13 @@ class Markdown extends \Fcommerce\System\Engine\Controller {
 			$facts[$text('text_weight')] = (float)$product_info['weight'] . ' ' . $this->weight->getUnit((int)$product_info['weight_class_id']);
 		}
 
+		$facts[$text('text_contents')] = (new \Fcommerce\System\Library\UnitPrice($this->registry))->contents((float)$product_info['contents'], $product_info['contents_unit']);
+		$facts[$text('text_unit_price')] = $this->model_design_markdown->getUnitPrice($product_info);
+
+		foreach ($this->model_design_markdown->getSafety($product_info) as $key => $value) {
+			$facts[$text('text_' . $key)] = $value;
+		}
+
 		if ($this->config->get('config_review_status') && (int)$product_info['reviews']) {
 			$facts[$text('text_rating')] = sprintf($text('text_rating_value'), round((float)$product_info['rating'], 1), (int)$product_info['reviews']);
 		}

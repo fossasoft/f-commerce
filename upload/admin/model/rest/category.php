@@ -62,6 +62,7 @@ class Category extends Resource {
 			'parent_id'            => $parent_id,
 			'sort_order'           => (int)($body['sort_order'] ?? 0),
 			'status'               => (int)filter_var($body['status'] ?? true, FILTER_VALIDATE_BOOLEAN),
+			'safety_exempt'        => (int)filter_var($body['safety_exempt'] ?? false, FILTER_VALIDATE_BOOLEAN),
 			'category_description' => $descriptions,
 			'category_store'       => $stores,
 			'category_seo_url'     => []
@@ -96,6 +97,7 @@ class Category extends Resource {
 			'parent_id'            => array_key_exists('parent_id', $body) ? $this->parent($body['parent_id'], $category_id) : (int)$row['parent_id'],
 			'sort_order'           => isset($body['sort_order']) ? (int)$body['sort_order'] : (int)$row['sort_order'],
 			'status'               => isset($body['status']) ? (int)filter_var($body['status'], FILTER_VALIDATE_BOOLEAN) : (int)$row['status'],
+			'safety_exempt'        => isset($body['safety_exempt']) ? (int)filter_var($body['safety_exempt'], FILTER_VALIDATE_BOOLEAN) : (int)$row['safety_exempt'],
 			'category_description' => $this->model_catalog_category->getDescriptions($category_id),
 			'category_filter'      => $this->model_catalog_category->getFilters($category_id),
 			'category_store'       => isset($body['stores']) ? $this->ids($body['stores'], 'stores') : $this->model_catalog_category->getStores($category_id),
@@ -245,6 +247,7 @@ class Category extends Resource {
 				'image'        => $this->plain($row['image']),
 				'sort_order'   => (int)$row['sort_order'],
 				'status'       => (bool)$row['status'],
+				'safety_exempt' => (bool)$row['safety_exempt'],
 				'descriptions' => (object)($extra[$id]['descriptions'] ?? [])
 			];
 

@@ -37,3 +37,16 @@ $_['button_backups'] = 'Backup and restore';
 
 $_['text_backup_export_ok'] = 'Last SQL export generated: %s';
 $_['text_backup_export_failed'] = 'Last SQL export failed: %s';
+
+$_['text_eu'] = 'Selling in the EU';
+$_['text_eu_scope'] = 'For shops that sell to consumers in the EU. It counts products that are shown in the shop.';
+$_['text_safety_count'] = 'Products without a maker or a responsible person in the EU: %s';
+$_['text_safety_clear'] = 'Every product has its safety details.';
+$_['text_contents_count'] = 'Products without contents, so without a price per unit: %s. Only goods sold by weight, volume, length or area need one.';
+$_['text_contents_clear'] = 'Every product has a price per unit.';
+$_['text_notice_on'] = 'The EU guarantee notice is on.';
+$_['text_notice_off'] = 'The EU guarantee notice is off. The law asks for it from 27 September 2026.';
+$_['text_gdpr'] = 'Personal data is deleted %s days after a request that you approved.';
+$_['text_gdpr_late'] = 'Personal data is deleted %s days after a request that you approved. The law gives you one month.';
+$_['button_safety'] = 'Add safety details';
+$_['button_contents'] = 'Add contents';

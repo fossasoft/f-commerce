@@ -94,7 +94,9 @@ class Compare extends \Fcommerce\System\Engine\Controller {
 					$price = false;
 				}
 
-				if ((float)$product_info['special']) {
+				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
+				if ($price && (float)$product_info['special']) {
 					$special = $this->currency->format($this->tax->calculate($product_info['special'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
 				} else {
 					$special = false;
@@ -125,6 +127,7 @@ class Compare extends \Fcommerce\System\Engine\Controller {
 					'thumb'        => $image,
 					'price'        => $price,
 					'special'      => $special,
+					'unit_price'   => $unit_price->html($unit_price->product($product_info)),
 					'manufacturer' => $manufacturer,
 					'availability' => $availability,
 					'minimum'      => $product_info['minimum'] > 0 ? $product_info['minimum'] : 1,

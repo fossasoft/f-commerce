@@ -6,6 +6,7 @@
         <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-product').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
         <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
         <button type="button" id="button-export" data-bs-toggle="tooltip" title="{{ button_export }}" class="btn btn-light"><i class="fa-solid fa-file-excel"></i></button>
+        <button type="button" id="button-contents" data-bs-toggle="tooltip" title="{{ button_contents }}" class="btn btn-light"><i class="fa-solid fa-weight-hanging"></i></button>
         <button type="submit" form="form-product" formaction="{{ copy }}" data-bs-toggle="tooltip" title="{{ button_copy }}" class="btn btn-light"><i class="fa-regular fa-copy"></i></button>
         <button type="button" id="button-product-delete" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
       </div>
@@ -71,6 +72,13 @@
                   <option value=""></option>
                   <option value="1"{% if filter_status == '1' %} selected{% endif %}>{{ text_enabled }}</option>
                   <option value="0"{% if filter_status == '0' %} selected{% endif %}>{{ text_disabled }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="input-missing" class="form-label">{{ entry_missing }}</label> <select name="filter_missing" id="input-missing" class="form-select">
+                  <option value=""></option>
+                  <option value="contents"{% if filter_missing == 'contents' %} selected{% endif %}>{{ text_missing_contents }}</option>
+                  <option value="safety"{% if filter_missing == 'safety' %} selected{% endif %}>{{ text_missing_safety }}</option>
                 </select>
               </div>
               <div class="text-end">
@@ -152,6 +160,12 @@ $('#button-filter').on('click', function() {
 
     if (filter_status !== '') {
         url += '&filter_status=' + filter_status;
+    }
+
+    var filter_missing = $('#input-missing').val();
+
+    if (filter_missing) {
+        url += '&filter_missing=' + filter_missing;
     }
 
     window.history.pushState({}, null, 'index.php?route=catalog/product&user_token={{ user_token }}' + url);
@@ -295,6 +309,43 @@ $('#input-manufacturer').autocomplete({
     </div>
   </div>
 </div>
+<div id="modal-contents" class="modal" tabindex="-1" aria-labelledby="modal-contents-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-contents-title">{{ button_contents }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-text mt-0">{{ help_contents_selected }}</p>
+        <form id="form-contents">
+          <div class="form-check">
+            <input type="radio" name="weight" value="0" id="input-contents-same" class="form-check-input" checked/> <label for="input-contents-same" class="form-check-label">{{ text_contents_same }}</label>
+          </div>
+          <div class="input-group my-2">
+            <input type="text" inputmode="decimal" name="contents" value="" placeholder="{{ entry_contents }}" aria-label="{{ entry_contents }}" class="form-control"/>
+            <select name="contents_unit" aria-label="{{ entry_contents_unit }}" class="form-select">
+              <option value="">{{ text_no_unit }}</option>
+              {% for code, unit in units %}
+                <option value="{{ code }}">{{ unit }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-check mb-3">
+            <input type="radio" name="weight" value="1" id="input-contents-weight" class="form-check-input"/> <label for="input-contents-weight" class="form-check-label">{{ text_contents_weight }}</label>
+            <div class="form-text">{{ help_contents_weight }}</div>
+          </div>
+        </form>
+        <div id="contents-preview" role="status"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="btn btn-light" id="button-contents-preview">{{ button_preview }}</button>
+        <button type="button" class="btn btn-primary" id="button-contents-save" disabled>{{ button_save }}</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script type="text/javascript"><!--
 (function() {
     var pending = [];
@@ -352,6 +403,94 @@ $('#input-manufacturer').autocomplete({
         }
 
         openDelete(ids, '{{ text_delete_selected|e('js') }}');
+    });
+
+    // What is in the package, for all that are ticked: first what would change, then save
+    var contents = document.getElementById('modal-contents');
+    var contentsCount = 0;
+    var contentsShown = '';
+
+    // What was shown is what is saved: any change asks for a new look first
+    function forgetContents() {
+        contentsCount++;
+        contentsShown = '';
+
+        $('#contents-preview').empty();
+        $('#button-contents-save').prop('disabled', true);
+    }
+
+    function sendContents(preview) {
+        var count = ++contentsCount;
+        var data = preview ? $('#form-contents').serialize() + '&' + $.param({selected: pending}) : contentsShown;
+
+        $.ajax({
+            url: '{{ contents|e('js') }}'.replaceAll('&amp;', '&'),
+            type: 'post',
+            data: data + (preview ? '&preview=1' : ''),
+            dataType: 'json',
+            success: function(json) {
+                if (preview && count != contentsCount) {
+                    return;
+                }
+
+                if (json.error) {
+                    $('#contents-preview').html('<div class="alert alert-danger mb-0"></div>').children().text(json.error);
+                    return;
+                }
+
+                if (json.success) {
+                    bootstrap.Modal.getOrCreateInstance(contents).hide();
+                    notice('success', json.success);
+                    reload();
+                    return;
+                }
+
+                var html = '<p></p><table class="table table-sm mb-0"><thead><tr><th>{{ column_name|e('js') }}</th><th class="text-end">{{ text_contents_before|e('js') }}</th><th class="text-end">{{ text_contents_after|e('js') }}</th></tr></thead><tbody>';
+
+                json.products.forEach(function(product) {
+                    // The name is escaped already
+                    html += '<tr' + (product.after ? '' : ' class="text-muted"') + '><td>' + product.name + '</td><td class="text-end text-nowrap">' + escapeHtml(product.before) + '</td><td class="text-end text-nowrap">' + (product.after ? '<strong>' + escapeHtml(product.after) + '</strong>' : '{{ text_contents_keep|e('js') }}') + '</td></tr>';
+                });
+
+                $('#contents-preview').html(html + '</tbody></table>').children('p').text(json.summary);
+                $('#button-contents-save').prop('disabled', !json.changed);
+
+                contentsShown = data;
+            }
+        });
+    }
+
+    $('#button-contents').on('click', function() {
+        pending = $('#form-product input[name*=\'selected\']:checked').map(function() {
+            return this.value;
+        }).get();
+
+        if (!pending.length) {
+            notice('danger', '{{ error_selected|e('js') }}');
+            return;
+        }
+
+        forgetContents();
+
+        bootstrap.Modal.getOrCreateInstance(contents).show();
+    });
+
+    $('#form-contents').on('input change', forgetContents).on('submit', function(e) {
+        e.preventDefault();
+        sendContents(true);
+    });
+
+    $('#form-contents [name=\'contents\'], #form-contents [name=\'contents_unit\']').on('input change', function() {
+        $('#input-contents-same').prop('checked', true);
+    });
+
+    $('#button-contents-preview').on('click', function() {
+        sendContents(true);
+    });
+
+    $('#button-contents-save').on('click', function() {
+        this.disabled = true;
+        sendContents(false);
     });
 
     confirmButton.addEventListener('click', function() {

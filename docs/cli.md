@@ -179,6 +179,7 @@ php fc product get 42 --format=json
 php fc product create --model=TEE-1 --name="Blue tee" --price=19.90 --quantity=50
 php fc product create --json=product.json
 php fc product update 42 --price=17.50
+php fc product update 42 --contents=250 --contents-unit=g   # for the price per kilo
 php fc product delete 42
 
 php fc order list --status=1 --from=2026-12-01

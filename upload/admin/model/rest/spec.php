@@ -49,6 +49,9 @@ class Spec extends \Fcommerce\System\Engine\Model {
 			$crud('manufacturers', 'manufacturers', 'manufacturer', 'manufacturer', 'manufacturers (brands)', $page + [
 				'search' => ['string', 'Words in the name']
 			], 'Manufacturer'),
+			$crud('safety-contacts', 'manufacturers', 'safety_contact', 'safety contact', 'safety contacts: makers and responsible persons in the EU', $page + [
+				'search' => ['string', 'Words in the name']
+			], 'SafetyContact'),
 			$crud('customers', 'customers', 'customer', 'customer', 'customers', $page + [
 				'search'            => ['string', 'Name, email or telephone'],
 				'email'             => ['string', 'Exact email'],
@@ -189,13 +192,21 @@ class Spec extends \Fcommerce\System\Engine\Model {
 			'stock_status_id' => $s('integer'), 'status' => $s('boolean'), 'image' => $s('string', 'Path under image/, such as catalog/shirt.jpg'),
 			'manufacturer_id' => $s('integer'), 'tax_class_id' => $s('integer'), 'shipping' => $s('boolean'), 'points' => $s('integer'),
 			'weight' => $s('number'), 'weight_class_id' => $s('integer'), 'length' => $s('number'), 'width' => $s('number'), 'height' => $s('number'), 'length_class_id' => $s('integer'),
+			'contents' => $s('number', 'How much is in the package, for the price per kilogram, litre or piece'), 'contents_unit' => $s('string', 'One of: ' . implode(', ', array_keys(\Fcommerce\System\Library\UnitPrice::UNITS))),
 			'location' => $s('string'), 'sort_order' => $s('integer'), 'date_available' => $s('string', 'YYYY-MM-DD'),
 			'descriptions' => $text(['name', 'description', 'tag', 'meta_title', 'meta_description', 'meta_keyword']),
-			'categories' => $ids, 'stores' => $ids, 'images' => ['type' => 'array', 'items' => ['type' => 'string']], 'seo_urls' => $seo
+			'categories' => $ids, 'stores' => $ids, 'images' => ['type' => 'array', 'items' => ['type' => 'string']], 'seo_urls' => $seo,
+			'safety' => ['type' => 'object', 'description' => 'Product safety. Send only what changes. Documents are added in the admin. A variant has the details of its main product: change them there.', 'properties' => [
+				'maker_id' => $s('integer', 'Safety contact, 0 = the one of the brand'), 'responsible_id' => $s('integer', 'Safety contact in the EU, 0 = the one of the brand'), 'batch' => $s('string'),
+				'warnings' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => \Fcommerce\System\Library\ProductSafety::WARNINGS]], 'exempt' => $s('boolean', 'Needs no safety details, such as food'),
+				'guarantee_years' => $s('integer', 'Guarantee of durability by the maker. More than 2 years shows the EU label.'), 'guarantee_brand' => $s('string'), 'guarantee_model' => $s('string'),
+				'descriptions' => $text(['warning', 'repair', 'updates'])
+			]]
 		];
 
-		$category = ['parent_id' => $s('integer'), 'image' => $s('string'), 'sort_order' => $s('integer'), 'status' => $s('boolean'), 'descriptions' => $text(['name', 'description', 'meta_title', 'meta_description', 'meta_keyword']), 'stores' => $ids, 'seo_urls' => $seo];
-		$manufacturer = ['name' => $s('string'), 'image' => $s('string'), 'sort_order' => $s('integer'), 'stores' => $ids, 'seo_urls' => $seo];
+		$contact = ['name' => $s('string'), 'address' => $s('string'), 'country_id' => $s('integer'), 'country' => $s('string', 'Code such as GR'), 'email' => $s('string'), 'url' => $s('string')];
+		$category = ['parent_id' => $s('integer'), 'image' => $s('string'), 'sort_order' => $s('integer'), 'status' => $s('boolean'), 'safety_exempt' => $s('boolean', 'Food, medicine and the like: no maker needed'), 'descriptions' => $text(['name', 'description', 'meta_title', 'meta_description', 'meta_keyword']), 'stores' => $ids, 'seo_urls' => $seo];
+		$manufacturer = ['name' => $s('string'), 'image' => $s('string'), 'sort_order' => $s('integer'), 'maker_id' => $s('integer', 'Safety contact of the maker'), 'responsible_id' => $s('integer', 'Safety contact in the EU'), 'stores' => $ids, 'seo_urls' => $seo];
 		$customer = ['firstname' => $s('string'), 'lastname' => $s('string'), 'email' => $s('string'), 'telephone' => $s('string'), 'customer_group_id' => $s('integer'), 'store_id' => $s('integer'), 'language' => $s('string'), 'newsletter' => $s('boolean'), 'status' => $s('boolean'), 'safe' => $s('boolean'), 'commenter' => $s('boolean')];
 
 		$read = fn (array $properties, array $extra = []): array => ['type' => 'object', 'properties' => ['id' => $s('integer')] + $properties + $extra];
@@ -213,6 +224,9 @@ class Spec extends \Fcommerce\System\Engine\Model {
 			'Manufacturer'     => $read($manufacturer),
 			'ManufacturerInput'=> ['type' => 'object', 'properties' => $manufacturer],
 			'ManufacturerList' => $list('Manufacturer'),
+			'SafetyContact'    => $read($contact, ['date_modified' => $s('string')]),
+			'SafetyContactInput' => ['type' => 'object', 'description' => 'To create: name, address, country and an email address or a website are required.', 'properties' => $contact],
+			'SafetyContactList' => $list('SafetyContact'),
 			'Customer'         => $read($customer, ['date_added' => $s('string'), 'addresses' => $s('array')]),
 			'CustomerInput'    => ['type' => 'object', 'properties' => $customer + ['password' => $s('string', 'Set a password. It is never returned.')]],
 			'CustomerList'     => $list('Customer'),

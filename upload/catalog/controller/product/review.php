@@ -26,7 +26,8 @@ class Review extends \Fcommerce\System\Engine\Controller {
 
 		$data['list'] = $this->getList();
 
-		if ($this->customer->isLogged() || $this->config->get('config_review_guest')) {
+		// Only who logs in can have bought it
+		if ($this->customer->isLogged() || ($this->config->get('config_review_guest') && !$this->config->get('config_review_purchased'))) {
 			$data['review_guest'] = true;
 		} else {
 			$data['review_guest'] = false;
@@ -170,7 +171,7 @@ class Review extends \Fcommerce\System\Engine\Controller {
 			$json['error']['rating'] = $this->language->get('error_rating');
 		}
 
-		if (!$this->customer->isLogged() && !$this->config->get('config_review_guest')) {
+		if (!$this->customer->isLogged() && (!$this->config->get('config_review_guest') || $this->config->get('config_review_purchased'))) {
 			$json['error']['warning'] = $this->language->get('error_login');
 		}
 

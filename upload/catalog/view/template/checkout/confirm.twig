@@ -21,6 +21,12 @@
                 </li>
               {% endfor %}
 
+              {% if product.price and product.unit_price %}
+                <li>
+                  <small> - {{ product.price }} · {{ product.unit_price }}</small>
+                </li>
+              {% endif %}
+
               {% if product.subscription %}
                 <li>
                   <small> - {{ text_subscription }}: {{ product.subscription }}</small>
@@ -49,6 +55,7 @@
     </tfoot>
   </table>
 </div>
+{{ guarantee }}
 <div id="checkout-payment">
   {% if payment %}
     {{ payment }}

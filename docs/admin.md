@@ -5,7 +5,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Menu | What is there |
 |---|---|
 | Dashboard | Sales, orders and customers at a glance, and a [sales map](#the-sales-map) by country or by region. A notice shows here when a new f-commerce version is out. |
-| Catalog | Products, categories, options, filters, attributes, manufacturers, downloads, reviews and information pages |
+| Catalog | Products, categories, options, filters, attributes, manufacturers, **[Safety Contacts](legal.md#product-safety)** for the makers of your products, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. [Shipping and payment rules](extensions.md#cash-on-delivery-and-checkout-rules), under the shipping and the payment methods, change a method's cost from the cart, coupon or address. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
 | Design | **Themes** to install and switch store themes, **[Page Builder](page-builder.md)** for the home page, information pages and campaign pages, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, **[Custom Code](shop-tools.md#custom-code)**, layouts, the theme editor for single templates, translations, banners and SEO URLs |
@@ -52,6 +52,10 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 
 **Sales > Withdrawals** has the customers who withdraw from an order with the button of the shop, as EU law allows. Open one to see the order and to answer. [More](legal.md)
 
+## Prices per unit and product safety
+
+Write what is in the package in **Catalog > Products > Data > Contents**, and the shop shows the price per kilo or litre. Write the maker of a brand in **Catalog > Manufacturers**, and warnings, manuals and guarantees in the tab **Safety** of a product. The filter **Missing** in the product list finds the products that still need them. [More](legal.md#the-price-per-unit)
+
 ## Email
 
 **System > Settings > Mail** has the mail server (SMTP) of the shop. Your email company calls it the outgoing server. **Send test email** sends a real message to the address of the shop with the details on the page, before you save them, and says what is wrong when it does not work: the server, its certificate, the password or the sender.
@@ -62,6 +66,6 @@ While email is off, the dashboard says so: customers get no order confirmation, 
 
 ## Shop health and payment exceptions
 
-Open **Shop health** from the dashboard or **System > Maintenance**. It shows the last scheduled runner check-in, results of individual cron tasks, the last customer order email attempt per store, the last SQL export result, and the newest SQL backup file in shop storage. Mail acceptance and backup file presence are separate from delivery and a successful test restore. Payments show recorded provider activity. A quiet provider can simply mean no recent orders.
+Open **Shop health** from the dashboard or **System > Maintenance**. It shows the last scheduled runner check-in, results of individual cron tasks, the last customer order email attempt per store, the last SQL export result, and the newest SQL backup file in shop storage. Mail acceptance and backup file presence are separate from delivery and a successful test restore. Payments show recorded provider activity. A quiet provider can simply mean no recent orders. **Selling in the EU** counts the products without a maker or without contents, and opens them.
 
 Open **Sales > Payment exceptions** to compare provider payments with their orders. The inbox includes myPOS, Piraeus Bank, and extensions using the [payment monitoring API](extensions.md#reporting-payment-activity). It can surface payments for held or missing orders and situations such as amount changes or multiple charges. Use **Open payment tab** to reach the provider’s order actions, including refunds when the extension offers them. If the order is missing or the provider has no in-shop refund, use the provider dashboard. **Mark reviewed** records the review without changing the order, taking stock or moving money.

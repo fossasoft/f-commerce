@@ -366,8 +366,53 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 			$data['payment'] = '';
 		}
 
-		// Validate if payment method has been set.
-		return $this->load->view('checkout/confirm', $data);
+		$data['guarantee'] = $this->guarantee($products, (bool)$business);
+
+		$output = $this->load->view('checkout/confirm', $data);
+
+		// A theme with a last step of its own from before 3.1 does not have it. The law wants it before the button, and there is none
+		// without a way to pay.
+		if ($data['guarantee'] && $data['payment'] && !str_contains($output, 'data-fc-guarantees')) {
+			$data['payment'] = $data['guarantee'] . $data['payment'];
+
+			$output = $this->load->view('checkout/confirm', $data);
+		}
+
+		return $output;
+	}
+
+	/**
+	 * What the law wants a consumer to see right before the order: the notice about the legal guarantee, and the label of each
+	 * product with a longer guarantee of its maker
+	 *
+	 * @param array<int, array<string, mixed>> $products
+	 * @param bool                             $business an order of a company
+	 *
+	 * @return string
+	 */
+	private function guarantee(array $products, bool $business): string {
+		// The legal guarantee is for consumers, and for goods
+		$products = array_filter($products, static fn (array $product): bool => (bool)$product['shipping']);
+
+		if ($business || !$products) {
+			return '';
+		}
+
+		$names = [];
+
+		foreach ($products as $product) {
+			$names[(int)$product['master_id'] ?: (int)$product['product_id']] = $product['name'];
+		}
+
+		$output = '';
+
+		foreach ((new \Fcommerce\System\Library\ProductSafety($this->registry))->guarantees(array_keys($names)) as $product_id => $guarantee) {
+			$output .= $this->load->controller('product/guarantee.label', $guarantee, $names[$product_id]);
+		}
+
+		$output .= $this->load->controller('product/guarantee.notice');
+
+		return $output ? '<div class="checkout-guarantees" data-fc-guarantees>' . $output . '</div>' : '';
 	}
 
 	/**

@@ -17,7 +17,7 @@ function adminRequest(string $route, ?array $post = null, string $url = ''): str
 
 			return strlen($line);
 		}
-	] + ($post === null ? [] : [CURLOPT_POSTFIELDS => http_build_query($post)]));
+	] + ($post === null ? [] : [CURLOPT_POSTFIELDS => array_any($post, static fn (mixed $value): bool => $value instanceof CURLFile) ? $post : http_build_query($post)]));
 
 	return (string)curl_exec($curl);
 }

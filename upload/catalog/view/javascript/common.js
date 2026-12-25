@@ -706,6 +706,47 @@ $(document).ready(function() {
         fc.cart();
     });
 
+    // The price of one kilogram, litre or piece follows the chosen size and quantity
+    var unit = {timer: 0, count: 0};
+
+    $(document).on('change input', '#form-product', function() {
+        var form = this;
+        var target = document.querySelector('[data-fc-unit-price]');
+        var url = target ? target.getAttribute('data-fc-unit-price') : '';
+
+        if (!url) {
+            return;
+        }
+
+        // An answer to an earlier choice is old
+        var count = ++unit.count;
+
+        clearTimeout(unit.timer);
+
+        unit.timer = setTimeout(function() {
+            $.post(url, $(form).serialize(), null, 'json').done(function(json) {
+                if (count != unit.count || !json || typeof json['text'] != 'string') {
+                    return;
+                }
+
+                $(target).html(json['text']);
+
+                if (json['contents']) {
+                    $('[data-fc-contents]').html(json['contents']);
+                }
+
+                $('[data-fc-unit-discount]').each(function(i) {
+                    $(this).children().html((json['discounts'] || [])[i] || '');
+                });
+            }).fail(function() {
+                // No price is better than the one of another size
+                if (count == unit.count) {
+                    $(target).empty();
+                }
+            });
+        }, 250);
+    });
+
     // Called with the answer of checkout/cart.add. Returns true when it shows the result itself.
     fc.added = function(json, quiet) {
         if (!json['added']) {

@@ -9,6 +9,7 @@ $_['text_add']                = 'Add Manufacturer';
 $_['text_edit']               = 'Edit Manufacturer';
 $_['text_default']            = 'Default';
 $_['text_keyword']            = 'Do not use spaces, instead replace spaces with - and make sure the SEO URL is globally unique.';
+$_['text_safety_contacts']    = 'Open Safety Contacts';
 
 // Column
 $_['column_image']            = 'Image';
@@ -21,8 +22,14 @@ $_['entry_name']              = 'Manufacturer Name';
 $_['entry_store']             = 'Stores';
 $_['entry_keyword']           = 'Keyword';
 $_['entry_image']             = 'Image';
+$_['entry_maker']             = 'Maker';
+$_['entry_responsible']       = 'Responsible Person in the EU';
 $_['entry_sort_order']        = 'Sort Order';
 $_['entry_layout']            = 'Layout Override';
+
+// Help
+$_['help_maker']              = 'The company behind the brand, with its postal address and e-mail or website. The shop shows it on the page of every product of the brand, as the EU asks.';
+$_['help_responsible']        = 'Only when the maker is outside the EU: the importer or representative who answers for the products in it.';
 
 // Error
 $_['error_warning']           = 'Warning: Please check the form carefully for errors!';

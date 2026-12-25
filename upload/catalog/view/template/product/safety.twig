@@ -1,0 +1,56 @@
+<section id="product-safety" class="product-safety" aria-labelledby="product-safety-title">
+  <h2 id="product-safety-title">{{ heading_safety }}</h2>
+  {% if warnings %}
+    <div class="safety-warnings">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <div>
+        <strong>{{ text_warnings }}</strong>
+        <ul>{% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  {% endif %}
+  <dl>
+    {% for contact in contacts %}
+      <div>
+        <dt>{{ contact.title }}</dt>
+        <dd>
+          <strong>{{ contact.name }}</strong><br/>
+          {{ contact.address }}{% if contact.country %}<br/>
+          {{ contact.country }}{% endif %}
+          {% if contact.email %}<br/>
+            <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}
+          {% if contact.url %}<br/>
+            <a href="{{ contact.url }}" target="_blank" rel="noopener nofollow">{{ text_website }}</a>{% endif %}
+        </dd>
+      </div>
+    {% endfor %}
+    {% if batch %}
+      <div>
+        <dt>{{ text_batch }}</dt>
+        <dd>{{ batch }}</dd>
+      </div>
+    {% endif %}
+    {% if documents %}
+      <div>
+        <dt>{{ text_documents }}</dt>
+        <dd>
+          <ul class="safety-documents">
+            {% for document in documents %}<li><a href="{{ document.href }}" target="_blank" rel="noopener"><i class="fa-solid fa-file" aria-hidden="true"></i> {{ document.name }}</a> <small>PDF, {{ document.size }}</small></li>{% endfor %}
+          </ul>
+        </dd>
+      </div>
+    {% endif %}
+    {% if repair %}
+      <div>
+        <dt>{{ text_repair }}</dt>
+        <dd>{{ repair }}</dd>
+      </div>
+    {% endif %}
+    {% if updates %}
+      <div>
+        <dt>{{ text_updates }}</dt>
+        <dd>{{ updates }}</dd>
+      </div>
+    {% endif %}
+  </dl>
+</section>

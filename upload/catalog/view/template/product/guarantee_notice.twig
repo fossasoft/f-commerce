@@ -1,0 +1,7 @@
+{% if small %}
+  <a href="{{ notice }}" target="_blank" rel="noopener" class="guarantee-link" data-fc-guarantee title="{{ text_notice_open }}"><img src="{{ notice }}" alt="" width="44" height="62" loading="lazy"/> <span>{{ text_notice }}</span></a>
+{% else %}
+  <figure class="guarantee-notice" data-fc-guarantee>
+    <a href="{{ notice }}" target="_blank" rel="noopener" title="{{ text_notice_open }}"><img src="{{ notice }}" alt="{{ text_notice_alt }}" width="1100" height="1556"/></a>
+  </figure>
+{% endif %}

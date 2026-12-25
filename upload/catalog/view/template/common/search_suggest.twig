@@ -9,7 +9,7 @@
     <a href="{{ product.href }}" class="suggest-product">
       <img src="{{ product.thumb }}" alt=""/>
       <span>{{ product.name }}<small>{{ product.model }}</small></span>
-      {% if product.price %}<span class="suggest-price">{% if product.special %}<strong>{{ product.special }}</strong> <del>{{ product.price }}</del>{% else %}<strong>{{ product.price }}</strong>{% endif %}</span>{% endif %}
+      {% if product.price %}<span class="suggest-price">{% if product.special %}<strong>{{ product.special }}</strong> <del>{{ product.price }}</del>{% else %}<strong>{{ product.price }}</strong>{% endif %}{{ product.unit_price }}</span>{% endif %}
     </a>
   {% endfor %}
   {% if text_all %}<a href="{{ all }}" class="suggest-all">{{ text_all }}</a>{% endif %}

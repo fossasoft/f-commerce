@@ -30,6 +30,8 @@ class Cart extends \Fcommerce\System\Engine\Model {
 
 		$products = $this->cart->getProducts();
 
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
 		foreach ($products as $product) {
 			if ($product['image'] && is_file(DIR_IMAGE . html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'))) {
 				$image = $product['image'];
@@ -81,7 +83,8 @@ class Cart extends \Fcommerce\System\Engine\Model {
 				'subscription' => $subscription_data,
 				'option'       => $option_data,
 				'price_text'   => $this->currency->format($this->tax->calculate($product['price'], $product['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']),
-				'total_text'   => $this->currency->format($this->tax->calculate($product['price'], $product['tax_class_id'], $this->config->get('config_tax')) * $product['quantity'], $this->session->data['currency'])
+				'total_text'   => $this->currency->format($this->tax->calculate($product['price'], $product['tax_class_id'], $this->config->get('config_tax')) * $product['quantity'], $this->session->data['currency']),
+				'unit_price'   => $unit_price->html($unit_price->text((float)$product['price'], (int)$product['tax_class_id'], (float)$product['contents'], (string)$product['contents_unit']))
 			] + $product;
 		}
 

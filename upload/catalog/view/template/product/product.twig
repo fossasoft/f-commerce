@@ -35,6 +35,9 @@
             {% for product_code in product_codes %}
               <li>{{ product_code.code }}: {{ product_code.value }}</li>
             {% endfor %}
+            {% if contents %}
+              <li>{{ text_contents }} <span data-fc-contents>{{ contents }}</span></li>
+            {% endif %}
             {% if reward %}
               <li>{{ text_reward }} {{ reward }}</li>
             {% endif %}
@@ -62,6 +65,9 @@
                 <li><span class="price-old">{{ price }}</span>{% if price_lowest %} <small class="text-body-secondary">{{ text_price_lowest }}</small>{% endif %}</li>
                 <li><h2><span class="price-new">{{ special }}</span></h2></li>
               {% endif %}
+              {% if unit_price %}
+                <li class="price-unit-main">{{ unit_price }}</li>
+              {% endif %}
               {% if tax %}
                 <li>{{ text_tax }} {{ tax }}</li>
               {% endif %}
@@ -73,7 +79,7 @@
                   <hr>
                 </li>
                 {% for discount in discounts %}
-                  <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
+                  <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }} <span data-fc-unit-discount>{{ discount.unit_price }}</span></li>
                 {% endfor %}
               {% endif %}
             </ul>
@@ -233,6 +239,13 @@
               {% endif %}
             </form>
           </div>
+          {% if guarantee or guarantee_notice or safety %}
+            <div class="product-assurance">
+              {{ guarantee }}
+              {{ guarantee_notice }}
+              {% if safety %}<a href="{{ safety_link }}#product-safety" class="safety-link"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>{{ text_safety }}</span></a>{% endif %}
+            </div>
+          {% endif %}
         </div>
       </div>
       <ul class="nav nav-tabs">
@@ -281,6 +294,7 @@
           <div id="tab-review" class="tab-pane fade mb-4">{{ review }}</div>
         {% endif %}
       </div>
+      {{ safety }}
       {{ related }}
       {{ content_bottom }}
     </div>

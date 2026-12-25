@@ -31,8 +31,8 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 				$this->export($gdpr_info);
 			}
 
-			// Approve plus processing
-			if ($gdpr_info['action'] == 'approve' && (int)$args[1] == 2) {
+			// Remove plus processing: the request is approved
+			if ($gdpr_info['action'] == 'remove' && (int)$args[1] == 2) {
 				$this->approve($gdpr_info);
 			}
 

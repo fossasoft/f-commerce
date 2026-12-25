@@ -60,18 +60,21 @@ class Search extends \Fcommerce\System\Engine\Controller {
 		$shown = $this->customer->isLogged() || !$this->config->get('config_customer_price');
 		$price = fn (float $value, array $result): string => $this->currency->format((float)$this->tax->calculate($value, $result['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
 
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
 		$data['products'] = [];
 
 		foreach ($this->model_catalog_product->getProducts($filter_data + ['sort' => 'relevance', 'start' => 0, 'limit' => max(1, min(20, (int)$this->config->get('storefront_search_limit') ?: 6))]) as $result) {
 			$image = $result['image'] && is_file(DIR_IMAGE . html_entity_decode($result['image'], ENT_QUOTES, 'UTF-8')) ? $result['image'] : 'placeholder.png';
 
 			$data['products'][] = [
-				'name'    => $result['name'],
-				'model'   => $result['model'],
-				'thumb'   => $this->model_tool_image->resize($image, 80, 80),
-				'price'   => $shown ? $price((float)$result['price'], $result) : '',
-				'special' => $shown && (float)$result['special'] ? $price((float)$result['special'], $result) : '',
-				'href'    => $this->url->link('product/product', $language . '&product_id=' . $result['product_id'])
+				'name'       => $result['name'],
+				'model'      => $result['model'],
+				'thumb'      => $this->model_tool_image->resize($image, 80, 80),
+				'price'      => $shown ? $price((float)$result['price'], $result) : '',
+				'special'    => $shown && (float)$result['special'] ? $price((float)$result['special'], $result) : '',
+				'unit_price' => $unit_price->html($unit_price->product($result)),
+				'href'       => $this->url->link('product/product', $language . '&product_id=' . $result['product_id'])
 			];
 		}
 

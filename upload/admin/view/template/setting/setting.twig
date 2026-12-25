@@ -533,6 +533,24 @@
                           <div class="form-text">{{ help_price_lowest }}</div>
                         </div>
                       </div>
+                      <div class="row mb-3">
+                        <label for="input-guarantee-notice" class="col-sm-2 col-form-label">{{ entry_guarantee_notice }}</label>
+                        <div class="col-sm-10">
+                          <div class="form-check form-switch form-switch-lg">
+                            <input type="hidden" name="config_guarantee_notice" value="0"/> <input type="checkbox" name="config_guarantee_notice" value="1" id="input-guarantee-notice" class="form-check-input"{% if config_guarantee_notice %} checked{% endif %}/>
+                          </div>
+                          <div class="form-text">{{ help_guarantee_notice }}</div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-unit-price-large" class="col-sm-2 col-form-label">{{ entry_unit_price_large }}</label>
+                        <div class="col-sm-10">
+                          <div class="form-check form-switch form-switch-lg">
+                            <input type="hidden" name="config_unit_price_large" value="0"/> <input type="checkbox" name="config_unit_price_large" value="1" id="input-unit-price-large" class="form-check-input"{% if config_unit_price_large %} checked{% endif %}/>
+                          </div>
+                          <div class="form-text">{{ help_unit_price_large }}</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

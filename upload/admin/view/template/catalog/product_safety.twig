@@ -1,0 +1,247 @@
+{% if master %}
+  <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_safety_variant }} <a href="{{ master }}" class="alert-link">{{ text_safety_master }}</a></div>
+{% else %}
+  <fieldset>
+    <legend>{{ text_maker }}</legend>
+    <p class="form-text mt-0">{{ help_safety }}</p>
+    <div class="row mb-3">
+      <label for="input-maker" class="col-sm-2 col-form-label">{{ entry_maker }}</label>
+      <div class="col-sm-10">
+        <select name="product_safety[maker_id]" id="input-maker" class="form-select">
+          <option value="0">{{ text_as_brand }}</option>
+          {% for contact in safety_contacts %}
+            <option value="{{ contact.safety_contact_id }}"{% if contact.safety_contact_id == product_safety.maker_id %} selected{% endif %}>{{ contact.name }}</option>
+          {% endfor %}
+        </select>
+        <div class="form-text">{{ help_maker }}{% if safety_contact %} <a href="{{ safety_contact }}" target="_blank">{{ text_safety_contacts }}</a>{% endif %}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="input-responsible" class="col-sm-2 col-form-label">{{ entry_responsible }}</label>
+      <div class="col-sm-10">
+        <select name="product_safety[responsible_id]" id="input-responsible" class="form-select">
+          <option value="0">{{ text_as_brand }}</option>
+          {% for contact in safety_contacts %}
+            <option value="{{ contact.safety_contact_id }}"{% if contact.safety_contact_id == product_safety.responsible_id %} selected{% endif %}>{{ contact.name }}</option>
+          {% endfor %}
+        </select>
+        <div class="form-text">{{ help_responsible }}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="input-batch" class="col-sm-2 col-form-label">{{ entry_batch }}</label>
+      <div class="col-sm-10">
+        <input type="text" name="product_safety[batch]" value="{{ product_safety.batch }}" placeholder="{{ entry_batch }}" id="input-batch" maxlength="128" class="form-control"/>
+        <div class="form-text">{{ help_batch }}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="input-exempt" class="col-sm-2 col-form-label">{{ entry_exempt }}</label>
+      <div class="col-sm-10">
+        <div class="form-switch form-switch-lg">
+          <input type="hidden" name="product_safety[exempt]" value="0"/> <input type="checkbox" name="product_safety[exempt]" value="1" id="input-exempt" class="form-check-input"{% if product_safety.exempt %} checked{% endif %}/>
+        </div>
+        <div class="form-text">{{ help_exempt }}</div>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>{{ text_warnings }}</legend>
+    <div class="row mb-3">
+      <div class="col-sm-2 col-form-label">{{ entry_warnings }}</div>
+      <div class="col-sm-10">
+        <div class="form-control h-auto" role="group" aria-label="{{ entry_warnings }}">
+          <input type="hidden" name="product_safety[warnings]" value=""/>
+          {% for code, warning in warnings %}
+            <div class="form-check">
+              <input type="checkbox" name="product_safety[warnings][]" value="{{ code }}" id="input-warning-{{ code }}" class="form-check-input"{% if code in product_safety.warnings %} checked{% endif %}/> <label for="input-warning-{{ code }}" class="form-check-label">{{ warning }}</label>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="form-text">{{ help_warnings }}</div>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>{{ text_safety_texts }}</legend>
+    <ul class="nav nav-tabs">
+      {% for language in languages %}
+        <li class="nav-item"><a href="#safety-language-{{ language.language_id }}" data-bs-toggle="tab" class="nav-link{% if loop.first %} active{% endif %}"><img src="{{ language.image }}" title="{{ language.name }}"/> {{ language.name }}</a></li>
+      {% endfor %}
+    </ul>
+    <div class="tab-content">
+      {% for language in languages %}
+        {% set text = product_safety.description[language.language_id] %}
+        <div id="safety-language-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+          <div class="row mb-3">
+            <label for="input-safety-warning-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ entry_warning }}</label>
+            <div class="col-sm-10">
+              <textarea name="product_safety[description][{{ language.language_id }}][warning]" rows="3" id="input-safety-warning-{{ language.language_id }}" class="form-control">{{ text.warning }}</textarea>
+              <div class="form-text">{{ help_warning }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-safety-repair-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ entry_repair }}</label>
+            <div class="col-sm-10">
+              <textarea name="product_safety[description][{{ language.language_id }}][repair]" rows="3" id="input-safety-repair-{{ language.language_id }}" class="form-control">{{ text.repair }}</textarea>
+              <div class="form-text">{{ help_repair }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-safety-updates-{{ language.language_id }}" class="col-sm-2 col-form-label">{{ entry_updates }}</label>
+            <div class="col-sm-10">
+              <textarea name="product_safety[description][{{ language.language_id }}][updates]" rows="2" id="input-safety-updates-{{ language.language_id }}" class="form-control">{{ text.updates }}</textarea>
+              <div class="form-text">{{ help_updates }}</div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>{{ text_documents }}</legend>
+    <p class="form-text mt-0">{{ help_documents }}</p>
+    <input type="hidden" name="product_safety[document]" value=""/>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th>{{ entry_document }}</th>
+            <th>{{ entry_document_language }}</th>
+            <th>{{ entry_sort_order }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="safety-document">
+          {% for document in product_safety.document %}
+            <tr>
+              <td><input type="text" name="product_safety[document][{{ loop.index0 }}][name]" value="{{ document.name }}" aria-label="{{ entry_document }}" maxlength="128" class="form-control"/> <input type="hidden" name="product_safety[document][{{ loop.index0 }}][filename]" value="{{ document.filename }}"/></td>
+              <td><select name="product_safety[document][{{ loop.index0 }}][language_id]" aria-label="{{ entry_document_language }}" class="form-select">
+                  <option value="0">{{ text_all_languages }}</option>
+                  {% for language in languages %}
+                    <option value="{{ language.language_id }}"{% if language.language_id == document.language_id %} selected{% endif %}>{{ language.name }}</option>
+                  {% endfor %}
+                </select></td>
+              <td><input type="text" inputmode="numeric" name="product_safety[document][{{ loop.index0 }}][sort_order]" value="{{ document.sort_order }}" aria-label="{{ entry_sort_order }}" class="form-control"/></td>
+              <td class="text-end text-nowrap"><a href="{{ view }}{{ document.product_document_id }}" target="_blank" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>
+                <button type="button" data-safety-remove data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3"><div id="safety-document-alert" role="status"></div></td>
+            <td class="text-end"><button type="button" id="button-safety-document" data-bs-toggle="tooltip" title="{{ button_document }}" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <input type="file" id="input-safety-document" accept="application/pdf,.pdf" class="d-none" aria-label="{{ button_document }}"/>
+  </fieldset>
+  <fieldset>
+    <legend>{{ text_guarantee }}</legend>
+    <div class="row mb-3">
+      <div class="col-sm-2 text-sm-end"><img src="{{ guarantee_picture }}" alt="" class="img-fluid border" style="max-width: 120px;" loading="lazy"/></div>
+      <div class="col-sm-10"><p class="form-text mt-0">{{ help_guarantee }}</p></div>
+    </div>
+    <div class="row mb-3">
+      <label for="input-guarantee-years" class="col-sm-2 col-form-label">{{ entry_guarantee_years }}</label>
+      <div class="col-sm-10">
+        <input type="text" inputmode="numeric" name="product_safety[guarantee_years]" value="{{ product_safety.guarantee_years }}" id="input-guarantee-years" class="form-control"/>
+        <div class="form-text">{{ help_guarantee_years }}</div>
+        <div id="error-guarantee-years" class="invalid-feedback"></div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="input-guarantee-brand" class="col-sm-2 col-form-label">{{ entry_guarantee_brand }}</label>
+      <div class="col-sm-10">
+        <input type="text" name="product_safety[guarantee_brand]" value="{{ product_safety.guarantee_brand }}" id="input-guarantee-brand" maxlength="64" class="form-control"/>
+        <div class="form-text">{{ help_guarantee_brand }}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="input-guarantee-model" class="col-sm-2 col-form-label">{{ entry_guarantee_model }}</label>
+      <div class="col-sm-10">
+        <input type="text" name="product_safety[guarantee_model]" value="{{ product_safety.guarantee_model }}" id="input-guarantee-model" maxlength="64" class="form-control"/>
+        <div class="form-text">{{ help_guarantee_model }}</div>
+      </div>
+    </div>
+  </fieldset>
+  <script type="text/javascript"><!--
+  (function() {
+      var row = {{ product_safety.document|length }};
+
+      function say(type, message) {
+          $('#safety-document-alert').attr('class', 'text-' + type).text(message);
+      }
+
+      $('#safety-document').on('click', '[data-safety-remove]', function() {
+          bootstrap.Tooltip.getInstance(this)?.dispose();
+
+          $(this).closest('tr').remove();
+      });
+
+      $('#button-safety-document').on('click', function() {
+          $('#input-safety-document').trigger('click');
+      });
+
+      $('#input-safety-document').on('change', function() {
+          if (!this.files.length) {
+              return;
+          }
+
+          var data = new FormData();
+
+          data.append('file', this.files[0]);
+
+          this.value = '';
+
+          $.ajax({
+              url: '{{ upload|e('js') }}'.replaceAll('&amp;', '&'),
+              type: 'post',
+              data: data,
+              dataType: 'json',
+              cache: false,
+              contentType: false,
+              processData: false,
+              beforeSend: function() {
+                  $('#button-safety-document').button('loading');
+              },
+              complete: function() {
+                  $('#button-safety-document').button('reset');
+              },
+              success: function(json) {
+                  if (json.error) {
+                      say('danger', json.error);
+                  }
+
+                  if (json.filename) {
+                      var name = 'product_safety[document][' + row + ']';
+
+                      var html = '<tr>';
+                      html += '  <td><input type="text" name="' + name + '[name]" value="' + escapeHtml(json.name) + '" aria-label="{{ entry_document|e('js') }}" maxlength="128" class="form-control"/> <input type="hidden" name="' + name + '[filename]" value="' + escapeHtml(json.filename) + '"/></td>';
+                      html += '  <td><select name="' + name + '[language_id]" aria-label="{{ entry_document_language|e('js') }}" class="form-select">';
+                      html += '    <option value="0">{{ text_all_languages|e('js') }}</option>';
+                      {% for language in languages %}
+                      html += '    <option value="{{ language.language_id }}">{{ language.name|e('js') }}</option>';
+                      {% endfor %}
+                      html += '  </select></td>';
+                      html += '  <td><input type="text" inputmode="numeric" name="' + name + '[sort_order]" value="' + row + '" aria-label="{{ entry_sort_order|e('js') }}" class="form-control"/></td>';
+                      html += '  <td class="text-end"><button type="button" data-safety-remove data-bs-toggle="tooltip" title="{{ button_remove|e('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+                      html += '</tr>';
+
+                      $('#safety-document').append(html);
+
+                      row++;
+
+                      say('success', json.success);
+                  }
+              },
+              error: function() {
+                  say('danger', '{{ error_document|e('js') }}');
+              }
+          });
+      });
+  })();
+  //--></script>
+{% endif %}

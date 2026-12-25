@@ -63,7 +63,7 @@
               {% if product.minimum %}
                 <small class="invalid-feedback d-block">{{ product.minimum }}</small>
               {% endif %}</td>
-            <td class="text-end">{{ product.price }}</td>
+            <td class="text-end">{{ product.price }}{% if product.price %} {{ product.unit_price }}{% endif %}</td>
             <td class="text-end">{{ product.total }}</td>
           </tr>
         {% endfor %}

@@ -105,7 +105,7 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (isset($data['filter_status']) && $data['filter_status'] !== '') {
-			$implode[] = "`status` = '" . (bool)$data['filter_status'] . "'";
+			$implode[] = "`status` = '" . (int)$data['filter_status'] . "'";
 		}
 
 		if (!empty($data['filter_date_from'])) {
@@ -199,7 +199,7 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (isset($data['filter_status']) && $data['filter_status'] !== '') {
-			$implode[] = "`status` = '" . (bool)$data['filter_status'] . "'";
+			$implode[] = "`status` = '" . (int)$data['filter_status'] . "'";
 		}
 
 		if (!empty($data['filter_date_from'])) {

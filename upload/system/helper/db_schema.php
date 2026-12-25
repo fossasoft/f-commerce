@@ -1239,6 +1239,11 @@ function fc_db_schema() {
 				'name'    => 'status',
 				'type'    => 'tinyint(1)',
 				'default' => '0'
+			],
+			[
+				'name'    => 'safety_exempt',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
 			]
 		],
 		'primary' => [
@@ -4071,6 +4076,16 @@ function fc_db_schema() {
 				'type' => 'varchar(255)'
 			],
 			[
+				'name'    => 'maker_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'responsible_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
 				'name'    => 'sort_order',
 				'type'    => 'int(3)',
 				'default' => '0'
@@ -5446,6 +5461,16 @@ function fc_db_schema() {
 				'default' => '0'
 			],
 			[
+				'name'    => 'contents',
+				'type'    => 'decimal(15,4)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'contents_unit',
+				'type'    => 'varchar(8)',
+				'default' => ''
+			],
+			[
 				'name'    => 'subtract',
 				'type'    => 'tinyint(1)',
 				'default' => '1'
@@ -5991,6 +6016,16 @@ function fc_db_schema() {
 			[
 				'name' => 'weight_prefix',
 				'type' => 'varchar(1)'
+			],
+			[
+				'name'    => 'contents',
+				'type'    => 'decimal(15,4)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'contents_unit',
+				'type'    => 'varchar(8)',
+				'default' => ''
 			]
 		],
 		'primary' => [
@@ -9272,6 +9307,84 @@ function fc_db_schema() {
 		'primary' => ['list_id', 'record_type', 'record_id'],
 		'index' => [
 			['name' => 'record', 'key' => ['record_type', 'record_id']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// Product safety: who makes a product, who answers for it in the EU, and what a buyer must know
+	$tables[] = [
+		'name'  => 'safety_contact',
+		'field' => [
+			['name' => 'safety_contact_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(255)', 'not_null' => true],
+			['name' => 'address', 'type' => 'text', 'not_null' => true],
+			['name' => 'country_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'email', 'type' => 'varchar(128)', 'not_null' => true, 'default' => ''],
+			['name' => 'url', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['safety_contact_id'],
+		'index' => [
+			['name' => 'name', 'key' => ['name']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'product_safety',
+		'field' => [
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'maker_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'responsible_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'batch', 'type' => 'varchar(128)', 'not_null' => true, 'default' => ''],
+			['name' => 'warnings', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'exempt', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'guarantee_years', 'type' => 'tinyint(3)', 'not_null' => true, 'default' => '0'],
+			['name' => 'guarantee_brand', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'guarantee_model', 'type' => 'varchar(64)', 'not_null' => true, 'default' => '']
+		],
+		'primary' => ['product_id'],
+		'index' => [
+			['name' => 'maker_id', 'key' => ['maker_id']],
+			['name' => 'responsible_id', 'key' => ['responsible_id']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'product_safety_description',
+		'field' => [
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'warning', 'type' => 'text', 'not_null' => true],
+			['name' => 'repair', 'type' => 'text', 'not_null' => true],
+			['name' => 'updates', 'type' => 'text', 'not_null' => true]
+		],
+		'primary' => ['product_id', 'language_id'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'product_document',
+		'field' => [
+			['name' => 'product_document_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'name', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'filename', 'type' => 'varchar(160)', 'not_null' => true],
+			['name' => 'sort_order', 'type' => 'int(3)', 'not_null' => true, 'default' => '0']
+		],
+		'primary' => ['product_document_id'],
+		'index' => [
+			['name' => 'product_id', 'key' => ['product_id']]
 		],
 		'engine' => 'InnoDB',
 		'charset' => 'utf8mb4',

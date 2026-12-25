@@ -1,0 +1,25 @@
+<?php
+$_['heading_safety'] = 'Sécurité du produit et fabricant';
+$_['text_maker'] = 'Fabricant';
+$_['text_responsible'] = 'Personne responsable dans l\'UE';
+$_['text_batch'] = 'Lot, série ou type';
+$_['text_warnings'] = 'Avertissements';
+$_['text_documents'] = 'Documents';
+$_['text_repair'] = 'Réparation et pièces détachées';
+$_['text_updates'] = 'Mises à jour logicielles';
+$_['text_website'] = 'Site web';
+$_['text_warning_age_3'] = 'Ne convient pas aux enfants de moins de 36 mois.';
+$_['text_warning_small_parts'] = 'Petits éléments. Danger d\'étouffement.';
+$_['text_warning_small_ball'] = 'Petite balle. Danger d\'étouffement.';
+$_['text_warning_long_cord'] = 'Longue corde. Danger d\'étranglement.';
+$_['text_warning_magnets'] = 'Contient des aimants ou des éléments magnétiques. Des aimants qui s\'attirent entre eux, ou attirent un objet métallique, à l\'intérieur du corps humain peuvent causer des blessures graves ou mortelles. En cas d\'ingestion ou d\'inhalation, consultez immédiatement un médecin.';
+$_['text_warning_button_battery'] = 'Contient une pile bouton. Tenez les piles neuves et usagées hors de portée des enfants. Si vous pensez qu\'une pile a été avalée, consultez immédiatement un médecin.';
+$_['text_warning_adult'] = 'À utiliser sous la surveillance d\'un adulte.';
+$_['text_warning_protective'] = 'À utiliser avec équipement de protection. Ne pas utiliser sur la voie publique.';
+$_['text_warning_water'] = 'À n\'utiliser qu\'en eau où l\'enfant a pied et sous la surveillance d\'un adulte.';
+$_['text_warning_fire'] = 'Tenir éloigné du feu.';
+$_['text_warning_flammable'] = 'Inflammable. Tenir à l\'écart de la chaleur, des étincelles et des flammes nues. Ne pas fumer.';
+$_['text_warning_reach'] = 'Tenir hors de portée des enfants.';
+$_['text_warning_plastic_bag'] = 'Les sacs en plastique peuvent provoquer l\'étouffement. Tenez-les hors de portée des bébés et des enfants.';
+$_['text_warning_hot'] = 'Les surfaces deviennent chaudes pendant l\'utilisation. Risque de brûlure.';
+$_['text_warning_sharp'] = 'Bords ou pointes tranchants. Manipuler avec précaution.';

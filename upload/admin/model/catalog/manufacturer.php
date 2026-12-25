@@ -30,7 +30,7 @@ class Manufacturer extends \Fcommerce\System\Engine\Model {
 	 * $manufacturer_id = $this->model_catalog_manufacturer->addManufacturer($manufacturer_data);
 	 */
 	public function addManufacturer(array $data): int {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "manufacturer` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `image` = '" . $this->db->escape((string)$data['image']) . "', `sort_order` = '" . (int)$data['sort_order'] . "'");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "manufacturer` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `image` = '" . $this->db->escape((string)$data['image']) . "', `sort_order` = '" . (int)$data['sort_order'] . "', `maker_id` = '" . (int)($data['maker_id'] ?? 0) . "', `responsible_id` = '" . (int)($data['responsible_id'] ?? 0) . "'");
 
 		$manufacturer_id = $this->db->getLastId();
 
@@ -88,6 +88,13 @@ class Manufacturer extends \Fcommerce\System\Engine\Model {
 	 */
 	public function editManufacturer(int $manufacturer_id, array $data): void {
 		$this->db->query("UPDATE `" . DB_PREFIX . "manufacturer` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `image` = '" . $this->db->escape((string)$data['image']) . "', `sort_order` = '" . (int)$data['sort_order'] . "' WHERE `manufacturer_id` = '" . (int)$manufacturer_id . "'");
+
+		// Who does not know the maker and the responsible person leaves them as they are
+		foreach (['maker_id', 'responsible_id'] as $key) {
+			if (isset($data[$key])) {
+				$this->db->query("UPDATE `" . DB_PREFIX . "manufacturer` SET `" . $key . "` = '" . (int)$data[$key] . "' WHERE `manufacturer_id` = '" . (int)$manufacturer_id . "'");
+			}
+		}
 
 		// Store
 		$this->deleteStores($manufacturer_id);

@@ -32,7 +32,7 @@ class Category extends \Fcommerce\System\Engine\Model {
 	 * $category_id = $this->model_catalog_category->addCategory($category_data);
 	 */
 	public function addCategory(array $data): int {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "category` SET `image` = '" . $this->db->escape((string)$data['image']) . "', `parent_id` = '" . (int)$data['parent_id'] . "', `sort_order` = '" . (int)$data['sort_order'] . "', `status` = '" . (bool)($data['status'] ?? 0) . "'");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "category` SET `image` = '" . $this->db->escape((string)$data['image']) . "', `parent_id` = '" . (int)$data['parent_id'] . "', `sort_order` = '" . (int)$data['sort_order'] . "', `safety_exempt` = '" . (int)!empty($data['safety_exempt']) . "', `status` = '" . (bool)($data['status'] ?? 0) . "'");
 
 		$category_id = $this->db->getLastId();
 
@@ -130,6 +130,11 @@ class Category extends \Fcommerce\System\Engine\Model {
 	 */
 	public function editCategory(int $category_id, array $data): void {
 		$this->db->query("UPDATE `" . DB_PREFIX . "category` SET `image` = '" . $this->db->escape((string)$data['image']) . "', `parent_id` = '" . (int)$data['parent_id'] . "', `sort_order` = '" . (int)$data['sort_order'] . "', `status` = '" . (bool)($data['status'] ?? 0) . "' WHERE `category_id` = '" . (int)$category_id . "'");
+
+		// Who does not know this switch leaves it as it is
+		if (isset($data['safety_exempt'])) {
+			$this->db->query("UPDATE `" . DB_PREFIX . "category` SET `safety_exempt` = '" . (int)!empty($data['safety_exempt']) . "' WHERE `category_id` = '" . (int)$category_id . "'");
+		}
 
 		$this->model_catalog_category->deleteDescriptions($category_id);
 

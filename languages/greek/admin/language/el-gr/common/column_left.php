@@ -104,3 +104,4 @@ $_['text_shop_health'] = 'Κατάσταση καταστήματος';
 $_['text_payment_exception'] = 'Εκκρεμότητες πληρωμών';
 
 $_['text_record_lists'] = 'Λίστες';
+$_['text_safety_contact'] = 'Στοιχεία ασφάλειας';

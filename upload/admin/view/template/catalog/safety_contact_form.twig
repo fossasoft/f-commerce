@@ -1,0 +1,72 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-safety-contact" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-safety-contact" action="{{ save }}" method="post" data-fc-toggle="ajax">
+          <div class="row mb-3 required">
+            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control"/>
+              <div class="form-text">{{ help_name }}</div>
+              <div id="error-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-address" class="col-sm-2 col-form-label">{{ entry_address }}</label>
+            <div class="col-sm-10">
+              <textarea name="address" rows="3" placeholder="{{ entry_address }}" id="input-address" class="form-control">{{ address }}</textarea>
+              <div class="form-text">{{ help_address }}</div>
+              <div id="error-address" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-country" class="col-sm-2 col-form-label">{{ entry_country }}</label>
+            <div class="col-sm-10">
+              <select name="country_id" id="input-country" class="form-select">
+                <option value="0">{{ text_select }}</option>
+                {% for country in countries %}
+                  <option value="{{ country.country_id }}"{% if country.country_id == country_id %} selected{% endif %}>{{ country.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">{{ help_country }}</div>
+              <div id="error-country" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-email" class="col-sm-2 col-form-label">{{ entry_email }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
+              <div class="form-text">{{ help_email }}</div>
+              <div id="error-email" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-url" class="col-sm-2 col-form-label">{{ entry_url }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="url" value="{{ url }}" placeholder="https://" id="input-url" class="form-control"/>
+              <div class="form-text">{{ help_url }}</div>
+              <div id="error-url" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <input type="hidden" name="safety_contact_id" value="{{ safety_contact_id }}" id="input-safety-contact-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

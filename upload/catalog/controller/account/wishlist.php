@@ -125,6 +125,8 @@ class WishList extends \Fcommerce\System\Engine\Controller {
 					$price = false;
 				}
 
+				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
 				if ((float)$product_info['special']) {
 					$special = $this->currency->format($this->tax->calculate($product_info['special'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
 				} else {
@@ -132,13 +134,14 @@ class WishList extends \Fcommerce\System\Engine\Controller {
 				}
 
 				$data['products'][] = [
-					'thumb'   => $image,
-					'stock'   => $stock,
-					'price'   => $price,
-					'special' => $special,
-					'minimum' => $product_info['minimum'] > 0 ? $product_info['minimum'] : 1,
-					'href'    => $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_info['product_id']),
-					'remove'  => $this->url->link('account/wishlist.remove', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_info['product_id'] . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''))
+					'thumb'      => $image,
+					'stock'      => $stock,
+					'price'      => $price,
+					'special'    => $special,
+					'unit_price' => $unit_price->html($unit_price->product($product_info)),
+					'minimum'    => $product_info['minimum'] > 0 ? $product_info['minimum'] : 1,
+					'href'       => $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_info['product_id']),
+					'remove'     => $this->url->link('account/wishlist.remove', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_info['product_id'] . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''))
 				] + $product_info;
 			} else {
 				$this->model_account_wishlist->deleteWishlists($this->customer->getId(), $result['product_id']);

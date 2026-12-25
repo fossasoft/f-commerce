@@ -46,7 +46,7 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 	 * $this->model_account_gdpr->editStatus($gdpr_id, $status);
 	 */
 	public function editStatus(int $gdpr_id, int $status): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "gdpr` SET `status` = '" . (bool)$status . "' WHERE `gdpr_id` = '" . (int)$gdpr_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "gdpr` SET `status` = '" . (int)$status . "' WHERE `gdpr_id` = '" . (int)$gdpr_id . "'");
 	}
 
 	/**
@@ -118,7 +118,7 @@ class Gdpr extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_account_customer->getExpires();
 	 */
 	public function getExpires(): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `date_added` < DATE_SUB(NOW(), INTERVAL " . (int)$this->config->get('config_gdpr_limit') . " DAY) ORDER BY `date_added` DESC");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `action` = 'remove' AND `date_added` < DATE_SUB(NOW(), INTERVAL " . (int)$this->config->get('config_gdpr_limit') . " DAY) ORDER BY `date_added` DESC");
 
 		return $query->rows;
 	}

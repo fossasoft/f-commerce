@@ -205,6 +205,8 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 		$data['config_withdrawal_status'] = $this->config->get('config_withdrawal_status');
 		$data['config_withdrawal_days'] = $this->config->get('config_withdrawal_days');
 		$data['config_price_lowest'] = $this->config->get('config_price_lowest');
+		$data['config_guarantee_notice'] = $this->config->get('config_guarantee_notice');
+		$data['config_unit_price_large'] = $this->config->get('config_unit_price_large');
 		$data['config_gdpr_limit'] = $this->config->get('config_gdpr_limit');
 
 		// Tax

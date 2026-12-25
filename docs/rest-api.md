@@ -49,7 +49,7 @@ Each key has a scope for each resource: **none**, **read** or **read and write**
 | store | `GET /store` |
 | products | `/products` |
 | categories | `/categories` |
-| manufacturers | `/manufacturers` |
+| manufacturers | `/manufacturers`, `/safety-contacts` |
 | customers | `/customers` |
 | orders | `/orders` |
 
@@ -73,6 +73,8 @@ A key can also have:
 | GET, PATCH, DELETE | `/categories/{id}` | categories | Get, change, delete |
 | GET, POST | `/manufacturers` | manufacturers | List, create |
 | GET, PATCH, DELETE | `/manufacturers/{id}` | manufacturers | Get, change, delete |
+| GET, POST | `/safety-contacts` | manufacturers | List, create the makers and responsible persons for [product safety](legal.md#product-safety) |
+| GET, PATCH, DELETE | `/safety-contacts/{id}` | manufacturers | Get, change, delete |
 | GET, POST | `/customers` | customers | List, create |
 | GET, PATCH, DELETE | `/customers/{id}` | customers | Get, change, delete |
 | GET | `/orders` | orders: read | List orders, newest first |

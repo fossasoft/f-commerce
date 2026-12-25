@@ -138,6 +138,15 @@
                 </div>
               </div>
               <div class="row mb-3">
+                <label for="input-safety-exempt" class="col-sm-2 col-form-label">{{ entry_safety_exempt }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="safety_exempt" value="0"/> <input type="checkbox" name="safety_exempt" value="1" id="input-safety-exempt" class="form-check-input"{% if safety_exempt %} checked{% endif %}/>
+                  </div>
+                  <div class="form-text">{{ help_safety_exempt }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
                 <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
                 <div class="col-sm-10">
                   <div class="form-switch form-switch-lg">

@@ -30,6 +30,8 @@ class Product extends Resource {
 		'width'           => 'float',
 		'height'          => 'float',
 		'length_class_id' => 'int',
+		'contents'        => 'float',
+		'contents_unit'   => 'string',
 		'status'          => 'bool',
 		'tax_class_id'    => 'int',
 		'sort_order'      => 'int',
@@ -130,6 +132,8 @@ class Product extends Resource {
 			'width'           => 0,
 			'height'          => 0,
 			'length_class_id' => (int)$this->config->get('config_length_class_id'),
+			'contents'        => 0,
+			'contents_unit'   => '',
 			'status'          => 1,
 			'tax_class_id'    => 0,
 			'sort_order'      => 0,
@@ -142,6 +146,10 @@ class Product extends Resource {
 		$data['product_code'] = $this->codes($body['codes'] ?? []);
 		$data['product_image'] = $this->images($body['images'] ?? []);
 		$data['product_seo_url'] = [];
+
+		if (isset($body['safety'])) {
+			$data['product_safety'] = $this->safety($body['safety'], []);
+		}
 
 		$seo = $this->seo($body['seo_urls'] ?? []);
 
@@ -183,7 +191,17 @@ class Product extends Resource {
 		$categories = isset($body['categories']) ? $this->ids($body['categories'], 'categories') : null;
 		$stores = isset($body['stores']) ? $this->ids($body['stores'], 'stores') : null;
 
+		if (isset($body['safety']) && (int)$this->db->query("SELECT `master_id` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row['master_id']) {
+			$this->fail(422, 'invalid', 'Some fields are not valid.', ['safety' => 'a variant has the safety details of its main product, change them there']);
+		}
+
+		$library = new \Fcommerce\System\Library\ProductSafety($this->registry);
+		$safety = isset($body['safety']) ? $this->safety($body['safety'], $library->get($product_id)) : null;
+
 		// Everything is checked: now save
+		$contents = array_intersect_key($fields, ['contents' => 0, 'contents_unit' => '']);
+		$fields = array_diff_key($fields, $contents);
+
 		$set = [];
 
 		foreach ($fields as $name => $value) {
@@ -223,6 +241,16 @@ class Product extends Resource {
 			foreach ($categories as $category_id) {
 				$this->model_catalog_product->addCategory($product_id, $category_id);
 			}
+		}
+
+		if ($contents) {
+			$contents += $this->db->query("SELECT `contents`, `contents_unit` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
+
+			$this->model_catalog_product->changeContents($product_id, (float)$contents['contents'], (string)$contents['contents_unit']);
+		}
+
+		if ($safety !== null) {
+			$library->save($product_id, $safety);
 		}
 
 		if ($stores !== null) {
@@ -308,11 +336,73 @@ class Product extends Resource {
 			}
 		}
 
+		if (!empty($fields['contents_unit']) && !isset(\Fcommerce\System\Library\UnitPrice::UNITS[$fields['contents_unit']])) {
+			$errors['contents_unit'] = 'use one of: ' . implode(', ', array_keys(\Fcommerce\System\Library\UnitPrice::UNITS));
+		}
+
 		if ($errors) {
 			$this->fail(422, 'invalid', 'Some fields are not valid.', $errors);
 		}
 
 		return $fields;
+	}
+
+	/**
+	 * Safety details merged into the current ones, checked
+	 *
+	 * @param mixed                $input
+	 * @param array<string, mixed> $current from the library
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function safety(mixed $input, array $current): array {
+		if (!is_array($input)) {
+			$this->fail(422, 'invalid', 'Some fields are not valid.', ['safety' => 'must be an object']);
+		}
+
+		foreach (['maker_id', 'responsible_id'] as $key) {
+			if (isset($input[$key])) {
+				$current[$key] = $this->contact($input[$key], 'safety.' . $key);
+			}
+		}
+
+		foreach (['batch', 'guarantee_brand', 'guarantee_model'] as $key) {
+			if (isset($input[$key])) {
+				$current[$key] = $this->text(is_scalar($input[$key]) ? $input[$key] : '');
+			}
+		}
+
+		if (isset($input['guarantee_years'])) {
+			$current['guarantee_years'] = (int)$input['guarantee_years'];
+		}
+
+		if (isset($input['exempt'])) {
+			$current['exempt'] = (int)filter_var($input['exempt'], FILTER_VALIDATE_BOOLEAN);
+		}
+
+		if (isset($input['warnings'])) {
+			if (!is_array($input['warnings']) || array_filter($input['warnings'], static fn (mixed $code): bool => !in_array($code, \Fcommerce\System\Library\ProductSafety::WARNINGS, true))) {
+				$this->fail(422, 'invalid', 'Some fields are not valid.', ['safety.warnings' => 'use a list of: ' . implode(', ', \Fcommerce\System\Library\ProductSafety::WARNINGS)]);
+			}
+
+			$current['warnings'] = $input['warnings'];
+		}
+
+		$languages = $this->languages();
+
+		foreach (is_array($input['descriptions'] ?? null) ? $input['descriptions'] : [] as $code => $values) {
+			if (!isset($languages[$code]) || !is_array($values)) {
+				$this->fail(422, 'invalid', 'Some fields are not valid.', ['safety.descriptions.' . $code => 'unknown language, use one of: ' . implode(', ', array_keys($languages))]);
+			}
+
+			foreach (['warning', 'repair', 'updates'] as $key) {
+				if (isset($values[$key])) {
+					$current['description'][$languages[$code]][$key] = $this->text(is_scalar($values[$key]) ? $values[$key] : '');
+				}
+			}
+		}
+
+		return $current;
 	}
 
 	/**
@@ -452,6 +542,8 @@ class Product extends Resource {
 				'width'           => (float)$row['width'],
 				'height'          => (float)$row['height'],
 				'length_class_id' => (int)$row['length_class_id'],
+				'contents'        => (float)$row['contents'],
+				'contents_unit'   => $row['contents_unit'],
 				'location'        => $this->plain($row['location']),
 				'sort_order'      => (int)$row['sort_order'],
 				'date_available'  => str_starts_with((string)$row['date_available'], '0000') ? null : $row['date_available'],
@@ -465,6 +557,27 @@ class Product extends Resource {
 				$item['stores'] = $extra[$id]['stores'] ?? [];
 				$item['images'] = $extra[$id]['images'] ?? [];
 				$item['seo_urls'] = $extra[$id]['seo_urls'] ?? [];
+
+				$safety = (new \Fcommerce\System\Library\ProductSafety($this->registry))->get((int)$row['master_id'] ?: $id);
+
+				$descriptions = [];
+
+				foreach ($safety['description'] as $language_id => $values) {
+					$descriptions[$this->code((int)$language_id)] = array_map([$this, 'plain'], $values);
+				}
+
+				$item['safety'] = [
+					'maker_id'        => $safety['maker_id'],
+					'responsible_id'  => $safety['responsible_id'],
+					'batch'           => $this->plain($safety['batch']),
+					'warnings'        => $safety['warnings'],
+					'exempt'          => (bool)$safety['exempt'],
+					'guarantee_years' => $safety['guarantee_years'],
+					'guarantee_brand' => $this->plain($safety['guarantee_brand']),
+					'guarantee_model' => $this->plain($safety['guarantee_model']),
+					'descriptions'    => (object)$descriptions,
+					'documents'       => array_map([$this, 'plain'], array_column($safety['document'], 'name'))
+				];
 			}
 
 			$data[] = $item;

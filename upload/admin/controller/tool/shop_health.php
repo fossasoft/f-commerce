@@ -57,6 +57,19 @@ class ShopHealth extends \Fcommerce\System\Engine\Controller {
 
 		$data['payment_count'] = $this->model_sale_payment_exception->getTotalExceptions($providers);
 
+		// Selling in the EU: what is still missing
+		$this->load->model('catalog/product');
+
+		$product = $this->user->hasPermission('access', 'catalog/product');
+
+		foreach (['safety', 'contents'] as $missing) {
+			$data[$missing . '_count'] = $this->model_catalog_product->getTotalProducts(['filter_missing' => $missing, 'filter_status' => 1]);
+			$data[$missing . '_url'] = $product ? $this->url->link('catalog/product', $token . '&filter_status=1&filter_missing=' . $missing) : '';
+		}
+
+		$data['guarantee_notice'] = (bool)$this->config->get('config_guarantee_notice');
+		$data['gdpr_limit'] = (int)$this->config->get('config_gdpr_limit');
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');

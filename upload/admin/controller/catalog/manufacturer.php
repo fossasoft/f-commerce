@@ -275,6 +275,15 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 			$data['thumb'] = $data['placeholder'];
 		}
 
+		// Who makes the products of this brand, and who answers for them in the EU
+		$data['maker_id'] = $manufacturer_info['maker_id'] ?? 0;
+		$data['responsible_id'] = $manufacturer_info['responsible_id'] ?? 0;
+
+		$this->load->model('catalog/safety_contact');
+
+		$data['safety_contacts'] = $this->model_catalog_safety_contact->getSafetyContacts();
+		$data['safety_contact'] = $this->user->hasPermission('access', 'catalog/safety_contact') ? $this->url->link('catalog/safety_contact', 'user_token=' . $this->session->data['user_token']) : '';
+
 		if (!empty($manufacturer_info)) {
 			$data['sort_order'] = $manufacturer_info['sort_order'];
 		} else {

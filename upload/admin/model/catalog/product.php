@@ -64,6 +64,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `image` = '" . $this->db->escape((string)$data['image']) . "' WHERE `product_id` = '" . (int)$product_id . "'");
 		}
 
+		$this->saveContentsAndSafety($product_id, $data);
+
 		// Description
 		foreach ($data['product_description'] as $language_id => $value) {
 			$this->model_catalog_product->addDescription($product_id, $language_id, $value);
@@ -326,7 +328,13 @@ class Product extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
+		$this->saveContentsAndSafety($product_id, $data);
+
 		// Options
+		if (isset($data['product_option'])) {
+			$data['product_option'] = $this->keepOptionContents($product_id, $data['product_option']);
+		}
+
 		$this->model_catalog_product->deleteOptions($product_id);
 
 		if (isset($data['product_option'])) {
@@ -445,6 +453,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$product_data['product_related'] = $this->model_catalog_product->getRelated($product_id);
 			$product_data['product_reward'] = $this->model_catalog_product->getRewards($product_id);
 			$product_data['product_store'] = $this->model_catalog_product->getStores($product_id);
+			$product_data['product_safety'] = (new \Fcommerce\System\Library\ProductSafety($this->registry))->get($product_id);
 
 			foreach ($product_data['product_option'] as $po => $product_option) {
 				$product_data['product_option'][$po]['product_option_id'] = 0;
@@ -478,6 +487,15 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $this->model_catalog_product->deleteProduct($product_id);
 	 */
 	public function deleteProduct(int $product_id): void {
+		$safety = new \Fcommerce\System\Library\ProductSafety($this->registry);
+
+		// Its variants stay in the shop, as products of their own. What they had from it goes with them.
+		foreach ($this->db->query("SELECT `product_id` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . (int)$product_id . "'")->rows as $variant) {
+			$safety->save((int)$variant['product_id'], $safety->get($product_id));
+
+			$this->model_catalog_product->editMasterId((int)$variant['product_id'], 0);
+		}
+
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'");
 
 		$this->model_catalog_product->deleteAttributes($product_id);
@@ -496,6 +514,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 		$this->model_catalog_product->deleteStores($product_id);
 		$this->model_catalog_product->deleteSubscriptions($product_id);
 
+		$safety->delete($product_id);
+
 		// Review
 		$this->load->model('catalog/review');
 
@@ -511,11 +531,157 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$this->model_marketing_coupon->deleteProductsByProductId($product_id);
 
-		$this->model_catalog_product->editMasterId($product_id, 0);
-
 		(new \Fcommerce\System\Library\PriceHistory($this->registry))->delete($product_id);
 
 		$this->cache->delete('product');
+	}
+
+	/**
+	 * What is in the package, and what a buyer must know about its safety
+	 *
+	 * An extension that saves a product with fields of its own does not know these. Then they stay as they are.
+	 *
+	 * @param int                  $product_id
+	 * @param array<string, mixed> $data
+	 *
+	 * @return void
+	 */
+	private function saveContentsAndSafety(int $product_id, array $data): void {
+		// A variant with a fixed size has the contents of that size, unless it was given its own
+		if (!empty($data['master_id']) && empty($data['override']['contents'])) {
+			[$data['contents'], $data['contents_unit']] = $this->fixedContents((int)$data['master_id'], (array)($data['variant'] ?? []), (array)($data['override']['variant'] ?? [])) ?: [$data['contents'] ?? null, $data['contents_unit'] ?? null];
+		}
+
+		if (isset($data['contents'], $data['contents_unit'])) {
+			$this->model_catalog_product->editContents($product_id, (float)$data['contents'], (string)$data['contents_unit']);
+		}
+
+		// A variant has the safety details of its main product
+		if (isset($data['product_safety']) && is_array($data['product_safety']) && empty($data['master_id'])) {
+			(new \Fcommerce\System\Library\ProductSafety($this->registry))->save($product_id, $data['product_safety']);
+		}
+	}
+
+	/**
+	 * Edit Contents
+	 *
+	 * @param int    $product_id primary key of the product record
+	 * @param float  $contents   how much is in the package, 0 when that does not matter
+	 * @param string $unit       one of the units of \Fcommerce\System\Library\UnitPrice
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('catalog/product');
+	 *
+	 * $this->model_catalog_product->editContents($product_id, 750, 'ml');
+	 */
+	public function editContents(int $product_id, float $contents, string $unit): void {
+		[$contents, $unit] = \Fcommerce\System\Library\UnitPrice::clean($contents, $unit);
+
+		$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `contents` = '" . $contents . "', `contents_unit` = '" . $this->db->escape($unit) . "', `date_modified` = NOW() WHERE `product_id` = '" . (int)$product_id . "'");
+
+		$this->cache->delete('product');
+	}
+
+	/**
+	 * Change Contents
+	 *
+	 * Like saving the product: variants that have no contents of their own follow, and a variant keeps what is written for it
+	 *
+	 * @param int    $product_id primary key of the product record
+	 * @param float  $contents
+	 * @param string $unit
+	 *
+	 * @return void
+	 */
+	public function changeContents(int $product_id, float $contents, string $unit): void {
+		$product_info = $this->model_catalog_product->getProduct($product_id);
+
+		if (!$product_info) {
+			return;
+		}
+
+		$this->model_catalog_product->editContents($product_id, $contents, $unit);
+
+		if ($product_info['master_id']) {
+			$override = ['contents' => 1, 'contents_unit' => 1] + (array)$product_info['override'];
+
+			$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `override` = '" . $this->db->escape(json_encode($override)) . "' WHERE `product_id` = '" . (int)$product_id . "'");
+
+			return;
+		}
+
+		foreach ($this->db->query("SELECT `product_id`, `override`, `variant` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . (int)$product_id . "'")->rows as $variant) {
+			$override = (array)json_decode($variant['override'] ?: '[]', true);
+
+			if (empty($override['contents'])) {
+				$this->model_catalog_product->editContents((int)$variant['product_id'], ...($this->fixedContents($product_id, (array)json_decode($variant['variant'] ?: '[]', true), (array)($override['variant'] ?? [])) ?: [$contents, $unit]));
+			}
+		}
+	}
+
+	/**
+	 * The contents that come with the options a variant is fixed to
+	 *
+	 * @param int               $master_id the main product, which has the options
+	 * @param array<int, mixed> $variant   product option value IDs, or a text, by product option ID
+	 * @param array<int, mixed> $override  the options it is fixed to, by product option ID
+	 *
+	 * @return array{0?: float, 1?: string} empty when none of them has contents
+	 */
+	private function fixedContents(int $master_id, array $variant, array $override): array {
+		$variant = array_filter(array_intersect_key($variant, $override));
+
+		if (!$variant) {
+			return [];
+		}
+
+		$found = [];
+
+		foreach ($this->db->query("SELECT `product_option_id`, `product_option_value_id`, `contents`, `contents_unit` FROM `" . DB_PREFIX . "product_option_value` WHERE `product_id` = '" . (int)$master_id . "' AND `contents` > 0")->rows as $row) {
+			$found[(int)$row['product_option_id']][(int)$row['product_option_value_id']] = [(float)$row['contents'], $row['contents_unit']];
+		}
+
+		foreach ($variant as $product_option_id => $values) {
+			foreach ((array)$values as $value) {
+				if (isset($found[(int)$product_option_id][(int)$value])) {
+					return $found[(int)$product_option_id][(int)$value];
+				}
+			}
+		}
+
+		return [];
+	}
+
+	/**
+	 * Values that come back without contents keep the ones they have: the options are deleted and written again on every save
+	 *
+	 * @param int                              $product_id
+	 * @param array<int, array<string, mixed>> $product_options
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function keepOptionContents(int $product_id, array $product_options): array {
+		$have = array_column($this->db->query("SELECT `product_option_value_id`, `contents`, `contents_unit` FROM `" . DB_PREFIX . "product_option_value` WHERE `product_id` = '" . (int)$product_id . "' AND `contents` > 0")->rows, null, 'product_option_value_id');
+
+		if (!$have) {
+			return $product_options;
+		}
+
+		foreach ($product_options as $key => $product_option) {
+			foreach ($product_option['product_option_value'] ?? [] as $value_key => $value) {
+				$found = $have[(int)($value['product_option_value_id'] ?? 0)] ?? [];
+
+				if ($found && !isset($value['contents'])) {
+					$product_options[$key]['product_option_value'][$value_key]['contents'] = $found['contents'];
+					$product_options[$key]['product_option_value'][$value_key]['contents_unit'] = $found['contents_unit'];
+				}
+			}
+		}
+
+		return $product_options;
 	}
 
 	/**
@@ -1126,6 +1292,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= " AND `p`.`status` = '" . (int)$data['filter_status'] . "'";
 		}
 
+		$sql .= $this->missingSql((string)($data['filter_missing'] ?? ''));
+
 		// Only the codes can find a product twice. Without them the database can read the first page from an index.
 		if (!empty($data['filter_model'])) {
 			$sql .= " GROUP BY `p`.`product_id`";
@@ -1284,9 +1452,26 @@ class Product extends \Fcommerce\System\Engine\Model {
 			$sql .= " AND `p`.`status` = '" . (int)$data['filter_status'] . "'";
 		}
 
+		$sql .= $this->missingSql((string)($data['filter_missing'] ?? ''));
+
 		$query = $this->db->query($sql);
 
 		return (int)$query->row['total'];
+	}
+
+	/**
+	 * What a product still needs before it can be sold in the EU
+	 *
+	 * @param string $missing contents or safety
+	 *
+	 * @return string condition on `p`, empty for all products
+	 */
+	private function missingSql(string $missing): string {
+		if ($missing == 'contents') {
+			return " AND `p`.`contents` = '0' AND NOT EXISTS (SELECT 1 FROM `" . DB_PREFIX . "product_option_value` `pov` WHERE `pov`.`product_id` = `p`.`product_id` AND `pov`.`contents` > 0)";
+		}
+
+		return $missing == 'safety' ? " AND " . \Fcommerce\System\Library\ProductSafety::missingSql() : '';
 	}
 
 	/**
@@ -2092,7 +2277,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 *     'points'                  => '0',
 	 *     'points_prefix'           => '',
 	 *     'weight'                  => '0.0000',
-	 *     'weight_prefix'           => ''
+	 *     'weight_prefix'           => '',
+	 *     'contents'                => '0.0000',
+	 *     'contents_unit'           => ''
 	 * ];
 	 *
 	 * $this->load->model('catalog/product');
@@ -2100,13 +2287,15 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $this->model_catalog_product->addOptionValue($product_id, $product_option_id, $option_id, $product_option_value);
 	 */
 	public function addOptionValue(int $product_id, int $product_option_id, int $option_id, array $data): int {
+		[$contents, $unit] = \Fcommerce\System\Library\UnitPrice::clean((float)($data['contents'] ?? 0), (string)($data['contents_unit'] ?? ''));
+
 		$sql = "INSERT INTO `" . DB_PREFIX . "product_option_value` SET ";
 
 		if (isset($data['product_option_value_id'])) {
 			$sql .= "`product_option_value_id` = '" . (int)$data['product_option_value_id'] . "', ";
 		}
 
-		$sql .= "`product_option_id` = '" . (int)$product_option_id . "', `product_id` = '" . (int)$product_id . "', `option_id` = '" . (int)$option_id . "', `option_value_id` = '" . (int)$data['option_value_id'] . "', `quantity` = '" . (int)$data['quantity'] . "', `subtract` = '" . (int)$data['subtract'] . "', `price` = '" . (float)$data['price'] . "', `price_prefix` = '" . $this->db->escape($data['price_prefix']) . "', `points` = '" . (int)$data['points'] . "', `points_prefix` = '" . $this->db->escape($data['points_prefix']) . "', `weight` = '" . (float)$data['weight'] . "', `weight_prefix` = '" . $this->db->escape($data['weight_prefix']) . "'";
+		$sql .= "`product_option_id` = '" . (int)$product_option_id . "', `product_id` = '" . (int)$product_id . "', `option_id` = '" . (int)$option_id . "', `option_value_id` = '" . (int)$data['option_value_id'] . "', `quantity` = '" . (int)$data['quantity'] . "', `subtract` = '" . (int)$data['subtract'] . "', `price` = '" . (float)$data['price'] . "', `price_prefix` = '" . $this->db->escape($data['price_prefix']) . "', `points` = '" . (int)$data['points'] . "', `points_prefix` = '" . $this->db->escape($data['points_prefix']) . "', `weight` = '" . (float)$data['weight'] . "', `weight_prefix` = '" . $this->db->escape($data['weight_prefix']) . "', `contents` = '" . $contents . "', `contents_unit` = '" . $this->db->escape($unit) . "'";
 
 		$this->db->query($sql);
 

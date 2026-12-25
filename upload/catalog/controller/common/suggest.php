@@ -66,6 +66,8 @@ class Suggest extends \Fcommerce\System\Engine\Controller {
 		$shown = $this->customer->isLogged() || !$this->config->get('config_customer_price');
 		$price = fn (float $value, array $result): string => $this->currency->format((float)$this->tax->calculate($value, $result['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
 
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
 		$data['products'] = [];
 
 		foreach ($found as $result) {
@@ -77,6 +79,7 @@ class Suggest extends \Fcommerce\System\Engine\Controller {
 				'thumb'      => $this->model_tool_image->resize($image, 120, 120),
 				'price'      => $shown ? $price((float)$result['price'], $result) : '',
 				'special'    => $shown && (float)$result['special'] ? $price((float)$result['special'], $result) : '',
+				'unit_price' => $unit_price->html($unit_price->product($result)),
 				'choose'     => $this->mustChoose((int)$result['product_id'], (int)$result['master_id']),
 				'minimum'    => max(1, (int)$result['minimum']),
 				'href'       => $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $result['product_id'])

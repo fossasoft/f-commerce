@@ -225,6 +225,19 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * The id of a safety contact that exists, or 0
+	 */
+	protected function contact(mixed $value, string $field): int {
+		$safety_contact_id = is_numeric($value) ? (int)$value : -1;
+
+		if ($safety_contact_id && !$this->db->query("SELECT `safety_contact_id` FROM `" . DB_PREFIX . "safety_contact` WHERE `safety_contact_id` = '" . $safety_contact_id . "'")->num_rows) {
+			$this->fail(422, 'invalid', 'Some fields are not valid.', [$field => 'unknown safety contact, see /v1/safety-contacts']);
+		}
+
+		return $safety_contact_id;
+	}
+
+	/**
 	 * Date and time as ISO 8601, or null
 	 */
 	protected function date(?string $value): ?string {

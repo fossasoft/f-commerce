@@ -102,6 +102,51 @@ class Markdown extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Get Unit Price
+	 *
+	 * @param array<string, mixed> $product_info
+	 *
+	 * @return string the price of one kilogram, litre or piece, in the shop's own currency
+	 */
+	public function getUnitPrice(array $product_info): string {
+		$base = \Fcommerce\System\Library\UnitPrice::base((float)$product_info['contents'], $product_info['contents_unit']);
+
+		if (!$base['unit'] || $this->config->get('config_customer_price')) {
+			return '';
+		}
+
+		$price = round((float)$this->tax->calculate((float)$product_info['special'] ?: (float)$product_info['price'], (int)$product_info['tax_class_id'], (bool)$this->config->get('config_tax')), 2) / $base['amount'];
+
+		return sprintf($this->load->texts('product/unit')['text_per_' . $base['unit']], number_format($price, \Fcommerce\System\Library\UnitPrice::places($price, 2), '.', '') . ' ' . $this->config->get('config_currency'));
+	}
+
+	/**
+	 * Get Safety
+	 *
+	 * @param array<string, mixed> $product_info
+	 *
+	 * @return array<string, string> maker, responsible person and warnings as text
+	 */
+	public function getSafety(array $product_info): array {
+		$this->load->model('catalog/safety');
+
+		$safety = $this->model_catalog_safety->getSafety($product_info);
+
+		$contact = static fn (array $contact): string => implode(', ', array_filter(array_map('trim', [$contact['name'] ?? '', preg_replace('/\s*\R\s*/', ', ', $contact['address'] ?? ''), $contact['country'] ?? '', $contact['email'] ?? '', $contact['url'] ?? '']), 'strlen'));
+
+		$texts = $this->load->texts('product/safety');
+
+		$warnings = array_map(static fn (string $code): string => $texts['text_warning_' . $code] ?? '', $safety['warnings']);
+		$warnings[] = $safety['warning'];
+
+		return [
+			'maker'       => $contact($safety['maker']),
+			'responsible' => $contact($safety['responsible']),
+			'warnings'    => trim(implode(' ', $warnings))
+		];
+	}
+
+	/**
 	 * Get Stock
 	 *
 	 * @param array<string, mixed> $product_info
@@ -154,6 +199,6 @@ class Markdown extends \Fcommerce\System\Engine\Model {
 	public function getProductItem(array $product_info, string $link): string {
 		$description = Library::line((string)$product_info['meta_description'], 200);
 
-		return '- [' . Library::line($product_info['name']) . '](' . $link . '): ' . implode(', ', array_filter([$this->getPrice($product_info), $this->getStock($product_info)])) . '.' . ($description !== '' ? ' ' . $description : '') . "\n";
+		return '- [' . Library::line($product_info['name']) . '](' . $link . '): ' . implode(', ', array_filter([$this->getPrice($product_info), $this->getUnitPrice($product_info), $this->getStock($product_info)])) . '.' . ($description !== '' ? ' ' . $description : '') . "\n";
 	}
 }

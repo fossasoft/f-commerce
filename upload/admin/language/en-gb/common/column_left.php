@@ -45,6 +45,7 @@ $_['text_localisation']        = 'Localisation';
 $_['text_location']            = 'Store Location';
 $_['text_maintenance']         = 'Maintenance';
 $_['text_manufacturer']        = 'Manufacturers';
+$_['text_safety_contact']      = 'Safety Contacts';
 $_['text_marketing']           = 'Marketing';
 $_['text_seo']                 = 'SEO';
 $_['text_seo_setting']         = 'Settings';

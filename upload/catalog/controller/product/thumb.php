@@ -14,6 +14,8 @@ namespace Fcommerce\Catalog\Controller\Product;
  *     'special'     => 0.00,
  *     'price_lowest' => false,
  *     'tax'         => 0.00,
+ *     'contents'    => 750.00,
+ *     'contents_unit' => 'ml',
  *     'minimum'     => 1,
  *     'href'        => ''
  * ];
@@ -59,6 +61,41 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 			$data['availability'] = $this->model_localisation_stock_status->getAvailability($data);
 		}
 
-		return $this->load->view('product/thumb', $data);
+		// The price of one kilogram, litre or piece
+		$data['unit_price'] = '';
+
+		if (!empty($data['price'])) {
+			// A module may pass only what it shows
+			if (!isset($data['contents'], $data['contents_unit'], $data['price_value']) && !empty($data['product_id'])) {
+				$this->load->model('catalog/product');
+
+				$data += array_intersect_key($this->model_catalog_product->getProduct((int)$data['product_id']), array_flip(['contents', 'contents_unit', 'price_value', 'special_value', 'tax_class_id']));
+			}
+
+			$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
+			$data['unit_price'] = $unit_price->html($unit_price->product($data));
+		}
+
+		// A theme with a card of its own from before 3.1 does not show it. There it goes behind the price.
+		static $append = false;
+
+		$price = !empty($data['special']) ? 'special' : 'price';
+
+		if ($append && $data['unit_price']) {
+			$data[$price] .= ' ' . $data['unit_price'];
+		}
+
+		$output = $this->load->view('product/thumb', $data);
+
+		if (!$append && $data['unit_price'] && !str_contains($output, 'price-unit')) {
+			$append = true;
+
+			$data[$price] .= ' ' . $data['unit_price'];
+
+			$output = $this->load->view('product/thumb', $data);
+		}
+
+		return $output;
 	}
 }

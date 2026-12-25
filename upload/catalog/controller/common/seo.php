@@ -3,6 +3,7 @@ namespace Fcommerce\Catalog\Controller\Common;
 
 use Fcommerce\System\Library\Markdown;
 use Fcommerce\System\Library\Seo as Library;
+use Fcommerce\System\Library\UnitPrice;
 
 /**
  * Class Seo
@@ -497,9 +498,28 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 			'seller'        => ['@id' => $this->id('organization')]
 		];
 
+		$specification = [];
+
+		// What is in the package, and the unit its price is compared in
+		$base = UnitPrice::base((float)$product_info['contents'], $product_info['contents_unit']);
+
+		if (isset(UnitPrice::CODES[$base['unit']])) {
+			$specification[] = [
+				'@type'             => 'UnitPriceSpecification',
+				'price'             => $offer['price'],
+				'priceCurrency'     => $currency,
+				'referenceQuantity' => [
+					'@type'          => 'QuantitativeValue',
+					'value'          => round($base['amount'], 6),
+					'unitCode'       => UnitPrice::CODES[$base['unit']],
+					'valueReference' => ['@type' => 'QuantitativeValue', 'value' => 1, 'unitCode' => UnitPrice::CODES[$base['unit']]]
+				]
+			];
+		}
+
 		if ($special) {
 			// The price before the offer
-			$offer['priceSpecification'] = [
+			$specification[] = [
 				'@type'         => 'UnitPriceSpecification',
 				'priceType'     => 'https://schema.org/StrikethroughPrice',
 				'price'         => $amount((float)$product_info['price']),
@@ -511,6 +531,10 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 			if ($date_end) {
 				$offer['priceValidUntil'] = $date_end;
 			}
+		}
+
+		if ($specification) {
+			$offer['priceSpecification'] = count($specification) > 1 ? $specification : $specification[0];
 		}
 
 		$countries = $this->countries();

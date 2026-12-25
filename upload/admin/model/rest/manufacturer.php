@@ -110,6 +110,12 @@ class Manufacturer extends Resource {
 			$data['sort_order'] = (int)$body['sort_order'];
 		}
 
+		foreach (['maker_id', 'responsible_id'] as $key) {
+			if (isset($body[$key])) {
+				$data[$key] = $this->contact($body[$key], $key);
+			}
+		}
+
 		if (isset($body['stores'])) {
 			$data['manufacturer_store'] = $this->ids($body['stores'], 'stores');
 		}
@@ -155,6 +161,6 @@ class Manufacturer extends Resource {
 	 * @return array<string, mixed>
 	 */
 	private function format(array $row): array {
-		return ['id' => (int)$row['manufacturer_id'], 'name' => $this->plain($row['name']), 'image' => $this->plain($row['image']), 'sort_order' => (int)$row['sort_order']];
+		return ['id' => (int)$row['manufacturer_id'], 'name' => $this->plain($row['name']), 'image' => $this->plain($row['image']), 'sort_order' => (int)$row['sort_order'], 'maker_id' => (int)$row['maker_id'], 'responsible_id' => (int)$row['responsible_id']];
 	}
 }

@@ -220,6 +220,34 @@ class Loader {
 	}
 
 	/**
+	 * Texts
+	 *
+	 * The texts of one language file by themselves: those of the page stay as they are. What a language pack does not have yet
+	 * is in English.
+	 *
+	 * @param string $route
+	 *
+	 * @return array<string, string>
+	 */
+	public function texts(string $route): array {
+		$before = $this->language->all();
+
+		$texts = [];
+
+		foreach (['en-gb', ''] as $code) {
+			$this->language->clear();
+
+			$this->language($route, '', $code);
+
+			$texts = array_merge($texts, $this->language->all());
+		}
+
+		$this->language->replace($before);
+
+		return $texts;
+	}
+
+	/**
 	 * Library
 	 *
 	 * @param string       $route

@@ -153,6 +153,21 @@ If you copy `common/footer.twig`, add the links for [withdrawals and cookies](le
 
 In a copy of `product/product.twig`, `price_lowest` is true when the crossed-out price is the lowest one of the 30 days before the sale, and `text_price_lowest` says so. Copies of `account/order_info.twig` and `mail/order_add.twig` have `withdrawal`, the address of the button.
 
+From version 3.1.0 products can have a [price per unit](legal.md#the-price-per-unit), safety details and a guarantee label. A copy that does not print them gets the price per unit after the price, and the rest where it prints `{{ content_bottom }}` or, in the checkout, above the payment. To put them where you want, print these. Each one is finished HTML, and empty when there is nothing to show:
+
+| Your copy of | Print | What it is |
+|---|---|---|
+| `product/thumb.twig` | `{{ unit_price }}` | The price per unit, after the prices |
+| `product/product.twig` | `{{ unit_price }}` | The price per unit of the product. It follows the chosen options and quantity |
+| | `{{ discount.unit_price }}` | The same for each price of the quantity table. Put it in `<span data-fc-unit-discount>` and it follows the chosen options |
+| | `{{ contents }}` | What is in the package, such as `250 g`. In `<span data-fc-contents>` it follows the chosen options |
+| | `{{ guarantee }}` and `{{ guarantee_notice }}` | The label of the maker and the EU notice, near the button |
+| | `{{ safety }}` | Warnings, maker, documents. `{{ safety_link }}` is the address of this part of the page |
+| `checkout/cart_list.twig`, `checkout/confirm.twig`, `product/compare.twig`, `account/wishlist_list.twig`, `common/search_suggest.twig`, `common/suggest.twig` | `{{ product.unit_price }}` | The price per unit of the line |
+| `checkout/confirm.twig` | `{{ guarantee }}` | The labels and the notice, above the payment |
+
+`.price-unit` is the class of the price per unit, and `.price-unit-large` is there when it has to be as large as the price.
+
 ### Pages of the Page Builder
 
 From f-commerce 3.0.0, pages made in the [Page Builder](page-builder.md) take their colours, corners and font from your tokens, and the blocks are as wide as your `.container`. There is nothing to do.

@@ -381,6 +381,8 @@ class Category extends \Fcommerce\System\Engine\Controller {
 			$data['sort_order'] = 0;
 		}
 
+		$data['safety_exempt'] = $category_info['safety_exempt'] ?? 0;
+
 		if (!empty($category_info)) {
 			$data['status'] = $category_info['status'];
 		} else {

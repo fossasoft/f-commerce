@@ -130,7 +130,10 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$results = $this->model_account_gdpr->getGdprsByEmail($post_info['email']);
 
 			foreach ($results as $result) {
-				if ($result['action'] == $post_info['action']) {
+				// One that is finished or was refused does not count, and neither does one that nobody confirmed for a day
+				$open = in_array((int)$result['status'], [1, 2]) || (!(int)$result['status'] && strtotime($result['date_added']) > time() - 86400);
+
+				if ($open && $result['action'] == $post_info['action']) {
 					$status = false;
 
 					break;
@@ -187,7 +190,12 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			];
 
 			if ($gdpr_info['status'] == 0) {
-				$this->model_account_gdpr->editStatus($gdpr_info['gdpr_id'], 1);
+				// Somebody who asked twice can confirm both emails. That is still one request.
+				$same = array_filter($this->model_account_gdpr->getGdprsByEmail($gdpr_info['email']), static fn (array $result): bool => in_array((int)$result['status'], [1, 2]) && $result['action'] == $gdpr_info['action']);
+
+				if (!$same) {
+					$this->model_account_gdpr->editStatus($gdpr_info['gdpr_id'], 1);
+				}
 			}
 
 			if ($gdpr_info['action'] == 'export') {

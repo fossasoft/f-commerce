@@ -63,7 +63,7 @@
             <p class="text-body-secondary">{{ text_mail_evidence }}</p>
             <ul class="list-unstyled">
               {% for store in mail %}
-                <li{% if store.state == 'failed' %} class="text-danger"{% endif %}>{{ store.name|e('html') }} · {{ store.state == 'ok' ? text_mail_ok : (store.state == 'failed' ? text_state_failed : text_no_evidence) }}{% if store.date_modified %} · {{ store.date_modified }}{% endif %}</li>
+                <li{% if store.state == 'failed' %} class="text-danger"{% endif %}>{{ store.name }} · {{ store.state == 'ok' ? text_mail_ok : (store.state == 'failed' ? text_state_failed : text_no_evidence) }}{% if store.date_modified %} · {{ store.date_modified }}{% endif %}</li>
               {% endfor %}
             </ul>
             {% if mail_url %}<a class="btn btn-outline-secondary" href="{{ mail_url }}">{{ button_settings }}</a>{% endif %}
@@ -81,6 +81,23 @@
             <p>{{ backup_last ? text_backup_last|format(backup_last) : text_backup_missing }}</p>
             <p class="text-body-secondary">{{ text_backup_scope }}</p>
             {% if backup_url %}<a class="btn btn-outline-secondary" href="{{ backup_url }}">{{ button_backups }}</a>{% endif %}
+          </div>
+        </section>
+      </div>
+      <div class="col-12">
+        <section class="card">
+          <div class="card-body">
+            <h2 class="h5">{{ text_eu }}</h2>
+            <p class="text-body-secondary">{{ text_eu_scope }}</p>
+            <ul class="list-unstyled">
+              <li{% if safety_count %} class="text-danger"{% endif %}>{{ safety_count ? text_safety_count|format(safety_count) : text_safety_clear }}</li>
+              <li>{{ contents_count ? text_contents_count|format(contents_count) : text_contents_clear }}</li>
+              <li{% if not guarantee_notice %} class="text-danger"{% endif %}>{{ guarantee_notice ? text_notice_on : text_notice_off }}</li>
+              <li{% if gdpr_limit > 30 %} class="text-danger"{% endif %}>{{ (gdpr_limit > 30 ? text_gdpr_late : text_gdpr)|format(gdpr_limit) }}</li>
+            </ul>
+            {% if safety_url and safety_count %}<a class="btn btn-outline-secondary" href="{{ safety_url }}">{{ button_safety }}</a>{% endif %}
+            {% if contents_url and contents_count %}<a class="btn btn-outline-secondary" href="{{ contents_url }}">{{ button_contents }}</a>{% endif %}
+            {% if mail_url %}<a class="btn btn-outline-secondary" href="{{ mail_url }}">{{ button_settings }}</a>{% endif %}
           </div>
         </section>
       </div>

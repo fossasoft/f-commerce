@@ -272,6 +272,8 @@ setting('config_withdrawal_status', '0');
 check('turned off: no page and no link', [str_contains((string)curl_exec(request('account/withdrawal&language=en-gb')), 'form-withdrawal'), str_contains((string)curl_exec(request('common/home&language=en-gb')), 'route=account/withdrawal')], [false, false]);
 setting('config_withdrawal_status', '1');
 setting('config_mail_engine', '');
+// The last ones go out after the answer
+sleep(1);
 exec('kill ' . (int)($server[0] ?? 0));
 
 echo "\nCookie choice\n";

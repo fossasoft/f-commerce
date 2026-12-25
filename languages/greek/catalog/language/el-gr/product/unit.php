@@ -1,0 +1,19 @@
+<?php
+$_['text_per_kg'] = '%s / κιλό';
+$_['text_per_l'] = '%s / λίτρο';
+$_['text_per_m'] = '%s / μέτρο';
+$_['text_per_m2'] = '%s / τ.μ.';
+$_['text_per_m3'] = '%s / κ.μ.';
+$_['text_per_piece'] = '%s / τεμάχιο';
+$_['text_per_wash'] = '%s / πλύση';
+$_['text_g'] = '%s γρ.';
+$_['text_kg'] = '%s κιλά';
+$_['text_ml'] = '%s ml';
+$_['text_cl'] = '%s cl';
+$_['text_l'] = '%s λίτρα';
+$_['text_cm'] = '%s εκ.';
+$_['text_m'] = '%s μέτρα';
+$_['text_m2'] = '%s τ.μ.';
+$_['text_m3'] = '%s κ.μ.';
+$_['text_piece'] = '%s τεμάχια';
+$_['text_wash'] = '%s πλύσεις';

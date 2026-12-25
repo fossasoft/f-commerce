@@ -37,7 +37,7 @@ An order also shows how many other orders the customer has, and their status.
 
 ## Export products
 
-**Export to Excel** in Catalog > Products saves the products of the list, with the filters you chose, as an `.xlsx` file with prices, sale prices, stock, categories, codes, links and pictures.
+**Export to Excel** in Catalog > Products saves the products of the list, with the filters you chose, as an `.xlsx` file with prices, sale prices, stock, categories, codes, contents, makers, links and pictures.
 
 ## Postcodes in geo zones
 
@@ -61,6 +61,9 @@ Put commas, spaces or new lines between them. With only exceptions, every other 
 | Check a postcode | `\Fcommerce\System\Library\Postcode::match($list, $postcode)` |
 | Availability of a product | `$this->model_localisation_stock_status->getAvailability($product_info)`, in the shop |
 | Can the cart be ordered with the stock there is? | `$this->cart->hasOrderStock()`, or `isStockCheckout($stock_status_id)` for one status |
+| Price per unit | `(new \Fcommerce\System\Library\UnitPrice($this->registry))->product($product_info)`, in the shop |
+| Price, tax class and contents for some options and a quantity, without a cart | `$this->cart->quote($product_id, $quantity, $option)` |
+| Maker, warnings and guarantee of a product | `(new \Fcommerce\System\Library\ProductSafety($this->registry))->show($product_id, $language_id)` |
 | Scripts that wait for cookies | [Cookies and scripts](extensions.md#cookies-and-scripts) |
 
 ## Colour-coded lists

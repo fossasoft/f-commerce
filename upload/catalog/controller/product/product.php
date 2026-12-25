@@ -366,7 +366,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 			if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
 				foreach ($discounts as $discount) {
-					$data['discounts'][] = ['price' => $this->currency->format($this->tax->calculate($discount['price'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency'])] + $discount;
+					$data['discounts'][] = [
+						'price'      => $this->currency->format($this->tax->calculate($discount['price'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']),
+						'unit_price' => ''
+					] + $discount;
 				}
 			}
 
@@ -380,6 +383,33 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$product_options = $this->model_catalog_product->getOptions($master_id);
+
+			// Subscriptions
+			$subscriptions = $this->model_catalog_product->getSubscriptions($product_id);
+
+			// The price of one kilogram, litre or piece. It follows the chosen size, quantity and subscription.
+			$sizes = array_filter($product_options, static fn (array $option): bool => (bool)array_filter(array_column($option['product_option_value'], 'contents'), 'floatval'));
+
+			$data['contents'] = '';
+			$data['unit_price'] = '';
+
+			if ($sizes || (float)$product_info['contents'] > 0) {
+				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
+				$units = $this->units($product_id, (int)$product_info['minimum']);
+
+				$data['contents'] = $units['contents'];
+
+				if ($data['price']) {
+					$live = $product_options || $data['discounts'] || $subscriptions;
+
+					$data['unit_price'] = $unit_price->html($units['text'], $live ? $this->url->link('product/product.unit', 'language=' . $this->config->get('config_language')) : '');
+
+					foreach ($data['discounts'] as $key => $discount) {
+						$data['discounts'][$key]['unit_price'] = $unit_price->html($units['discounts'][$key] ?? '');
+					}
+				}
+			}
 
 			foreach ($product_options as $option) {
 				if ($product_id && !isset($product_info['override']['variant'][$option['product_option_id']])) {
@@ -410,12 +440,9 @@ class Product extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 
-			// Subscriptions
 			$data['subscription_plans'] = [];
 
-			$results = $this->model_catalog_product->getSubscriptions($product_id);
-
-			foreach ($results as $result) {
+			foreach ($subscriptions as $result) {
 				$description = '';
 
 				if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
@@ -450,6 +477,16 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 			$data['attribute_groups'] = $this->model_catalog_product->getAttributes($product_id);
 
+			// Who makes it and what is dangerous about it, the guarantee of the maker and the one of the law
+			$this->load->model('catalog/safety');
+
+			$safety = $this->model_catalog_safety->getSafety($product_info);
+
+			$data['safety'] = $this->load->controller('product/safety', $product_info);
+			$data['safety_link'] = '/' . ltrim((string)($this->request->server['REQUEST_URI'] ?? ''), '/');
+			$data['guarantee'] = $this->load->controller('product/guarantee.label', $safety['guarantee']);
+			$data['guarantee_notice'] = $product_info['shipping'] ? $this->load->controller('product/guarantee.notice', true) : '';
+
 			$data['related'] = $this->load->controller('product/related');
 
 			$data['tags'] = [];
@@ -478,12 +515,98 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$data['footer'] = $this->load->controller('common/footer');
 			$data['header'] = $this->load->controller('common/header');
 
-			$this->response->setOutput($this->load->view('product/product', $data));
+			$this->response->setOutput($this->complete($this->load->view('product/product', $data), $data));
 		} else {
 			return new \Fcommerce\System\Engine\Action('error/not_found');
 		}
 
 		return null;
+	}
+
+	/**
+	 * Unit
+	 *
+	 * The price of one kilogram, litre or piece for the chosen options and quantity
+	 *
+	 * @return void
+	 */
+	public function unit(): void {
+		$this->load->model('catalog/product');
+
+		$option = $this->request->post['option'] ?? [];
+
+		$json = $this->units((int)($this->request->post['product_id'] ?? 0), (int)($this->request->post['quantity'] ?? 1), is_array($option) ? array_filter($option) : [], (int)($this->request->post['subscription_plan_id'] ?? 0));
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * What is in the package and the price of one kilogram, litre or piece, as in the cart
+	 *
+	 * @param int                  $product_id
+	 * @param int                  $quantity
+	 * @param array<string, mixed> $option
+	 * @param int                  $subscription_plan_id
+	 *
+	 * @return array{text: string, contents: string, discounts: array<int, string>} with one price for each quantity discount
+	 */
+	private function units(int $product_id, int $quantity, array $option = [], int $subscription_plan_id = 0): array {
+		$line = $this->cart->quote($product_id, $quantity, $option, $subscription_plan_id);
+
+		if (!$line) {
+			return ['text' => '', 'contents' => '', 'discounts' => []];
+		}
+
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+
+		$text = static fn (array $line): string => $unit_price->text((float)$line['price'], (int)$line['tax_class_id'], (float)$line['contents'], $line['contents_unit']);
+
+		$totals = array_map('intval', array_column($this->model_catalog_product->getDiscounts($product_id), 'quantity'));
+
+		return [
+			'text'      => $text($line),
+			'contents'  => $unit_price->contents((float)$line['contents'], $line['contents_unit']),
+			'discounts' => $totals ? array_map($text, $this->cart->quotes($product_id, $totals, 1, $option, $subscription_plan_id)) : []
+		];
+	}
+
+	/**
+	 * A theme with a product page of its own from before 3.1 does not have these. They get a place that every theme has.
+	 *
+	 * @param string               $output the page
+	 * @param array<string, mixed> $data   what it was made with
+	 *
+	 * @return string
+	 */
+	private function complete(string $output, array $data): string {
+		$missing = false;
+
+		if ($data['unit_price'] && !str_contains($output, 'data-fc-unit-price')) {
+			$data[$data['special'] ? 'special' : 'price'] .= ' ' . $data['unit_price'];
+
+			foreach ($data['discounts'] as $key => $discount) {
+				$data['discounts'][$key]['price'] .= ' ' . $discount['unit_price'];
+			}
+
+			$missing = true;
+		}
+
+		$extra = '';
+
+		foreach (['guarantee' => 'data-fc-garan', 'guarantee_notice' => 'data-fc-guarantee', 'safety' => 'id="product-safety"'] as $key => $mark) {
+			if ($data[$key] && !str_contains($output, $mark)) {
+				$extra .= $data[$key];
+			}
+		}
+
+		if ($extra) {
+			$data['content_bottom'] = $extra . $data['content_bottom'];
+
+			$missing = true;
+		}
+
+		return $missing ? $this->load->view('product/product', $data) : $output;
 	}
 
 	/**

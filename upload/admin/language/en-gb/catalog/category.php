@@ -32,12 +32,14 @@ $_['entry_parent']            = 'Parent';
 $_['entry_filter']            = 'Filters';
 $_['entry_image']             = 'Image';
 $_['entry_sort_order']        = 'Sort Order';
+$_['entry_safety_exempt']     = 'Needs No Safety Details';
 $_['entry_status']            = 'Status';
 $_['entry_layout']            = 'Layout Override';
 
 // Help
 $_['help_parent']             = '(Autocomplete)';
 $_['help_filter']             = '(Autocomplete)';
+$_['help_safety_exempt']      = 'For food, medicine, plants, animals, antiques and services. Shop Health then does not ask for a maker for the products in this category and the ones under it.';
 
 // Error
 $_['error_warning']           = 'Warning: Please check the form carefully for errors!';

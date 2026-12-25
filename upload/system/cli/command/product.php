@@ -9,7 +9,7 @@ use Fcommerce\System\Cli\Error;
  * @package Fcommerce\System\Cli\Command
  */
 class Product extends \Fcommerce\System\Cli\Resource {
-	private const FIELDS = ['model', 'price', 'quantity', 'status', 'minimum', 'subtract', 'manufacturer_id', 'tax_class_id', 'weight', 'sort_order', 'image', 'location', 'points', 'shipping', 'date_available'];
+	private const FIELDS = ['model', 'price', 'quantity', 'status', 'minimum', 'subtract', 'manufacturer_id', 'tax_class_id', 'weight', 'contents', 'contents_unit', 'sort_order', 'image', 'location', 'points', 'shipping', 'date_available'];
 
 	public static function describe(): array {
 		$fields = [
