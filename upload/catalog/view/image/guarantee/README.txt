@@ -1,4 +1,4 @@
-The notice about the legal guarantee (notice-xx.webp, one for each language) and the label GARAN (garan.webp,
+The notice about the legal guarantee (notice-en.webp; a language pack brings its own) and the label GARAN (garan.webp,
 garan-small.webp) are the ones of Commission Implementing Regulation (EU) 2025/1960, as published in the Official Journal
 of the European Union: https://eur-lex.europa.eu/eli/reg_impl/2025/1960/oj
 
