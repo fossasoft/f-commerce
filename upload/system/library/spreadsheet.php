@@ -65,7 +65,10 @@ class Spreadsheet {
 				// Characters XML does not allow, and Excel's limit for a cell
 				$value = mb_substr((string)preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub((string)$value, 'UTF-8')), 0, 32000, 'UTF-8');
 
-				$xml .= '<c r="' . $cell . '" t="inlineStr"' . $style . '><is><t xml:space="preserve">' . htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</t></is></c>';
+				// Excel takes _x0041_ for the letter A, unless the first _ is written this way too
+				$text = (string)preg_replace('/_(?=x[0-9A-Fa-f]{4}_)/', '_x005F_', $value);
+
+				$xml .= '<c r="' . $cell . '" t="inlineStr"' . $style . '><is><t xml:space="preserve">' . htmlspecialchars($text, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</t></is></c>';
 			}
 
 			$this->widths[$index] = min(60, max($this->widths[$index] ?? 8, mb_strlen((string)$value, 'UTF-8') + 2));

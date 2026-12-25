@@ -540,6 +540,8 @@ require __DIR__ . '/eu_sales.php';
 require __DIR__ . '/builder.php';
 require __DIR__ . '/product_details.php';
 require __DIR__ . '/product_pages.php';
+require __DIR__ . '/products.php';
+require __DIR__ . '/product_import.php';
 require __DIR__ . '/features.php';
 require __DIR__ . '/languages.php';
 

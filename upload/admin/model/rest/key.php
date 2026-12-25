@@ -10,17 +10,20 @@ namespace Fcommerce\Admin\Model\Rest;
  */
 class Key extends \Fcommerce\System\Engine\Model {
 	/**
-	 * What a key can reach. Each scope is "none", "read" or "write".
+	 * What a key can reach. Each scope is "none", "read" or "write". A key for products can do all that one for stock can.
 	 */
-	public const SCOPES = ['store', 'products', 'categories', 'manufacturers', 'customers', 'orders'];
+	public const SCOPES = ['store', 'products', 'stock', 'options', 'images', 'categories', 'manufacturers', 'customers', 'orders'];
 
 	/**
-	 * The admin page whose rights a scope needs: access to read, modify to write.
+	 * The admin pages whose rights a scope needs, all of them: access to read, modify to write.
 	 * Nobody can give a key more than they could do in the admin themselves.
 	 */
 	public const ROUTES = [
 		'store'         => 'setting/setting',
 		'products'      => 'catalog/product',
+		'stock'         => 'catalog/product',
+		'options'       => ['catalog/option', 'catalog/attribute', 'catalog/attribute_group', 'catalog/filter', 'catalog/filter_group'],
+		'images'        => 'common/filemanager',
 		'categories'    => 'catalog/category',
 		'manufacturers' => 'catalog/manufacturer',
 		'customers'     => 'customer/customer',
@@ -220,6 +223,42 @@ class Key extends \Fcommerce\System\Engine\Model {
 		}
 
 		return $where ? " WHERE " . implode(" AND ", $where) : "";
+	}
+
+	/**
+	 * Remember a request, so that the same one is not done twice
+	 *
+	 * @param string $key_hash     of the key and what the caller calls the request
+	 * @param string $request_hash of what is in it
+	 * @param string $owner        a word of its own for whoever does it: only they can finish it
+	 *
+	 * @return array<string, mixed> empty when it is new, or what is known: request_hash, status (0 while it runs) and response
+	 */
+	public function addRequest(string $key_hash, string $request_hash, string $owner): array {
+		// Kept for a day. One that never ended, because the server stopped, may be done again after 10 minutes.
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "rest_request` WHERE `date_added` < DATE_SUB(NOW(), INTERVAL 1 DAY) OR (`key_hash` = '" . $this->db->escape($key_hash) . "' AND `status` = '0' AND `date_added` < DATE_SUB(NOW(), INTERVAL 10 MINUTE))");
+
+		$this->db->query("INSERT IGNORE INTO `" . DB_PREFIX . "rest_request` SET `key_hash` = '" . $this->db->escape($key_hash) . "', `request_hash` = '" . $this->db->escape($request_hash) . "', `status` = '0', `response` = '" . $this->db->escape($owner) . "', `date_added` = NOW()");
+
+		if ($this->db->countAffected()) {
+			return [];
+		}
+
+		// Gone in the same moment: it was not done, but whoever asks has to ask again
+		return $this->db->query("SELECT * FROM `" . DB_PREFIX . "rest_request` WHERE `key_hash` = '" . $this->db->escape($key_hash) . "'")->row ?: ['request_hash' => $request_hash, 'status' => 0, 'response' => ''];
+	}
+
+	/**
+	 * @return bool false when it took so long that somebody else does it now
+	 */
+	public function finishRequest(string $key_hash, string $owner, int $status, mixed $response): bool {
+		$this->db->query("UPDATE `" . DB_PREFIX . "rest_request` SET `status` = '" . $status . "', `response` = '" . $this->db->escape((string)json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)) . "' WHERE `key_hash` = '" . $this->db->escape($key_hash) . "' AND `status` = '0' AND `response` = '" . $this->db->escape($owner) . "'");
+
+		return $this->db->countAffected() > 0;
+	}
+
+	public function dropRequest(string $key_hash, string $owner): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "rest_request` WHERE `key_hash` = '" . $this->db->escape($key_hash) . "' AND `status` = '0' AND `response` = '" . $this->db->escape($owner) . "'");
 	}
 
 	/**

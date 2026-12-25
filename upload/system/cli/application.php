@@ -29,6 +29,11 @@ class Application {
 		'package'        => Command\Package::class,
 		'theme'          => Command\Theme::class,
 		'product'        => Command\Product::class,
+		'option'         => Command\Option::class,
+		'attribute'      => Command\Attribute::class,
+		'attribute-group' => Command\AttributeGroup::class,
+		'filter'         => Command\Filter::class,
+		'filter-group'   => Command\FilterGroup::class,
 		'order'          => Command\Order::class,
 		'customer'       => Command\Customer::class,
 		'install'        => Command\Install::class

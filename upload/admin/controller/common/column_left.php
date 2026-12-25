@@ -133,6 +133,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'catalog/import')) {
+				$catalog[] = [
+					'name'     => $this->language->get('text_import'),
+					'href'     => $this->url->link('catalog/import', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'catalog/recall')) {
 				$catalog[] = [
 					'name'     => $this->language->get('text_recall'),

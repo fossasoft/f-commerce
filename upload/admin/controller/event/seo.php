@@ -89,7 +89,8 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 
 		$this->texts($match[1], $id);
 
-		if (!$this->config->get('seo_indexnow')) {
+		// Products are told in change(), also those that no form has saved
+		if (!$this->config->get('seo_indexnow') || $match[1] == 'product') {
 			return;
 		}
 
@@ -100,6 +101,42 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 
 		foreach ($this->model_localisation_language->getLanguages() as $language) {
 			$links[] = $this->model_marketing_seo->getLink($match[1], (string)$id, (int)$language['language_id']);
+		}
+
+		$this->model_marketing_seo->submit($links);
+	}
+
+	/**
+	 * Change
+	 *
+	 * Called using admin/product/change. Tells search engines about products that are new or changed. Stock alone is no news, and many
+	 * products at once are found in the sitemap.
+	 *
+	 * @param string            $route
+	 * @param array<int, mixed> $args
+	 *
+	 * @return void
+	 */
+	public function change(string &$route, array &$args): void {
+		if (!$this->config->get('seo_indexnow')) {
+			return;
+		}
+
+		$product_ids = array_keys(array_filter((array)($args[0] ?? []), static fn (array $row): bool => $row['action'] != 'delete' && (!$row['fields'] || array_diff($row['fields'], ['quantity', 'override']))));
+
+		if (!$product_ids || count($product_ids) > 100) {
+			return;
+		}
+
+		$this->load->model('marketing/seo');
+		$this->load->model('localisation/language');
+
+		$links = [];
+
+		foreach ($product_ids as $product_id) {
+			foreach ($this->model_localisation_language->getLanguages() as $language) {
+				$links[] = $this->model_marketing_seo->getLink('product', (string)$product_id, (int)$language['language_id']);
+			}
 		}
 
 		$this->model_marketing_seo->submit($links);

@@ -110,47 +110,62 @@ class Output {
 	}
 
 	/**
-	 * Rows of data in the chosen format
+	 * Rows of data in the chosen format. Only a table needs all of them at the same time.
 	 *
-	 * @param array<int, array<string, mixed>> $rows
-	 * @param array<int, string>               $fields the columns to show, in order; empty for all
+	 * @param iterable<int, array<string, mixed>> $rows
+	 * @param array<int, string>                  $fields the columns to show, in order; empty for all
 	 */
-	public function rows(array $rows, array $fields = []): void {
-		$rows = array_values($rows);
+	public function rows(iterable $rows, array $fields = []): void {
+		// Here each row says itself what it has
+		$own = !$fields && in_array($this->format, ['json', 'yaml'], true);
 
-		if (!$fields) {
-			$fields = $rows ? array_keys($rows[0]) : [];
-		}
+		$items = (static function () use ($rows, &$fields, $own): \Generator {
+			foreach ($rows as $row) {
+				if ($own) {
+					yield $row;
 
-		$data = [];
+					continue;
+				}
 
-		foreach ($rows as $row) {
-			$item = [];
+				$fields = $fields ?: array_keys($row);
+				$item = [];
 
-			foreach ($fields as $field) {
-				$item[$field] = $row[$field] ?? null;
+				foreach ($fields as $field) {
+					$item[$field] = $row[$field] ?? null;
+				}
+
+				yield $item;
 			}
+		})();
 
-			$data[] = $item;
-		}
+		// The first row says which fields there are
+		$items->valid();
 
 		switch ($this->format) {
 			case 'json':
-				$this->line((string)json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+				$line = '';
+
+				foreach ($items as $item) {
+					$this->line($line === '' ? '[' : $line . ',');
+
+					$line = (string)preg_replace('/^/m', '    ', (string)json_encode($item ?: (object)[], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+				}
+
+				$this->line($line === '' ? '[]' : $line . "\n]");
 				break;
 			case 'csv':
 				$handle = fopen('php://output', 'w');
 
 				fputcsv($handle, $fields, ',', '"', '');
 
-				foreach ($data as $item) {
+				foreach ($items as $item) {
 					fputcsv($handle, array_map([$this, 'scalar'], $item), ',', '"', '');
 				}
 
 				fclose($handle);
 				break;
 			case 'yaml':
-				foreach ($data as $item) {
+				foreach ($items as $item) {
 					$first = true;
 
 					foreach ($item as $key => $value) {
@@ -161,12 +176,14 @@ class Output {
 				}
 				break;
 			case 'ids':
-				$this->line(implode(' ', array_map(fn ($item) => $this->scalar(reset($item)), $data)));
+				$this->line(implode(' ', array_map(fn (array $item) => $this->scalar(reset($item)), iterator_to_array($items, false))));
 				break;
 			case 'count':
-				$this->line((string)count($data));
+				$this->line((string)iterator_count($items));
 				break;
 			default:
+				$data = iterator_to_array($items, false);
+
 				$this->table($fields, $data);
 		}
 	}

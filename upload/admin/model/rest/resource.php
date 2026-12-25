@@ -91,7 +91,40 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 	 * Text that the shop stores escaped, like the admin forms do
 	 */
 	protected function text(mixed $value): string {
+		if (!is_scalar($value ?? '')) {
+			$this->fail(422, 'invalid', 'A list or an object was sent where the API takes one text.');
+		}
+
 		return htmlspecialchars(trim((string)$value), ENT_COMPAT, 'UTF-8');
+	}
+
+	/**
+	 * Text as it may be in the database: the form keeps ' as &#039; and this API does not
+	 *
+	 * @return string for IN (...)
+	 */
+	protected function inTexts(mixed $value): string {
+		return "'" . implode("', '", array_map([$this->db, 'escape'], $this->both($value))) . "'";
+	}
+
+	/**
+	 * @return array<int, string>
+	 */
+	protected function both(mixed $value): array {
+		return array_values(array_unique([$this->text($value), htmlspecialchars(trim((string)$value), ENT_QUOTES, 'UTF-8')]));
+	}
+
+	/**
+	 * A whole number from the request, such as an id
+	 */
+	protected function number(mixed $value, string $field, int $least = 0): int {
+		$number = is_bool($value) ? false : filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $least, 'max_range' => 2147483647]]);
+
+		if ($number === false) {
+			$this->fail(422, 'invalid', 'Some fields are not valid.', [$field => 'must be a whole number' . ($least < 0 ? '' : ' from ' . $least)]);
+		}
+
+		return $number;
 	}
 
 	/**
@@ -175,19 +208,8 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 	 */
 	protected function slug(string $name, int $store_id, int $language_id, string $key = '', string $value = ''): string {
 		$slug = mb_strtolower(trim(preg_replace('/[^\p{Latin}\p{Cyrillic}\p{Greek}0-9]+/u', '-', $this->plain($name)), '-'));
-		$slug = mb_substr($slug !== '' ? $slug : 'item', 0, 56);
 
-		$this->load->model('design/seo_url');
-
-		for ($i = 1, $try = $slug; $i < 100; $try = $slug . '-' . ++$i) {
-			$info = $this->model_design_seo_url->getSeoUrlByKeyword($try, $store_id);
-
-			if (!$info || ($key && $info['key'] == $key && $info['value'] == $value)) {
-				return $try;
-			}
-		}
-
-		return $slug . '-' . bin2hex(random_bytes(3));
+		return (new \Fcommerce\System\Library\ProductChange($this->registry))->free(mb_substr($slug !== '' ? $slug : 'item', 0, 56), $store_id, $key, $value);
 	}
 
 	/**
@@ -221,7 +243,7 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 			$this->fail(422, 'invalid', 'Some fields are not valid.', [$field => 'must be a list of ids']);
 		}
 
-		return array_values(array_unique(array_map('intval', $value)));
+		return array_values(array_unique(array_map(fn (mixed $id): int => $this->number($id, $field), $value)));
 	}
 
 	/**
@@ -246,5 +268,69 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 		}
 
 		return date('c', strtotime($value));
+	}
+
+	/**
+	 * Names in every language, from {"name": "Colour"} or {"descriptions": {"en-gb": {"name": "Colour"}}}
+	 *
+	 * @param array<string, mixed>              $body
+	 * @param array<int, array<string, string>> $current by language_id
+	 * @param int                               $length
+	 * @param string                            $prefix  of the field in an error
+	 *
+	 * @return array<int, array<string, string>> by language_id
+	 */
+	protected function texts(array $body, array $current, int $length, string $prefix = ''): array {
+		$languages = $this->languages();
+		$texts = [];
+
+		if (isset($body['name'])) {
+			$texts = array_fill_keys($languages, is_scalar($body['name']) ? $this->text($body['name']) : '');
+		}
+
+		foreach (is_array($body['descriptions'] ?? null) ? $body['descriptions'] : [] as $code => $values) {
+			if (!isset($languages[$code])) {
+				$this->fail(422, 'invalid', 'Some fields are not valid.', [$prefix . 'descriptions.' . $code => 'unknown language, use one of: ' . implode(', ', array_keys($languages))]);
+			}
+
+			$texts[$languages[$code]] = is_scalar($values['name'] ?? null) ? $this->text($values['name']) : '';
+		}
+
+		foreach ($texts as $language_id => $text) {
+			if (!fc_validate_length($this->plain($text), 1, $length)) {
+				$this->fail(422, 'invalid', 'Some fields are not valid.', [$prefix . (isset($body['descriptions']) ? 'descriptions.' . $this->code($language_id) . '.name' : 'name') => 'needs 1 to ' . $length . ' characters']);
+			}
+
+			$current[$language_id] = ['name' => $text];
+		}
+
+		if (!$current) {
+			$this->fail(422, 'invalid', 'A name is required.', [$prefix . 'name' => 'needs 1 to ' . $length . ' characters']);
+		}
+
+		$first = $current[$languages[$this->defaultCode()] ?? 0] ?? reset($current);
+
+		foreach ($languages as $language_id) {
+			$current[$language_id] ??= $first;
+		}
+
+		return $current;
+	}
+
+	/**
+	 * @param array<int, array<string, string>> $descriptions by language_id
+	 *
+	 * @return object {"en-gb": {"name": "..."}}
+	 */
+	protected function byLanguage(array $descriptions): object {
+		$names = [];
+
+		foreach ($descriptions as $language_id => $description) {
+			if ($code = $this->code((int)$language_id)) {
+				$names[$code] = ['name' => $this->plain($description['name'])];
+			}
+		}
+
+		return (object)$names;
 	}
 }

@@ -43,6 +43,7 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 
 - [Design > Themes](themes.md)
 - [Design > Theme Builder](theme-builder.md)
+- [Catalog > Import](import.md): many products with one file
 - File Manager: the image manager as a page of its own
 - [Extensions > Installer](extensions.md): update sources for plugins and themes
 - [System > Features](features.md)

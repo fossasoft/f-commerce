@@ -191,13 +191,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
-		$this->cache->delete('product');
-
-		// Prices of sale campaigns
-		(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
-
-		// A variant of a product that is called back
-		(new \Fcommerce\System\Library\Recall($this->registry))->follow();
+		// Caches, prices of sale campaigns, price history, recalls and extensions: at once, or once for many products
+		(new \Fcommerce\System\Library\ProductChange($this->registry))->saved($product_id, 'add');
 
 		return $product_id;
 	}
@@ -410,13 +405,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
-		$this->cache->delete('product');
-
-		// Prices of sale campaigns
-		(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
-
-		// A variant of a product that is called back
-		(new \Fcommerce\System\Library\Recall($this->registry))->follow();
+		// Caches, prices of sale campaigns, price history, recalls and extensions: at once, or once for many products
+		(new \Fcommerce\System\Library\ProductChange($this->registry))->saved($product_id, 'edit');
 	}
 
 	/**
@@ -544,9 +534,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		(new \Fcommerce\System\Library\PriceHistory($this->registry))->delete($product_id);
 
-		$this->cache->delete('product');
-
-		(new \Fcommerce\System\Library\Recall($this->registry))->follow();
+		(new \Fcommerce\System\Library\ProductChange($this->registry))->saved($product_id, 'delete');
 	}
 
 	/**
@@ -610,27 +598,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @return void
 	 */
 	public function changeContents(int $product_id, float $contents, string $unit): void {
-		$product_info = $this->model_catalog_product->getProduct($product_id);
+		[$contents, $unit] = \Fcommerce\System\Library\UnitPrice::clean($contents, $unit);
 
-		if (!$product_info) {
-			return;
-		}
-
-		$this->model_catalog_product->editContents($product_id, $contents, $unit);
-
-		if ($product_info['master_id']) {
-			$this->editOwnValues($product_id, ['contents' => 1, 'contents_unit' => 1] + (array)$product_info['override']);
-
-			return;
-		}
-
-		foreach ($this->db->query("SELECT `product_id`, `override`, `variant` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . (int)$product_id . "'")->rows as $variant) {
-			$override = (array)json_decode($variant['override'] ?: '[]', true);
-
-			if (empty($override['contents'])) {
-				$this->model_catalog_product->editContents((int)$variant['product_id'], ...($this->fixedContents($product_id, (array)json_decode($variant['variant'] ?: '[]', true), (array)($override['variant'] ?? [])) ?: [$contents, $unit]));
-			}
-		}
+		(new \Fcommerce\System\Library\ProductChange($this->registry))->change([$product_id => ['contents' => $contents, 'contents_unit' => $unit]], ['given' => true]);
 	}
 
 	/**
@@ -704,17 +674,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @return void
 	 */
 	public function editStatus(int $product_id, int $status): void {
-		$before = $this->db->query("SELECT `status` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
-
-		$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `status` = '" . (int)$status . "', `date_modified` = NOW() WHERE `product_id` = '" . (int)$product_id . "'");
-
-		$history = new \Fcommerce\System\Library\PriceHistory($this->registry);
-
-		foreach ([$product_id, ...$this->model_catalog_product->changeVariants($product_id, ['status' => 1], $before)] as $id) {
-			$history->record($id);
-		}
-
-		$this->cache->delete('product');
+		(new \Fcommerce\System\Library\ProductChange($this->registry))->change([$product_id => ['status' => $status]], ['given' => true]);
 	}
 
 	/**
@@ -740,129 +700,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $product_ids = $this->model_catalog_product->changeVariants($product_id, ['price' => 1], ['price' => '10.0000']);
 	 */
 	public function changeVariants(int $product_id, array $fields, array $before): array {
-		$product_info = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
-
-		if (!$product_info) {
-			return [];
-		}
-
-		$fields = array_diff_key($fields, ['quantity' => 1]);
-
-		if ($product_info['master_id']) {
-			if ($fields) {
-				$this->editOwnValues($product_id, array_replace_recursive((array)json_decode($product_info['override'] ?: '[]', true), $fields));
-			}
-
-			return [];
-		}
-
-		$variants = $this->db->query("SELECT `product_id`, `status`, `override` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . (int)$product_id . "'")->rows;
-
-		if (!$variants) {
-			return [];
-		}
-
-		$descriptions = isset($fields['product_description']) ? $this->model_catalog_product->getDescriptions($product_id) : [];
-		$categories = isset($fields['product_category']) ? $this->model_catalog_product->getCategories($product_id) : [];
-		$stores = isset($fields['product_store']) ? $this->model_catalog_product->getStores($product_id) : [];
-		$images = isset($fields['product_image']) ? $this->model_catalog_product->getImages($product_id) : [];
-
-		$product_ids = [];
-
-		foreach ($variants as $variant) {
-			$variant_id = (int)$variant['product_id'];
-			$override = $this->ownValues((array)json_decode($variant['override'] ?: '[]', true));
-
-			// One that somebody switched off while the main product was on stays off
-			if (isset($fields['status'], $before['status']) && $before['status'] && !$product_info['status'] && !$variant['status'] && empty($override['status'])) {
-				$this->editOwnValues($variant_id, ['status' => 1] + $override);
-
-				$override['status'] = 1;
-			}
-
-			$set = [];
-
-			foreach (array_diff_key(array_intersect_key($product_info, $fields, $before), $override, ['model' => 1, 'contents' => 1, 'contents_unit' => 1]) as $key => $value) {
-				if ((string)$value !== (string)$before[$key]) {
-					$set[] = "`" . $key . "` = '" . $this->db->escape((string)$value) . "'";
-				}
-			}
-
-			$changed = (bool)$set;
-
-			foreach ($fields['product_description'] ?? [] as $language_id => $keys) {
-				foreach (array_keys(array_intersect_key($descriptions[$language_id] ?? [], $keys)) as $key) {
-					$value = (string)$descriptions[$language_id][$key];
-
-					if (!isset($override['product_description'][$language_id][$key]) && $value !== (string)($before['product_description'][$language_id][$key] ?? '')) {
-						$this->db->query("UPDATE `" . DB_PREFIX . "product_description` SET `" . $key . "` = '" . $this->db->escape($value) . "' WHERE `product_id` = '" . $variant_id . "' AND `language_id` = '" . (int)$language_id . "'");
-
-						$changed = true;
-					}
-				}
-			}
-
-			if (isset($fields['product_category']) && !isset($override['product_category']) && $categories != $before['product_category']) {
-				$this->model_catalog_product->deleteCategories($variant_id);
-
-				foreach ($categories as $category_id) {
-					$this->model_catalog_product->addCategory($variant_id, $category_id);
-				}
-
-				$changed = true;
-			}
-
-			if (isset($fields['product_store']) && !isset($override['product_store']) && $stores != $before['product_store']) {
-				$this->model_catalog_product->deleteStores($variant_id);
-
-				foreach ($stores as $store_id) {
-					$this->model_catalog_product->addStore($variant_id, $store_id);
-				}
-
-				$changed = true;
-			}
-
-			if (isset($fields['product_image']) && !isset($override['product_image']) && array_column($images, 'image') != array_column($before['product_image'], 'image')) {
-				$this->model_catalog_product->deleteImages($variant_id);
-
-				foreach ($images as $image) {
-					$this->model_catalog_product->addImage($variant_id, $image);
-				}
-
-				$changed = true;
-			}
-
-			if ($changed) {
-				$set[] = "`date_modified` = NOW()";
-
-				$this->db->query("UPDATE `" . DB_PREFIX . "product` SET " . implode(", ", $set) . " WHERE `product_id` = '" . $variant_id . "'");
-
-				$product_ids[] = $variant_id;
-			}
-		}
-
-		return $product_ids;
-	}
-
-	/**
-	 * Which values a variant has by itself. The form called the brand "manufacturer" until 3.3.0, and it was lost.
-	 *
-	 * @param array<string, mixed> $override
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function ownValues(array $override): array {
-		return !empty($override['manufacturer']) ? $override + ['manufacturer_id' => 1] : $override;
-	}
-
-	/**
-	 * @param int                  $product_id primary key of the variant
-	 * @param array<string, mixed> $override
-	 *
-	 * @return void
-	 */
-	private function editOwnValues(int $product_id, array $override): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `override` = '" . $this->db->escape(json_encode($override)) . "' WHERE `product_id` = '" . (int)$product_id . "'");
+		return (new \Fcommerce\System\Library\ProductChange($this->registry))->follows($product_id, $fields, $before);
 	}
 
 	/**
@@ -888,7 +726,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 		if ($master_info) {
 			// We use the override to override the master product values
 			if (isset($data['override'])) {
-				$override = $this->ownValues($data['override']);
+				$override = \Fcommerce\System\Library\ProductChange::own($data['override']);
 			} else {
 				$override = [];
 			}
@@ -1028,7 +866,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 		if ($master_info) {
 			// We use the override to override the master product values
 			if (isset($data['override'])) {
-				$override = $this->ownValues($data['override']);
+				$override = \Fcommerce\System\Library\ProductChange::own($data['override']);
 			} else {
 				$override = [];
 			}
@@ -1169,7 +1007,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 			// We use the override to override the master product values
 			if ($product['override']) {
-				$override = $this->ownValues($product['override']);
+				$override = \Fcommerce\System\Library\ProductChange::own($product['override']);
 			} else {
 				$override = [];
 			}

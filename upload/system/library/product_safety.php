@@ -70,6 +70,29 @@ class ProductSafety {
 	}
 
 	/**
+	 * One of the details the way it is saved
+	 *
+	 * @param string $name  as in get()
+	 * @param mixed  $value
+	 *
+	 * @return mixed
+	 */
+	public static function value(string $name, mixed $value): mixed {
+		$text = static fn (mixed $value, int $length): string => fc_substr(trim(is_scalar($value) ? (string)$value : ''), 0, $length);
+
+		return match ($name) {
+			'maker_id', 'responsible_id'         => (int)$value,
+			'batch'                              => $text($value, 128),
+			'guarantee_brand', 'guarantee_model' => $text($value, 64),
+			'guarantee_years'                    => max(0, min(99, (int)$value)),
+			'exempt'                             => (int)!empty($value),
+			'warnings'                           => array_values(array_intersect(self::WARNINGS, array_filter((array)$value, 'is_string'))),
+			'description'                        => array_map(static fn (array $texts): array => array_map(static fn (mixed $entry): string => $text($entry, 10000), array_intersect_key($texts, ['warning' => 1, 'repair' => 1, 'updates' => 1]) + ['warning' => '', 'repair' => '', 'updates' => '']), array_filter((array)$value, 'is_array')),
+			default                              => $value
+		};
+	}
+
+	/**
 	 * Save the details of a product. A file that no product has any more is deleted.
 	 *
 	 * @param int                  $product_id
@@ -80,19 +103,19 @@ class ProductSafety {
 	public function save(int $product_id, array $data): void {
 		$data += $this->get($product_id);
 
-		$text = fn (mixed $value, int $length): string => $this->db->escape(fc_substr(trim(is_scalar($value) ? (string)$value : ''), 0, $length));
+		foreach ($data as $name => $value) {
+			$data[$name] = self::value($name, $value);
+		}
 
-		$warnings = array_intersect(self::WARNINGS, array_filter((array)$data['warnings'], 'is_string'));
+		$text = fn (string $value): string => $this->db->escape($value);
 
-		$this->db->query("REPLACE INTO `" . DB_PREFIX . "product_safety` SET `product_id` = '" . (int)$product_id . "', `maker_id` = '" . (int)$data['maker_id'] . "', `responsible_id` = '" . (int)$data['responsible_id'] . "', `batch` = '" . $text($data['batch'], 128) . "', `warnings` = '" . $this->db->escape(implode(',', $warnings)) . "', `exempt` = '" . (int)!empty($data['exempt']) . "', `guarantee_years` = '" . max(0, min(99, (int)$data['guarantee_years'])) . "', `guarantee_brand` = '" . $text($data['guarantee_brand'], 64) . "', `guarantee_model` = '" . $text($data['guarantee_model'], 64) . "'");
+		$this->db->query("REPLACE INTO `" . DB_PREFIX . "product_safety` SET `product_id` = '" . (int)$product_id . "', `maker_id` = '" . (int)$data['maker_id'] . "', `responsible_id` = '" . (int)$data['responsible_id'] . "', `batch` = '" . $text($data['batch']) . "', `warnings` = '" . $text(implode(',', $data['warnings'])) . "', `exempt` = '" . (int)$data['exempt'] . "', `guarantee_years` = '" . (int)$data['guarantee_years'] . "', `guarantee_brand` = '" . $text($data['guarantee_brand']) . "', `guarantee_model` = '" . $text($data['guarantee_model']) . "'");
 
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "product_safety_description` WHERE `product_id` = '" . (int)$product_id . "'");
 
-		foreach (array_filter((array)$data['description'], 'is_array') as $language_id => $value) {
-			$value = array_map(static fn (mixed $entry): string => trim(is_scalar($entry) ? (string)$entry : ''), $value + ['warning' => '', 'repair' => '', 'updates' => '']);
-
+		foreach ($data['description'] as $language_id => $value) {
 			if ($value['warning'] !== '' || $value['repair'] !== '' || $value['updates'] !== '') {
-				$this->db->query("INSERT INTO `" . DB_PREFIX . "product_safety_description` SET `product_id` = '" . (int)$product_id . "', `language_id` = '" . (int)$language_id . "', `warning` = '" . $text($value['warning'], 10000) . "', `repair` = '" . $text($value['repair'], 10000) . "', `updates` = '" . $text($value['updates'], 10000) . "'");
+				$this->db->query("INSERT INTO `" . DB_PREFIX . "product_safety_description` SET `product_id` = '" . (int)$product_id . "', `language_id` = '" . (int)$language_id . "', `warning` = '" . $text($value['warning']) . "', `repair` = '" . $text($value['repair']) . "', `updates` = '" . $text($value['updates']) . "'");
 			}
 		}
 
@@ -110,7 +133,7 @@ class ProductSafety {
 
 			$name = is_string($document['name'] ?? null) && trim($document['name']) !== '' ? $document['name'] : self::name($filename);
 
-			$set = "`product_id` = '" . (int)$product_id . "', `language_id` = '" . (int)($document['language_id'] ?? 0) . "', `name` = '" . $text($name, 128) . "', `filename` = '" . $this->db->escape($filename) . "', `sort_order` = '" . (int)($document['sort_order'] ?? 0) . "'";
+			$set = "`product_id` = '" . (int)$product_id . "', `language_id` = '" . (int)($document['language_id'] ?? 0) . "', `name` = '" . $text(fc_substr(trim($name), 0, 128)) . "', `filename` = '" . $this->db->escape($filename) . "', `sort_order` = '" . (int)($document['sort_order'] ?? 0) . "'";
 
 			$product_document_id = array_search($filename, $left, true);
 

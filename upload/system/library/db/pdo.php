@@ -11,10 +11,6 @@ class PDO {
 	 */
 	private ?\PDO $connection;
 	/**
-	 * @var array<string, string>
-	 */
-	private array $data = [];
-	/**
 	 * @var int
 	 */
 	private int $affected;
@@ -69,14 +65,10 @@ class PDO {
 	 * @return \stdClass|true
 	 */
 	public function query(string $sql) {
-		$sql = preg_replace('/(?:\'\:)([a-z0-9]*.)(?:\')/', ':$1', $sql);
-
-		$statement = $this->connection->prepare($sql);
-
 		try {
-			if ($statement && $statement->execute($this->data)) {
-				$this->data = [];
+			$statement = $this->connection->query($sql);
 
+			if ($statement) {
 				if ($statement->columnCount()) {
 					$data = $statement->fetchAll(\PDO::FETCH_ASSOC);
 					$statement->closeCursor();
@@ -105,16 +97,14 @@ class PDO {
 	/**
 	 * Escape
 	 *
+	 * The text itself, safe between quotes. It may be used in any later query, or in several.
+	 *
 	 * @param string $value
 	 *
 	 * @return string
 	 */
 	public function escape(string $value): string {
-		$key = ':' . count($this->data);
-
-		$this->data[$key] = $value;
-
-		return $key;
+		return substr((string)$this->connection->quote($value), 1, -1);
 	}
 
 	/**

@@ -39,11 +39,28 @@ class Campaign {
 	/**
 	 * Write the sale prices again: after a campaign or a product changed, and every hour for products that changed another way
 	 *
-	 * @param int $product_id one product, or 0 for all of them
+	 * @param int|array<int, int> $product_id one product, a list of them, or 0 for all of them
 	 *
 	 * @return void
 	 */
-	public function refresh(int $product_id = 0): void {
+	public function refresh(int|array $product_id = 0): void {
+		if (is_array($product_id)) {
+			// Many at a time, but not so many that a shop with large campaigns waits
+			foreach (array_chunk(array_filter(array_map('intval', $product_id)), 2000) as $product_ids) {
+				$this->write(implode(',', $product_ids), $product_ids);
+			}
+		} else {
+			$this->write($product_id ? (string)$product_id : '', $product_id);
+		}
+	}
+
+	/**
+	 * @param string              $in         ids with commas, or nothing for all products
+	 * @param int|array<int, int> $product_id the same for the price history
+	 *
+	 * @return void
+	 */
+	private function write(string $in, int|array $product_id): void {
 		$campaigns = [];
 
 		// System > Features can switch all campaigns off
@@ -51,7 +68,7 @@ class Campaign {
 			$campaigns = $this->db->query("SELECT * FROM `" . DB_PREFIX . "campaign` WHERE `status` = '1' AND (`date_end` = '0000-00-00' OR `date_end` >= CURDATE()) ORDER BY `sort_order`, `campaign_id`")->rows;
 		}
 
-		$only = $product_id ? " AND `product_id` = '" . (int)$product_id . "'" : "";
+		$only = $in ? " AND `product_id` IN (" . $in . ")" : "";
 
 		$this->db->query("START TRANSACTION");
 
@@ -59,7 +76,7 @@ class Campaign {
 			$this->db->query("DELETE FROM `" . DB_PREFIX . "product_discount` WHERE `campaign_id` != '0'" . $only);
 
 			foreach ($campaigns as $position => $campaign) {
-				$this->db->query($this->sql($campaign, $position, $product_id));
+				$this->db->query($this->sql($campaign, $position, $in));
 			}
 
 			$this->db->query("COMMIT");
@@ -87,11 +104,11 @@ class Campaign {
 	/**
 	 * @param array<string, mixed> $campaign
 	 * @param int                  $position
-	 * @param int                  $product_id
+	 * @param string               $in         only these products, or nothing for all of them
 	 *
 	 * @return string
 	 */
-	private function sql(array $campaign, int $position, int $product_id): string {
+	private function sql(array $campaign, int $position, string $in): string {
 		$ids = static fn (string $key): string => implode(',', array_map('intval', (array)json_decode((string)$campaign[$key], true)));
 
 		$any = [];
@@ -123,8 +140,8 @@ class Campaign {
 			$where .= " AND `cg`.`customer_group_id` IN (" . $ids('customer_group') . ")";
 		}
 
-		if ($product_id) {
-			$where .= " AND `p`.`product_id` = '" . (int)$product_id . "'";
+		if ($in) {
+			$where .= " AND `p`.`product_id` IN (" . $in . ")";
 		}
 
 		// An amount that is more than the price would give the product away

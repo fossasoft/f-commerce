@@ -72,21 +72,24 @@ class Option extends \Fcommerce\System\Engine\Model {
 	 * $this->model_catalog_option->editOption($option_id, $option_data);
 	 */
 	public function editOption(int $option_id, array $data): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "option` SET `type` = '" . $this->db->escape((string)$data['type']) . "', `validation` = '" . $this->db->escape((string)$data['validation']) . "', `sort_order` = '" . (int)$data['sort_order'] . "' WHERE `option_id` = '" . (int)$option_id . "'");
+		// All of it or nothing: the values are deleted and written again
+		(new \Fcommerce\System\Library\ProductChange($this->registry))->transaction(function () use ($option_id, $data): void {
+			$this->db->query("UPDATE `" . DB_PREFIX . "option` SET `type` = '" . $this->db->escape((string)$data['type']) . "', `validation` = '" . $this->db->escape((string)$data['validation']) . "', `sort_order` = '" . (int)$data['sort_order'] . "' WHERE `option_id` = '" . (int)$option_id . "'");
 
-		$this->model_catalog_option->deleteDescriptions($option_id);
+			$this->model_catalog_option->deleteDescriptions($option_id);
 
-		foreach ($data['option_description'] as $language_id => $value) {
-			$this->model_catalog_option->addDescription($option_id, $language_id, $value);
-		}
-
-		$this->model_catalog_option->deleteValues($option_id);
-
-		if (isset($data['option_value'])) {
-			foreach ($data['option_value'] as $option_value) {
-				$this->model_catalog_option->addValue($option_id, $option_value);
+			foreach ($data['option_description'] as $language_id => $value) {
+				$this->model_catalog_option->addDescription($option_id, $language_id, $value);
 			}
-		}
+
+			$this->model_catalog_option->deleteValues($option_id);
+
+			if (isset($data['option_value'])) {
+				foreach ($data['option_value'] as $option_value) {
+					$this->model_catalog_option->addValue($option_id, $option_value);
+				}
+			}
+		});
 	}
 
 	/**

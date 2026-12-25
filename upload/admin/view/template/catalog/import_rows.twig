@@ -1,0 +1,30 @@
+{% if rows %}
+  <ul class="fc-import-rows">
+    {% for row in rows %}
+      <li>
+        <p class="fc-import-row">
+          {% if row.row %}<span class="text-muted">{{ row.row }}</span>{% endif %}
+          {% if row.name %}<strong>{{ row.name|e }}</strong>{% endif %}
+          {% if row.model %}<span class="text-muted">{{ row.model|e }}</span>{% endif %}
+          {% if row.edit %}<a href="{{ row.edit }}" aria-label="{{ button_edit }}: {{ (row.name ?: row.model)|e('html_attr') }}">{{ button_edit }}</a>{% endif %}
+        </p>
+        {% for line in row.errors %}<p class="fc-import-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ line|e }}</p>{% endfor %}
+        {% for line in row.notes %}<p class="fc-import-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ line|e }}</p>{% endfor %}
+        {% macro line(change, texts) %}
+          <div>
+            <dt>{{ change.label|e }}</dt>
+            <dd>{% if not texts.new %}<span class="visually-hidden">{{ texts.before }}: </span><del>{{ change.before != '' ? change.before|e : texts.empty }}</del> <span aria-hidden="true">&rarr;</span> {% endif %}<span class="visually-hidden">{{ texts.after }}: </span><ins>{{ change.after != '' ? change.after|e : texts.empty }}</ins></dd>
+          </div>
+        {% endmacro %}
+        {% if row.changes %}
+          {% set texts = {new: row.new, before: column_before, after: column_after, empty: '<em>' ~ text_value_empty ~ '</em>'} %}
+          <dl class="fc-import-changes">{% for change in row.changes %}{{ _self.line(change, texts) }}{% endfor %}</dl>
+          {% if row.more %}<details><summary>{{ row.text_more }}</summary><dl class="fc-import-changes">{% for change in row.more %}{{ _self.line(change, texts) }}{% endfor %}</dl></details>{% endif %}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {{ pagination }}
+{% else %}
+  <p class="text-muted">{{ text_rows_none }}</p>
+{% endif %}

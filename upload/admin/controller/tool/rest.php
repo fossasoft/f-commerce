@@ -424,15 +424,17 @@ class Rest extends \Fcommerce\System\Engine\Controller {
 	 * @return string
 	 */
 	private function overreach(array $scope): string {
-		foreach (\Fcommerce\Admin\Model\Rest\Key::ROUTES as $name => $route) {
+		foreach (\Fcommerce\Admin\Model\Rest\Key::ROUTES as $name => $routes) {
 			$level = $scope[$name] ?? 'none';
 
-			if (($level == 'read' || $level == 'write') && !$this->user->hasPermission('access', $route)) {
-				return $name;
-			}
+			foreach ((array)$routes as $route) {
+				if (($level == 'read' || $level == 'write') && !$this->user->hasPermission('access', $route)) {
+					return $name;
+				}
 
-			if ($level == 'write' && !$this->user->hasPermission('modify', $route)) {
-				return $name;
+				if ($level == 'write' && !$this->user->hasPermission('modify', $route)) {
+					return $name;
+				}
 			}
 		}
 

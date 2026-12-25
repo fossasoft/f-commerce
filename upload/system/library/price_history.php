@@ -47,11 +47,19 @@ class PriceHistory {
 	/**
 	 * Write down the prices that changed since the last time
 	 *
-	 * @param int $product_id one product, or 0 for all of them
+	 * @param int|array<int, int> $product_id one product, a list of them, or 0 for all of them
 	 *
 	 * @return void
 	 */
-	public function record(int $product_id = 0): void {
+	public function record(int|array $product_id = 0): void {
+		if (is_array($product_id)) {
+			foreach (array_chunk(array_filter(array_map('intval', $product_id)), self::CHUNK) as $product_ids) {
+				$this->recordSome("IN (" . implode(',', $product_ids) . ")");
+			}
+
+			return;
+		}
+
 		if ($product_id) {
 			$this->recordSome("= '" . (int)$product_id . "'");
 

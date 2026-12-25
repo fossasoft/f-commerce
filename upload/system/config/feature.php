@@ -179,6 +179,12 @@ return [
 		'admin'  => ['marketing/campaign'],
 		'page'   => 'marketing/campaign'
 	],
+	'product_import' => [
+		'group'  => 'product',
+		'global' => true,
+		'admin'  => ['catalog/import'],
+		'page'   => 'catalog/import'
+	],
 
 	// Orders
 	'guest' => [

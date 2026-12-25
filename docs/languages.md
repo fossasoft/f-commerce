@@ -101,6 +101,8 @@ node tools/language-pack/pack.mjs build german   # makes dist/german.fcmod.zip
 
 The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks every pack in `languages/` and builds the official Greek pack.
 
+`admin/language/<code>/catalog/import.php` also has the words by which the [import of products](import.md) knows a column. A column is recognised by its name (`field_price`) and by the words in `alias_price`, with commas between them. `word_yes`, `word_kg` and the like are words in cells. Put there what suppliers in your country write, not translations. The words of all languages in the shop count at the same time.
+
 `data/<code>.json` translates the built-in lists. For each table it has rows to change, found by their ids, with the English text and the translation:
 
 ```json

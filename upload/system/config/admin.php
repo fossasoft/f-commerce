@@ -59,6 +59,9 @@ $_['action_event']       = [
 	'model/cms/*/after' => [
 		0 => 'event/seo.after'
 	],
+	'product/change' => [
+		0 => 'event/seo.change'
+	],
 	'controller/*/after' => [
 		0 => 'event/language.after'
 	],

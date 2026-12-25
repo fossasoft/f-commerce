@@ -39,6 +39,8 @@ An order also shows how many other orders the customer has, and their status.
 
 **Export to Excel** in Catalog > Products saves the products of the list, with the filters you chose, as an `.xlsx` file with prices, sale prices, stock, categories, codes, contents, makers, links and pictures.
 
+To change the products in Excel and bring them back, use **Export for import** next to it. See [import products](import.md).
+
 ## Postcodes in geo zones
 
 A geo zone (System > Localisation > Geo Zones) can hold only some postcodes of a region. Use it for local delivery, or to leave out areas a courier does not reach:
@@ -56,7 +58,8 @@ Put commas, spaces or new lines between them. With only exceptions, every other 
 
 | What | Where |
 |---|---|
-| Write campaign prices again after an import | `(new \Fcommerce\System\Library\Campaign($this->registry))->refresh()`, or `refresh($product_id)` |
+| Change many products at once from code | [ProductChange](extensions.md#change-products-from-your-extension) |
+| Write campaign prices again after you changed products in the database | `(new \Fcommerce\System\Library\Campaign($this->registry))->refresh()`, or `refresh($product_id)` |
 | Make an Excel file | `\Fcommerce\System\Library\Spreadsheet`: `row()`, then `save()` |
 | Check a postcode | `\Fcommerce\System\Library\Postcode::match($list, $postcode)` |
 | Availability of a product | `$this->model_localisation_stock_status->getAvailability($product_info)`, in the shop |

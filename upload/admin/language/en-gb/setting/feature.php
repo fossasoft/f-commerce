@@ -105,6 +105,8 @@ $_['feature_download']         = 'Downloads';
 $_['help_download']            = 'Files that customers get after they paid. Who has paid for one can still get it while this is off.';
 $_['feature_campaign']         = 'Sale campaigns';
 $_['help_campaign']            = 'A discount for categories, brands or products between two dates. Off: their prices are gone too.';
+$_['feature_product_import']   = 'Import products';
+$_['help_product_import']      = 'Add and change many products with an Excel or CSV file, and export them for that.';
 
 // Orders
 $_['feature_guest']            = 'Checkout without an account';

@@ -6,6 +6,10 @@
         <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-product').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
         <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
         <button type="button" id="button-export" data-bs-toggle="tooltip" title="{{ button_export }}" class="btn btn-light"><i class="fa-solid fa-file-excel"></i></button>
+        {% if import %}
+          <button type="button" id="button-export-import" data-fc-feature="product_import" data-bs-toggle="tooltip" title="{{ button_export_import }}" class="btn btn-light"><i class="fa-solid fa-file-export"></i></button>
+          <a href="{{ import }}" data-fc-feature="product_import" data-bs-toggle="tooltip" title="{{ button_import }}" class="btn btn-light"><i class="fa-solid fa-file-import"></i></a>
+        {% endif %}
         <button type="button" id="button-contents" data-fc-feature="unit_price" data-bs-toggle="tooltip" title="{{ button_contents }}" class="btn btn-light"><i class="fa-solid fa-weight-hanging"></i></button>
         <button type="submit" form="form-product" formaction="{{ copy }}" data-bs-toggle="tooltip" title="{{ button_copy }}" class="btn btn-light"><i class="fa-regular fa-copy"></i></button>
         <button type="button" id="button-product-delete" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
@@ -176,6 +180,11 @@ $('#button-filter').on('click', function() {
 // The whole list with its filters, not only this page
 $('#button-export').on('click', function() {
     location = 'index.php?route=catalog/product.export&user_token={{ user_token }}&' + $('#form-filter').serialize();
+});
+
+// The same products with all fields, in a file that can be imported again
+$('#button-export-import').on('click', function() {
+    location = 'index.php?route=catalog/import.export&user_token={{ user_token }}&' + $('#form-filter').serialize();
 });
 
 $('#form-filter').on('reset', function() {

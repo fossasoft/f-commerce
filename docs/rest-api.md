@@ -47,7 +47,10 @@ Each key has a scope for each resource: **none**, **read** or **read and write**
 | Scope | Endpoints |
 |---|---|
 | store | `GET /store` |
-| products | `/products` |
+| products | `/products`, `/stock` |
+| options | `/options`, `/attributes`, `/attribute-groups`, `/filters`, `/filter-groups` |
+| images | `/images` |
+| stock | `/stock` |
 | categories | `/categories` |
 | manufacturers | `/manufacturers`, `/safety-contacts` |
 | customers | `/customers` |
@@ -69,6 +72,12 @@ A key can also have:
 | GET | `/products/{id}` | products: read | Get a product |
 | PATCH | `/products/{id}` | products: write | Change a product (send only the fields to change) |
 | DELETE | `/products/{id}` | products: write | Delete a product |
+| GET, POST | `/products/{id}/variants` | products | List, create the [variants](#many-products) of a product |
+| POST | `/products/batch` | products: write | Create or change up to 100 products |
+| GET, POST | `/stock` | stock | Codes, stock and price of all products and variants, 100 to 500 at a time. POST changes up to 500. |
+| POST | `/images` | images: write | Add a picture to the file manager |
+| GET, POST | `/options`, `/attribute-groups`, `/attributes`, `/filter-groups`, `/filters` | options | List, create |
+| GET, PATCH, DELETE | The same with `/{id}` | options | Get, change, delete one that no product needs |
 | GET, POST | `/categories` | categories | List, create |
 | GET, PATCH, DELETE | `/categories/{id}` | categories | Get, change, delete |
 | GET, POST | `/manufacturers` | manufacturers | List, create |
@@ -92,7 +101,7 @@ All lists take `page` (from 1) and `limit` (1 to 100, default 20).
 
 | List | Filters |
 |---|---|
-| `/products` | `search` (words in the name), `model`, `sku`, `category_id`, `manufacturer_id`, `status`, `modified_since`, `sort` (`id`, `price`, `quantity`, `model`, `date_modified`, `sort_order`), `order` (`asc`, `desc`) |
+| `/products` | `search` (words in the name), `model`, `sku`, `code` (any kind, also of variants), `ids`, `main_id`, `include`, `category_id`, `manufacturer_id`, `status`, `modified_since`, `sort` (`id`, `price`, `quantity`, `model`, `date_modified`, `sort_order`), `order` (`asc`, `desc`) |
 | `/categories` | `search`, `parent_id` (0 for the top level), `status` |
 | `/manufacturers` | `search` |
 | `/customers` | `search` (name, email or telephone), `email`, `customer_group_id`, `status` |
@@ -160,6 +169,78 @@ curl -X POST https://shop.example/admin/rest.php/v1/customers \
   -d '{"firstname":"Maria","lastname":"Papadopoulou","email":"maria@example.com","status":true}'
 ```
 
+## Many products
+
+From f-commerce 3.4.0 a program can keep a whole catalog up to date.
+
+### Stock and prices
+
+A warehouse or a till sends what changed, up to 500 lines at a time. Products and variants are found by SKU, or by another code, `model` or `id` in `match`:
+
+```sh
+curl -X POST https://shop.example/admin/rest.php/v1/stock \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"items":[{"sku":"TS-01","quantity":25},{"sku":"TS-02","price":17.5},{"sku":"TS-03","add":-2}]}'
+```
+
+`quantity` is the new stock. `add` is how many came in, or went out when it is below 0. Use `add` when two systems sell the same product.
+
+The key needs only the scope **stock**: it can read and change codes, stock and prices, and nothing else. A key for products can do it too.
+
+### Several products in one request
+
+```sh
+curl -X POST https://shop.example/admin/rest.php/v1/products/batch \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: import-2026-12-25-1" \
+  -d '{"match":"SKU","products":[
+        {"codes":{"SKU":"TS-01"},"price":18.9},
+        {"codes":{"SKU":"TS-09"},"model":"TS-09","descriptions":{"en-gb":{"name":"Linen T-shirt"}}}]}'
+```
+
+A product that is there is changed and one that is not is created. `"create": false` only changes. Each one is saved by itself, so a mistake in one does not stop the others. The answer is `200` and says what happened to each:
+
+```json
+{
+  "data": [
+    { "index": 0, "id": 42, "result": "changed" },
+    { "index": 1, "id": null, "result": "error", "error": { "code": "invalid", "message": "…", "fields": { "…": "…" } } }
+  ],
+  "meta": { "created": 0, "changed": 1, "same": 0, "errors": 1 }
+}
+```
+
+### Options, attributes, filters and the rest of a product
+
+`GET /products/{id}` has everything. A list has the main fields, and more with `include`: `stores`, `images`, `seo_urls`, `options`, `attributes`, `filters`, `discounts`, `related`, `variants`, with commas between them.
+
+| Field | |
+|---|---|
+| `options` | `[{"option": "Size", "required": true, "values": [{"value": "S"}, {"value": "M", "price": 2}]}]`. Send the `id` of those that stay. |
+| `attributes` | `[{"attribute": "Size > Width", "text": "20 cm"}]`, or a text for each language |
+| `filters`, `related` | Lists of ids |
+| `discounts` | Sale prices and quantity discounts: `price`, `type` (`fixed`, `subtract`, `percent`), `quantity`, `sale`, `date_start`, `date_end`, `customer_group_id` |
+
+The options, attributes and filters have to be in the shop. Make them with `/options`, `/attributes` and `/filters`: a key needs the scope **options** for that, but not to use them in a product. The `id` of an option or a value always means the same one. Leave it out for another one.
+
+### Variants
+
+Make one with `POST /products/{id}/variants`. It needs `model` and `values`, and has all the rest from its main product:
+
+```json
+{ "model": "TS-01-M", "values": { "Size": "M", "Colour": "Red" }, "quantity": 8 }
+```
+
+`own` in the answer lists what the variant has by itself. `"follow": ["price"]` gives the value of the main product back to it. Its stock, model and codes are always its own. `GET /products?main_id=42` lists the variants of a product.
+
+### Pictures
+
+`POST /images` takes a file (`multipart/form-data`), a public web address (`url`) or the picture in base64 (`data`), up to 15 MB. Use the `path` of the answer in `image` and `images` of a product. The key needs the scope **images**.
+
+### The same request again
+
+When the answer of a POST gets lost, you do not know if it was done. Send your own name for each request in `Idempotency-Key`, such as a UUID. Then you can send the same request again: it is not done twice and you get the first answer. The shop keeps it for a day. After an error with your data (`4xx`) put it right and send it with the same name. After a `500` look at what was saved first, then use a new name.
+
 ## Errors
 
 Errors have one shape:
@@ -182,7 +263,10 @@ Errors have one shape:
 | 404 | `not_found` | No such address or item |
 | 405 | `method_not_allowed` | The address exists, the method does not |
 | 409 | `conflict` | An email or SEO keyword that is already used |
+| 409 | `in_progress` | The same request with this `Idempotency-Key` is still running. Ask again in a moment. |
+| 413 | `too_large` | The body is larger than 2 MB. Send it in several requests. |
 | 422 | `invalid` | Fields are wrong: see `fields` |
+| 422 | `idempotency_key_used` | This `Idempotency-Key` was used for another request |
 | 429 | `too_many_requests` | Over the rate limit: wait the seconds in `Retry-After` |
 | 500 | `server_error` | Something broke. The details are in the shop's error log, not in the answer. |
 | 503 | `disabled` | The API is turned off |

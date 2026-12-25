@@ -270,6 +270,59 @@ if (!$unsubscribe->stopped([$email])) {
 | `catalog/model/checkout/delivery.getCountries/after` | Change the countries that the cart shows, when your shipping method has zones of its own |
 | `admin/model/customer/personal_data.getData/after` | Add what your extension keeps about a customer to the copy of their data |
 
+### When products change
+
+From f-commerce 3.4.0 one event tells you which products were added, changed or deleted, whether that came from the product form, the import, the REST API or the command line. It comes once for all products that were saved together. Listen to `admin/product/change`:
+
+```php
+namespace Fcommerce\Admin\Controller\Extension\Acme\Event;
+
+class Products extends \Fcommerce\System\Engine\Controller {
+	public function index(string &$route, array &$args): void {
+		foreach ($args[0] as $product_id => $product) {
+			// $product['action']: add, change or delete
+			// $product['fields']: what changed when that is known, such as price, quantity or product_description
+		}
+	}
+}
+```
+
+Keep it short, or only write down which products changed and send them to the other system from a cron task. An import can save hundreds of products at once.
+
+Extensions that listen to `admin/model/catalog/product.editProduct/after` still hear of every change, one product at a time.
+
+### Change products from your extension
+
+`ProductChange` takes only what changes, for one product or for many. It lets variants follow their main product, writes the [price history](legal.md#the-lowest-price-of-30-days), renews campaign prices and tells the other extensions. In the admin:
+
+```php
+$change = new \Fcommerce\System\Library\ProductChange($this->registry);
+
+$done = $change->change([
+	42 => ['price' => 12.5, 'quantity' => 7],
+	43 => ['product_code' => ['EAN' => '5201234567890']]
+]);
+// [42 => ['before' => ['price' => '10.0000', …], 'after' => ['price' => '12.5000', …], …], …]
+
+$ids = $change->find('SKU', 'TEE-1'); // more than one when several products have it
+```
+
+What did not change is not saved again and is not in the answer. The fields are described at the top of `system/library/product_change.php`. When you call it many times, put it in `$change->hold(function() use ($change) { … })`: campaigns and extensions then follow once at the end.
+
+### The import of products
+
+From 3.4.0 an extension can add columns and kinds of files to [Catalog > Import](import.md), with events. All of them start with `admin/`:
+
+| Event | Use it to |
+|---|---|
+| `admin/import/fields` | Add a column: `$args[0]['acme_shelf'] = ['label' => 'Shelf', 'alias' => 'shelf, rack']`. `alias` has more names by which it is recognised. `language` makes one for each language, and with `clear` an empty cell can empty it. |
+| `admin/import/check` | Say what is wrong with a row, in the preview and in the import. `$args[0]` has the rows by number, each with `product_id` (0 for a new one) and `values`. Put texts in `$args[1][$number][]` and the row is left out. |
+| `admin/import/saved` | Save your columns. `$args[0]` has the values by `product_id`, such as `[42 => ['acme_shelf' => 'B4']]`. |
+| `admin/import/kinds` | Take one more kind of file: `$args[0][] = 'xml';` |
+| `admin/import/file` | Make a CSV of it before it is read. `$args[0]` is the path of the file: write the CSV to the same path. `$args[1]` is the name that it had. |
+
+`admin/import/saved` runs again for the same rows when a step was cut off, so save the way that a second time changes nothing. Taking an import back does not bring your own columns back.
+
 ### Blocks for the Page Builder
 
 From f-commerce 3.0.0 an extension can add blocks to the [Page Builder](page-builder.md). A block is a list of settings in `builder/<name>.php` and a Twig template. The editor makes the form, the shop cleans and translates the values.

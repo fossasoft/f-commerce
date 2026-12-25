@@ -146,6 +146,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		$data['delete'] = $this->url->link('catalog/product.delete', 'user_token=' . $this->session->data['user_token']);
 		$data['contents'] = $this->url->link('catalog/product.contents', 'user_token=' . $this->session->data['user_token']);
 		$data['units'] = $this->units();
+		$data['import'] = $this->user->hasPermission('access', 'catalog/import') ? $this->url->link('catalog/import', 'user_token=' . $this->session->data['user_token']) : '';
 
 		$data['list'] = $this->load->controller('catalog/product.getList');
 
@@ -1393,6 +1394,19 @@ class Product extends \Fcommerce\System\Engine\Controller {
 				if ((in_array($option['type'], ['select', 'radio', 'checkbox'])) && empty($option['product_option_value'])) {
 					$json['error']['option-row-' . $row_idx] = sprintf($this->language->get('error_option_value'), $option['name']);
 				}
+			}
+		}
+
+		// What a variant is made of cannot go. A value that was taken away and chosen again is still the same one.
+		if ($post_info['product_id'] && !$post_info['master_id']) {
+			[$product_option, $models] = (new \Fcommerce\System\Library\ProductChange($this->registry))->numbered((int)$post_info['product_id'], (array)($post_info['product_option'] ?? []));
+
+			if ($product_option) {
+				$post_info['product_option'] = $product_option;
+			}
+
+			if ($models) {
+				$json['error']['warning'] = sprintf($this->language->get('error_option_variant'), htmlspecialchars(implode(', ', $models), ENT_QUOTES, 'UTF-8'));
 			}
 		}
 

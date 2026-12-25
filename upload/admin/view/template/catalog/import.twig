@@ -1,0 +1,90 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid" id="fc-imports">
+    {% if running %}<div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ running }}</div>{% endif %}
+    <div class="card mb-3">
+      <div class="card-header"><h2>{{ text_start }}</h2></div>
+      <div class="card-body">
+        <p>{{ text_start_help }}</p>
+        {% if modify %}
+          <div class="fc-import-drop" id="import-drop">
+            <span class="fc-import-drop-icon" aria-hidden="true"><i class="fa-solid fa-upload"></i></span>
+            <p>{{ text_drop }}</p>
+            <label class="btn btn-primary" for="input-file">{{ text_choose }}</label>
+            <input type="file" id="input-file" accept="{{ kinds|e('html_attr') }}" aria-describedby="import-kinds" class="visually-hidden"/>
+            <p id="import-kinds" class="form-text">{{ text_kinds }}</p>
+          </div>
+          <div id="import-sending" class="fc-import-sending" hidden>
+            <p role="status"></p>
+            <div class="progress" role="progressbar" aria-label="{{ text_uploading }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" style="width: 0"></div></div>
+          </div>
+          <div id="import-error" class="alert alert-danger mt-3" role="alert" hidden></div>
+        {% else %}
+          <div class="alert alert-warning mb-0">{{ error_permission }}</div>
+        {% endif %}
+        <ul class="fc-import-files">
+          <li>
+            <div><strong>{{ text_example }}</strong> <p>{{ text_example_help }}</p></div>
+            <a href="{{ example }}" class="btn btn-light" download><i class="fa-solid fa-download"></i> Excel<span class="visually-hidden">: {{ text_example }}</span></a>
+          </li>
+          <li>
+            <div><strong>{{ text_export }}</strong> <p>{{ text_export_help }}</p></div>
+            <span class="fc-import-buttons">
+              <a href="{{ export }}&amp;kind=xlsx" class="btn btn-light" download><i class="fa-solid fa-download"></i> Excel<span class="visually-hidden">: {{ text_export }}</span></a>
+              <a href="{{ export }}&amp;kind=csv" class="btn btn-light" download><i class="fa-solid fa-download"></i> CSV<span class="visually-hidden">: {{ text_export }}</span></a>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    {% if profiles %}
+      <div class="card mb-3">
+        <div class="card-header"><h2>{{ text_profiles }}</h2></div>
+        <div class="card-body">
+          <p>{{ text_profiles_help }}</p>
+          <ul class="fc-import-list">
+            {% for profile in profiles %}
+              <li>
+                <div class="fc-import-what"><strong>{{ profile.name|e }}</strong></div>
+                {% if modify %}<form action="{{ forget }}" method="post" data-ask="{{ text_confirm_profile|e('html_attr') }}"><input type="hidden" name="import_profile_id" value="{{ profile.import_profile_id }}"/><button type="submit" class="btn btn-light btn-sm" aria-label="{{ button_delete }}: {{ profile.name|e('html_attr') }}"><i class="fa-regular fa-trash-can"></i></button></form>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><h2>{{ text_list }}</h2></div>
+      <div class="card-body">
+        {% if imports %}
+          <ul class="fc-import-list">
+            {% for import in imports %}
+              <li>
+                <div class="fc-import-what">
+                  <a href="{{ import.href }}">{{ import.name|e }}</a> <span class="badge bg-{{ import.tone }}">{{ import.state }}</span>
+                  <p>{{ import.date }}{% if import.username %} {{ import.username }}{% endif %}{% for total in import.totals %} · {{ total }}{% endfor %}</p>
+                </div>
+                {% if modify and not import.busy %}<form action="{{ delete }}" method="post" data-ask="{{ text_confirm_delete|e('html_attr') }}"><input type="hidden" name="product_batch_id" value="{{ import.id }}"/><button type="submit" class="btn btn-light btn-sm" aria-label="{{ button_delete }}: {{ import.name|e('html_attr') }}"><i class="fa-regular fa-trash-can"></i></button></form>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {{ pagination }}
+        {% else %}
+          {% include '@application/common/empty_state.twig' with {icon: 'fa-upload', title: text_empty, hint: text_empty_hint, compact: true} %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="import-data">{{ script }}</script>
+{{ footer }}

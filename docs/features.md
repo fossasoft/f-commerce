@@ -13,7 +13,7 @@ An update switches nothing off.
 | Group | What is in it |
 |---|---|
 | EU law | [Withdrawal button](legal.md#withdraw-from-an-order), [order button](legal.md#the-order-button), [terms with every order](legal.md#terms-with-every-order), [consent for downloads](legal.md#downloads), [countries and ways to pay](legal.md#delivery-and-payment-before-the-checkout), [lowest price of 30 days](legal.md#the-lowest-price-of-30-days), [price per unit](legal.md#the-price-per-unit), [product safety](legal.md#product-safety), [recalls](legal.md#recalls), [guarantee notice and label](legal.md#the-guarantee-notice-and-the-label), [company details](legal.md#company-details), [how reviews are checked](legal.md#reviews), [cookies](legal.md#cookies), [personal data](legal.md#requests-for-personal-data), [unsubscribe link](legal.md#newsletters), [accessibility statement](legal.md#accessibility) |
-| Products | Reviews, wish list, compare, specials page, brand pages, search suggestions, suggestions in the cart, subscriptions, downloads, campaigns |
+| Products | Reviews, wish list, compare, specials page, brand pages, search suggestions, suggestions in the cart, subscriptions, downloads, campaigns, [import products](import.md) |
 | Orders and checkout | Checkout without an account, invoices for companies, free shipping bar, coupons, reward points, store credit, returns, payment problems |
 | Customers | Newsletter, affiliates, customer flags, customers online, customer activity |
 | Pages and design | Blog, comments, contact page, site map page, currency menu, language menu, Page Builder, Page Builder for products, Theme Builder, custom code |

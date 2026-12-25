@@ -1,0 +1,224 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end"><a href="{{ list }}" class="btn btn-light">{{ button_new }}</a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+        <li class="breadcrumb-item" aria-current="page">{{ name|e }}</li>
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid" id="fc-import">
+    <ol class="fc-steps">
+      {% for item in steps %}
+        <li data-step="{{ item.code }}"{% if item.code == step %} aria-current="step"{% endif %}><span aria-hidden="true">{{ loop.index }}</span> {{ item.name }}</li>
+      {% endfor %}
+    </ol>
+    <div id="import-error" class="alert alert-danger" role="alert"{% if not message %} hidden{% endif %}>{{ message }}</div>
+    {% if not modify %}<div class="alert alert-warning">{{ error_permission }}</div>{% endif %}
+    {% if running and step != 'columns' %}<div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ running }}</div>{% endif %}
+
+    {% if busy %}
+      <div class="card">
+        <div class="card-body fc-import-work" id="import-work">
+          <p id="import-phase" role="status">{{ phase }}</p>
+          <div class="progress" role="progressbar" aria-labelledby="import-phase" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ part }}"><div class="progress-bar" style="width: {{ part }}%"></div></div>
+          <p class="form-text">{{ text_going }}</p>
+          {% if modify %}
+            <button type="button" id="button-go-on" class="btn btn-primary" hidden>{{ button_go_on }}</button>
+            {% if state in ['run', 'preview'] %}<button type="button" class="btn btn-light" data-send="stop">{{ button_stop }}</button>{% endif %}
+          {% endif %}
+        </div>
+      </div>
+    {% elseif state == 'upload' %}
+      <div class="alert alert-warning">{{ phase }}. <a href="{{ list }}" class="alert-link">{{ button_new }}</a></div>
+    {% elseif step == 'columns' and choices %}
+      <form id="form-import" autocomplete="off">
+        <div data-panel="columns">
+          {% if profile %}<div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> {{ profile|e }}</div>{% endif %}
+          <details class="card mb-3 fc-import-reading" id="import-reading"{% if state == 'error' %} open{% endif %}>
+            <summary><h2>{{ text_file_read }}</h2></summary>
+            <div class="card-body">
+              <p>{{ text_file_read_help }}</p>
+              <div class="fc-import-fields">
+                {% if choices.reading.kind == 'xlsx' %}
+                  <div>
+                    <label for="input-sheet" class="form-label">{{ entry_sheet }}</label>
+                    <select id="input-sheet" class="form-select" data-reading="sheet">
+                      {% for key, sheet in choices.reading.sheets %}<option value="{{ key }}"{% if key == choices.reading.sheet %} selected{% endif %}>{{ sheet|e }}</option>{% endfor %}
+                    </select>
+                  </div>
+                {% else %}
+                  <div>
+                    <label for="input-charset" class="form-label">{{ entry_charset }}</label>
+                    <select id="input-charset" class="form-select" data-reading="charset">
+                      {% for charset in choices.charsets %}<option value="{{ charset }}"{% if charset == choices.reading.charset %} selected{% endif %}>{{ charset }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="input-delimiter" class="form-label">{{ entry_delimiter }}</label>
+                    <select id="input-delimiter" class="form-select" data-reading="delimiter">
+                      {% for sign, text in choices.delimiters %}<option value="{{ sign|e('html_attr') }}"{% if sign == choices.reading.delimiter %} selected{% endif %}>{{ text }}</option>{% endfor %}
+                    </select>
+                  </div>
+                {% endif %}
+                {% if choices.columns is defined %}
+                  <div>
+                    <label for="input-header" class="form-label">{{ entry_header }}</label>
+                    <select id="input-header" class="form-select" data-header>
+                      <option value="0"{% if not choices.header %} selected{% endif %}>{{ text_header_none }}</option>
+                      {% for head in choices.heads %}<option value="{{ head.row }}"{% if head.row == choices.header %} selected{% endif %}>{{ text_header_row|format(head.row) }}: {{ head.text|e }}</option>{% endfor %}
+                    </select>
+                  </div>
+                {% endif %}
+              </div>
+              {% if modify %}<button type="button" id="button-again" class="btn btn-light">{{ button_again }}</button>{% endif %}
+            </div>
+          </details>
+          {% if choices.columns is defined %}
+            {% if profiles %}
+              <div class="fc-import-profile mb-3">
+                <label for="input-profile" class="form-label">{{ entry_profile }}</label>
+                <select id="input-profile" class="form-select">{% for entry in profiles %}<option value="{{ entry.import_profile_id }}">{{ entry.name|e }}</option>{% endfor %}</select>
+                {% if modify %}<button type="button" id="button-use" class="btn btn-light">{{ button_use }}</button>{% endif %}
+              </div>
+            {% endif %}
+            <div class="card mb-3">
+              <div class="card-header"><h2>{{ step_columns }}</h2><span class="text-muted">{{ text_rows|format(choices.rows) }}</span></div>
+              <div class="card-body">
+                <p>{{ text_columns_help }}</p>
+                <div class="fc-import-heads" aria-hidden="true"><span>{{ column_column }}</span><span>{{ column_field }}</span><span>{{ column_when }}</span></div>
+                <ul class="fc-import-columns" id="import-columns"></ul>
+                <datalist id="import-attributes">{% for attribute in choices.attributes %}<option value="{{ attribute|e('html_attr') }}"></option>{% endfor %}</datalist>
+              </div>
+            </div>
+            <div class="card mb-3">
+              <div class="card-header"><h2>{{ text_find }}</h2></div>
+              <div class="card-body">
+                <p id="help-match">{{ text_find_help }}</p>
+                <label for="input-match" class="form-label">{{ entry_match }}</label>
+                <select id="input-match" class="form-select fc-import-narrow" aria-describedby="help-match"></select>
+              </div>
+            </div>
+            <div class="card mb-3">
+              <div class="card-header"><h2>{{ text_fixed }}</h2></div>
+              <div class="card-body">
+                <p>{{ text_fixed_help }}</p>
+                <ul class="fc-import-columns" id="import-fixed"></ul>
+                <button type="button" id="button-fixed" class="btn btn-light"><i class="fa-solid fa-plus"></i> {{ button_add }}</button>
+              </div>
+            </div>
+            <div class="fc-import-actions"><button type="button" class="btn btn-primary" data-open="rules">{{ button_next }}</button></div>
+          {% endif %}
+        </div>
+        {% if choices.columns is defined %}
+          <div data-panel="rules" hidden>
+            {% if no_rights %}<div class="alert alert-warning">{{ no_rights }}</div>{% endif %}
+            {% for group in rule_groups %}
+              <div class="card mb-3">
+                <div class="card-header"><h2>{{ group.title }}</h2></div>
+                <div class="card-body">
+                  {% if group.help %}<p>{{ group.help }}</p>{% endif %}
+                  <div class="fc-import-fields">
+                    {% for field in group.fields %}
+                      <div>
+                        <label for="rule-{{ field.name }}" class="form-label">{{ field.label }}</label>
+                        {% if field.options %}
+                          <select id="rule-{{ field.name }}" class="form-select" data-rule="{{ field.name }}"{% if field.help %} aria-describedby="help-{{ field.name }}"{% endif %}>
+                            {% for option in field.options %}<option value="{{ option.value|e('html_attr') }}"{% if option.value == field.value %} selected{% endif %}>{{ option.name|e }}</option>{% endfor %}
+                          </select>
+                        {% else %}
+                          <input type="text" inputmode="decimal" id="rule-{{ field.name }}" value="{{ field.value }}" class="form-control" data-rule="{{ field.name }}"{% if field.help %} aria-describedby="help-{{ field.name }}"{% endif %}/>
+                        {% endif %}
+                        {% if field.help %}<p class="form-text" id="help-{{ field.name }}">{{ field.help }}</p>{% endif %}
+                      </div>
+                    {% endfor %}
+                  </div>
+                  {% if group.rest %}
+                    <div class="fc-import-fields" id="import-rest" hidden>
+                      {% for list in [{name: 'brands', label: entry_brands, items: brands}, {name: 'categories', label: entry_categories, items: categories}] %}
+                        <fieldset>
+                          <legend class="form-label">{{ list.label }}</legend>
+                          {% if list.items|length > 8 %}<input type="search" class="form-control" placeholder="{{ button_filter }}" aria-label="{{ list.label }}: {{ button_filter }}" data-narrow/>{% endif %}
+                          <div class="fc-import-checks">
+                            {% for item in list.items %}<label class="form-check"><input type="checkbox" class="form-check-input" value="{{ item.id }}" data-list="{{ list.name }}"{% if item.checked %} checked{% endif %}/> <span>{{ item.name|e }}</span></label>{% endfor %}
+                          </div>
+                        </fieldset>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+            {% if modify %}
+              <div class="card mb-3">
+                <div class="card-header"><h2>{{ button_keep }}</h2></div>
+                <div class="card-body">
+                  <p>{{ text_profiles_help }}</p>
+                  <div class="fc-import-profile">
+                    <label for="input-name" class="form-label">{{ entry_name }}</label>
+                    <input type="text" id="input-name" maxlength="64" class="form-control"/>
+                    <button type="button" id="button-keep" class="btn btn-light">{{ button_keep }}</button>
+                  </div>
+                  <p id="import-kept" class="form-text" role="status"></p>
+                </div>
+              </div>
+            {% endif %}
+            <div class="fc-import-actions">
+              <button type="button" class="btn btn-light" data-open="columns">{{ button_back }}</button>
+              {% if modify %}<button type="button" class="btn btn-primary" id="button-preview">{{ button_preview }}</button>{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </form>
+    {% elseif totals is defined %}
+      <div class="card mb-3">
+        <div class="card-header"><h2>{{ step == 'preview' ? step_preview : step_result }}</h2></div>
+        <div class="card-body">
+          <p>{{ text_state }}</p>
+          {% for warning in warnings %}<div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ warning }}</div>{% endfor %}
+          {% if pictures %}<p>{{ pictures }}</p>{% endif %}
+          {% if created %}
+            <details class="fc-import-created">
+              <summary>{{ state == 'previewed' ? text_created_will : text_created_done }}: {% for entry in created %}{{ entry.name }} {{ entry.total }}{% if not loop.last %}, {% endif %}{% endfor %}</summary>
+              <dl>{% for entry in created %}<dt>{{ entry.name }}</dt><dd>{{ entry.names|e }}</dd>{% endfor %}</dl>
+            </details>
+          {% endif %}
+          {% if errors %}
+            <div class="fc-import-errors"><a href="{{ errors }}" class="btn btn-light" download aria-describedby="help-errors"><i class="fa-solid fa-file-excel"></i> {{ text_errors_file }}</a> <span class="form-text" id="help-errors">{{ text_errors_help }}</span></div>
+          {% endif %}
+          {% if modify %}
+            <div class="fc-import-actions">
+              {% if state == 'previewed' %}
+                <a href="{{ edit }}" class="btn btn-light">{{ button_back }}</a>
+                {% if not nothing %}<button type="button" class="btn btn-primary" data-send="run" data-ask="run">{{ button_run }}</button>{% endif %}
+              {% else %}
+                {% if can_undo %}<button type="button" class="btn btn-light" data-send="undo" data-ask="undo">{{ button_undo }}</button>{% endif %}
+                {% if can_begin %}<button type="button" class="btn btn-light" data-send="undo">{{ button_back }}</button>{% endif %}
+                {% if can_go_on %}<button type="button" class="btn btn-primary" data-send="run">{{ button_go_on }}</button>{% else %}<a href="{{ products_url }}" class="btn btn-light">{{ button_products }}</a>{% endif %}
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if can_undo %}<p class="form-text">{{ undo_until }} {{ text_undo_lowest }} {{ text_undo_stays }}</p>{% endif %}
+        </div>
+      </div>
+      {% if totals %}
+        <div class="card">
+          <div class="card-body">
+            <div class="nav nav-tabs" role="group" aria-label="{{ column_result }}" id="import-tabs">
+              {% for total in totals %}<button type="button" class="nav-link{% if total.code == result %} active{% endif %}" aria-pressed="{{ total.code == result ? 'true' : 'false' }}" data-result="{{ total.code }}">{{ total.name }} {{ total.total }}</button>{% endfor %}
+            </div>
+            {% for total in totals %}{% if total.help %}<p class="form-text" data-help="{{ total.code }}"{% if total.code != result %} hidden{% endif %}>{{ total.help }}</p>{% endif %}{% endfor %}
+            <div id="import-rows" data-url="{{ rows_url }}" aria-live="polite">{{ rows }}</div>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+<script type="application/json" id="import-data">{{ script }}</script>
+{{ footer }}

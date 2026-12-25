@@ -31,6 +31,14 @@ class Html {
 	private const BLOCKS = ['p', 'h2', 'h3', 'h4'];
 
 	/**
+	 * What a description from somebody else may have besides, and the attributes of any element
+	 */
+	private const RICH = ['b', 'i', 'del', 'div', 'span', 'h1', 'h5', 'h6', 'table', 'caption', 'colgroup', 'col', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'img', 'figure', 'figcaption', 'hr', 'pre', 'code', 'dl', 'dt', 'dd', 'section', 'article', 'abbr', 'cite', 'q', 'mark', 'details', 'summary', 'center', 'font'];
+	private const EMPTY = ['br', 'hr', 'img', 'col'];
+	private const ATTRIBUTES = ['class', 'title', 'alt', 'lang', 'dir', 'align', 'valign', 'width', 'height', 'colspan', 'rowspan', 'scope', 'border', 'color', 'face', 'size', 'start', 'type', 'loading'];
+	private const STYLES = ['color', 'background-color', 'text-align', 'vertical-align', 'font-size', 'font-weight', 'font-style', 'font-family', 'line-height', 'text-decoration', 'text-transform', 'width', 'max-width', 'height', 'margin', 'margin-left', 'margin-right', 'margin-top', 'margin-bottom', 'padding', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom', 'border', 'border-collapse', 'border-color', 'border-width', 'border-style', 'border-radius', 'float', 'clear', 'list-style', 'list-style-type', 'white-space'];
+
+	/**
 	 * Clean
 	 *
 	 * @param string $html
@@ -179,6 +187,152 @@ class Html {
 		$output = (string)preg_replace('~<(strong|em|u|s|sub|sup|small|a)(?: [^>]*)?></\1>~', '', $output);
 
 		return trim((string)preg_replace('~^(?:<p>(?:<br>|\s|\x{00a0})*</p>)+$|^(?:<br>)+$~u', '', $output));
+	}
+
+	/**
+	 * A description that somebody else wrote, such as a supplier: with its tables, pictures and colours, without programs, forms and
+	 * frames. The same as in clean(): what is not on the lists above cannot come through.
+	 *
+	 * @param string $html
+	 *
+	 * @return string
+	 */
+	public static function safe(string $html): string {
+		$html = mb_scrub($html, 'UTF-8');
+
+		if (!preg_match_all('~<!--.*?-->|<[!?][^>]*+>|<(/?)([a-zA-Z][a-zA-Z0-9:-]*+)((?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+)>|[^<]++|<~s', $html, $tokens, PREG_SET_ORDER)) {
+			return self::escape(strip_tags($html));
+		}
+
+		$allowed = array_flip([...self::TAGS, ...self::RICH]);
+		$output = $drop = '';
+		$open = [];
+		$depth = 0;
+
+		foreach ($tokens as $token) {
+			$tag = strtolower($token[2] ?? '');
+
+			if ($drop !== '') {
+				if ($tag === $drop) {
+					$depth += $token[1] === '/' ? -1 : 1;
+					$drop = $depth ? $drop : '';
+				}
+
+				continue;
+			}
+
+			if ($tag === '') {
+				// Text keeps its entities, and a sign that begins nothing is only a sign
+				if ($token[0] === '<') {
+					$output .= '&lt;';
+				} elseif ($token[0][0] !== '<') {
+					$output .= str_replace('>', '&gt;', $token[0]);
+				}
+
+				continue;
+			}
+
+			if (in_array($tag, self::DROP, true)) {
+				if ($token[1] !== '/' && $tag !== 'embed' && !str_ends_with(rtrim($token[3]), '/')) {
+					$drop = $tag;
+					$depth = 1;
+				}
+
+				continue;
+			}
+
+			if (!isset($allowed[$tag])) {
+				continue;
+			}
+
+			if ($token[1] === '/') {
+				$at = array_search($tag, array_reverse($open, true), true);
+
+				while ($at !== false && count($open) > $at) {
+					$output .= '</' . array_pop($open) . '>';
+				}
+
+				continue;
+			}
+
+			$attributes = self::attributes($tag, $token[3]);
+
+			// A picture without an address
+			if ($tag === 'img' && !str_contains($attributes, ' src=')) {
+				continue;
+			}
+
+			$output .= '<' . $tag . $attributes . '>';
+
+			if (!in_array($tag, self::EMPTY, true)) {
+				$open[] = $tag;
+			}
+		}
+
+		while ($open) {
+			$output .= '</' . array_pop($open) . '>';
+		}
+
+		return trim($output);
+	}
+
+	/**
+	 * The attributes of an element that may stay, written again
+	 */
+	private static function attributes(string $tag, string $text): string {
+		preg_match_all('~([a-zA-Z][a-zA-Z0-9_:-]*+)\s*+=\s*+(?:"([^"]*+)"|\'([^\']*+)\'|([^\s"\'>]++))~', $text, $found, PREG_SET_ORDER);
+
+		$attributes = [];
+
+		foreach ($found as $match) {
+			$name = strtolower($match[1]);
+			$value = html_entity_decode($match[4] ?? $match[3] ?? $match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+			if (isset($attributes[$name])) {
+				continue;
+			}
+
+			if ($name === 'style') {
+				$value = self::style($value);
+			} elseif (($name === 'href' && $tag === 'a') || ($name === 'src' && $tag === 'img')) {
+				$value = self::url($value);
+
+				if ($name === 'src' && preg_match('~^(?:mailto|tel):~i', $value)) {
+					$value = '';
+				}
+			} elseif ($name === 'target' && $tag === 'a') {
+				$value = strtolower($value) === '_blank' ? '_blank' : '';
+			} elseif (!in_array($name, self::ATTRIBUTES, true)) {
+				continue;
+			}
+
+			if ($value !== '' || $name === 'alt') {
+				$attributes[$name] = $name . '="' . self::escape($value) . '"';
+			}
+		}
+
+		if (isset($attributes['target'])) {
+			$attributes['rel'] = 'rel="noopener"';
+		}
+
+		return $attributes ? ' ' . implode(' ', $attributes) : '';
+	}
+
+	/**
+	 * Colours and sizes, nothing that loads something or lies over the page
+	 */
+	private static function style(string $style): string {
+		$rules = [];
+
+		foreach (explode(';', $style) as $rule) {
+			[$name, $value] = array_map('trim', explode(':', $rule, 2) + [1 => '']);
+
+			if (in_array(strtolower($name), self::STYLES, true) && $value !== '' && preg_match('/^[\p{L}\p{N}\s#%.,!()\'"-]+$/u', $value) && !preg_match('/url|expression|image|var|env|attr/i', $value)) {
+				$rules[] = strtolower($name) . ': ' . $value;
+			}
+		}
+
+		return implode('; ', $rules);
 	}
 
 	/**

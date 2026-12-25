@@ -35,6 +35,7 @@ $_['text_filter_group']        = 'Filter Groups';
 $_['text_geo_zone']            = 'Geo Zones';
 $_['text_gdpr']                = 'GDPR';
 $_['text_identifier']          = 'Identifiers';
+$_['text_import']              = 'Import';
 $_['text_information']         = 'Information';
 $_['text_installer']           = 'Installer';
 $_['text_language']            = 'Languages';

@@ -12,6 +12,19 @@ use Fcommerce\System\Library\Rest\Problem;
  */
 class Api extends \Fcommerce\System\Engine\Controller {
 	/**
+	 * Largest JSON body
+	 */
+	private const BYTES = 2097152;
+	/**
+	 * Calls for products that are saved together with their answer: all of it is there, or nothing
+	 */
+	private const WHOLE = ['create', 'addVariant', 'editStock'];
+	/**
+	 * The body as it was sent
+	 */
+	private string $raw = '';
+
+	/**
 	 * @return void
 	 */
 	public function index(): void {
@@ -22,6 +35,9 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		$key = [];
 		$status = 200;
 		$body = null;
+		$claim = '';
+		$owner = bin2hex(random_bytes(16));
+		$whole = false;
 
 		$this->cors();
 
@@ -58,6 +74,11 @@ class Api extends \Fcommerce\System\Engine\Controller {
 
 				$scope = $key['scope'][$endpoint['scope']] ?? 'none';
 
+				// Who may change products may change their stock
+				if ($endpoint['scope'] == 'stock' && $scope != 'write' && ($key['scope']['products'] ?? 'none') != 'none') {
+					$scope = $key['scope']['products'];
+				}
+
 				if ($scope == 'none' || ($endpoint['access'] == 'write' && $scope != 'write')) {
 					throw new Problem(403, 'forbidden', 'This key cannot ' . $endpoint['access'] . ' ' . $endpoint['scope'] . '. Change its scope in System > REST API.');
 				}
@@ -68,21 +89,72 @@ class Api extends \Fcommerce\System\Engine\Controller {
 				$query = $_GET;
 				unset($query['route'], $query['path']);
 
-				$args = match ($endpoint['call']) {
-					'list'       => [$query],
-					'get', 'delete', 'history' => $id === null ? [] : [$id],
-					'create'     => [$this->input()],
-					default      => [$id, $this->input()]
-				};
+				if ($lists = array_filter($query, 'is_array')) {
+					throw new Problem(422, 'invalid', 'Some fields are not valid.', array_fill_keys(array_keys($lists), 'takes one value, not a list'));
+				}
 
-				$body = $model->{$endpoint['call']}(...$args);
+				$input = $method == 'POST' || $method == 'PATCH' ? $this->input($endpoint['path'] == '/images') : [];
 
-				if ($endpoint['call'] == 'create') {
-					$status = 201;
-					header('Location: ' . $this->base() . '/v1' . $endpoint['path'] . '/' . $body['data']['id']);
-				} elseif ($endpoint['call'] == 'delete') {
-					$status = 204;
-					$body = null;
+				if ($method == 'POST') {
+					$claim = $this->claim((int)$key['rest_key_id'], $path, $owner);
+				}
+
+				$done = is_array($claim) ? $claim : null;
+
+				if ($done) {
+					// The same request again: nothing is done twice
+					$status = $done['status'];
+					$body = $done['body'];
+
+					header('Idempotent-Replayed: true');
+				} else {
+					$status = match ($endpoint['call']) {
+						'create', 'addVariant' => 201,
+						'delete'               => 204,
+						default                => 200
+					};
+
+					$call = static fn (): mixed => $model->{$endpoint['call']}(...match ($endpoint['call']) {
+						'list', 'stock'     => [$query],
+						'get', 'variants'   => $id === null ? [] : [$id, $query],
+						'delete', 'history' => [$id],
+						default             => $id === null ? [$input] : [$id, $input]
+					});
+
+					$finish = function (mixed $body) use ($claim, $owner, $status): void {
+						if ($claim && !$this->model_rest_key->finishRequest($claim, $owner, $status, $body)) {
+							throw new Problem(409, 'in_progress', 'The same request was sent again, and that one is done now. Ask again in a moment.');
+						}
+					};
+
+					// When the server stops in the middle, the stock is not changed and the same request may come again
+					$whole = $claim && $endpoint['model'] == 'product' && in_array($endpoint['call'], self::WHOLE, true);
+
+					if ($whole) {
+						$body = (new \Fcommerce\System\Library\ProductChange($this->registry))->transaction(static function () use ($call, $finish): mixed {
+							$body = $call();
+
+							$finish($body);
+
+							return $body;
+						});
+					} else {
+						$body = $call();
+
+						$finish($body);
+					}
+
+					$claim = '';
+
+					if ($status == 204) {
+						$body = null;
+					}
+				}
+
+				$created = $status == 201 ? ((object)((array)$body)['data'])->id ?? 0 : 0;
+
+				if ($created) {
+					header('Location: ' . $this->base() . '/v1' . ($endpoint['call'] == 'addVariant' ? '/products' : $endpoint['path']) . '/' . $created);
 				}
 			}
 		} catch (Problem $e) {
@@ -92,6 +164,18 @@ class Api extends \Fcommerce\System\Engine\Controller {
 			$this->log->write('REST ' . $method . ' ' . $path . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
 			$status = 500;
 			$body = ['error' => ['code' => 'server_error', 'message' => 'Something went wrong on the server. The error log has the details.']];
+
+			// A part of it may be done. The same request gets the same answer, so that nothing is done twice.
+			if (is_string($claim) && $claim !== '' && !$whole) {
+				$this->model_rest_key->finishRequest($claim, $owner, $status, $body);
+
+				$claim = '';
+			}
+		}
+
+		// Nothing was done, so the same request may be tried again
+		if (is_string($claim) && $claim !== '') {
+			$this->model_rest_key->dropRequest($claim, $owner);
 		}
 
 		// Log only while the API is on. Calls without a valid key are capped, so a script cannot fill the database.
@@ -205,10 +289,30 @@ class Api extends \Fcommerce\System\Engine\Controller {
 	/**
 	 * The JSON body of the request
 	 *
+	 * @param bool $file also takes a form with a file in it
+	 *
 	 * @return array<string, mixed>
 	 */
-	private function input(): array {
-		$raw = (string)file_get_contents('php://input', false, null, 0, 2097152);
+	private function input(bool $file = false): array {
+		$length = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+
+		if ($file && str_starts_with(strtolower((string)($_SERVER['CONTENT_TYPE'] ?? '')), 'multipart/form-data')) {
+			// PHP throws away a form that is larger than it allows
+			if ($length && !$_POST && !$_FILES) {
+				throw new Problem(413, 'too_large', 'This file is larger than the server takes (post_max_size ' . ini_get('post_max_size') . ').');
+			}
+
+			return array_filter($_POST, 'is_scalar') + ['file' => $_FILES['file'] ?? null];
+		}
+
+		$most = $file ? 22020096 : self::BYTES;
+		$raw = $length > $most ? '' : (string)file_get_contents('php://input', false, null, 0, $most + 1);
+
+		if ($length > $most || strlen($raw) > $most) {
+			throw new Problem(413, 'too_large', 'The body is larger than ' . $most / 1048576 . ' MB. Send it in several requests.');
+		}
+
+		$this->raw = $raw;
 
 		if (trim($raw) === '') {
 			return [];
@@ -221,6 +325,44 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * A POST with an Idempotency-Key is done once: when the answer got lost, the same request with the same key gives that answer again
+	 *
+	 * @return array<string, mixed>|string the answer of before, or what to finish afterwards ('' without a key)
+	 */
+	private function claim(int $rest_key_id, string $path, string $owner): array|string {
+		$name = trim((string)($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''));
+
+		if ($name === '') {
+			return '';
+		}
+
+		if (strlen($name) > 255 || preg_match('/[^\x20-\x7e]/', $name)) {
+			throw new Problem(400, 'bad_request', 'The Idempotency-Key needs 1 to 255 letters, numbers or signs.');
+		}
+
+		$file = $_FILES['file']['tmp_name'] ?? '';
+		$content = $this->raw . json_encode([$path, $_GET, $_POST]) . (is_string($file) && is_uploaded_file($file) ? hash_file('sha256', $file) : '');
+
+		$claim = hash('sha256', $rest_key_id . "\n" . $name);
+		$request = $this->model_rest_key->addRequest($claim, hash('sha256', $content), $owner);
+
+		if (!$request) {
+			return $claim;
+		}
+
+		if (!hash_equals($request['request_hash'], hash('sha256', $content))) {
+			throw new Problem(422, 'idempotency_key_used', 'This Idempotency-Key was used for another request. Use a new one for each request.');
+		}
+
+		if (!$request['status']) {
+			throw new Problem(409, 'in_progress', 'The same request is still running. Ask again in a moment.');
+		}
+
+		// Objects stay objects: {} is not []
+		return ['status' => (int)$request['status'], 'body' => json_decode((string)$request['response'])];
 	}
 
 	/**
@@ -261,9 +403,9 @@ class Api extends \Fcommerce\System\Engine\Controller {
 			header('Access-Control-Allow-Origin: ' . $origin);
 			header('Vary: Origin');
 			header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
-			header('Access-Control-Allow-Headers: Authorization, Content-Type, X-Api-Key');
+			header('Access-Control-Allow-Headers: Authorization, Content-Type, Idempotency-Key, X-Api-Key');
 			header('Access-Control-Max-Age: 600');
-			header('Access-Control-Expose-Headers: Location, X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After');
+			header('Access-Control-Expose-Headers: Location, Idempotent-Replayed, X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After');
 		}
 	}
 

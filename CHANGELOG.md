@@ -4,6 +4,46 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.4.0: Many products at once
+
+Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.0) · [Changes since 3.3.2](https://github.com/fossasoft/f-commerce/compare/v3.3.2...v3.4.0)
+
+**[Catalog > Import](docs/import.md) adds and changes many products with one file from Excel, LibreOffice, Google Sheets or a supplier.** You see what will change before anything is saved, and you can take it back for 30 days.
+
+### Import
+
+- **The columns are recognised by their names**, in every language of the shop. So are the alphabet, the sign between the columns, and how numbers and dates are written.
+- **Everything a product has:** prices, sales, stock, texts in each language, categories, brand, pictures, options, attributes, filters, sizes, contents and safety details. Variants have rows of their own.
+- **A preview** with the values before and after, and the brands and categories that will be added.
+- **Rules for prices:** with or without VAT, some per cent more, rounded, or up to the next price that ends in .90.
+- **What is not in the file** can stay, get no stock or be switched off, in the brands or categories that you choose.
+- **Profiles** keep the columns and rules of each supplier. The next file with the same columns uses them by itself.
+- **Take it back:** products get their old values again and new ones go. What was changed or ordered since then stays.
+- **Rows with errors** say what is wrong, and come as an Excel file to put right.
+- **Up to 50,000 rows.** It works in small steps, so it also runs on simple hosting. When it stops, it goes on where it was.
+- **Pictures from the web** are fetched after the products, only from public addresses.
+- **Export for import** saves your products as a file that you can change and bring back.
+
+### REST API and command line
+
+- **[Many products in one request](docs/rest-api.md#many-products):** up to 100 products, or up to 500 lines of stock and prices found by SKU.
+- **Options, attributes, filters, sale prices, related products, variants and pictures** can be read and changed too.
+- **A key for stock only**, for a warehouse or a till. Options, attributes, filters and pictures have scopes of their own, so the keys that you have can do what they could before.
+- **What the shop cannot work with is refused**, with the name of the field: a price below 0, a date that does not exist, or a brand or category that is not there.
+- **The same request twice does it once**, with an `Idempotency-Key`.
+- `php fc product` has `import`, `undo`, `export`, `batch` and `stock`, and there are `php fc option`, `attribute` and `filter`.
+
+### For extensions
+
+- One event says [which products changed](docs/extensions.md#when-products-change), wherever that came from. An extension can also add columns and kinds of files to the import.
+
+### Corrected
+
+- **A value of an option that a variant is made of cannot be taken away** in the product form any more. It says which variants need it.
+- **Filters of the REST API** also work in a shop that uses the database driver PDO, and find codes with an apostrophe.
+
+**After the update:** **Catalog > Import** is there for user groups that can change products. Nothing in the shop changes by itself. **System > Features > Import products** switches it off. Requests to the REST API can be up to 2 MB, pictures more.
+
 ## 3.3.2: English only
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.3.2) · [Changes since 3.3.1](https://github.com/fossasoft/f-commerce/compare/v3.3.1...v3.3.2)

@@ -226,6 +226,8 @@ $_['help_points']                = 'Number of points needed to buy this item. If
 // Button
 $_['button_builder']             = 'Open in the Page Builder';
 $_['button_export']              = 'Export to Excel';
+$_['button_export_import']       = 'Export for import: the products of this list with all fields';
+$_['button_import']              = 'Import products';
 $_['button_contents']            = 'Contents for price per unit';
 $_['button_document']            = 'Add a PDF';
 $_['button_preview']             = 'Preview';
@@ -247,6 +249,7 @@ $_['error_document']             = 'The file did not arrive. It may be larger th
 $_['error_document_type']        = 'Only PDF files can be added!';
 $_['error_required']             = '%s required!';
 $_['error_option_value']         = 'Option values required for %s!';
+$_['error_option_variant']       = 'Warning: These variants are made of an option value that is not in the list any more: %s. Add it again, or delete the variants first.';
 $_['text_price_history'] = 'Price history';
 $_['text_price_now'] = 'Now';
 $_['text_price_sale'] = 'In the sale, customers see %s as the old price: the lowest price of the 30 days before the sale.';

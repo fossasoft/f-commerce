@@ -194,6 +194,16 @@ php fc product create --json=product.json
 php fc product update 42 --price=17.50
 php fc product update 42 --contents=250 --contents-unit=g   # for the price per kilo
 php fc product delete 42
+php fc product batch --json=products.json                   # create or change up to 100 at once
+php fc product stock --sku=TEE-1                            # stock and price of products and variants
+php fc product stock --all --format=csv                     # of all of them
+php fc product stock --json=stock.json                      # change up to 500 at once
+
+php fc product import prices.xlsx --dry-run                 # say what would change
+php fc product import prices.xlsx --match=SKU --mode=change
+php fc product undo 12                                      # take an import back
+php fc product imports
+php fc product export products.xlsx                         # all products, for the import
 
 php fc order list --status=1 --from=2026-12-01
 php fc order get 1001
@@ -209,7 +219,23 @@ php fc customer delete anna@example.com
 
 These commands use the same fields as the [REST API](rest-api.md): `--json=<file>` takes the same JSON as `POST /v1/products` or `/v1/customers`, and `--format=json` prints what `GET` returns. Lists show 20 at a time. Use `--page`, `--limit` (up to 100) or `--all`.
 
+`product import` takes the same files as **Catalog > Import**, with the same profiles and rules. See [import products](import.md). It returns `1` when a row has an error.
+
 `order status` works like the history form on the admin's order page: stock, coupons, reward points and store credit follow the new status. If they no longer cover the order, it gets the fraud status and the command says so.
+
+### option, attribute, attribute-group, filter, filter-group
+
+What products are described with. Each one has `list`, `get`, `create`, `update` and `delete`, with the same fields as the [REST API](rest-api.md#many-products).
+
+```sh
+php fc option list
+php fc option create --json=size.json
+php fc attribute-group create --name=Details
+php fc attribute create --name=Material --group_id=3
+php fc filter list --format=json
+```
+
+One that a product needs cannot be deleted.
 
 ### install: install without a browser
 

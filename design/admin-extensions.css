@@ -616,3 +616,308 @@
     flex-basis: calc(100% - 80px);
   }
 }
+
+/* Import of products */
+#fc-imports .card-header h2, #fc-import .card-header h2, .fc-import-reading h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+#fc-import div.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+#fc-import summary {
+  cursor: pointer;
+}
+.fc-import-reading > summary {
+  padding: 16px 20px;
+}
+.fc-import-errors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+.fc-import-errors > span {
+  flex: 1 1 16rem;
+}
+#fc-import [hidden], #fc-imports [hidden] {
+  display: none !important;
+}
+.fc-import-drop {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.fc-import-drop p {
+  margin: 0;
+}
+.fc-import-drop.is-over {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+.fc-import-drop:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.fc-import-drop-icon {
+  color: var(--muted-foreground);
+  font-size: 1.5rem;
+}
+.fc-import-sending, .fc-import-work {
+  display: grid;
+  gap: 12px;
+}
+.fc-import-sending {
+  padding: 32px 0;
+}
+.fc-import-sending p, .fc-import-work p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fc-import-work .btn {
+  justify-self: start;
+}
+.fc-import-files, .fc-import-list, .fc-import-columns, .fc-import-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-import-files {
+  margin-top: 20px;
+}
+.fc-import-files > li, .fc-import-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.fc-import-files > li:last-child, .fc-import-list > li:last-child {
+  padding-bottom: 0;
+}
+.fc-import-list > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.fc-import-list + .pagination {
+  margin-top: 16px;
+}
+.fc-import-files > li > div, .fc-import-what {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fc-import-files p, .fc-import-what p, .fc-import-name p {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+}
+.fc-import-buttons, .fc-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fc-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+}
+.fc-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fc-steps span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: .75rem;
+}
+.fc-steps [aria-current] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.fc-steps [aria-current] span {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.fc-import-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 16px 24px;
+}
+.fc-import-fields + .btn, .fc-import-fields + .fc-import-fields {
+  margin-top: 16px;
+}
+.fc-import-fields .form-text {
+  margin: 4px 0 0;
+}
+.fc-import-fields fieldset {
+  min-width: 0;
+}
+.fc-import-checks {
+  max-height: 16rem;
+  margin-top: 8px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.fc-import-checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 0;
+}
+.fc-import-checks .form-check-input {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+}
+.fc-import-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fc-import-profile .form-label {
+  margin: 0;
+}
+.fc-import-profile :is(.form-select,.form-control) {
+  flex: 0 1 20rem;
+  width: auto;
+  min-width: 0;
+}
+.fc-import-narrow {
+  max-width: 24rem;
+}
+.fc-import-heads, .fc-import-columns > li {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr);
+  gap: 8px 24px;
+}
+.fc-import-heads {
+  padding-bottom: 8px;
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+}
+.fc-import-columns > li {
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.fc-import-columns > .is-fixed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+#import-fixed > li:last-child {
+  margin-bottom: 12px;
+}
+.fc-import-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fc-import-extra {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fc-import-error {
+  color: var(--destructive);
+}
+.fc-import-created {
+  margin-bottom: 16px;
+}
+.fc-import-created dl {
+  margin: 8px 0 0;
+}
+.fc-import-created dd {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.fc-import-rows > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.fc-import-rows > li:first-child {
+  border-top: 0;
+}
+.fc-import-rows p {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.fc-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.fc-import-note {
+  color: var(--muted-foreground);
+}
+.fc-import-changes {
+  margin: 4px 0 0;
+}
+.fc-import-changes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 2px 0;
+}
+.fc-import-changes dt {
+  color: var(--muted-foreground);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.fc-import-changes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fc-import-changes del {
+  color: var(--muted-foreground);
+}
+.fc-import-changes ins {
+  text-decoration: none;
+}
+#import-rows[aria-busy] {
+  opacity: .5;
+}
+@media (max-width: 767px) {
+  .fc-import-heads {
+    display: none;
+  }
+  .fc-import-columns > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fc-import-columns > .is-fixed {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .fc-import-columns > .is-fixed > .fc-import-field {
+    grid-column: 1 / -1;
+  }
+  .fc-import-changes > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 0;
+  }
+}

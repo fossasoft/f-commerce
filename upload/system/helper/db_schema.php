@@ -9063,6 +9063,22 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'rest_request',
+		'field' => [
+			['name' => 'key_hash', 'type' => 'char(64)', 'not_null' => true],
+			['name' => 'request_hash', 'type' => 'char(64)', 'not_null' => true],
+			['name' => 'status', 'type' => 'smallint(3)', 'not_null' => true, 'default' => '0'],
+			['name' => 'response', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['key_hash'],
+		'index'   => [['name' => 'date_added', 'key' => ['date_added']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'shipping_rule',
 		'field' => [
 			['name' => 'shipping_rule_id', 'type' => 'int(11)', 'auto_increment' => true],
@@ -9580,6 +9596,77 @@ function fc_db_schema() {
 			['name' => 'date_mailed', 'key' => ['date_mailed']]
 		],
 		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// Imports and other changes of many products at once
+	$tables[] = [
+		'name'  => 'product_batch',
+		'field' => [
+			['name' => 'product_batch_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'type', 'type' => 'varchar(16)', 'not_null' => true, 'default' => 'import'],
+			['name' => 'name', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'folder', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'username', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'state', 'type' => 'varchar(16)', 'not_null' => true, 'default' => 'upload'],
+			['name' => 'setting', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'position', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'message', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_finished', 'type' => 'datetime']
+		],
+		'primary' => ['product_batch_id'],
+		'index'   => [['name' => 'state', 'key' => ['state']], ['name' => 'date_added', 'key' => ['date_added']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// What happened to each row, and what was there before
+	$tables[] = [
+		'name'  => 'product_batch_row',
+		'field' => [
+			['name' => 'product_batch_row_id', 'type' => 'bigint(20)', 'auto_increment' => true],
+			['name' => 'product_batch_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'row', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'result', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'undo', 'type' => 'varchar(16)', 'not_null' => true, 'default' => ''],
+			['name' => 'value', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'model', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'name', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'message', 'type' => 'text', 'not_null' => true],
+			['name' => 'pictures', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'before', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'after', 'type' => 'mediumtext', 'not_null' => true]
+		],
+		'primary' => ['product_batch_row_id'],
+		'index'   => [
+			['name' => 'batch_result', 'key' => ['product_batch_id', 'result']],
+			['name' => 'batch_row', 'key' => ['product_batch_id', 'row']],
+			['name' => 'batch_product', 'key' => ['product_batch_id', 'product_id']],
+			['name' => 'batch_value', 'key' => ['product_batch_id', 'value']],
+			['name' => 'batch_model', 'key' => ['product_batch_id', 'model']]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'import_profile',
+		'field' => [
+			['name' => 'import_profile_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'setting', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['import_profile_id'],
+		'index'   => [['name' => 'name', 'key' => ['name']]],
+		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
 	];
