@@ -40,6 +40,10 @@ foreach ($cases as [$contents, $unit, $want]) {
 check('kilo, litre, metre, area, piece and wash', $got, array_map(static fn (array $case): string => preg_replace('/(\.\d*?[1-9])0+€/', '$1€', $case[2]), $cases));
 check('a unit that does not exist is refused', [str_contains(change(PRODUCT, ['contents' => 5, 'contents_unit' => 'stone']), 'contents_unit'), value('SELECT contents_unit FROM fc_product WHERE product_id = ' . PRODUCT)], [true, 'piece']);
 
+sql("UPDATE fc_product SET contents = 0, contents_unit = '' WHERE product_id = " . PRODUCT);
+check('an amount alone is refused, also from the command line', [str_contains(change(PRODUCT, ['contents' => 5]), 'contents_unit'), str_contains(shop('product', 'update', (string)PRODUCT, '--contents=5'), 'contents_unit')], [true, true]);
+shop('product', 'update', (string)PRODUCT, '--contents=5', '--contents-unit=kg');
+check('fields of the command line can have a dash', value('SELECT CONCAT(contents, contents_unit) FROM fc_product WHERE product_id = ' . PRODUCT), '5.0000kg');
 change(PRODUCT, ['contents' => 250, 'contents_unit' => 'g']);
 check('once on the page', substr_count(page(), 'data-fc-unit-price'), 1);
 sale(5, 4);

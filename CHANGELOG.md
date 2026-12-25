@@ -4,6 +4,15 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.1.1: Contents from the command line
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.1.1) · [Changes since 3.1.0](https://github.com/fossasoft/f-commerce/compare/v3.1.0...v3.1.1)
+
+### Corrected
+
+- `php fc product update 42 --contents=250 --contents-unit=g` said that it saved the product, but did not save the contents. Every field can now have a dash or an underscore.
+- The REST API and `php fc` refuse contents without a unit, instead of leaving them out.
+
 ## 3.1.0: Prices per unit and product safety
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.1.0) · [Changes since 3.0.0](https://github.com/fossasoft/f-commerce/compare/v3.0.0...v3.1.0)

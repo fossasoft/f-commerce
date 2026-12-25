@@ -114,6 +114,8 @@ class Product extends Resource {
 			$this->fail(422, 'invalid', 'Some fields are not valid.', ['model' => 'needs 1 to 64 characters']);
 		}
 
+		$this->needUnit($fields);
+
 		$data = $fields + [
 			'master_id'       => 0,
 			'location'        => '',
@@ -198,9 +200,16 @@ class Product extends Resource {
 		$library = new \Fcommerce\System\Library\ProductSafety($this->registry);
 		$safety = isset($body['safety']) ? $this->safety($body['safety'], $library->get($product_id)) : null;
 
-		// Everything is checked: now save
 		$contents = array_intersect_key($fields, ['contents' => 0, 'contents_unit' => '']);
 		$fields = array_diff_key($fields, $contents);
+
+		if ($contents) {
+			$contents += $this->db->query("SELECT `contents`, `contents_unit` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
+
+			$this->needUnit($contents);
+		}
+
+		// Everything is checked: now save
 
 		$set = [];
 
@@ -244,8 +253,6 @@ class Product extends Resource {
 		}
 
 		if ($contents) {
-			$contents += $this->db->query("SELECT `contents`, `contents_unit` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
-
 			$this->model_catalog_product->changeContents($product_id, (float)$contents['contents'], (string)$contents['contents_unit']);
 		}
 
@@ -286,6 +293,19 @@ class Product extends Resource {
 		$this->get($product_id);
 		$this->load->model('catalog/product');
 		$this->model_catalog_product->deleteProduct($product_id);
+	}
+
+	/**
+	 * An amount says nothing without its unit
+	 *
+	 * @param array<string, mixed> $contents
+	 *
+	 * @return void
+	 */
+	private function needUnit(array $contents): void {
+		if ((float)($contents['contents'] ?? 0) > 0 && ($contents['contents_unit'] ?? '') === '') {
+			$this->fail(422, 'invalid', 'Some fields are not valid.', ['contents_unit' => 'needed with contents, use one of: ' . implode(', ', array_keys(\Fcommerce\System\Library\UnitPrice::UNITS))]);
+		}
 	}
 
 	/**

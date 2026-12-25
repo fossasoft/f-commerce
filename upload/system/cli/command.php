@@ -124,8 +124,11 @@ abstract class Command {
 		}
 
 		foreach ($fields as $field) {
-			if (isset($this->option[$field]) && $this->option[$field] !== true) {
-				$body[$field] = $this->option[$field];
+			// --contents-unit is the same as --contents_unit
+			$value = $this->option[$field] ?? $this->option[str_replace('_', '-', $field)] ?? true;
+
+			if ($value !== true) {
+				$body[$field] = $value;
 			}
 		}
 
