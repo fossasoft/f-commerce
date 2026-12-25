@@ -211,6 +211,38 @@ class Product extends Resource {
 
 		// Everything is checked: now save
 
+		$before = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->row;
+		$sent = array_fill_keys(array_keys($fields), 1);
+
+		if (isset($descriptions)) {
+			$before['product_description'] = $this->model_catalog_product->getDescriptions($product_id);
+
+			foreach ($this->languages() as $code => $language_id) {
+				if ($keys = array_intersect(self::TEXT, array_keys((array)($body['descriptions'][$code] ?? [])))) {
+					$sent['product_description'][$language_id] = array_fill_keys($keys, 1);
+				}
+			}
+		}
+
+		if ($codes !== null) {
+			$sent['product_code'] = 1;
+		}
+
+		if ($images !== null) {
+			$before['product_image'] = $this->model_catalog_product->getImages($product_id);
+			$sent['product_image'] = 1;
+		}
+
+		if ($categories !== null) {
+			$before['product_category'] = $this->model_catalog_product->getCategories($product_id);
+			$sent['product_category'] = 1;
+		}
+
+		if ($stores !== null) {
+			$before['product_store'] = $this->model_catalog_product->getStores($product_id);
+			$sent['product_store'] = 1;
+		}
+
 		$set = [];
 
 		foreach ($fields as $name => $value) {
@@ -279,9 +311,16 @@ class Product extends Resource {
 			}
 		}
 
+		// Its variants follow. What a variant is given stays with it.
+		$variants = $this->model_catalog_product->changeVariants($product_id, $sent, $before);
+
 		// What the product costs may have changed: the prices of campaigns and the price history follow
 		if ($categories !== null || array_intersect(['price', 'status', 'date_available', 'manufacturer_id'], array_keys($fields))) {
-			(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
+			$campaign = new \Fcommerce\System\Library\Campaign($this->registry);
+
+			foreach ([$product_id, ...$variants] as $id) {
+				$campaign->refresh($id);
+			}
 		}
 
 		$this->cache->delete('product');

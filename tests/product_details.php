@@ -124,6 +124,46 @@ if ($option) {
 	change($sized, ['contents' => 4]);
 	check('and keeps what was written for it', [$contents($variant), $contents($sized)], ['800 g', '4 kg']);
 
+	// What the REST API, php fc and the switch in the list change
+	$have = static fn (string $field, int $product_id): string => value('SELECT ' . $field . ' FROM fc_product WHERE product_id = ' . $product_id);
+	$name = static fn (int $product_id): string => value('SELECT name FROM fc_product_description WHERE language_id = 1 AND product_id = ' . $product_id);
+	$in = static fn (int $product_id): array => array_column(sql('SELECT category_id FROM fc_product_to_category WHERE product_id = ' . $product_id . ' ORDER BY category_id'), 'category_id');
+	$switch = static fn (int $product_id, int $status): string => adminRequest('catalog/product.status' . $session, ['product_id' => $product_id, 'status' => $status]);
+	[$first, $second] = array_column(sql('SELECT category_id FROM fc_category ORDER BY category_id LIMIT 2'), 'category_id');
+	$was = [$name($sized), $in($sized), $have('manufacturer_id', $sized), $have('model', $sized), $have('image', $sized)];
+	change($sized, ['price' => 11, 'weight' => 2.5, 'image' => 'catalog/new.jpg', 'images' => ['catalog/a.jpg', 'catalog/b.jpg'], 'categories' => [(int)$second], 'descriptions' => ['en-gb' => ['name' => 'Sized & new']]]);
+	check('a variant gets what changes on its main product', [(float)$have('price', $variant), (float)$have('weight', $variant), $have('image', $variant), array_column(sql('SELECT image FROM fc_product_image WHERE product_id = ' . $variant . ' ORDER BY sort_order'), 'image'), $in($variant), $name($variant)], [11.0, 2.5, 'catalog/new.jpg', ['catalog/a.jpg', 'catalog/b.jpg'], [$second], 'Sized &amp; new']);
+	check('and its price history knows', (float)value('SELECT price FROM fc_product_price_history WHERE product_id = ' . $variant . ' ORDER BY product_price_history_id DESC LIMIT 1'), 11.0);
+	change($sized, ['quantity' => 40, 'model' => 'MAIN', 'codes' => ['SKU' => 'MAIN-1']]);
+	check('not its stock, model and codes', [$have('quantity', $variant), $have('model', $variant) === 'MAIN', value("SELECT COUNT(*) FROM fc_product_code WHERE value = 'MAIN-1'")], ['5', false, '1']);
+	change($variant, ['price' => 13, 'categories' => [(int)$first, (int)$second], 'descriptions' => ['en-gb' => ['name' => 'Small']]]);
+	$own = json_decode($have('override', $variant), true);
+	check('what a variant is given is its own', [$own['price'] ?? 0, $own['product_category'] ?? 0, $own['product_description'][1] ?? [], isset($own['weight']), isset($own['variant'])], [1, 1, ['name' => 1], false, true]);
+	change($sized, ['price' => 12, 'weight' => 3, 'categories' => [(int)$first], 'descriptions' => ['en-gb' => ['name' => 'Sized again', 'tag' => 'both']]]);
+	check('and stays when the main product changes', [(float)$have('price', $variant), $in($variant), $name($variant), (float)$have('weight', $variant), value('SELECT tag FROM fc_product_description WHERE language_id = 1 AND product_id = ' . $variant)], [13.0, [$first, $second], 'Small', 3.0, 'both']);
+	sql('UPDATE fc_product SET weight = 9 WHERE product_id = ' . $variant);
+	change($sized, ['weight' => 3]);
+	check('the same value again changes no variant', (float)$have('weight', $variant), 9.0);
+	$switch($sized, 0);
+	check('off in the list, its variants are off too', [$have('status', $sized), $have('status', $variant)], ['0', '0']);
+	$switch($sized, 1);
+	check('and on again', [$have('status', $sized), $have('status', $variant)], ['1', '1']);
+	sql('UPDATE fc_product SET status = 0 WHERE product_id = ' . $variant);
+	$switch($sized, 0);
+	$switch($sized, 1);
+	check('one that was off by itself stays off', $have('status', $variant), '0');
+	$switch($variant, 1);
+	change($sized, ['status' => false]);
+	check('one that was switched on by itself stays on', $have('status', $variant), '1');
+	change($sized, ['status' => true, 'manufacturer_id' => 0]);
+
+	foreach (['manufacturer_id', 'manufacturer'] as $key) {
+		adminRequest('catalog/product.save' . $session, ['product_id' => $variant, 'manufacturer_id' => 77, 'override' => $form['override'] + [$key => 1]] + $form);
+		check('a variant can have a brand of its own (' . $key . ')', $have('manufacturer_id', $variant), '77');
+	}
+
+	change($sized, ['descriptions' => ['en-gb' => ['name' => html_entity_decode($was[0]), 'tag' => '']], 'categories' => array_map('intval', $was[1]), 'manufacturer_id' => (int)$was[2], 'model' => $was[3], 'image' => $was[4], 'images' => [], 'codes' => ['SKU' => ''], 'price' => 10]);
+
 	$several = static fn (array $post): array => json_decode(adminRequest('catalog/product.contents' . $session, $post), true) ?? [];
 	sql('UPDATE fc_product SET weight = 1.5, weight_class_id = 1 WHERE product_id = ' . PRODUCT);
 	$answer = $several(['selected' => [PRODUCT, 999999, 'x'], 'weight' => 1, 'preview' => 1]);

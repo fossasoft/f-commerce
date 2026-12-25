@@ -4,6 +4,19 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.3.1: Variants follow their main product
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.3.1) · [Changes since 3.3.0](https://github.com/fossasoft/f-commerce/compare/v3.3.0...v3.3.1)
+
+### Corrected
+
+- **A change of a main product reaches its variants**, also when it comes through the [REST API](docs/rest-api.md) or `php fc product update`: price, tax, on and off, brand, weight, pictures, categories, stores and texts. Until now only the form in the admin did that, so a variant could keep an old price. Stock, model, codes and page address stay with each product.
+- **What the API or the command line sets for a variant stays.** It is now marked as the variant's own value. Before, the next save of the main product took it back.
+- **On and off in the list of products** goes to the variants too, as in the form. A variant that was off by itself stays off.
+- **A variant can have a brand of its own.** The switch was there, but the brand of the main product came back when you saved.
+
+**After the update:** nothing changes by itself. Did you change prices of products with variants through the API or the command line before? Open such a product in **Catalog > Products** and save it once: its variants then get its values, except those with a switch that is on. Did a program set other prices for variants? Let it send them again first, or turn on the switch next to the price.
+
 ## 3.3.0: Build your product pages
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.3.0) · [Changes since 3.2.0](https://github.com/fossasoft/f-commerce/compare/v3.2.0...v3.3.0)

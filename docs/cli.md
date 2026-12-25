@@ -231,7 +231,7 @@ find /backups -name 'shop-*.sql' -mtime +14 -delete
 # Tell me when an update is out
 php fc core check-update --quiet; [ $? -eq 2 ] && echo "f-commerce update available"
 
-# Prices up 5% for one manufacturer
+# Prices up 5% for one manufacturer. Variants without a price of their own follow.
 for id in $(php fc product list --manufacturer=8 --all --format=ids); do
   price=$(php fc product get "$id" --fields=price --format=json | php -r 'echo json_decode(stream_get_contents(STDIN))->price * 1.05;')
   php fc product update "$id" --price="$price"

@@ -82,6 +82,10 @@ A key can also have:
 | GET | `/orders/{id}/history` | orders: read | Status history of an order |
 | POST | `/orders/{id}/history` | orders: write | Change the status of an order. Stock, reward points and emails work like in the admin. |
 
+### Variants
+
+A variant is a product too, with its own `id`. When you change its main product, the variant gets the same change. It keeps its own stock, model, codes and page address, and every value that was set for the variant itself. What you send for a variant becomes its own: later changes of the main product leave it alone. In the admin this is the switch next to the field. Turn it off there to follow the main product again.
+
 ### Filters
 
 All lists take `page` (from 1) and `limit` (1 to 100, default 20).

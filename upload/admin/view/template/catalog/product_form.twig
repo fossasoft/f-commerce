@@ -529,7 +529,7 @@
                     {% if master_id %}
                       <div class="input-group-text">
                         <div class="form-switch">
-                          <input type="checkbox" name="override[manufacturer]" value="1" id="input-variant-manufacturer" data-fc-toggle="switch" data-fc-target="#input-manufacturer" class="form-check-input"{% if override.manufacturer %} checked{% endif %}/> <label for="input-variant-manufacturer" class="form-check-label"></label>
+                          <input type="checkbox" name="override[manufacturer_id]" value="1" id="input-variant-manufacturer" data-fc-toggle="switch" data-fc-target="#input-manufacturer" class="form-check-input"{% if override.manufacturer_id or override.manufacturer %} checked{% endif %}/> <label for="input-variant-manufacturer" class="form-check-label"></label>
                         </div>
                       </div>
                     {% endif %}
