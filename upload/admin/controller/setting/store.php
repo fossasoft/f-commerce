@@ -154,6 +154,7 @@ class Store extends \Fcommerce\System\Engine\Controller {
 
 		$data['save'] = $this->url->link('setting/store.save', 'user_token=' . $this->session->data['user_token']);
 		$data['back'] = $this->url->link('setting/store', 'user_token=' . $this->session->data['user_token']);
+		$data['feature'] = $this->user->hasPermission('access', 'setting/feature') ? $this->url->link('setting/feature', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . (int)($this->request->get['store_id'] ?? 0)) : '';
 
 		if (isset($this->request->get['store_id'])) {
 			// Setting
@@ -437,7 +438,8 @@ class Store extends \Fcommerce\System\Engine\Controller {
 		if (isset($setting_info['config_checkout_guest'])) {
 			$data['config_checkout_guest'] = $setting_info['config_checkout_guest'];
 		} else {
-			$data['config_checkout_guest'] = '';
+			// Without its own setting a store does what System > Features says
+			$data['config_checkout_guest'] = isset($this->request->get['store_id']) && $this->feature->in('guest', (int)$this->request->get['store_id']);
 		}
 
 		if (isset($setting_info['config_checkout_id'])) {
@@ -763,7 +765,15 @@ class Store extends \Fcommerce\System\Engine\Controller {
 			} else {
 				$this->model_setting_store->editStore($this->request->post['store_id'], $this->request->post);
 
-				$this->model_setting_setting->editSetting('config', $this->request->post, $this->request->post['store_id']);
+				// A store that does what the main store does goes on to do so, unless somebody changed the switch
+				$guest = !empty($this->request->post['config_checkout_guest']);
+				$follows = !isset($this->model_setting_setting->getSetting('config', (int)$this->request->post['store_id'])['config_checkout_guest']);
+
+				$this->model_setting_setting->editSetting('config', $follows ? array_diff_key($this->request->post, ['config_checkout_guest' => '']) : $this->request->post, $this->request->post['store_id']);
+
+				if ($follows && $guest !== $this->feature->in('guest', (int)$this->request->post['store_id'])) {
+					$this->feature->save('guest', $guest, (int)$this->request->post['store_id']);
+				}
 			}
 
 			$json['success'] = $this->language->get('text_success');

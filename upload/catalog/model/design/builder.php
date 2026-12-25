@@ -90,6 +90,10 @@ class Builder extends \Fcommerce\System\Engine\Model {
 	 * $page = $this->model_design_builder->getPage('information', $information_id);
 	 */
 	public function getPage(string $kind, int $target_id = 0): array {
+		if (!$this->feature->on('page_builder')) {
+			return [];
+		}
+
 		$store_id = $kind === 'home' ? (int)$this->config->get('config_store_id') : 0;
 
 		$key = $kind . '-' . $target_id . '-' . $store_id;

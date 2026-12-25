@@ -11,6 +11,10 @@ class CustomerFlag {
 	 * @var object
 	 */
 	private object $db;
+	/**
+	 * @var bool whether System > Features has them on
+	 */
+	private bool $status;
 
 	/**
 	 * Constructor
@@ -19,6 +23,7 @@ class CustomerFlag {
 	 */
 	public function __construct(\Fcommerce\System\Engine\Registry $registry) {
 		$this->db = $registry->get('db');
+		$this->status = !$registry->has('feature') || $registry->get('feature')->on('flag');
 	}
 
 	/**
@@ -73,7 +78,7 @@ class CustomerFlag {
 			$where[] = "`telephone` IN (" . $list($phones) . ")";
 		}
 
-		if (!$where) {
+		if (!$where || !$this->status) {
 			return $found;
 		}
 

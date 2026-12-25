@@ -38,6 +38,10 @@ class UnitPrice {
 	 */
 	private \Fcommerce\System\Engine\Registry $registry;
 	/**
+	 * @var bool System > Features can switch it off, everywhere or in one place
+	 */
+	private bool $on;
+	/**
 	 * @var array<string, array<string, string>> texts by language code
 	 */
 	private static array $texts = [];
@@ -46,9 +50,11 @@ class UnitPrice {
 	 * Constructor
 	 *
 	 * @param \Fcommerce\System\Engine\Registry $registry
+	 * @param string                            $place    where it goes: product, list, search, cart or checkout
 	 */
-	public function __construct(\Fcommerce\System\Engine\Registry $registry) {
+	public function __construct(\Fcommerce\System\Engine\Registry $registry, string $place = '') {
 		$this->registry = $registry;
+		$this->on = !$registry->has('feature') || $registry->get('feature')->on('unit_price', $place);
 	}
 
 	/**
@@ -134,7 +140,7 @@ class UnitPrice {
 	public function value(float $price, int $tax_class_id, float $contents, string $unit): array {
 		$base = self::base($contents, $unit);
 
-		if (!$base['unit'] || $price <= 0) {
+		if (!$this->on || !$base['unit'] || $price <= 0) {
 			return ['value' => 0.0, 'unit' => ''];
 		}
 
@@ -204,7 +210,7 @@ class UnitPrice {
 	 * @return string
 	 */
 	public function contents(float $contents, string $unit): string {
-		if ($contents <= 0 || !isset(self::UNITS[$unit])) {
+		if (!$this->on || $contents <= 0 || !isset(self::UNITS[$unit])) {
 			return '';
 		}
 

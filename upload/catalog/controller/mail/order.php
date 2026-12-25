@@ -157,7 +157,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		}
 
 		// Consumers can withdraw, companies not
-		$data['withdrawal'] = $this->config->get('config_withdrawal_status') && !$order_info['business'] ? $order_info['store_url'] . 'index.php?route=account/withdrawal&language=' . $language_code . '&order_id=' . $order_info['order_id'] : '';
+		$data['withdrawal'] = $this->feature->in('withdrawal', (int)$order_info['store_id'], 'email') && !$order_info['business'] ? $order_info['store_url'] . 'index.php?route=account/withdrawal&language=' . $language_code . '&order_id=' . $order_info['order_id'] : '';
 		$data['text_withdrawal_help'] = sprintf($this->language->get('mail_text_withdrawal_help'), (int)$this->config->get('config_withdrawal_days') ?: 14);
 
 		$data['order_id'] = $order_info['order_id'];
@@ -365,11 +365,50 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$mail->setFrom($from);
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
-			$mail->setHtml($this->load->view('mail/order_add', $data));
+			$data['legal'] = $this->legal($order_info, $language_code);
+
+			$html = $this->load->view('mail/order_add', $data);
+
+			// A theme with its own email from before does not have it
+			if ($data['legal'] !== '' && !str_contains($html, 'data-fc-legal')) {
+				$end = strripos($html, '</body>');
+
+				$html = $end === false ? $html . $data['legal'] : substr_replace($html, $data['legal'], $end, 0);
+			}
+
+			$mail->setHtml($html);
 			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
 			$store_id = (int)$order_info['store_id'];
 			$mail->sendLater(static fn (bool $sent) => $health->record('order_mail', $store_id, $sent ? 'ok' : 'failed'));
 		}
+	}
+
+	/**
+	 * Who the shop is, and the terms in full: the law wants them in something the customer keeps, and a link can change
+	 *
+	 * @param array<string, mixed> $order_info
+	 * @param string               $language_code
+	 *
+	 * @return string
+	 */
+	private function legal(array $order_info, string $language_code): string {
+		$library = new \Fcommerce\System\Library\Legal($this->registry);
+
+		$store_id = (int)$order_info['store_id'];
+
+		$data = $library->texts('mail/order_legal', $language_code);
+
+		// What the customer agreed to for a download is always in it
+		$data['texts'] = array_diff_key($library->getOrder((int)$order_info['order_id']), $this->feature->in('order_terms', $store_id, 'email') ? [] : ['terms' => '', 'returns' => '', 'withdrawal' => '']);
+		$data['company'] = $this->feature->in('company', $store_id, 'email') ? $library->company($store_id, (int)$order_info['language_id'], $library->texts('common/company', $language_code)) : [];
+
+		if (!$data['texts'] && !$data['company']) {
+			return '';
+		}
+
+		$data['text_legal'] = sprintf($data['text_legal'], date($this->language->get('date_format_short'), strtotime($order_info['date_added'])));
+
+		return $this->load->view('mail/order_legal', $data);
 	}
 
 	/**

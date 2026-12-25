@@ -157,6 +157,11 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 		foreach ($results as $result) {
 			$order_info = $this->model_sale_order->getOrder($result['order_id']);
 
+			// The filter also finds addresses that only contain this one
+			if (!$order_info || fc_strtolower(trim($order_info['email'])) !== fc_strtolower(trim($gdpr_info['email']))) {
+				continue;
+			}
+
 			if ($order_info['payment_country_id']) {
 				$address = [
 					'firstname' => $order_info['payment_firstname'],
@@ -225,7 +230,34 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
 			$mail->setHtml($this->load->view('mail/gdpr_export', $data));
-			$mail->send();
+
+			// Everything the shop has about this person, as a file. It is on the disk only until the email is sent.
+			$this->load->model('customer/personal_data');
+
+			$directory = DIR_CACHE . 'export-' . fc_token(32) . '/';
+			$file = $directory . 'personal-data.json';
+
+			try {
+				if (!mkdir($directory, 0700) || file_put_contents($file, $this->model_customer_personal_data->getFile($gdpr_info['email'])) === false) {
+					throw new \Exception('The file with the personal data could not be written.');
+				}
+
+				$mail->addAttachment($file);
+
+				if (!$mail->send()) {
+					throw new \Exception('The email with the personal data was not sent.');
+				}
+			} finally {
+				if (is_file($file)) {
+					unlink($file);
+				}
+
+				if (is_dir($directory)) {
+					rmdir($directory);
+				}
+			}
+		} else {
+			throw new \Exception('Email is off, so the personal data was not sent.');
 		}
 	}
 

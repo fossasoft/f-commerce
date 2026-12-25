@@ -1,0 +1,77 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-legal" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        {% if stores|length > 1 %}
+          <div class="row mb-3">
+            <label for="input-store" class="col-sm-2 col-form-label">{{ entry_store }}</label>
+            <div class="col-sm-10">
+              <select id="input-store" class="form-select">
+                {% for store in stores %}
+                  <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        {% endif %}
+        <form id="form-legal" action="{{ save }}" method="post" data-fc-toggle="ajax">
+          {% include '@application/common/setting_form.twig' %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-store').on('change', function() {
+    location = {{ store_url|json_encode }} + this.value;
+});
+
+{% if statement %}
+$('#input-legal-accessibility-id').after('<button type="button" id="button-statement" class="btn btn-light mt-2"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ button_statement|e('js') }}</button>');
+
+$('#button-statement').on('click', function() {
+    var element = this;
+
+    if (!confirm({{ text_statement_confirm|json_encode }})) {
+        return;
+    }
+
+    $.ajax({
+        url: {{ statement|json_encode }},
+        type: 'post',
+        dataType: 'json',
+        beforeSend: function() {
+            $(element).button('loading');
+        },
+        complete: function() {
+            $(element).button('reset');
+        },
+        success: function(json) {
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['redirect']) {
+                location = json['redirect'];
+            }
+        }
+    });
+});
+{% endif %}
+//--></script>
+{{ footer }}

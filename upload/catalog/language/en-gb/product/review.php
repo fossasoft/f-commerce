@@ -7,6 +7,11 @@ $_['text_no_results'] = 'Be the first to write a review for this product.';
 $_['text_note']       = '<span class="text-danger">Note:</span> HTML is not translated!';
 $_['text_success']    = 'Thank you for your review. It has been submitted to the webmaster for approval.';
 
+$_['text_bought']     = 'Bought here';
+$_['text_check_purchased'] = 'Only customers who bought the product here can write a review. We read each one before we publish it, good or bad.';
+$_['text_check_open']      = 'Anybody can write a review, also somebody who did not buy the product here. We read each one before we publish it, but we do not check who wrote it.';
+$_['text_check_badge']     = 'Reviews with &ldquo;Bought here&rdquo; are from customers with an order of this product.';
+
 // Entry
 $_['entry_author']     = 'Your Name';
 $_['entry_review']     = 'Your Review';

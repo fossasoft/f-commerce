@@ -25,13 +25,13 @@
             <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ tab_general }}</a></li>
             <li class="nav-item"><a href="#tab-data" data-bs-toggle="tab" class="nav-link">{{ tab_data }}</a></li>
             <li class="nav-item"><a href="#tab-links" data-bs-toggle="tab" class="nav-link">{{ tab_links }}</a></li>
-            <li class="nav-item"><a href="#tab-safety" data-bs-toggle="tab" class="nav-link">{{ tab_safety }}</a></li>
+            <li class="nav-item" data-fc-feature="safety guarantee_label"><a href="#tab-safety" data-bs-toggle="tab" class="nav-link">{{ tab_safety }}</a></li>
             <li class="nav-item"><a href="#tab-attribute" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
             <li class="nav-item"><a href="#tab-option" data-bs-toggle="tab" class="nav-link">{{ tab_option }}</a></li>
-            <li class="nav-item"><a href="#tab-subscription" data-bs-toggle="tab" class="nav-link">{{ tab_subscription }}</a></li>
+            <li class="nav-item" data-fc-feature="subscription"><a href="#tab-subscription" data-bs-toggle="tab" class="nav-link">{{ tab_subscription }}</a></li>
             <li class="nav-item"><a href="#tab-discount" data-bs-toggle="tab" class="nav-link">{{ tab_discount }}</a></li>
             <li class="nav-item"><a href="#tab-image" data-bs-toggle="tab" class="nav-link">{{ tab_image }}</a></li>
-            <li class="nav-item"><a href="#tab-reward" data-bs-toggle="tab" class="nav-link">{{ tab_reward }}</a></li>
+            <li class="nav-item" data-fc-feature="reward"><a href="#tab-reward" data-bs-toggle="tab" class="nav-link">{{ tab_reward }}</a></li>
             <li class="nav-item"><a href="#tab-seo" data-bs-toggle="tab" class="nav-link">{{ tab_seo }}</a></li>
             <li class="nav-item"><a href="#tab-design" data-bs-toggle="tab" class="nav-link">{{ tab_design }}</a></li>
             <li class="nav-item"><a href="#tab-report" data-bs-toggle="tab" class="nav-link">{{ tab_report }}</a></li>
@@ -463,7 +463,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="row mb-3">
+                <div class="row mb-3" data-fc-feature="unit_price">
                   <label for="input-contents" class="col-sm-2 col-form-label">{{ entry_contents }}</label>
                   <div class="col-sm-10">
                     <div class="input-group">
@@ -618,7 +618,7 @@
                   </div>
                 </div>
               </div>
-              <div class="row mb-3">
+              <div class="row mb-3" data-fc-feature="download">
                 <label class="col-sm-2 col-form-label">{{ entry_download }}</label>
                 <div class="col-sm-10">
                   <input type="text" name="download" value="" placeholder="{{ entry_download }}" id="input-download" data-fc-target="autocomplete-download" class="form-control" autocomplete="off"/>
@@ -1867,7 +1867,7 @@ $('#option').on('click', '.btn-primary', function() {
     html += '      	     <input type="text" name="weight" value="' + ($(element).attr('data-option-value-row') ? escapeHtml($('input[name=\'product_option[' + $(element).attr('data-option-row') + '][product_option_value][' + element.option_value_row + '][weight]\']').val()) : '0') + '" placeholder="{{ entry_weight|escape('js') }}" id="input-modal-weight" class="form-control"/>';
     html += '          </div>';
     html += '        </div>';
-    html += '        <div class="mb-3">';
+    html += '        <div class="mb-3" data-fc-feature="unit_price">';
     html += '      	   <label for="input-modal-contents" class="form-label">{{ entry_contents|escape('js') }}</label>';
     html += '          <div class="input-group">';
     html += '      	     <input type="text" inputmode="decimal" name="contents" value="" id="input-modal-contents" class="form-control"/>';

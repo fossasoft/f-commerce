@@ -59,7 +59,9 @@
         <div class="row">
           <div class="col-lg-3">
             <div class="mb-3">
-              <a href="{{ compare }}" id="compare-total" class="btn btn-light w-100"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-none d-xl-inline">{{ text_compare }}</span></a>
+              {% if compare %}
+                <a href="{{ compare }}" id="compare-total" class="btn btn-light w-100"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="compare-text">{{ text_compare }}</span></a>
+              {% endif %}
             </div>
           </div>
           <div class="col-lg-1 d-none d-lg-block">

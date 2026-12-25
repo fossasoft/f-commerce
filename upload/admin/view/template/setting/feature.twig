@@ -1,0 +1,209 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid" id="fc-features" data-save="{{ save }}" data-group="{{ save_group }}">
+    <p class="text-muted">{{ text_intro }}</p>
+    <div class="fc-feature-tools">
+      <input type="search" id="input-search" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" autocomplete="off" class="form-control"/>
+      {% if stores|length > 1 %}
+        <select id="input-store" aria-label="{{ entry_store }}" class="form-select">
+          {% for store in stores %}
+            <option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+    </div>
+    {% for group in groups %}
+      <section class="card mb-3" data-group="{{ group.code }}">
+        <div class="card-header fc-feature-head">
+          <h2>{{ group.name }}</h2>
+          {% if modify and group.code == 'eu' %}
+            <div>
+              <button type="button" class="btn btn-light btn-sm" data-all="on">{{ text_all_on }}</button>
+              <button type="button" class="btn btn-light btn-sm" data-all="off">{{ text_all_off }}</button>
+            </div>
+          {% endif %}
+        </div>
+        {% if group.help %}<p class="fc-feature-note">{{ group.help }}</p>{% endif %}
+        <ul class="fc-features">
+          {% for feature in group.features %}
+            <li data-feature="{{ feature.code }}" id="feature-{{ feature.code }}"{% if feature.code == code %} class="is-current"{% endif %}>
+              <div class="fc-feature-text">
+                <label for="input-{{ feature.code }}">{{ feature.name }}</label>
+                {% if feature.help %}<p id="help-{{ feature.code }}">{{ feature.help }}</p>{% endif %}
+                {% if feature.missing %}<p class="text-warning">{{ feature.missing }}</p>{% elseif feature.empty %}<p class="text-warning">{{ text_empty }}</p>{% endif %}
+                {% if feature.places %}
+                  <div class="fc-feature-places" role="group" aria-label="{{ feature.name }}: {{ text_places }}"{% if not feature.on %} hidden{% endif %}>
+                    <span>{{ text_places }}</span>
+                    {% for place in feature.places %}
+                      <label><input type="checkbox" value="{{ place.code }}" class="form-check-input" data-place{% if place.on %} checked{% endif %}{% if not modify %} disabled{% endif %}/> {{ place.name }}</label>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+              {% if feature.settings %}<a href="{{ feature.settings }}" class="btn btn-link btn-sm" aria-label="{{ feature.name }}: {{ button_settings }}">{{ button_settings }}</a>{% endif %}
+              {% if store_id %}
+                <select id="input-{{ feature.code }}" class="form-select" data-switch{% if feature.help %} aria-describedby="help-{{ feature.code }}"{% endif %}{% if not modify %} disabled{% endif %}>
+                  <option value="main"{% if feature.own is null %} selected{% endif %}>{{ feature.main }}</option>
+                  <option value="on"{% if feature.own is same as(true) %} selected{% endif %}>{{ text_on }}</option>
+                  <option value="off"{% if feature.own is same as(false) %} selected{% endif %}>{{ text_off }}</option>
+                </select>
+              {% else %}
+                <div class="form-check form-switch form-switch-lg">
+                  <input type="checkbox" role="switch" id="input-{{ feature.code }}" class="form-check-input" data-switch{% if feature.help %} aria-describedby="help-{{ feature.code }}"{% endif %}{% if feature.on %} checked{% endif %}{% if not modify %} disabled{% endif %}/>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+    <p id="fc-feature-none" class="text-center text-muted" hidden>{{ text_none }}</p>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var root = $('#fc-features');
+
+    function alert(type, text) {
+        $('#alert').prepend($('<div class="alert alert-' + type + ' alert-dismissible"></div>').html('<i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + text + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button>'));
+    }
+
+    // One after the other: two switches at the same time would not lose each other
+    var queue = Promise.resolve();
+
+    function send(url, data, undo) {
+        queue = queue.then(function() {
+            return $.ajax({url: url.replace(/&amp;/g, '&'), type: 'post', data: data, dataType: 'json'}).then(function(json) {
+                if (json.error) {
+                    alert('danger', json.error);
+                    undo && undo();
+
+                    return;
+                }
+
+                alert('success', json.success);
+
+                if (json.reload) {
+                    refresh();
+                }
+            }, function() {
+                alert('danger', '{{ error_failed|e('js') }}');
+                undo && undo();
+            });
+        });
+    }
+
+    // The menu on the left, and features that need this one
+    function refresh() {
+        $.get(location.href.split('#')[0], function(html) {
+            var page = new DOMParser().parseFromString(html, 'text/html');
+
+            $('#column-left').replaceWith($(page).find('#column-left'));
+
+            $(page).find('[data-feature]').each(function() {
+                var now = root.find('[data-feature="' + this.dataset.feature + '"]');
+
+                if (now.html() !== this.innerHTML && !now.find(':focus').length) {
+                    now.html(this.innerHTML);
+                } else {
+                    now.find('.text-warning').remove();
+                    $(this).find('.text-warning').insertAfter(now.find('.fc-feature-text > :first-child'));
+                }
+            });
+
+            filter();
+        });
+    }
+
+    root.on('change', '[data-switch]', function() {
+        var input = this;
+        var row = $(this).closest('[data-feature]');
+        var before = $(this).data('before');
+        var value = this.type == 'checkbox' ? (this.checked ? 'on' : 'off') : this.value;
+
+        function undo() {
+            if (input.type == 'checkbox') {
+                input.checked = !input.checked;
+            } else {
+                input.value = before;
+            }
+        }
+
+        if (value == 'off' && row.closest('[data-group]').attr('data-group') == 'eu' && !confirm('{{ text_confirm|e('js') }}')) {
+            undo();
+
+            return;
+        }
+
+        row.find('.fc-feature-places').prop('hidden', value == 'off');
+
+        send(root.attr('data-save'), {code: row.attr('data-feature'), value: value}, undo);
+    });
+
+    root.on('focus', 'select[data-switch]', function() {
+        $(this).data('before', this.value);
+    });
+
+    root.on('change', '[data-place]', function() {
+        var input = this;
+        var row = $(this).closest('[data-feature]');
+        var hide = row.find('[data-place]:not(:checked)').map(function() { return this.value; }).get();
+
+        send(root.attr('data-save'), {code: row.attr('data-feature'), hide: hide.length ? hide : ['']}, function() {
+            input.checked = !input.checked;
+        });
+    });
+
+    root.on('click', '[data-all]', function() {
+        var value = $(this).attr('data-all');
+
+        if (value == 'off' && !confirm('{{ text_confirm_all|e('js') }}')) {
+            return;
+        }
+
+        send(root.attr('data-group'), {group: $(this).closest('section').attr('data-group'), value: value});
+    });
+
+    function filter() {
+        var words = $('#input-search').val().toLowerCase().split(/\s+/).filter(Boolean);
+        var found = 0;
+
+        root.find('section').each(function() {
+            var rows = $(this).find('[data-feature]').each(function() {
+                var text = $(this).find('.fc-feature-text').text().toLowerCase();
+
+                this.hidden = !words.every(function(word) { return text.indexOf(word) != -1; });
+            }).filter(function() { return !this.hidden; }).length;
+
+            this.hidden = !rows;
+            found += rows;
+        });
+
+        $('#fc-feature-none').prop('hidden', found > 0);
+    }
+
+    $('#input-search').on('input', filter);
+
+    $('#input-store').on('change', function() {
+        location = {{ store_url|json_encode }} + this.value;
+    });
+
+    var current = root.find('.is-current')[0];
+
+    if (current) {
+        current.scrollIntoView({block: 'center'});
+        $(current).find('[data-switch]').trigger('focus');
+    }
+})();
+//--></script>
+{{ footer }}

@@ -3,6 +3,7 @@
 $_['heading_title']          = 'f-commerce';
 
 // Text
+$_['text_notification']      = 'Notifications';
 $_['text_notification_all']  = 'Show All';
 $_['text_notification_none'] = 'There are no notifications';
 $_['text_profile']           = 'Your Profile';

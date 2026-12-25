@@ -25,6 +25,9 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		// What of the shop is switched on, in at least one store
+		$this->registry->set('feature', new \Fcommerce\System\Library\Feature($this->registry));
+
 		// Set time zone
 		if ($this->config->get('config_timezone')) {
 			date_default_timezone_set($this->config->get('config_timezone'));

@@ -22,25 +22,30 @@ class Header extends \Fcommerce\System\Engine\Controller {
 
 		// Nothing is counted in a preview of the Page Builder
 		$preview = (bool)$this->config->get('builder_preview');
-		$consent = $preview ? false : Storefront::consent($this->config, $this->request);
+
+		// A yes to one kind of cookies is enough to be on the page. Each extension waits for its own.
+		$consent = !$preview && array_filter(Storefront::COOKIES, fn (string $kind): bool => Storefront::consent($this->config, $this->request, $kind) !== false);
 
 		// What happened on this page, for fc.onTrack() in common.js
-		if ($consent !== false && $this->document->getEvents()) {
+		if ($consent && $this->document->getEvents()) {
 			$data['analytics'][] = '<script type="application/json" id="fc-events">' . json_encode($this->document->getEvents(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
 		}
 
-		if ($consent !== false) {
+		if ($consent) {
 			// Extension
 			$this->load->model('setting/extension');
 
 			$analytics = $this->model_setting_extension->getExtensionsByType('analytics');
 
 			foreach ($analytics as $analytic) {
-				if ($this->config->get('analytics_' . $analytic['code'] . '_status')) {
+				$kind = Storefront::kind($this->config, $analytic['code']);
+				$answer = Storefront::consent($this->config, $this->request, $kind);
+
+				if ($this->config->get('analytics_' . $analytic['code'] . '_status') && $answer !== false) {
 					$output = $this->load->controller('extension/' . $analytic['extension'] . '/analytics/' . $analytic['code'], $this->config->get('analytics_' . $analytic['code'] . '_status'));
 
 					// Waits in the page until the visitor accepts cookies
-					$data['analytics'][] = is_string($output) ? Storefront::afterConsent($output, $consent) : '';
+					$data['analytics'][] = is_string($output) ? Storefront::afterConsent($output, $answer, $kind) : '';
 				}
 			}
 		}
@@ -49,7 +54,7 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		if ($this->config->get('custom_code_status') && !$preview) {
 			$code = html_entity_decode((string)$this->config->get('custom_code_head'), ENT_QUOTES, 'UTF-8');
 
-			$data['analytics'][] = $this->config->get('custom_code_head_consent') ? Storefront::afterConsent($code, $consent) : $code;
+			$data['analytics'][] = Storefront::customCode($code, (int)$this->config->get('custom_code_head_consent'), $this->config, $this->request);
 		}
 
 		$data['lang'] = $this->language->get('code');
@@ -121,7 +126,7 @@ class Header extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['home'] = $this->url->link('common/home', 'language=' . $this->config->get('config_language'));
-		$data['wishlist'] = $this->url->link('account/wishlist', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''));
+		$data['wishlist'] = !$this->feature->on('wishlist', 'header') ? '' : $this->url->link('account/wishlist', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''));
 		$data['logged'] = $this->customer->isLogged();
 
 		if (!$this->customer->isLogged()) {

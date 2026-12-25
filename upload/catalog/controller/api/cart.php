@@ -32,11 +32,13 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$order_quantity = [];
 		$order_option_quantity = [];
+		$kept = [];
 
 		// If existing order get products
 		if ($order_id) {
 			$this->load->model('checkout/order');
 			$order_products = $this->model_checkout_order->getProducts($order_id);
+			$kept = array_map('intval', array_column($order_products, 'product_id'));
 			if ($order_products) {
 				foreach ($order_products as $product) {
 					$product_option = $this->model_checkout_order->getOptions($order_id, $product['order_product_id']);
@@ -61,6 +63,9 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 		}
+
+		// What the order already has stays, also when it is called back or not sold any more
+		$this->cart->forOrder($kept);
 
 		// Product
 		$this->load->model('catalog/product');
@@ -174,6 +179,10 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 					$output['error']['product_' . (int)$key . '_product'] = sprintf($this->language->get('error_minimum'), $product_info['name'], $product_info['minimum']);
 				}
 
+				if (!empty($product_info['recall_id']) && !in_array((int)$product_info['product_id'], $kept, true)) {
+					$output['error']['product_' . (int)$key . '_product'] = $this->load->texts('information/recall')['error_stopped'];
+				}
+
 				// Validate subscription plan
 				$subscriptions = $this->model_catalog_product->getSubscriptions($product['product_id']);
 
@@ -243,11 +252,13 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$order_quantity = [];
 		$order_option_quantity = [];
+		$kept = [];
 
 		// If existing order get its products
 		if ($order_id) {
 			$this->load->model('checkout/order');
 			$order_products = $this->model_checkout_order->getProducts($order_id);
+			$kept = array_map('intval', array_column($order_products, 'product_id'));
 			if ($order_products) {
 				foreach ($order_products as $product) {
 					$product_option = $this->model_checkout_order->getOptions($order_id, $product['order_product_id']);
@@ -272,6 +283,9 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 		}
+
+		// What the order already has stays, also when it is called back or not sold any more
+		$this->cart->forOrder($kept);
 
 		// Product
 		$this->load->model('catalog/product');
@@ -376,6 +390,10 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			// Compare product's total stock to cart + request quantity
 			if (!$this->cart->isStockCheckout((int)$product_info['stock_status_id']) && (!$product_info['quantity'] || ($product_info['quantity'] < $product_total + $quantity))) {
 				$output['error']['warning'] = $this->language->get('error_stock');
+			}
+
+			if (!empty($product_info['recall_id']) && !in_array((int)$product_info['product_id'], $kept, true)) {
+				$output['error']['warning'] = $this->load->texts('information/recall')['error_stopped'];
 			}
 
 			// Validate subscription plan

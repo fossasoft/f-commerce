@@ -84,6 +84,18 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 			$data['error_business'] = $this->language->get('business_error_complete');
 		}
 
+		// A download starts before the withdrawal period ends only when the customer asks for it
+		$this->load->model('checkout/legal');
+
+		$consent = $this->model_checkout_legal->needsConsent((bool)$business);
+
+		if ($consent && !$this->model_checkout_legal->hasConsent()) {
+			$status = false;
+
+			// An order that was prepared before the download came into the cart cannot be placed from another tab
+			unset($this->session->data['order_id']);
+		}
+
 		// Order
 		if (isset($this->session->data['order_id'])) {
 			$order_id = $this->session->data['order_id'];
@@ -267,6 +279,9 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 				$order_data['accept_language'] = '';
 			}
 
+			// The terms of today and what the customer agreed to
+			$order_data['legal'] = $this->model_checkout_legal->getTexts((bool)$business);
+
 			// Products
 			$order_data['products'] = [];
 
@@ -367,13 +382,24 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$data['guarantee'] = $this->guarantee($products, (bool)$business);
+		$data['consent'] = $consent && isset($this->session->data['payment_method']) ? $this->load->view('checkout/consent', [
+			'text_consent' => $this->model_checkout_legal->getConsentText(),
+			'checked'      => $this->model_checkout_legal->hasConsent(),
+			'consent'      => $this->url->link('checkout/confirm.consent', 'language=' . $this->config->get('config_language'), true)
+		]) : '';
 
 		$output = $this->load->view('checkout/confirm', $data);
 
-		// A theme with a last step of its own from before 3.1 does not have it. The law wants it before the button, and there is none
-		// without a way to pay.
-		if ($data['guarantee'] && $data['payment'] && !str_contains($output, 'data-fc-guarantees')) {
-			$data['payment'] = $data['guarantee'] . $data['payment'];
+		// A theme with a last step of its own from before does not have them. The law wants them before the button, and there is
+		// none without a way to pay.
+		$missing = $data['guarantee'] && $data['payment'] && !str_contains($output, 'data-fc-guarantees') ? $data['guarantee'] : '';
+
+		if ($data['consent'] && !str_contains($output, 'data-fc-download-consent')) {
+			$missing .= $data['consent'];
+		}
+
+		if ($missing) {
+			$data['payment'] = $missing . $data['payment'];
 
 			$output = $this->load->view('checkout/confirm', $data);
 		}
@@ -406,13 +432,30 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 
 		$output = '';
 
-		foreach ((new \Fcommerce\System\Library\ProductSafety($this->registry))->guarantees(array_keys($names)) as $product_id => $guarantee) {
+		foreach ($this->feature->on('guarantee_label', 'checkout') ? (new \Fcommerce\System\Library\ProductSafety($this->registry))->guarantees(array_keys($names)) : [] as $product_id => $guarantee) {
 			$output .= $this->load->controller('product/guarantee.label', $guarantee, $names[$product_id]);
 		}
 
-		$output .= $this->load->controller('product/guarantee.notice');
+		if ($this->feature->on('guarantee_notice', 'checkout')) {
+			$output .= $this->load->controller('product/guarantee.notice');
+		}
 
 		return $output ? '<div class="checkout-guarantees" data-fc-guarantees>' . $output . '</div>' : '';
+	}
+
+	/**
+	 * Consent
+	 *
+	 * The box about downloads was ticked, or not any more
+	 *
+	 * @return void
+	 */
+	public function consent(): void {
+		$this->load->model('checkout/legal');
+
+		$this->model_checkout_legal->setConsent(!empty($this->request->post['consent']));
+
+		$this->confirm();
 	}
 
 	/**

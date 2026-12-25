@@ -35,9 +35,13 @@
     </div>
     <form method="post" data-fc-toggle="ajax" data-fc-load="{{ cart }}" data-fc-target="#cart">
       <div class="button">
-        <button type="submit" formaction="{{ cart_add }}" class="btn btn-primary">{{ button_cart }}</button>
-        <button type="submit" formaction="{{ wishlist_add }}" class="btn btn-light" aria-label="{{ button_wishlist }}" data-bs-toggle="tooltip" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
-        <button type="submit" formaction="{{ compare_add }}" class="btn btn-light" aria-label="{{ button_compare }}" data-bs-toggle="tooltip" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        {% if cart_add %}<button type="submit" formaction="{{ cart_add }}" class="btn btn-primary">{{ button_cart }}</button>{% endif %}
+        {% if wishlist_add %}
+          <button type="submit" formaction="{{ wishlist_add }}" class="btn btn-light" aria-label="{{ button_wishlist }}" data-bs-toggle="tooltip" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+        {% endif %}
+        {% if compare_add %}
+          <button type="submit" formaction="{{ compare_add }}" class="btn btn-light" aria-label="{{ button_compare }}" data-bs-toggle="tooltip" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        {% endif %}
       </div>
       <input type="hidden" name="product_id" value="{{ product_id }}"/> <input type="hidden" name="quantity" value="{{ minimum }}"/>
     </form>

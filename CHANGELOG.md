@@ -4,6 +4,50 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.2.0: Features on and off
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.2.0) · [Changes since 3.1.1](https://github.com/fossasoft/f-commerce/compare/v3.1.1...v3.2.0)
+
+**Every part of the shop has a switch**, and the rest of what EU law asks from shops that sell to consumers.
+
+### Features on and off
+
+**System > Features** has a switch for more than 50 parts of the shop: each rule of the EU, reviews, wish list, blog, coupons, returns, Page Builder, REST API and more. [More](docs/features.md)
+
+- **Off is really off.** Pages, links, buttons and menus are gone, in the shop and in the admin. What you saved stays, and is back with one click.
+- **Only in some places.** Show the price per unit on the product page and in the cart, but not in lists.
+- **Each store by itself.** A store does what the main store does, until you choose something else for it.
+- **Not in the EU?** One button switches all rules of the EU off.
+- **From the command line** with `php fc feature`, and extensions can add switches of their own.
+
+### Selling in the EU
+
+New in **System > EU law**. [More](docs/legal.md)
+
+- **Terms with every order.** The order keeps your terms, your returns page and the withdrawal form as they were on that day, and the customer gets them by email.
+- **Downloads.** Before an order with a download, the customer agrees to get it at once and to lose the 14 days.
+- **Before the checkout**, the cart says where you deliver and how to pay.
+- **Company details:** legal name, register number and VAT number at the bottom of every page, on the contact page and in emails.
+- **Reviews** say how they are checked, and have the mark "Bought here" for real buyers.
+- **Recalls.** Take a dangerous product off sale, show the official notice, write to everybody who bought it, and see who was told: **Catalog > Recalls**.
+- **Cookies one by one.** Visitors can say yes to statistics and no to advertising. The shop keeps the answers as proof, without names or addresses.
+- **Newsletters** have a link that stops them with one click, and a button in Gmail and other mail programs.
+- **A copy of personal data** has everything that the shop keeps about somebody, as a file.
+- **An accessible shop.** The pages were tested against WCAG 2.1 AA and corrected: names of fields and buttons, a link past the menu, errors tied to their fields, a button that stops moving pictures, and forms that the browser can fill in. The shop writes the statement for you.
+
+### Corrected
+
+- A variant with an extra price for its size showed the price without the extra on the product page and in lists. The cart was right. The price filter and sorting by price count the extra too.
+- With more than one store, orders made in the admin and renewals of subscriptions belong to the right store, with its prices, terms and emails.
+- When only buyers can write reviews, an order that was never paid or was cancelled does not count.
+- Newsletters and offers from **Marketing > Mail** leave out everybody who stopped them, also when you write to all customers.
+- Reports of campaign links keep the address of the visitor only after a yes to the cookie question.
+- Error messages in the shop stay until you close them, instead of going away after six seconds.
+- The keyboard no longer goes back to the top of the page after a button in a form.
+- Two pages of the same visitor at the same moment could end in an error page when **Customers Online** was on.
+
+**After the update:** nothing is switched off. The terms with every order, the note in the cart, the question before a download, the sentence above the reviews and the link in newsletters are on at once: switch off what is not for you in **System > Features**. Company details and the accessibility statement show when you fill them in, in **System > EU law**. Themes with templates of their own show everything new by themselves.
+
 ## 3.1.1: Contents from the command line
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.1.1) · [Changes since 3.1.0](https://github.com/fossasoft/f-commerce/compare/v3.1.0...v3.1.1)

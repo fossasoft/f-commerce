@@ -13,54 +13,54 @@
           <div class="row mb-3 required">
             <label for="input-firstname" class="col-sm-2 col-form-label">{{ entry_firstname }}</label>
             <div class="col-sm-10">
-              <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" class="form-control"/>
+              <input type="text" name="firstname" autocomplete="given-name" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" class="form-control"/>
               <div id="error-firstname" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-lastname" class="col-sm-2 col-form-label">{{ entry_lastname }}</label>
             <div class="col-sm-10">
-              <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" class="form-control"/>
+              <input type="text" name="lastname" autocomplete="family-name" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" class="form-control"/>
               <div id="error-lastname" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3">
             <label for="input-company" class="col-sm-2 col-form-label">{{ entry_company }}</label>
             <div class="col-sm-10">
-              <input type="text" name="company" value="{{ company }}" placeholder="{{ entry_company }}" id="input-company" class="form-control"/>
+              <input type="text" name="company" autocomplete="organization" value="{{ company }}" placeholder="{{ entry_company }}" id="input-company" class="form-control"/>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-address-1" class="col-sm-2 col-form-label">{{ entry_address_1 }}</label>
             <div class="col-sm-10">
-              <input type="text" name="address_1" value="{{ address_1 }}" placeholder="{{ entry_address_1 }}" id="input-address-1" class="form-control"/>
+              <input type="text" name="address_1" autocomplete="address-line1" value="{{ address_1 }}" placeholder="{{ entry_address_1 }}" id="input-address-1" class="form-control"/>
               <div id="error-address-1" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3">
             <label for="input-address-2" class="col-sm-2 col-form-label">{{ entry_address_2 }}</label>
             <div class="col-sm-10">
-              <input type="text" name="address_2" value="{{ address_2 }}" placeholder="{{ entry_address_2 }}" id="input-address-2" class="form-control"/>
+              <input type="text" name="address_2" autocomplete="address-line2" value="{{ address_2 }}" placeholder="{{ entry_address_2 }}" id="input-address-2" class="form-control"/>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-city" class="col-sm-2 col-form-label">{{ entry_city }}</label>
             <div class="col-sm-10">
-              <input type="text" name="city" value="{{ city }}" placeholder="{{ entry_city }}" id="input-city" class="form-control"/>
+              <input type="text" name="city" autocomplete="address-level2" value="{{ city }}" placeholder="{{ entry_city }}" id="input-city" class="form-control"/>
               <div id="error-city" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-postcode" class="col-sm-2 col-form-label">{{ entry_postcode }}</label>
             <div class="col-sm-10">
-              <input type="text" name="postcode" value="{{ postcode }}" placeholder="{{ entry_postcode }}" id="input-postcode" class="form-control"/>
+              <input type="text" name="postcode" autocomplete="postal-code" value="{{ postcode }}" placeholder="{{ entry_postcode }}" id="input-postcode" class="form-control"/>
               <div id="error-postcode" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-country" class="col-sm-2 col-form-label">{{ entry_country }}</label>
             <div class="col-sm-10">
-              <select name="country_id" id="input-country" class="form-select">
+              <select name="country_id" autocomplete="country" id="input-country" class="form-select">
                 <option value="0">{{ text_select }}</option>
                 {% for country in countries %}
                   <option value="{{ country.country_id }}"{% if country.country_id == country_id %} selected{% endif %}>{{ country.name }}</option>
@@ -72,7 +72,7 @@
           <div class="row mb-3 required">
             <label for="input-zone" class="col-sm-2 col-form-label">{{ entry_zone }}</label>
             <div class="col-sm-10">
-              <select name="zone_id" id="input-zone" class="form-select">
+              <select name="zone_id" autocomplete="address-level1" id="input-zone" class="form-select">
                 <option value="">{{ text_select }}</option>
                 {% for zone in zones %}
                   <option value="{{ zone.zone_id }}"{% if zone.zone_id == zone_id %} selected{% endif %}>{{ zone.name }}</option>

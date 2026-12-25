@@ -35,9 +35,9 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 
 		$data['cart'] = $this->url->link('common/cart.info', 'language=' . $this->config->get('config_language'));
 
-		$data['cart_add'] = $this->url->link('checkout/cart.add', 'language=' . $this->config->get('config_language'));
-		$data['wishlist_add'] = $this->url->link('account/wishlist.add', 'language=' . $this->config->get('config_language'));
-		$data['compare_add'] = $this->url->link('product/compare.add', 'language=' . $this->config->get('config_language'));
+		$data['cart_add'] = !empty($data['recall_id']) ? '' : $this->url->link('checkout/cart.add', 'language=' . $this->config->get('config_language'));
+		$data['wishlist_add'] = !$this->feature->on('wishlist', 'list') ? '' : $this->url->link('account/wishlist.add', 'language=' . $this->config->get('config_language'));
+		$data['compare_add'] = !$this->feature->on('compare', 'list') ? '' : $this->url->link('product/compare.add', 'language=' . $this->config->get('config_language'));
 
 		$data['review_status'] = (int)$this->config->get('config_review_status');
 
@@ -72,7 +72,7 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 				$data += array_intersect_key($this->model_catalog_product->getProduct((int)$data['product_id']), array_flip(['contents', 'contents_unit', 'price_value', 'special_value', 'tax_class_id']));
 			}
 
-			$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+			$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, 'list');
 
 			$data['unit_price'] = $unit_price->html($unit_price->product($data));
 		}

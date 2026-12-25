@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Catalog\Controller\Checkout;
+
+use Fcommerce\System\Library\Legal;
+
 /**
  * Class Cart
  *
@@ -38,14 +41,16 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$data['language'] = $this->config->get('config_language');
 
+		$data['delivery'] = $this->load->controller('checkout/delivery', 'cart');
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');
-		$data['content_bottom'] = $this->load->controller('common/content_bottom');
+		$data['content_bottom'] = Legal::MARK . $this->load->controller('common/content_bottom');
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 
-		$this->response->setOutput($this->load->view('checkout/cart', $data));
+		$this->response->setOutput(Legal::late($this->load->view('checkout/cart', $data), 'data-fc-delivery', $data['delivery']));
 	}
 
 	/**
@@ -255,7 +260,9 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 		$product_info = $this->model_catalog_product->getProduct($product_id);
 
-		if ($product_info) {
+		if (!empty($product_info['recall_id'])) {
+			$json['error']['warning'] = $this->load->texts('information/recall')['error_stopped'];
+		} elseif ($product_info) {
 			// If variant get master product
 			if ($product_info['master_id']) {
 				$product_id = $product_info['master_id'];
@@ -306,6 +313,8 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 
 			if ($subscriptions && (!$subscription_plan_id || !in_array($subscription_plan_id, array_column($subscriptions, 'subscription_plan_id')))) {
 				$json['error']['subscription'] = $this->language->get('error_subscription');
+			} elseif (!$subscriptions && !$this->feature->on('subscription') && $this->model_catalog_product->hasSubscriptions($product_info['product_id'])) {
+				$json['error']['warning'] = $this->language->get('error_product');
 			}
 		} else {
 			$json['error']['warning'] = $this->language->get('error_product');

@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Catalog\Controller\Information;
+
+use Fcommerce\System\Library\Legal;
+
 /**
  * Class Contact
  *
@@ -88,14 +91,25 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 			$data['captcha'] = '';
 		}
 
+		// Who the shop is
+		$data['company'] = '';
+
+		if ($this->feature->on('company', 'contact')) {
+			$texts = $this->load->texts('common/company');
+
+			$lines = (new Legal($this->registry))->company((int)$this->config->get('config_store_id'), (int)$this->config->get('config_language_id'), $texts);
+
+			$data['company'] = $lines ? $this->load->view('common/company', ['lines' => $lines, 'small' => false] + $texts) : '';
+		}
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');
-		$data['content_bottom'] = $this->load->controller('common/content_bottom');
+		$data['content_bottom'] = $this->load->controller('common/content_bottom') . Legal::MARK;
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 
-		$this->response->setOutput($this->load->view('information/contact', $data));
+		$this->response->setOutput(Legal::late($this->load->view('information/contact', $data), 'data-fc-company-details', $data['company']));
 	}
 
 	/**

@@ -1,7 +1,7 @@
 {% if master %}
   <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_safety_variant }} <a href="{{ master }}" class="alert-link">{{ text_safety_master }}</a></div>
 {% else %}
-  <fieldset>
+  <fieldset data-fc-feature="safety">
     <legend>{{ text_maker }}</legend>
     <p class="form-text mt-0">{{ help_safety }}</p>
     <div class="row mb-3">
@@ -45,7 +45,7 @@
       </div>
     </div>
   </fieldset>
-  <fieldset>
+  <fieldset data-fc-feature="safety">
     <legend>{{ text_warnings }}</legend>
     <div class="row mb-3">
       <div class="col-sm-2 col-form-label">{{ entry_warnings }}</div>
@@ -62,7 +62,7 @@
       </div>
     </div>
   </fieldset>
-  <fieldset>
+  <fieldset data-fc-feature="safety">
     <legend>{{ text_safety_texts }}</legend>
     <ul class="nav nav-tabs">
       {% for language in languages %}
@@ -98,7 +98,7 @@
       {% endfor %}
     </div>
   </fieldset>
-  <fieldset>
+  <fieldset data-fc-feature="safety">
     <legend>{{ text_documents }}</legend>
     <p class="form-text mt-0">{{ help_documents }}</p>
     <input type="hidden" name="product_safety[document]" value=""/>
@@ -138,7 +138,7 @@
     </div>
     <input type="file" id="input-safety-document" accept="application/pdf,.pdf" class="d-none" aria-label="{{ button_document }}"/>
   </fieldset>
-  <fieldset>
+  <fieldset data-fc-feature="guarantee_label">
     <legend>{{ text_guarantee }}</legend>
     <div class="row mb-3">
       <div class="col-sm-2 text-sm-end"><img src="{{ guarantee_picture }}" alt="" class="img-fluid border" style="max-width: 120px;" loading="lazy"/></div>

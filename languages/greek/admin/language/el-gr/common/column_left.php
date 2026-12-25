@@ -105,3 +105,7 @@ $_['text_payment_exception'] = 'Εκκρεμότητες πληρωμών';
 
 $_['text_record_lists'] = 'Λίστες';
 $_['text_safety_contact'] = 'Στοιχεία ασφάλειας';
+$_['text_feature'] = 'Λειτουργίες';
+$_['text_legal'] = 'Δίκαιο της ΕΕ';
+$_['text_recall'] = 'Ανακλήσεις';
+$_['text_cookie'] = 'Απαντήσεις για cookies';

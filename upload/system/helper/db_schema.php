@@ -5496,6 +5496,12 @@ function fc_db_schema() {
 				'default' => '0'
 			],
 			[
+				'name'     => 'recall_id',
+				'type'     => 'int(11)',
+				'not_null' => true,
+				'default'  => '0'
+			],
+			[
 				'name' => 'date_added',
 				'type' => 'datetime'
 			],
@@ -9385,6 +9391,158 @@ function fc_db_schema() {
 		'primary' => ['product_document_id'],
 		'index' => [
 			['name' => 'product_id', 'key' => ['product_id']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// Texts as they were on the day somebody agreed to them. The same text is kept once.
+	$tables[] = [
+		'name'  => 'legal_text',
+		'field' => [
+			['name' => 'legal_text_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'hash', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'title', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'text', 'type' => 'mediumtext', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['legal_text_id'],
+		'index' => [
+			['name' => 'hash', 'key' => ['hash'], 'unique' => true]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'order_legal',
+		'field' => [
+			['name' => 'order_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'code', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'legal_text_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['order_id', 'code'],
+		'index' => [
+			['name' => 'legal_text_id', 'key' => ['legal_text_id']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'email_stop',
+		'field' => [
+			['name' => 'hash', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['hash'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'cookie_consent',
+		'field' => [
+			['name' => 'cookie_consent_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'reference', 'type' => 'varchar(32)', 'not_null' => true],
+			['name' => 'store_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'statistics', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'marketing', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'legal_text_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['cookie_consent_id'],
+		'index' => [
+			['name' => 'reference', 'key' => ['reference']],
+			['name' => 'date_added', 'key' => ['date_added']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'recall',
+		'field' => [
+			['name' => 'recall_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'type', 'type' => 'varchar(16)', 'not_null' => true, 'default' => 'recall'],
+			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'stop_sale', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '1'],
+			['name' => 'date_from', 'type' => 'date'],
+			['name' => 'date_to', 'type' => 'date'],
+			['name' => 'batch', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'image', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'remedies', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'email', 'type' => 'varchar(128)', 'not_null' => true, 'default' => ''],
+			['name' => 'telephone', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'url', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['recall_id'],
+		'index' => [
+			['name' => 'status', 'key' => ['status']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'recall_description',
+		'field' => [
+			['name' => 'recall_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'name', 'type' => 'varchar(255)', 'not_null' => true],
+			['name' => 'hazard', 'type' => 'text', 'not_null' => true],
+			['name' => 'action', 'type' => 'text', 'not_null' => true],
+			['name' => 'remedy', 'type' => 'text', 'not_null' => true]
+		],
+		'primary' => ['recall_id', 'language_id'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'recall_product',
+		'field' => [
+			['name' => 'recall_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['recall_id', 'product_id'],
+		'index' => [
+			['name' => 'product_id', 'key' => ['product_id']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'recall_customer',
+		'field' => [
+			['name' => 'recall_customer_id', 'type' => 'int(11)', 'not_null' => true, 'auto_increment' => true],
+			['name' => 'recall_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'email', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'name', 'type' => 'varchar(128)', 'not_null' => true, 'default' => ''],
+			['name' => 'orders', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'store_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'tries', 'type' => 'tinyint(3)', 'not_null' => true, 'default' => '0'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_mailed', 'type' => 'datetime']
+		],
+		'primary' => ['recall_customer_id'],
+		'index' => [
+			['name' => 'recall_email', 'key' => ['recall_id', 'email'], 'unique' => true],
+			['name' => 'date_mailed', 'key' => ['date_mailed']]
 		],
 		'engine' => 'InnoDB',
 		'charset' => 'utf8mb4',

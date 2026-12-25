@@ -11,8 +11,8 @@
               <button type="button" value="{{ comment.dislike }}" data-bs-toggle="tooltip" title="{{ button_dislike }}" data-fc-toggle="rate" class="btn btn-secondary"><i class="fa fa-thumbs-down"></i></button>
               <button type="button" value="{{ comment.reply_add }}" data-fc-toggle="comment" data-fc-target="#reply-{{ comment.article_comment_id }}" data-fc-trigger="#button-refresh-{{ comment.article_comment_id }}" class="btn btn-secondary">{{ button_reply }}</button>
             {% else %}
-              <a href="{{ login }}" class="btn btn-secondary"><i class="fa fa-thumbs-up"></i></a>
-              <a href="{{ login }}" class="btn btn-secondary"><i class="fa fa-thumbs-down"></i></a>
+              <a href="{{ login }}" class="btn btn-secondary" aria-label="{{ button_like }}"><i class="fa fa-thumbs-up"></i></a>
+              <a href="{{ login }}" class="btn btn-secondary" aria-label="{{ button_dislike }}"><i class="fa fa-thumbs-down"></i></a>
               <a href="{{ login }}" class="btn btn-secondary">{{ button_login_reply }}</a>
             {% endif %}
           </div>

@@ -1,0 +1,66 @@
+{{ header }}
+<div id="information-recall" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <article class="recall">
+        <header>
+          {% if logo %}<img src="{{ logo }}" alt="{{ store }}" class="recall-logo"/>{% endif %}
+          <h1>{{ notice.label }}</h1>
+          <p class="recall-date">{{ text_date }} {{ notice.date }}</p>
+        </header>
+        <section>
+          <h2>{{ notice.title }}</h2>
+          {% if notice.image %}<img src="{{ notice.image }}" alt="{{ notice.name }}" class="recall-image"/>{% endif %}
+          <p><strong>{{ text_product }}</strong> {{ notice.name }}</p>
+          {% if notice.batch %}<p><strong>{{ text_batch }}</strong> {{ notice.batch }}</p>{% endif %}
+          {% if notice.sold %}<p>{{ notice.sold }}</p>{% endif %}
+          {% if products %}
+            <p><strong>{{ text_products }}</strong></p>
+            <ul>
+              {% for product in products %}
+                <li><a href="{{ product.href }}">{{ product.name }}</a>{% if product.model %} ({{ product.model }}){% endif %}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+        <section>
+          <h2>{{ text_hazard }}</h2>
+          <p>{{ notice.hazard }}</p>
+        </section>
+        <section>
+          <h2>{{ text_action }}</h2>
+          <p>{{ notice.action }}</p>
+        </section>
+        {% if notice.remedies or notice.remedy %}
+          <section>
+            <h2>{{ text_remedies }}</h2>
+            {% if notice.remedies %}
+              <ul>
+                {% for remedy in notice.remedies %}
+                  <li>{{ remedy }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if notice.remedy %}<p>{{ notice.remedy }}</p>{% endif %}
+          </section>
+        {% endif %}
+        {% if notice.contact %}
+          <section>
+            <h2>{{ text_contact }}</h2>
+            <p>{{ notice.contact|join('<br/>') }}</p>
+          </section>
+        {% endif %}
+        <footer>{{ notice.type == 'recall' ? text_spread_recall : text_spread_warning }}</footer>
+      </article>
+      <p><a href="{{ all }}">{{ text_all }}</a></p>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

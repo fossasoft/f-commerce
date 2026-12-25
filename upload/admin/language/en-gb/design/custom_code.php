@@ -6,6 +6,11 @@ $_['heading_title']      = 'Custom Code';
 $_['text_success']       = 'Success: You have changed the custom code!';
 $_['text_edit']          = 'Code for every page of the shop';
 
+$_['text_wait_no']         = 'No, it runs at once';
+$_['text_wait_all']        = 'Until the visitor accepts all cookies';
+$_['text_wait_statistics'] = 'Until the visitor accepts statistics';
+$_['text_wait_marketing']  = 'Until the visitor accepts advertising';
+
 // Tab
 $_['tab_code']           = 'Code';
 
@@ -19,7 +24,7 @@ $_['entry_body_consent'] = 'Wait for cookies';
 
 // Help
 $_['help_head']          = 'HTML such as &lt;meta&gt;, &lt;script&gt; or &lt;style&gt;. For CSS only, use Design > Theme Builder.';
-$_['help_head_consent']  = 'The code runs only after the visitor accepts cookies. Keep it on for analytics, ads and chat. It needs the cookie notice: System > Settings > Option.';
+$_['help_head_consent']  = 'Code that reads or writes something on the device of the visitor has to wait: analytics, ads and most chats. It needs the cookie notice: System > Settings > Option.';
 $_['help_body']          = 'For chat boxes and other scripts.';
 
 // Error

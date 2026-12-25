@@ -294,7 +294,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 
-			$data['reward'] = $product_info['reward'];
+			$data['reward'] = $this->feature->on('reward') ? $product_info['reward'] : 0;
 			$data['points'] = $product_info['points'];
 			$data['description'] = html_entity_decode($product_info['description'], ENT_QUOTES, 'UTF-8');
 
@@ -310,8 +310,8 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$data['review_status'] = (int)$this->config->get('config_review_status');
 			$data['review'] = $this->load->controller('product/review');
 
-			$data['wishlist_add'] = $this->url->link('account/wishlist.add', 'language=' . $this->config->get('config_language'));
-			$data['compare_add'] = $this->url->link('product/compare.add', 'language=' . $this->config->get('config_language'));
+			$data['wishlist_add'] = !$this->feature->on('wishlist', 'product') ? '' : $this->url->link('account/wishlist.add', 'language=' . $this->config->get('config_language'));
+			$data['compare_add'] = !$this->feature->on('compare', 'product') ? '' : $this->url->link('product/compare.add', 'language=' . $this->config->get('config_language'));
 
 			// Image
 			$this->load->model('tool/image');
@@ -394,7 +394,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$data['unit_price'] = '';
 
 			if ($sizes || (float)$product_info['contents'] > 0) {
-				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, 'product');
 
 				$units = $this->units($product_id, (int)$product_info['minimum']);
 
@@ -484,8 +484,12 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 			$data['safety'] = $this->load->controller('product/safety', $product_info);
 			$data['safety_link'] = '/' . ltrim((string)($this->request->server['REQUEST_URI'] ?? ''), '/');
-			$data['guarantee'] = $this->load->controller('product/guarantee.label', $safety['guarantee']);
-			$data['guarantee_notice'] = $product_info['shipping'] ? $this->load->controller('product/guarantee.notice', true) : '';
+			$data['guarantee'] = $this->feature->on('guarantee_label', 'product') ? $this->load->controller('product/guarantee.label', $safety['guarantee']) : '';
+			$data['guarantee_notice'] = $product_info['shipping'] && $this->feature->on('guarantee_notice', 'product') ? $this->load->controller('product/guarantee.notice', true) : '';
+
+			// Called back, or a safety warning. While it is not for sale there is no button.
+			$data['recall'] = $this->load->controller('information/recall.product', $product_id);
+			$data['stopped'] = !empty($product_info['recall_id']) || (!$this->feature->on('subscription') && $this->model_catalog_product->hasSubscriptions($product_id));
 
 			$data['related'] = $this->load->controller('product/related');
 
@@ -558,7 +562,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			return ['text' => '', 'contents' => '', 'discounts' => []];
 		}
 
-		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, 'product');
 
 		$text = static fn (array $line): string => $unit_price->text((float)$line['price'], (int)$line['tax_class_id'], (float)$line['contents'], $line['contents_unit']);
 
@@ -588,6 +592,12 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			foreach ($data['discounts'] as $key => $discount) {
 				$data['discounts'][$key]['price'] .= ' ' . $discount['unit_price'];
 			}
+
+			$missing = true;
+		}
+
+		if ($data['recall'] && !str_contains($output, 'data-fc-recall-notice')) {
+			$data['content_top'] = $data['recall'] . $data['content_top'];
 
 			$missing = true;
 		}

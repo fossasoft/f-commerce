@@ -66,6 +66,10 @@ Node is needed only for this. The shop does not use Node or React.
 
 A new block is an entry in `blocks.php`, a template, and its words in `admin/language/en-gb/design/page_builder.php`. Never rename a setting: saved pages have it.
 
+### Features on and off
+
+`system/config/feature.php` lists every part of the shop that [System > Features](features.md) can switch off. A new part gets an entry there, its words in `admin/language/en-gb/setting/feature.php`, and `$this->feature->on('…')` where it shows something. `tests/features.php` switches every feature off by itself and looks at the pages.
+
 ## Texts
 
 Every text is in English in `upload/admin/language/en-gb/` and `upload/catalog/language/en-gb/` (and `extension/fcommerce/.../en-gb/`). When you add one, add its translation to each pack in `languages/` too. `node tools/language-pack/pack.mjs check` lists what is missing. See [make a language pack](languages.md#make-a-language-pack).

@@ -2,7 +2,27 @@
   <div class="container">
     <div class="row mt-2">
       <div class="col-12 p-2 text-center"><p>{{ text_cookie }}{% if answer %} <strong>{{ answer }}</strong>{% endif %}</p>
-        <button type="button" value="{{ disagree }}" class="btn btn-light">{{ button_disagree }}</button>&nbsp;&nbsp;&nbsp;<button type="button" value="{{ agree }}" class="btn btn-light">{{ button_agree }}</button>
+        {% if kinds %}
+          <details class="cookie-choice">
+            <summary>{{ text_choose }}</summary>
+            <div class="form-check">
+              <input type="checkbox" id="input-cookie-necessary" class="form-check-input" checked disabled/>
+              <label for="input-cookie-necessary" class="form-check-label"><strong>{{ entry_necessary }}</strong> <small>{{ help_necessary }}</small></label>
+            </div>
+            {% for kind in kinds %}
+              <div class="form-check">
+                <input type="checkbox" id="input-cookie-{{ kind.code }}" class="form-check-input" data-fc-kind="{{ kind.code }}"{% if kind.on %} checked{% endif %}/>
+                <label for="input-cookie-{{ kind.code }}" class="form-check-label"><strong>{{ kind.name }}</strong> <small>{{ kind.help }}</small></label>
+              </div>
+            {% endfor %}
+            <button type="button" value="{{ choose }}" class="btn btn-light" data-fc-choice>{{ button_choice }}</button>
+          </details>
+        {% endif %}
+        <div class="cookie-buttons">
+          <button type="button" value="{{ disagree }}" class="btn btn-light">{{ button_disagree }}</button>
+          <button type="button" value="{{ agree }}" class="btn btn-light">{{ button_agree }}</button>
+        </div>
+        {% if reference %}<small class="cookie-reference">{{ reference }}</small>{% endif %}
       </div>
     </div>
   </div>

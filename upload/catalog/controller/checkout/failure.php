@@ -38,7 +38,7 @@ class Failure extends \Fcommerce\System\Engine\Controller {
 			'href' => $this->url->link('checkout/failure', 'language=' . $this->config->get('config_language'))
 		];
 
-		$data['text_message'] = sprintf($this->language->get('text_message'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')));
+		$data['text_message'] = sprintf($this->language->get('text_message'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 
 		$data['continue'] = $this->url->link('common/home', 'language=' . $this->config->get('config_language'));
 

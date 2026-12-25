@@ -65,12 +65,13 @@ $(document).ready(function() {
         }
     }, true);
 
+    // Good news goes away by itself, unless somebody is at it. An error stays until it is closed or the next answer comes.
     $('#alert').observe(function() {
         window.setTimeout(function() {
-            $('#alert .alert-dismissible').fadeTo(3000, 0, function() {
+            $('#alert .alert-dismissible:not(.alert-danger):not(:hover):not(:focus-within)').fadeTo(3000, 0, function() {
                 $(this).remove();
             });
-        }, 3000);
+        }, 5000);
     });
 });
 
@@ -84,16 +85,71 @@ $(document).ready(function() {
                 if (state == 'loading') {
                     this.html = $(element).html();
                     this.state = $(element).prop('disabled');
+                    this.focused = document.activeElement == element;
 
                     $(element).prop('disabled', true).width($(element).width()).html('<i class="fa-solid fa-circle-notch fa-spin text-light"></i>');
                 }
 
                 if (state == 'reset') {
                     $(element).prop('disabled', this.state).width('').html(this.html);
+
+                    // A button loses the focus while it is disabled: back to it, or on to the first field that is wrong
+                    if (this.focused && (!document.activeElement || document.activeElement == document.body)) {
+                        var wrong = $(element).closest('form').find('input.is-invalid, select.is-invalid, textarea.is-invalid').filter(':visible')[0];
+
+                        (wrong || element).focus();
+                    }
+
+                    this.focused = false;
                 }
             });
         };
     }(jQuery);
+});
+
+// Accessibility: names and errors that a screen reader can find, also in what comes later and in templates of older themes
+function access() {
+    var close = $('#alert').attr('aria-live', 'polite').attr('data-fc-close') || 'Close';
+
+    $('.btn-close:not([aria-label])').attr('aria-label', close);
+
+    $('.invalid-feedback[id^="error-"]').each(function() {
+        var field = document.getElementById('input-' + this.id.substring(6));
+
+        if (!field) {
+            return;
+        }
+
+        var wrong = $(this).hasClass('d-block');
+
+        // The box around radio buttons and check boxes has the name of the option, and nobody can go to it
+        var fields = $(field).is('input, select, textarea') ? $(field) : $(field).find('input, select, textarea');
+
+        (fields.length ? fields : $(field)).each((i, input) => {
+            var ids = (input.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id != this.id);
+
+            if (wrong) {
+                ids.push(this.id);
+                input.setAttribute('aria-invalid', 'true');
+            } else if (input.hasAttribute('aria-invalid')) {
+                input.removeAttribute('aria-invalid');
+            } else {
+                return;
+            }
+
+            if (ids.length) {
+                input.setAttribute('aria-describedby', ids.join(' '));
+            } else {
+                input.removeAttribute('aria-describedby');
+            }
+        });
+    });
+}
+
+$(document).ready(access).on('ajaxComplete', access);
+
+$(document).on('click', '.skip-link', function() {
+    $('#content').attr('tabindex', '-1').trigger('focus');
 });
 
 // Forms
@@ -472,16 +528,24 @@ $(document).ready(function() {
             dataType: 'html',
             success: function(html) {
                 $('#cookie').remove();
-                $(html).appendTo('body').find('button').first().trigger('focus');
+                $(html).appendTo('body').find('summary, button').first().trigger('focus');
             }
         });
     });
 
     $(document).on('click', '#cookie button', function() {
         var element = this;
+        var url = $(this).val();
+
+        // Somebody who chooses says yes or no to each kind
+        if ($(this).is('[data-fc-choice]')) {
+            $('#cookie input[data-fc-kind]').each(function() {
+                url += '&' + $(this).attr('data-fc-kind') + '=' + (this.checked ? 1 : 0);
+            });
+        }
 
         $.ajax({
-            url: $(this).val(),
+            url: url,
             type: 'get',
             dataType: 'json',
             beforeSend: function() {
@@ -494,7 +558,9 @@ $(document).ready(function() {
                 if (json['success']) {
                     // Analytics and other code that waited for the answer
                     $('template[data-fc-consent]').each(function() {
-                        if (json['agree']) {
+                        var kind = $(this).attr('data-fc-consent');
+
+                        if (kind && json['kinds'] ? json['kinds'][kind] : json['agree']) {
                             // jQuery runs the scripts in it
                             $(this).before($.parseHTML(this.innerHTML, document, true));
                         }
@@ -502,7 +568,7 @@ $(document).ready(function() {
                         $(this).remove();
                     });
 
-                    $(document).trigger('fc:consent', [!!json['agree']]);
+                    $(document).trigger('fc:consent', [!!json['agree'], json['kinds'] || {}]);
 
                     // The answer changed: a new page has the right code
                     if (json['reload']) {
@@ -537,7 +603,8 @@ function escapeHtml(text) {
  * a theme can use or leave out any part.
  *
  * Events on document, for themes and extensions:
- *   fc:consent (event, agree)  the visitor answered the cookie notice
+ *   fc:consent (event, agree, kinds)  the visitor answered the cookie notice: agree is a yes to all, kinds has
+ *                              statistics and marketing one by one
  *   fc:added  (event, added)   a product went into the cart: product_id, name, model, brand, quantity, price, currency
  *   fc:cart   (event)          the cart changed
  *   fc:list   (event, element) a product list was filled again

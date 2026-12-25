@@ -10,7 +10,7 @@ $_['decimal_point']         = ',';
 $_['thousand_point']        = ' ';
 
 // Texte
-$_['text_home']             = '<i class="fas fa-home"></i>';
+$_['text_home']             = '<i class="fas fa-home" aria-hidden="true"></i><span class="visually-hidden">Accueil</span>';
 $_['text_yes']              = 'Oui';
 $_['text_no']               = 'Non';
 $_['text_none']             = ' --- Aucun --- ';

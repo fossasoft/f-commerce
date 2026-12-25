@@ -60,7 +60,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 		$shown = $this->customer->isLogged() || !$this->config->get('config_customer_price');
 		$price = fn (float $value, array $result): string => $this->currency->format((float)$this->tax->calculate($value, $result['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
 
-		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, 'search');
 
 		$data['products'] = [];
 
@@ -86,7 +86,7 @@ class Search extends \Fcommerce\System\Engine\Controller {
 
 		$data['manufacturers'] = [];
 
-		foreach ($this->model_catalog_search->getManufacturers($search) as $result) {
+		foreach ($this->feature->on('manufacturer') ? $this->model_catalog_search->getManufacturers($search) : [] as $result) {
 			$data['manufacturers'][] = ['name' => $result['name'], 'href' => $this->url->link('product/manufacturer.info', $language . '&manufacturer_id=' . $result['manufacturer_id'])];
 		}
 

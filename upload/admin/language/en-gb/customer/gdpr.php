@@ -32,5 +32,9 @@ $_['entry_status']      = 'Status';
 $_['entry_date_from']   = 'Date From';
 $_['entry_date_to']     = 'Date To';
 
+// Button
+$_['button_file']       = 'Everything the shop has about this person';
+
 // Error
 $_['error_permission']  = 'Warning: You do not have permission to modify GDPR approvals!';
+$_['error_export']      = 'The email to %s was not sent, so the request is still open. Check System > Settings > Mail, or download the file and send it yourself.';

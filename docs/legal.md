@@ -10,10 +10,20 @@ What EU law asks from shops that sell to consumers, and what the shop does for i
 | [The price per kilo or litre](#the-price-per-unit) | Write what is in the package |
 | [The maker and the warnings](#product-safety) of each product | Write them once for each brand |
 | [The notice about the legal guarantee](#the-guarantee-notice-and-the-label) | Nothing |
-| [A cookie choice](#cookies) that visitors can change | Choose your cookie page |
+| [Your terms with every order](#terms-with-every-order), as they were that day | Choose your pages with the terms and the returns |
+| [A question before a download](#downloads), because it cannot be given back | Nothing |
+| [Where you deliver and how to pay](#delivery-and-payment-before-the-checkout), before the checkout | Nothing |
+| [Who your company is](#company-details), on every page | Write the name and the numbers |
+| [How reviews are checked](#reviews) | Nothing |
+| [Recalls](#recalls) of dangerous products | Fill in the notice when it happens |
+| [A cookie choice](#cookies) that visitors can change, for each kind | Choose your cookie page |
+| [A link to stop newsletters](#newsletters) | Nothing |
 | [Requests for personal data](#requests-for-personal-data) | Choose your privacy page, and answer |
+| [A shop that everybody can use](#accessibility) | Publish the statement |
 
-The settings are in **System > Settings > Option > Legal**. **System > Maintenance > Shop health** says what is still missing.
+The texts and details are in **System > EU law**, the older settings in **System > Settings > Option > Legal**. **System > Maintenance > Shop health** says what is still missing.
+
+**Each rule has its own switch** in [System > Features](features.md), for the whole shop or for one store. Many can be off in one place only, such as the footer. If you sell only to companies or only outside the EU, one button switches the whole group off.
 
 This page says what the shop does. It is not legal advice: ask a lawyer to check your terms, your return page and your texts, also for the rules of your country.
 
@@ -70,7 +80,7 @@ What customers pay does not change. The product page says "Lowest price in the 3
 - A sale that gets cheaper step by step counts as a new sale at each step.
 - Codes and coupons are not part of it.
 
-Turn off **Lowest price of 30 days** if the rule is not for you. The shop still writes down the prices.
+Switch off **Lowest price of 30 days** in **System > Features** if the rule is not for you. The shop still writes down the prices.
 
 ## The price per unit
 
@@ -89,6 +99,8 @@ Who sells by weight, volume, length or area shows [the price per kilo, litre, me
 - **Sizes.** When a size changes what is in the package, write the contents in the window of the option value, in the tab **Option**. A variant follows its main product, unless you turn on the switch next to the field.
 - **Many products at once.** Tick them in **Catalog > Products** and press **Contents for price per unit**: the same for all, or from the weight of each. You see what changes before you save. The filter **Missing** shows the products without contents.
 - **Drained weight.** For olives in brine or fruit in syrup, write the weight without the liquid.
+
+- **Not everywhere?** In **System > Features** you can leave it out in lists, search suggestions, the cart or the checkout.
 
 The price per unit is as large as the price, because Greek rules (ministerial decision 35952/2023) ask online shops for that. In other countries it only has to be clear and easy to read: turn off **Price per unit as large as the price** if you want it smaller.
 
@@ -122,7 +134,61 @@ Some makers give a longer guarantee of durability, free and for the whole produc
 - Only write years that the **maker** promises, for more than two years. A guarantee that costs money, or that covers only a part, has no label.
 - The look of the notice and the label is laid down by law, so a theme cannot change it.
 
-Turn off **EU guarantee notice** if you do not sell to consumers in the EU.
+Switch off **Notice about the legal guarantee** in **System > Features** if you do not sell to consumers in the EU. It can also be off on the product page or in the checkout only.
+
+## Terms with every order
+
+A customer has to get [the terms of the order in a form that nobody can change later](https://eur-lex.europa.eu/eli/dir/2011/83/oj). So each order keeps a copy of your texts as they were on that day:
+
+- the page with your terms, from **System > Settings > Option > Checkout > Checkout Terms**
+- the page about returns, from **Option > Return > Return Terms**
+- the model withdrawal form of the EU, with your name and address in it
+
+The customer gets them in the order email and sees them on the page of the order. You see them in **Sales > Orders**. When you change a page later, older orders keep the old text. A text that did not change is saved once, so ten thousand orders take little space.
+
+The form has the words of the law in English, Greek and French. For another language, write it in **System > EU law > Orders**, or ask for it in the [language pack](languages.md).
+
+A business that asks for an [invoice](invoices.md) gets the terms, without the withdrawal form.
+
+## Downloads
+
+Somebody who buys a file can withdraw from it for 14 days too, unless they [asked for it at once and know that they lose this right](https://eur-lex.europa.eu/eli/dir/2011/83/oj). When a download is in the cart, the checkout asks for that with a box that is not ticked, and takes no order without it. The email and the order repeat the answer.
+
+In **Sales > Withdrawals** you see for each order with downloads whether the customer agreed. Your own text for the box goes in **System > EU law > Orders**.
+
+## Delivery and payment before the checkout
+
+Before the checkout begins, a shop has to say [where it does not deliver and how customers can pay](https://eur-lex.europa.eu/eli/dir/2011/83/oj). The cart and the start of the checkout say it, from your own settings: the countries of the geo zones of your shipping methods, and the payment methods that are on.
+
+When more has to be said, such as "not to islands", write your own text in **System > EU law > Orders**. It takes the place of the list.
+
+## Company details
+
+A website has to say [who runs it](https://eur-lex.europa.eu/eli/dir/2000/31/oj): name, address, email, the number in the register of companies and the VAT number. Fill them in in **System > EU law > Company**. They show at the bottom of every page, on the contact page and in the order email. Nothing shows until you write the name.
+
+Each store can have its own company.
+
+## Reviews
+
+A shop with reviews has to say [whether they come from people who bought the product, and how it checks that](https://eur-lex.europa.eu/eli/dir/2019/2161/oj). A sentence above the reviews says it, and follows your setting **System > Settings > Option > Reviews > Allow Reviews Of products purchased**. Reviews from customers who have an order with the product get the mark **Bought here**.
+
+If you check reviews in another way, write it in **System > EU law > Reviews**. The text has to be true: a sentence that says more than you do is against the same law.
+
+## Recalls
+
+When a product that you sold is dangerous, you have to [tell everybody who bought it, directly and at once](https://eur-lex.europa.eu/eli/reg/2023/988/oj), with a notice in [a form that the law lays down](https://eur-lex.europa.eu/eli/reg_impl/2024/1435/oj).
+
+1. Open **Catalog > Recalls** and choose the products. Their variants come with them. Write the batch and the days if not every piece is dangerous.
+2. Fill in the notice: what can happen, what to do, and what customers can choose from. The law asks for at least two of repair, replacement and refund.
+3. Give a telephone number, an email address or a web page for questions.
+4. Turn on **Show it in the shop** and save. The notice is on the page of the product and on a page of its own, with a link at the bottom of every page. With **Stop selling**, nobody can order the product, also not from an old cart.
+5. Press **Find the buyers and tell them**. The shop finds everybody with an order in these days, also without an account, and writes to each of them once. The [cron job](install.md#add-the-cron-job) sends the emails in small groups and tries again after a fault.
+
+The list under the form says who was told and when, and who could not be reached. Download it for the authority, and to call or write to the others.
+
+A **safety warning** is for products that customers can keep, such as after a change of the manual.
+
+The shop does not report anything to an authority. In the EU you also have to use the [Safety Business Gateway](https://webgate.ec.europa.eu/gpsd/) of the Commission.
 
 ## Requests for personal data
 
@@ -130,16 +196,42 @@ Choose your privacy page in **System > Settings > Option > Legal > GDPR**. Then 
 
 The law gives you one month. **GDPR Limit** says how many days after the request the shop deletes the data, once you approved it. New shops have 28. An older shop keeps its own number, and Shop health says when it is too high.
 
+When you approve a request for a copy, the customer gets an email with a file, `personal-data.json`. It has everything that the shop keeps about this email address: account, addresses, orders with their products, reviews, returns, withdrawals, rewards, credit, subscriptions, wish list and more. The button in **Customers > GDPR** gives you the same file, for somebody who asks in another way.
+
 ## Cookies
 
-When you choose a page in **System > Settings > Option > Legal > Cookie Policy**, the shop asks visitors about cookies. Both buttons look the same: **Only necessary** and **Accept all**. Analytics, advertising and [custom code](shop-tools.md#custom-code) can wait for the answer.
+When you choose a page in **System > Settings > Option > Legal > Cookie Policy**, the shop asks visitors about cookies. Both buttons look the same: **Only necessary** and **Accept all**. Under **Choose yourself** visitors can say yes to statistics and no to advertising. Analytics, advertising and [custom code](shop-tools.md#custom-code) wait for the answer.
+
+**System > EU law > Cookies** says for each analytics extension if it is for statistics or for advertising. Until you choose, it waits for a yes to all.
+
+**Customers > Cookie answers** keeps what visitors answered, with the date and the text they saw, as [proof of the consent](https://eur-lex.europa.eu/eli/reg/2016/679/oj). It has no name, no email and no internet address: only a number, which the visitor finds under **Cookie settings**. Old answers are deleted after 24 months, or as you set it.
 
 **Cookie settings** at the bottom of every page shows the question again, so a visitor can change the answer at any time. From yes to no, the shop removes the cookies of Google, Meta, TikTok, Microsoft, Hotjar and Pinterest, and loads the page again without their code. The cookie of affiliate links waits for a yes too, and after a no an order does not count for an affiliate or a campaign link.
 
 Say on your cookie page which services you use.
 
+## Newsletters
+
+Every email from **Marketing > Mail** ends with a link to [stop them](https://eur-lex.europa.eu/eli/dir/2002/58/oj), and mail programs such as Gmail show their own button for it. It needs one click and no login. Who stopped gets no advertising any more, also when a customer list has the address again. When a customer turns the newsletter on again in the account, it comes back.
+
+The shop remembers only a code of the address, not the address.
+
+For a message that has to reach everybody, such as new terms, turn on **Not advertising**. It has no link and goes to all.
+
+## Accessibility
+
+Since 28 June 2025 online shops have to be [usable for people with a disability](https://eur-lex.europa.eu/eli/dir/2019/882/oj). Shops with fewer than 10 people and at most 2 million euro in sales a year are exempt.
+
+The pages of the shop follow [WCAG 2.1](https://www.w3.org/TR/WCAG21/), level AA, which is part of the standard EN 301 549. Each version is tested with a tool and with the keyboard: names of fields and buttons, contrast, errors next to the field, a way to skip the menu, zoom, and moving pictures that can be stopped.
+
+What you add counts too: describe your pictures, use headings in order, and choose colours in the Theme Builder that are easy to read. Themes and extensions have to follow the rules as well.
+
+The law also asks for a statement. **System > EU law > Accessibility > Write the page for me** writes one in the languages of your shop. It stays switched off until you have read it, changed what is different in your shop, and enabled it in **Catalog > Information**. It gets its own link at the bottom of every page.
+
 ## Your own theme
 
 A theme with its own footer gets both links by itself, in a strip above the end of the page. To put them where you want, add them to your copy of `common/footer.twig`. See [themes](themes.md#templates).
+
+The same goes for the recalls, the accessibility statement and the company details in the footer, the countries and ways to pay in the cart, and the box for downloads: a theme from before version 3.2.0 shows them without a change.
 
 A theme with its own product page, lists or checkout from before version 3.1.0 also gets the price per unit, the safety details and the guarantee notice by itself: the price per unit right after the price, the rest below the page. [What to add to put them where you want](themes.md#templates).

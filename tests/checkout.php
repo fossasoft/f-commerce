@@ -38,7 +38,7 @@ function check(string $what, mixed $got, mixed $want): void {
 
 function setting(string $key, string $value): void {
 	$code = implode('_', array_slice(explode('_', $key), 0, preg_match('/^(payment|total)_(bank_transfer|free_checkout|piraeus_bank)_/', $key) ? 3 : 2));
-	$code = str_starts_with($key, 'config_') ? 'config' : $code;
+	$code = preg_match('/^(config|legal)_/', $key, $match) ? $match[1] : $code;
 
 	sql("DELETE FROM `fc_setting` WHERE `key` = '" . $key . "' AND `store_id` = 0");
 	sql("INSERT INTO `fc_setting` SET `store_id` = 0, `code` = '" . $code . "', `key` = '" . $key . "', `value` = '" . $GLOBALS['db']->real_escape_string($value) . "', `serialized` = 0");
@@ -93,24 +93,36 @@ class Buyer {
 	}
 
 	public function post(string $route, array $data = []): array {
-		$body = (string)curl_exec(request($route, $data, $this->jar));
+		$curl = request($route, $data, $this->jar);
+
+		// A new account gets a new session
+		curl_setopt($curl, CURLOPT_HEADERFUNCTION, function (CurlHandle $curl, string $line): int {
+			if (preg_match('/^set-cookie: (FCSESSID=[^;\s]+)/i', $line, $match) && !str_contains($match[1], '=deleted')) {
+				$this->jar = implode('; ', [...array_filter(explode('; ', $this->jar), static fn (string $cookie): bool => !str_starts_with($cookie, 'FCSESSID=')), $match[1]]);
+			}
+
+			return strlen($line);
+		});
+
+		$body = (string)curl_exec($curl);
 
 		return json_decode($body, true) ?? ['body' => $body];
 	}
 
 	/** As far as the last button */
-	public function checkout(string $method): self {
-		$answers = [$this->post('checkout/register.save', ['firstname' => 'Test', 'lastname' => 'Buyer', 'email' => $this->email, 'telephone' => '2100000000', 'shipping_address_1' => 'Main 1', 'shipping_city' => 'Athens', 'shipping_postcode' => '10431', 'shipping_country_id' => 84, 'shipping_zone_id' => value('SELECT MIN(zone_id) FROM fc_zone WHERE country_id = 84')])];
+	public function checkout(string $method, array $details = [], bool $must = true): self {
+		$answers = [$this->post('checkout/register.save', $details + ['firstname' => 'Test', 'lastname' => 'Buyer', 'email' => $this->email, 'telephone' => '2100000000', 'shipping_address_1' => 'Main 1', 'shipping_city' => 'Athens', 'shipping_postcode' => '10431', 'shipping_country_id' => 84, 'shipping_zone_id' => value('SELECT MIN(zone_id) FROM fc_zone WHERE country_id = 84')])];
 		$answers[] = $quote = $this->post('checkout/shipping_method.quote');
 		$first = array_values($quote['shipping_methods'] ?? [])[0] ?? ['quote' => [['code' => '']]];
 		$answers[] = $this->post('checkout/shipping_method.save', ['shipping_method' => reset($first['quote'])['code']]);
 		$answers[] = $this->post('checkout/payment_method.getMethods');
 		$answers[] = $this->post('checkout/payment_method.save', ['payment_method' => $method]);
+		$this->post('checkout/payment_method.agree', ['agree' => 1]);
 		$this->post('checkout/confirm.confirm');
 
 		$this->order_id = (int)value("SELECT MAX(order_id) FROM fc_order WHERE email = '" . $this->email . "'");
 
-		if (!$this->order_id) {
+		if (!$this->order_id && $must) {
 			echo '  FAIL  no order: ' . substr(json_encode($answers), 0, 1500) . "\n";
 			exit(1);
 		}
@@ -527,6 +539,7 @@ require __DIR__ . '/admin_operations.php';
 require __DIR__ . '/eu_sales.php';
 require __DIR__ . '/builder.php';
 require __DIR__ . '/product_details.php';
+require __DIR__ . '/features.php';
 
 echo "\n" . ($failed ? $failed . ' checks failed.' : 'All checks passed.') . "\n";
 exit($failed ? 1 : 0);

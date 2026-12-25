@@ -90,6 +90,19 @@ php fc cron enable subscription
 php fc cron disable gdpr
 ```
 
+### feature: parts of the shop on and off
+
+```sh
+php fc feature list                      # the switches of System > Features
+php fc feature list --group=eu --off     # rules of the EU that are off
+php fc feature off wishlist compare
+php fc feature off unit_price --place=list
+php fc feature on blog --store=2
+php fc feature reset blog --store=2      # follow the main store again
+```
+
+See [features on and off](features.md).
+
 ### setting: settings
 
 ```sh

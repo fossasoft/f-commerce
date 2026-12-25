@@ -18,6 +18,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 
 		$data['text_login'] = sprintf($this->language->get('text_login'), $this->url->link('account/login', 'language=' . $this->config->get('config_language') . '&redirect=' . urlencode($this->url->link('checkout/checkout', 'language=' . $this->config->get('config_language'), true))));
 
+		$data['newsletter_status'] = $this->feature->on('newsletter');
 		$data['entry_newsletter'] = sprintf($this->language->get('entry_newsletter'), $this->config->get('config_name'));
 
 		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), $this->config->get('config_file_max_size'));
@@ -485,7 +486,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 				'address_match'     => $post_info['address_match'],
 				'custom_field'      => $post_info['custom_field']['account'] ?? [],
 				'password'          => $post_info['password'],
-				'newsletter'        => $post_info['newsletter']
+				'newsletter'        => $this->feature->on('newsletter') ? $post_info['newsletter'] : 0
 			];
 
 			// Register

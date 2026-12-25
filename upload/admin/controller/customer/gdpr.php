@@ -159,6 +159,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 				'approve'    => $this->url->link('customer/gdpr.approve', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
 				'deny'       => $this->url->link('customer/gdpr.deny', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
 				'edit'       => $edit,
+				'download'   => $this->url->link('customer/gdpr.download', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
 				'delete'     => $this->url->link('customer/gdpr.delete', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true)
 			] + $result;
 		}
@@ -197,6 +198,31 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($gdpr_total) ? (($page - 1) * $this->config->get('config_pagination_admin')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination_admin')) > ($gdpr_total - $this->config->get('config_pagination_admin'))) ? $gdpr_total : ((($page - 1) * $this->config->get('config_pagination_admin')) + $this->config->get('config_pagination_admin')), $gdpr_total, ceil($gdpr_total / $this->config->get('config_pagination_admin')));
 
 		return $this->load->view('customer/gdpr_list', $data);
+	}
+
+	/**
+	 * Everything the shop has about the person of a request, as a file: the same one that goes with the email
+	 *
+	 * @return ?\Fcommerce\System\Engine\Action
+	 */
+	public function download(): ?\Fcommerce\System\Engine\Action {
+		$this->load->model('customer/gdpr');
+
+		$gdpr_info = $this->model_customer_gdpr->getGdpr((int)($this->request->get['gdpr_id'] ?? 0));
+
+		// It has more than the list shows, so it needs the right to work with requests
+		if (!$gdpr_info || !$this->user->hasPermission('modify', 'customer/gdpr')) {
+			return new \Fcommerce\System\Engine\Action('error/permission');
+		}
+
+		$this->load->model('customer/personal_data');
+
+		$this->response->addHeader('Content-Type: application/json; charset=utf-8');
+		$this->response->addHeader('Content-Disposition: attachment; filename="personal-data-' . (int)$gdpr_info['gdpr_id'] . '.json"');
+		$this->response->addHeader('Cache-Control: no-store');
+		$this->response->setOutput($this->model_customer_personal_data->getFile($gdpr_info['email']));
+
+		return null;
 	}
 
 	/**
@@ -256,14 +282,25 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 					// If we remove, we want to change the status to processing
 					// to give time for store owners to process orders and refunds.
 					if ($gdpr_info['action'] == 'export') {
-						$this->model_customer_gdpr->editStatus($gdpr_id, 3);
+						// Complete means that the customer has it
+						try {
+							$this->model_customer_gdpr->editStatus($gdpr_id, 3);
+						} catch (\Throwable $e) {
+							$this->log->write('Personal data for request ' . (int)$gdpr_id . ': ' . $e->getMessage());
+
+							$this->model_customer_gdpr->editStatus($gdpr_id, (int)$gdpr_info['status']);
+
+							$json['error'] = sprintf($this->language->get('error_export'), html_entity_decode($gdpr_info['email'], ENT_QUOTES, 'UTF-8'));
+						}
 					} else {
 						$this->model_customer_gdpr->editStatus($gdpr_id, 2);
 					}
 				}
 			}
 
-			$json['success'] = $this->language->get('text_success');
+			if (!$json) {
+				$json['success'] = $this->language->get('text_success');
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

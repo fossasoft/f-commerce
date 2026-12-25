@@ -133,6 +133,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'catalog/recall')) {
+				$catalog[] = [
+					'name'     => $this->language->get('text_recall'),
+					'href'     => $this->url->link('catalog/recall', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'catalog/identifier')) {
 				$catalog[] = [
 					'name'     => $this->language->get('text_identifier'),
@@ -488,6 +496,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'customer/cookie')) {
+				$customer[] = [
+					'name'     => $this->language->get('text_cookie'),
+					'href'     => $this->url->link('customer/cookie', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'customer/custom_field')) {
 				$customer[] = [
 					'name'     => $this->language->get('text_custom_field'),
@@ -626,6 +642,22 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				$system[] = [
 					'name'     => $this->language->get('text_setting'),
 					'href'     => $this->url->link('setting/store', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
+			if ($this->user->hasPermission('access', 'setting/feature')) {
+				$system[] = [
+					'name'     => $this->language->get('text_feature'),
+					'href'     => $this->url->link('setting/feature', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
+			if ($this->user->hasPermission('access', 'setting/legal')) {
+				$system[] = [
+					'name'     => $this->language->get('text_legal'),
+					'href'     => $this->url->link('setting/legal', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
 			}

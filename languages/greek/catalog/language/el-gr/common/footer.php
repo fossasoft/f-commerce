@@ -17,3 +17,4 @@ $_['text_order'] = 'Ιστορικό παραγγελιών';
 $_['text_wishlist'] = 'Λίστα επιθυμιών';
 $_['text_newsletter'] = 'Newsletter';
 $_['text_powered'] = '%s &copy; %s';
+$_['text_recall'] = 'Ανακλήσεις και προειδοποιήσεις ασφαλείας';

@@ -7,7 +7,7 @@ $_['time_format'] = 'H:i:s';
 $_['datetime_format'] = 'd/m/Y H:i:s';
 $_['decimal_point'] = ',';
 $_['thousand_point'] = '.';
-$_['text_home'] = '<i class="fas fa-home"></i>';
+$_['text_home'] = '<i class="fas fa-home" aria-hidden="true"></i><span class="visually-hidden">Αρχική</span>';
 $_['text_yes'] = 'Ναι';
 $_['text_no'] = 'Όχι';
 $_['text_none'] = ' --- Κανένα --- ';
@@ -79,3 +79,4 @@ $_['error_upload_size'] = 'Προσοχή: Το αρχείο ξεπερνά το
 $_['error_curl'] = 'CURL: Κωδικός σφάλματος(%s): %s';
 $_['error_session'] = 'Προσοχή: Η συνεδρία έληξε. Υποβάλετε ξανά τη φόρμα!';
 $_['datepicker'] = 'el';
+$_['button_order'] = 'Υποβολή παραγγελίας';

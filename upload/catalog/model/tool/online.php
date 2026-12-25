@@ -33,7 +33,15 @@ class Online extends \Fcommerce\System\Engine\Model {
 		}
 
 		$items = $this->cart->countProducts();
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_online` WHERE `date_added` < '" . date('Y-m-d H:i:s', strtotime('-' . (int)$this->config->get('config_customer_online_expire') . ' hour')) . "'");
-		$this->db->query("REPLACE INTO `" . DB_PREFIX . "customer_online` SET `ip` = '" . $this->db->escape($ip) . "', `customer_id` = '" . (int)$customer_id . "', `url` = '" . $this->db->escape($url) . "', `referer` = '" . $this->db->escape($referer) . "', `session_id` = '" . $this->db->escape($this->session->getId()) . "', `user_agent` = '" . $this->db->escape(mb_substr($agent, 0, 255, 'UTF-8')) . "', `items` = '" . (int)$items . "', `total` = '" . (float)($items ? $this->cart->getTotal() : 0) . "', `date_added` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
+
+		// Two pages of the same visitor at the same moment can get in each other's way. The next page counts again.
+		try {
+			$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_online` WHERE `date_added` < '" . date('Y-m-d H:i:s', strtotime('-' . (int)$this->config->get('config_customer_online_expire') . ' hour')) . "'");
+			$this->db->query("REPLACE INTO `" . DB_PREFIX . "customer_online` SET `ip` = '" . $this->db->escape($ip) . "', `customer_id` = '" . (int)$customer_id . "', `url` = '" . $this->db->escape($url) . "', `referer` = '" . $this->db->escape($referer) . "', `session_id` = '" . $this->db->escape($this->session->getId()) . "', `user_agent` = '" . $this->db->escape(mb_substr($agent, 0, 255, 'UTF-8')) . "', `items` = '" . (int)$items . "', `total` = '" . (float)($items ? $this->cart->getTotal() : 0) . "', `date_added` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
+		} catch (\Exception $e) {
+			if (!preg_match('/\b(?:1205|1213)\b/', $e->getMessage())) {
+				throw $e;
+			}
+		}
 	}
 }

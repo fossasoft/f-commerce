@@ -21,6 +21,10 @@ class Url {
 	 * @var array<int, object>
 	 */
 	private array $rewrite = [];
+	/**
+	 * @var ?Feature
+	 */
+	private ?Feature $feature = null;
 
 	/**
 	 * Constructor
@@ -47,6 +51,19 @@ class Url {
 	}
 
 	/**
+	 * Set Feature
+	 *
+	 * Pages of features that are switched off get no address
+	 *
+	 * @param Feature $feature
+	 *
+	 * @return void
+	 */
+	public function setFeature(Feature $feature): void {
+		$this->feature = $feature;
+	}
+
+	/**
 	 * Link
 	 *
 	 * Generates a URL
@@ -55,9 +72,13 @@ class Url {
 	 * @param array<string, mixed>|string $args
 	 * @param bool                        $js
 	 *
-	 * @return string
+	 * @return string empty for a page of a feature that is switched off
 	 */
 	public function link(string $route, $args = '', bool $js = false): string {
+		if ($this->feature && $this->feature->blocks($route)) {
+			return '';
+		}
+
 		$url = $this->url . 'index.php?route=' . $route;
 
 		if ($args) {

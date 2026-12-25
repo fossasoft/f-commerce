@@ -1,0 +1,67 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-chart-simple"></i> {{ text_total }}</div>
+      <div class="card-body">
+        <div class="row">
+          {% for total in totals %}
+            <div class="col-6 col-md-3"><strong class="fs-4">{{ total.total }}</strong><br/>{{ total.name }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div class="card-body">
+        <form id="form-filter" class="row mb-3">
+          <label for="input-reference" class="col-sm-3 col-form-label">{{ entry_reference }}</label>
+          <div class="col-sm-9">
+            <div class="input-group">
+              <input type="text" value="" id="input-reference" maxlength="16" class="form-control"/>
+              <button type="submit" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+            </div>
+          </div>
+        </form>
+        <div id="cookie-answers">{{ list }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#form-filter').on('submit', function(e) {
+    e.preventDefault();
+
+    $('#cookie-answers').load({{ list_url|json_encode }} + '&filter_reference=' + encodeURIComponent($('#input-reference').val()));
+});
+
+$('#cookie-answers').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    $('#cookie-answers').load(this.href);
+});
+
+$('#cookie-answers').on('click', '[data-cookie-text]', function() {
+    $.get($(this).attr('data-cookie-text'), function(html) {
+        var element = $(html).appendTo('body');
+
+        element.on('hidden.bs.modal', function() {
+            element.remove();
+        });
+
+        new bootstrap.Modal(element[0]).show();
+    });
+});
+//--></script>
+{{ footer }}

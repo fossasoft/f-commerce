@@ -27,6 +27,7 @@ $_['text_date_next']             = 'Date Next';
 $_['text_remaining']             = 'Remaining';
 $_['text_comment']               = 'Note';
 $_['text_history']               = 'Order History';
+$_['text_legal']                 = 'The terms of your order, as they were on %s';
 $_['text_withdrawal_heading']    = 'Withdrawal';
 $_['text_withdrawal']            = 'Withdraw from contract here';
 $_['text_withdrawal_help']       = 'You changed your mind? You do not have to give a reason.';

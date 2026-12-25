@@ -125,6 +125,11 @@ class Withdrawal extends \Fcommerce\System\Engine\Controller {
 				$data['text_time_result'] = $passed > 0 ? sprintf($this->language->get($passed > $days ? 'text_time_late' : 'text_time_ok'), date($format, strtotime($complete)), $passed, $days) : sprintf($this->language->get('text_time_before'), date($format, strtotime($complete)));
 			}
 
+			// What was downloaded with consent cannot be given back
+			$consent = (new \Fcommerce\System\Library\Legal($this->registry))->getOrder((int)$order_info['order_id'])['download'] ?? [];
+
+			$data['text_download'] = $consent ? sprintf($this->language->get('text_download_consent'), date($this->language->get('datetime_format'), strtotime($consent['date_added']))) : '';
+
 			$data['order'] = [
 				'href'       => $this->orderLink((int)$order_info['order_id']),
 				'date_added' => date($format, strtotime($order_info['date_added'])),

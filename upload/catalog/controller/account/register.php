@@ -106,6 +106,8 @@ class Register extends \Fcommerce\System\Engine\Controller {
 			$data['text_agree'] = '';
 		}
 
+		$data['newsletter_status'] = $this->feature->on('newsletter');
+
 		$data['language'] = $this->config->get('config_language');
 
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -140,6 +142,10 @@ class Register extends \Fcommerce\System\Engine\Controller {
 		];
 
 		$post_info = $this->request->post + $required;
+
+		if (!$this->feature->on('newsletter')) {
+			$post_info['newsletter'] = 0;
+		}
 
 		if (!isset($this->request->get['register_token']) || !isset($this->session->data['register_token']) || !hash_equals((string)$this->session->data['register_token'], (string)$this->request->get['register_token'])) {
 			$json['redirect'] = $this->url->link('account/register', 'language=' . $this->config->get('config_language'), true);

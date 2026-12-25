@@ -37,6 +37,8 @@ class Banner extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if ($data['banners']) {
+			$data += $this->load->texts('extension/fcommerce/module/banner');
+
 			$data['module'] = $module++;
 
 			$data['effect'] = $setting['effect'];

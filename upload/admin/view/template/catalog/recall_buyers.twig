@@ -1,0 +1,39 @@
+<p class="text-body-secondary">{{ text_buyers_help }}</p>
+{% if total %}<p>{{ text_progress|format(told, total) }}</p>{% endif %}
+{% if failed %}<p class="text-danger">{{ text_failed|format(failed) }}</p>{% endif %}
+{% if not status %}
+  <p>{{ text_buyers_off }}</p>
+{% elseif modify %}
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <button type="button" id="button-recall-send" data-send="{{ send }}" data-list="{{ action }}" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> {{ button_send }}</button>
+    {% if total %}<a href="{{ export }}" class="btn btn-light"><i class="fa-solid fa-download"></i> {{ button_export }}</a>{% endif %}
+    <span id="recall-progress" role="status"></span>
+  </div>
+{% endif %}
+{% if customers %}
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>{{ column_customer }}</th>
+          <th>{{ column_email }}</th>
+          <th>{{ column_orders }}</th>
+          <th>{{ column_state }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+          <tr>
+            <td>{{ customer.name }}</td>
+            <td class="text-break">{{ customer.email }}</td>
+            <td>{{ customer.orders }}</td>
+            <td{% if customer.state == 'failed' %} class="text-danger"{% endif %}>{{ customer.state_text }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination }}
+{% elseif status and not total %}
+  <p class="mb-0">{{ text_buyers_none }}</p>
+{% endif %}

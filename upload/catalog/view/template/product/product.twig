@@ -29,7 +29,7 @@
           <h1>{{ heading_title }}</h1>
           <ul class="list-unstyled">
             {% if manufacturer %}
-              <li>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></li>
+              <li>{{ text_manufacturer }} {% if manufacturers %}<a href="{{ manufacturers }}">{{ manufacturer }}</a>{% else %}{{ manufacturer }}{% endif %}</li>
             {% endif %}
             <li>{{ text_model }} {{ model }}</li>
             {% for product_code in product_codes %}
@@ -84,14 +84,18 @@
               {% endif %}
             </ul>
           {% endif %}
-          <form method="post" data-fc-toggle="ajax">
-            <div class="btn-group">
-              <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
-              <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
-            </div>
-            <input type="hidden" name="product_id" value="{{ product_id }}"/>
-          </form>
-          <br/>
+          {% if wishlist_add or compare_add %}
+            <form method="post" data-fc-toggle="ajax">
+              <div class="btn-group">
+                {% if wishlist_add %}<button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>{% endif %}
+                {% if compare_add %}<button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>{% endif %}
+              </div>
+              <input type="hidden" name="product_id" value="{{ product_id }}"/>
+            </form>
+            <br/>
+          {% endif %}
+          {{ recall }}
+          {% if not stopped %}
           <div id="product">
             <form id="form-product">
               {% if options %}
@@ -214,7 +218,7 @@
                 <hr/>
                 <h3>{{ text_subscription }}</h3>
                 <div class="mb-3 required">
-                  <select name="subscription_plan_id" id="input-subscription" class="form-select">
+                  <select name="subscription_plan_id" id="input-subscription" class="form-select" aria-label="{{ text_subscription }}">
                     <option value="">{{ text_select }}</option>
                     {% for subscription_plan in subscription_plans %}
                       <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name }}</option>
@@ -239,6 +243,7 @@
               {% endif %}
             </form>
           </div>
+          {% endif %}
           {% if guarantee or guarantee_notice or safety %}
             <div class="product-assurance">
               {{ guarantee }}

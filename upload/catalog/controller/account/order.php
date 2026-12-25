@@ -380,7 +380,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			// Withdrawal
 			$this->load->model('account/withdrawal');
 
-			$data['withdrawal'] = $this->model_account_withdrawal->isOpen($order_id) ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'] . '&order_id=' . $order_id) : '';
+			$data['withdrawal'] = $this->feature->on('withdrawal', 'order') && $this->model_account_withdrawal->isOpen($order_id) ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'] . '&order_id=' . $order_id) : '';
 			$data['withdrawals'] = [];
 
 			foreach ($this->model_account_withdrawal->getWithdrawalsByOrderId($order_id) as $withdrawal) {
@@ -390,6 +390,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 					'comment' => nl2br($withdrawal['comment'])
 				] + $withdrawal;
 			}
+
+			// The terms as they were on that day
+			$data['legal'] = array_diff_key((new \Fcommerce\System\Library\Legal($this->registry))->getOrder($order_id), $this->feature->on('order_terms', 'order') ? [] : ['terms' => '', 'returns' => '', 'withdrawal' => '']);
+			$data['text_legal'] = sprintf($this->language->get('text_legal'), date($this->language->get('date_format_short'), strtotime($order_info['date_added'])));
 
 			// History
 			$data['history'] = $this->getHistory();

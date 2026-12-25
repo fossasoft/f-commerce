@@ -284,6 +284,10 @@ class Kernel {
 		return $this->registry->get('db');
 	}
 
+	public function feature(): \Fcommerce\System\Library\Feature {
+		return $this->registry->get('feature');
+	}
+
 	public function config(): object {
 		return $this->registry->get('config');
 	}

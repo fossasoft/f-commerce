@@ -39,7 +39,7 @@ class Sitemap extends \Fcommerce\System\Engine\Model {
 
 		$hidden = array_column($this->db->query("SELECT `value` FROM `" . DB_PREFIX . "seo_page` WHERE `key` = 'route' AND `noindex` = '1'")->rows, 'value');
 
-		return array_values(array_diff($routes, $hidden));
+		return array_values(array_filter(array_diff($routes, $hidden), fn (string $route): bool => !$this->feature->blocks($route)));
 	}
 
 	/**
@@ -50,6 +50,10 @@ class Sitemap extends \Fcommerce\System\Engine\Model {
 	 * @return array{total: int, modified: string}
 	 */
 	public function getTotal(string $type): array {
+		if ($this->feature->blocks(self::ROUTES[$type][0])) {
+			return ['total' => 0, 'modified' => ''];
+		}
+
 		$modified = in_array($type, ['product', 'article']) ? "MAX(`t`.`date_modified`)" : "''";
 
 		$query = $this->db->query("SELECT COUNT(*) AS `total`, " . $modified . " AS `modified` " . $this->from($type));
@@ -68,7 +72,7 @@ class Sitemap extends \Fcommerce\System\Engine\Model {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function getItems(string $type, int $start, int $limit, bool $images = true): array {
-		if (!isset(self::ROUTES[$type])) {
+		if (!isset(self::ROUTES[$type]) || $this->feature->blocks(self::ROUTES[$type][0])) {
 			return [];
 		}
 

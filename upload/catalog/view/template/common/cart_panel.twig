@@ -8,7 +8,7 @@
     <ul class="cart-lines">
       {% for product in products %}
         <li>
-          {% if product.thumb %}<a href="{{ product.href }}" class="cart-line-image" tabindex="-1"><img src="{{ product.thumb }}" alt=""/></a>{% endif %}
+          {% if product.thumb %}<a href="{{ product.href }}" class="cart-line-image" tabindex="-1" aria-hidden="true"><img src="{{ product.thumb }}" alt=""/></a>{% endif %}
           <div>
             <a href="{{ product.href }}">{{ product.name }}</a>
             {% for option in product.option %}<small>{{ option.name }}: {{ option.value }}</small>{% endfor %}

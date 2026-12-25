@@ -18,7 +18,7 @@
           </div>
         {% else %}
           <div class="row mb-3{% if field.required %} required{% endif %}">
-            {% if field.type == 'checkboxes' %}<div class="col-sm-2 col-form-label">{{ field.label }}</div>{% else %}<label for="input-{{ field.id }}" class="col-sm-2 col-form-label">{{ field.label }}</label>{% endif %}
+            {% if field.type == 'checkboxes' or field.type == 'languages' %}<div class="col-sm-2 col-form-label">{{ field.label }}</div>{% else %}<label for="input-{{ field.id }}" class="col-sm-2 col-form-label">{{ field.label }}</label>{% endif %}
             <div class="col-sm-10">
               {% if field.type == 'switch' %}
                 <div class="form-check form-switch form-switch-lg">
@@ -56,6 +56,17 @@
                 <input type="date" name="{{ field.name }}" value="{{ field.value }}" id="input-{{ field.id }}" class="form-control" style="max-width: 220px;"/>
               {% elseif field.type == 'textarea' %}
                 <textarea name="{{ field.name }}" rows="{{ field.rows|default(4) }}" id="input-{{ field.id }}" placeholder="{{ field.placeholder|default('') }}" class="form-control">{{ field.value }}</textarea>
+              {% elseif field.type == 'languages' %}
+                {% for language in field.languages %}
+                  <div class="input-group mb-1">
+                    <div class="input-group-text"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/></div>
+                    {% if field.rows %}
+                      <textarea name="{{ field.name }}[{{ language.language_id }}]" rows="{{ field.rows }}" id="input-{{ field.id }}-{{ language.language_id }}" placeholder="{{ field.placeholder|default('') }}" aria-label="{{ field.label }}, {{ language.name }}" class="form-control">{{ field.value[language.language_id]|default('') }}</textarea>
+                    {% else %}
+                      <input type="text" name="{{ field.name }}[{{ language.language_id }}]" value="{{ field.value[language.language_id]|default('') }}" id="input-{{ field.id }}-{{ language.language_id }}" placeholder="{{ field.placeholder|default('') }}" aria-label="{{ field.label }}, {{ language.name }}" class="form-control"/>
+                    {% endif %}
+                  </div>
+                {% endfor %}
               {% elseif field.type == 'image' %}
                 <div class="border rounded d-block" style="max-width: 300px;">
                   <img src="{{ field.thumb }}" alt="" title="" id="thumb-{{ field.id }}" data-fc-placeholder="{{ setting_placeholder }}" class="img-fluid"/> <input type="hidden" name="{{ field.name }}" value="{{ field.value }}" id="input-{{ field.id }}"/>

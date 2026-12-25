@@ -636,6 +636,11 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				$order_id = 0;
 			}
 
+			// The terms of today. An order that is there already keeps its own.
+			$this->load->model('checkout/legal');
+
+			$order_data['legal'] = $this->model_checkout_legal->getTexts(!empty($order_data['business']));
+
 			// Order
 			$this->load->model('checkout/order');
 

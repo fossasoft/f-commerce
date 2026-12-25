@@ -20,7 +20,7 @@ Each stock status can have a colour (System > Localisation > Stock Statuses), su
 
 ## Custom code
 
-**Design > Custom Code** adds HTML and scripts to every page of the shop: in the head, or at the end of the page. Each box can wait until the visitor accepts cookies.
+**Design > Custom Code** adds HTML and scripts to every page of the shop: in the head, or at the end of the page. Each box can run at once, or wait until the visitor accepts all cookies, only statistics, or only advertising.
 
 The cookie notice is in System > Settings > Option. Without it the shop does not ask, and the code runs at once. Only give access to this page to people you trust: a script can read what customers type.
 
@@ -64,6 +64,8 @@ Put commas, spaces or new lines between them. With only exceptions, every other 
 | Price per unit | `(new \Fcommerce\System\Library\UnitPrice($this->registry))->product($product_info)`, in the shop |
 | Price, tax class and contents for some options and a quantity, without a cart | `$this->cart->quote($product_id, $quantity, $option)` |
 | Maker, warnings and guarantee of a product | `(new \Fcommerce\System\Library\ProductSafety($this->registry))->show($product_id, $language_id)` |
+| Is a feature on? | `$this->feature->on('wishlist')`. See [features](features.md#for-developers) |
+| A link to stop advertising in your own emails | [Advertising by email](extensions.md#advertising-by-email) |
 | Scripts that wait for cookies | [Cookies and scripts](extensions.md#cookies-and-scripts) |
 
 ## Colour-coded lists

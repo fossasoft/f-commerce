@@ -113,6 +113,11 @@ class Order extends \Fcommerce\System\Engine\Model {
 			(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, (array)$data['business']);
 		}
 
+		// The terms as they are today
+		if (isset($data['legal'])) {
+			(new \Fcommerce\System\Library\Legal($this->registry))->setOrder($order_id, (array)$data['legal']);
+		}
+
 		return $order_id;
 	}
 
@@ -245,6 +250,11 @@ class Order extends \Fcommerce\System\Engine\Model {
 				(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, (array)$data['business']);
 			}
 
+			// The terms, as long as the order is not placed. Afterwards those of that day count.
+			if (isset($data['legal']) && !$order_info['order_status_id']) {
+				(new \Fcommerce\System\Library\Legal($this->registry))->setOrder($order_id, (array)$data['legal']);
+			}
+
 			// Products
 			$this->model_checkout_order->deleteProducts($order_id);
 
@@ -352,6 +362,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$this->model_checkout_order->deleteHistories($order_id);
 
 		(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, []);
+		(new \Fcommerce\System\Library\Legal($this->registry))->deleteOrder($order_id);
 		(new \Fcommerce\System\Library\Tracking($this->registry))->deleteVisit($order_id);
 
 		// Transactions
@@ -1221,7 +1232,8 @@ class Order extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
-	 * Does the order need more than is in stock, for products that are not sold without it?
+	 * Does the order need more than is in stock, for products that are not sold without it? Or a product that was called back
+	 * since the buyer came to the checkout?
 	 * Adds up each product, master product and option value over all lines.
 	 *
 	 * @param int                              $order_id
@@ -1232,6 +1244,12 @@ class Order extends \Fcommerce\System\Engine\Model {
 	private function stockShort(int $order_id, array $order_products): bool {
 		$need_product = [];
 		$need_option = [];
+
+		$product_ids = array_filter(array_map('intval', [...array_column($order_products, 'product_id'), ...array_column($order_products, 'master_id')]));
+
+		if ($product_ids && $this->db->query("SELECT `product_id` FROM `" . DB_PREFIX . "product` WHERE `product_id` IN (" . implode(',', $product_ids) . ") AND `recall_id` > '0' LIMIT 1")->num_rows) {
+			return true;
+		}
 
 		foreach ($order_products as $order_product) {
 			$product = $this->db->query("SELECT `stock_status_id` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$order_product['product_id'] . "'")->row;

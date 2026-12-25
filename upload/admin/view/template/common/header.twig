@@ -26,6 +26,9 @@
   {% for link in links %}
     <link href="{{ link.href }}" rel="{{ link.rel }}"/>
   {% endfor %}
+  {% if feature_css %}
+    <style>{{ feature_css }}</style>
+  {% endif %}
   {% for script in scripts %}
     <script type="text/javascript" src="{{ script.href }}"></script>
   {% endfor %}
@@ -41,7 +44,7 @@
         <ul class="nav">
           <li><button type="button" id="button-theme" aria-label="{{ text_appearance }}" title="{{ text_appearance }}"><i class="fa-solid fa-moon is-light"></i><i class="fa-solid fa-sun is-dark"></i></button></li>
           <li id="nav-notification" class="nav-item dropdown">
-            <a href="#" data-bs-toggle="dropdown" class="nav-link dropdown-toggle"><i class="fa-regular fa-bell"></i>{% if notification_total %} <span class="badge bg-danger">{{ notification_total }}</span>{% endif %}</a>
+            <a href="#" data-bs-toggle="dropdown" class="nav-link dropdown-toggle" title="{{ text_notification }}"><i class="fa-regular fa-bell"></i><span class="visually-hidden">{{ text_notification }}</span>{% if notification_total %} <span class="badge bg-danger">{{ notification_total }}</span>{% endif %}</a>
             <div class="dropdown-menu dropdown-menu-end">
               {% if notifications %}
                 {% for notification in notifications %}

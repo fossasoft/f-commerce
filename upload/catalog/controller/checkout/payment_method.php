@@ -106,7 +106,7 @@ class PaymentMethod extends \Fcommerce\System\Engine\Controller {
 			if ($payment_methods) {
 				$json['payment_methods'] = $this->session->data['payment_methods'] = $payment_methods;
 			} else {
-				$json['error'] = sprintf($this->language->get('error_no_payment'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')));
+				$json['error'] = sprintf($this->language->get('error_no_payment'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 			}
 		}
 

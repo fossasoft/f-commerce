@@ -2,7 +2,7 @@
   {% for review in reviews %}
     <table class="table table-striped table-bordered">
       <tr>
-        <td style="width: 50%;"><strong>{{ review.author }}</strong></td>
+        <td style="width: 50%;"><strong>{{ review.author }}</strong>{% if review.bought %} <span class="review-bought"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ text_bought }}</span>{% endif %}</td>
         <td class="text-end">{{ review.date_added }}</td>
       </tr>
       <tr>

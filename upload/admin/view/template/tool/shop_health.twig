@@ -37,6 +37,7 @@
           </div>
         </section>
       </div>
+      {% if payment_status %}
       <div class="col-lg-5">
         <section class="card h-100">
           <div class="card-body">
@@ -56,6 +57,7 @@
           </div>
         </section>
       </div>
+      {% endif %}
       <div class="col-lg-7">
         <section class="card h-100">
           <div class="card-body">
@@ -90,13 +92,18 @@
             <h2 class="h5">{{ text_eu }}</h2>
             <p class="text-body-secondary">{{ text_eu_scope }}</p>
             <ul class="list-unstyled">
-              <li{% if safety_count %} class="text-danger"{% endif %}>{{ safety_count ? text_safety_count|format(safety_count) : text_safety_clear }}</li>
-              <li>{{ contents_count ? text_contents_count|format(contents_count) : text_contents_clear }}</li>
-              <li{% if not guarantee_notice %} class="text-danger"{% endif %}>{{ guarantee_notice ? text_notice_on : text_notice_off }}</li>
-              <li{% if gdpr_limit > 30 %} class="text-danger"{% endif %}>{{ (gdpr_limit > 30 ? text_gdpr_late : text_gdpr)|format(gdpr_limit) }}</li>
+              {% if eu.safety %}<li{% if safety_count %} class="text-danger"{% endif %}>{{ safety_count ? text_safety_count|format(safety_count) : text_safety_clear }}</li>{% endif %}
+              {% if eu.unit_price %}<li>{{ contents_count ? text_contents_count|format(contents_count) : text_contents_clear }}</li>{% endif %}
+              {% if eu.gdpr %}<li{% if gdpr_limit > 30 %} class="text-danger"{% endif %}>{{ (gdpr_limit > 30 ? text_gdpr_late : text_gdpr)|format(gdpr_limit) }}</li>{% endif %}
+              {% for store in eu_stores %}
+                {% if store.waiting %}<li class="text-danger">{% if store.name %}{{ store.name }} · {% endif %}{{ text_eu_waiting|format(store.waiting) }}</li>{% endif %}
+                {% if store.off %}<li>{% if store.name %}{{ store.name }} · {% endif %}{{ text_eu_off|format(store.off) }}</li>{% endif %}
+              {% endfor %}
             </ul>
-            {% if safety_url and safety_count %}<a class="btn btn-outline-secondary" href="{{ safety_url }}">{{ button_safety }}</a>{% endif %}
-            {% if contents_url and contents_count %}<a class="btn btn-outline-secondary" href="{{ contents_url }}">{{ button_contents }}</a>{% endif %}
+            {% if feature_url %}<a class="btn btn-outline-secondary" href="{{ feature_url }}">{{ button_features }}</a>{% endif %}
+            {% if legal_url %}<a class="btn btn-outline-secondary" href="{{ legal_url }}">{{ button_legal }}</a>{% endif %}
+            {% if eu.safety and safety_url and safety_count %}<a class="btn btn-outline-secondary" href="{{ safety_url }}">{{ button_safety }}</a>{% endif %}
+            {% if eu.unit_price and contents_url and contents_count %}<a class="btn btn-outline-secondary" href="{{ contents_url }}">{{ button_contents }}</a>{% endif %}
             {% if mail_url %}<a class="btn btn-outline-secondary" href="{{ mail_url }}">{{ button_settings }}</a>{% endif %}
           </div>
         </section>

@@ -171,7 +171,11 @@ $data['setting_tabs'] = \Fcommerce\System\Library\SettingForm::build($this->lang
 {% include '@application/common/setting_form.twig' %}
 ```
 
-Texts come from your language file: `tab_general`, `entry_id` and `help_id`. A `secret` is never sent back to the browser; leaving it empty keeps the saved one. `values()` reads the posted form and `missing()` lists the required fields that are empty. The field types are in `system/library/setting_form.php`. From 2.8.0 there are also `products` (a list the admin searches in), `color` and `date`.
+Texts come from your language file: `tab_general`, `entry_id` and `help_id`. A `secret` is never sent back to the browser; leaving it empty keeps the saved one. `values()` reads the posted form and `missing()` lists the required fields that are empty. The field types are in `system/library/setting_form.php`. From 2.8.0 there are also `products` (a list the admin searches in), `color` and `date`, and from 3.2.0 `languages`: a text for each language, saved as a list by `language_id`. Give it `'languages' => $this->model_localisation_language->getLanguages()`. A field can also bring its own `label` and `help`.
+
+### Switches in System > Features
+
+From 3.2.0 an extension can add its own switches to [System > Features](features.md#for-developers), with one file and two texts.
 
 ### Cookies and scripts
 
@@ -184,6 +188,18 @@ $(document).on('fc:consent', function(e, agree) {
 ```
 
 In PHP, `\Fcommerce\System\Library\Storefront::consent($this->config, $this->request)` gives `true`, `false`, or `null` when the visitor has not answered. Use it before you send something about the visitor from the server.
+
+**Statistics or advertising.** From 3.2.0 visitors can answer for each of the two. The shop owner says in **System > EU law > Cookies** which one your extension is, and it waits for that answer. For code of your own, ask for the kind:
+
+```php
+Storefront::consent($this->config, $this->request, 'statistics'); // or 'marketing'
+```
+
+```js
+$(document).on('fc:consent', function(e, agree, kinds) {
+    // agree: yes to all. kinds.statistics and kinds.marketing: one by one
+});
+```
 
 From 2.19.0 visitors can change their answer with **Cookie settings** at the bottom of the page. Then the page loads again, with or without your code.
 
@@ -229,6 +245,30 @@ if ($visit !== null) {
 ```
 
 `takeVisit()` answers once for each order and extension, and only when the customer accepted cookies. The id of the purchase is the same as in the browser, so the ad network counts the two as one. Send it inside `fc_defer()` so the customer does not wait.
+
+### Advertising by email
+
+An extension that sends advertising gives each email a link to stop it. From 3.2.0 the shop has one list for all of them:
+
+```php
+$unsubscribe = new \Fcommerce\System\Library\Unsubscribe($this->registry);
+
+if (!$unsubscribe->stopped([$email])) {
+    $link = $unsubscribe->link($email, $store_url, $language_code);
+
+    $mail->setHeaders($unsubscribe->headers($link)); // the button of the mail program
+    $mail->setHtml($html . $unsubscribe->html($link, $language_code));
+}
+```
+
+`stopped()` takes many addresses at once and gives back those that said stop, with the key they had.
+
+### Texts and data that the law asks for
+
+| Event | Use it to |
+|---|---|
+| `catalog/model/checkout/delivery.getCountries/after` | Change the countries that the cart shows, when your shipping method has zones of its own |
+| `admin/model/customer/personal_data.getData/after` | Add what your extension keeps about a customer to the copy of their data |
 
 ### Blocks for the Page Builder
 

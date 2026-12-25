@@ -91,6 +91,11 @@ class Smtp {
 		$header .= 'Message-ID: <' . base_convert(str_replace(['.', ' '], '', microtime()), 10, 36) . '.' . base_convert(bin2hex(openssl_random_pseudo_bytes(8)), 16, 36) . substr($this->option['from'], strrpos($this->option['from'], '@')) . '>' . PHP_EOL;
 		$header .= 'Return-Path: ' . $this->option['from'] . PHP_EOL;
 		$header .= 'X-Mailer: f-commerce' . PHP_EOL;
+
+		foreach ($this->option['headers'] ?? [] as $name => $value) {
+			$header .= $name . ': ' . $value . PHP_EOL;
+		}
+
 		$header .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . PHP_EOL . PHP_EOL;
 
 		$message = '--' . $boundary . PHP_EOL;

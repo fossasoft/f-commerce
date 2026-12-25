@@ -18,41 +18,64 @@
       <div class="col-6 col-md-3 mb-3">
         <h5>{{ text_service }}</h5>
         <ul class="list-unstyled">
-          <li><a href="{{ contact }}">{{ text_contact }}</a></li>
-          <li><a href="{{ return }}">{{ text_return }}</a></li>
+          {% if contact %}
+            <li><a href="{{ contact }}">{{ text_contact }}</a></li>
+          {% endif %}
+          {% if return %}
+            <li><a href="{{ return }}">{{ text_return }}</a></li>
+          {% endif %}
           {% if withdrawal %}
             <li><a href="{{ withdrawal }}" data-fc-withdrawal>{{ text_withdrawal }}</a></li>
           {% endif %}
           {% if gdpr %}
             <li><a href="{{ gdpr }}">{{ text_gdpr }}</a></li>
           {% endif %}
-          <li><a href="{{ sitemap }}">{{ text_sitemap }}</a></li>
+          {% if recall %}
+            <li><a href="{{ recall }}" data-fc-recall>{{ text_recall }}</a></li>
+          {% endif %}
+          {% if accessibility %}
+            <li><a href="{{ accessibility }}" data-fc-accessibility>{{ text_accessibility }}</a></li>
+          {% endif %}
+          {% if sitemap %}
+            <li><a href="{{ sitemap }}">{{ text_sitemap }}</a></li>
+          {% endif %}
           {% if cookie_settings %}
             <li><a href="{{ cookie_settings }}" rel="nofollow" data-fc-cookie>{{ text_cookie_settings }}</a></li>
           {% endif %}
         </ul>
       </div>
-      <div class="col-6 col-md-3 mb-3">
-        <h5>{{ text_extra }}</h5>
-        <ul class="list-unstyled">
-          <li><a href="{{ manufacturer }}">{{ text_manufacturer }}</a></li>
-          {% if affiliate %}
-            <li><a href="{{ affiliate }}">{{ text_affiliate }}</a></li>
-          {% endif %}
-          <li><a href="{{ special }}">{{ text_special }}</a></li>
-        </ul>
-      </div>
+      {% if manufacturer or affiliate or special %}
+        <div class="col-6 col-md-3 mb-3">
+          <h5>{{ text_extra }}</h5>
+          <ul class="list-unstyled">
+            {% if manufacturer %}
+              <li><a href="{{ manufacturer }}">{{ text_manufacturer }}</a></li>
+            {% endif %}
+            {% if affiliate %}
+              <li><a href="{{ affiliate }}">{{ text_affiliate }}</a></li>
+            {% endif %}
+            {% if special %}
+              <li><a href="{{ special }}">{{ text_special }}</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      {% endif %}
       <div class="col-6 col-md-3 mb-3">
         <h5>{{ text_account }}</h5>
         <ul class="list-unstyled">
           <li><a href="{{ account }}">{{ text_account }}</a></li>
           <li><a href="{{ order }}">{{ text_order }}</a></li>
-          <li><a href="{{ wishlist }}">{{ text_wishlist }}</a></li>
-          <li><a href="{{ newsletter }}">{{ text_newsletter }}</a></li>
+          {% if wishlist %}
+            <li><a href="{{ wishlist }}">{{ text_wishlist }}</a></li>
+          {% endif %}
+          {% if newsletter %}
+            <li><a href="{{ newsletter }}">{{ text_newsletter }}</a></li>
+          {% endif %}
         </ul>
       </div>
     </div>
     <hr>
+    {{ company }}
     <p>{{ powered }}</p>
   </div>
 </footer>

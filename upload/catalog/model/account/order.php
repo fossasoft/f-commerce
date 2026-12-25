@@ -341,7 +341,10 @@ class Order extends \Fcommerce\System\Engine\Model {
 	 * $order_total = $this->model_account_order->getTotalOrdersByProductId($product_id);
 	 */
 	public function getTotalOrdersByProductId(int $product_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order_product` `op` LEFT JOIN `" . DB_PREFIX . "order` `o` ON (`op`.`order_id` = `o`.`order_id`) WHERE `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `op`.`product_id` = '" . (int)$product_id . "'");
+		// Not one that was never placed, that failed or that was cancelled
+		$active = implode(',', array_map('intval', array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status')))) ?: 'NULL';
+
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order_product` `op` LEFT JOIN `" . DB_PREFIX . "order` `o` ON (`op`.`order_id` = `o`.`order_id`) WHERE `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`order_status_id` IN (" . $active . ") AND (`op`.`product_id` = '" . (int)$product_id . "' OR `op`.`master_id` = '" . (int)$product_id . "')");
 
 		if ($query->num_rows) {
 			return (int)$query->row['total'];

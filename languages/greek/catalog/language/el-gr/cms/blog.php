@@ -14,3 +14,4 @@ $_['text_date_added_asc'] = 'Ημερομηνία (παλαιότερα)';
 $_['text_date_added_desc'] = 'Ημερομηνία (νεότερα)';
 $_['entry_search'] = 'Αναζήτηση';
 $_['button_continue'] = 'Συνέχεια ανάγνωσης';
+$_['entry_topic'] = 'Θέμα';

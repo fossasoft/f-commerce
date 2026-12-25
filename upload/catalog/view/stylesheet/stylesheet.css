@@ -1,6 +1,9 @@
 /* f-commerce shop: page frame, product cards and product page. Colours and components live in shadcn.css. */
 #container{min-height:100vh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:3rem}
+.skip-link{position:absolute;inset-block-start:.5rem;inset-inline-start:.5rem;z-index:1100;padding:.625rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--background);color:var(--foreground);transform:translateY(-200%)}
+.skip-link:focus{transform:none}
+#content:focus{outline:none}
 #content{min-height:20rem}
 
 /* Top strip */
@@ -55,6 +58,10 @@ main h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);letter-spacing:-.025em;margin-
 #column-left,#column-right{margin-bottom:1.5rem}
 #column-left .list-group-item,#column-right .list-group-item{font-size:.875rem}
 .carousel{border-radius:var(--radius);overflow:hidden}
+
+/* The button to the comparison has no room for its text on some screens, but a screen reader still says it */
+@media(max-width:1199.98px){.compare-text:not(.compare-text-md){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(min-width:768px) and (max-width:991.98px){.compare-text-md{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
 /* Product card */
 .product-thumb{height:100%;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);overflow:hidden;transition:border-color .15s}
@@ -162,6 +169,46 @@ li:has(>.price-unit:empty){display:none}
 .safety-warnings ul{margin:.25rem 0 0;padding-inline-start:1.125rem}
 .safety-documents{display:grid;gap:.25rem;margin:0;padding:0;list-style:none}
 .safety-documents small{color:var(--muted-foreground)}
+
+/* Recalls and safety warnings */
+.recall-notice{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem}
+.recall-label{color:var(--destructive)}
+.recall-list{display:grid;gap:1.25rem;margin:0 0 2rem;padding:0;list-style:none}
+.recall-list li{display:flex;gap:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.recall-list img{flex:none;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;object-fit:contain}
+.recall-list h2{margin:.25rem 0;font-size:1.125rem}
+.recall-list small{color:var(--muted-foreground)}
+.recall{max-width:46rem;margin-bottom:2rem;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.recall>header{padding:1.25rem 1.5rem;border-bottom:4px solid var(--destructive)}
+.recall>header h1{margin:0;color:var(--destructive);font-size:1.75rem}
+.recall-logo{display:block;max-width:12rem;max-height:3.5rem;margin-bottom:1rem;object-fit:contain}
+.recall-date{margin:.25rem 0 0;color:var(--muted-foreground);font-size:.875rem}
+.recall>section{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+.recall>section h2{margin-bottom:.5rem;font-size:1.125rem}
+.recall>section>:last-child{margin-bottom:0}
+.recall-image{display:block;max-width:100%;max-height:20rem;margin-bottom:1rem;background:#fff}
+.recall>footer{padding:1rem 1.5rem;background:var(--muted);font-weight:500}
+
+/* What the law wants before and with an order, who the shop is, and how reviews are checked */
+.checkout-delivery{margin-bottom:1.25rem;padding:.875rem 1rem;border-radius:var(--radius-md);background:var(--muted);font-size:.875rem}
+.checkout-delivery h2{margin-bottom:.375rem;font-size:.875rem;font-weight:600}
+.checkout-delivery p{margin-bottom:.25rem}
+.checkout-delivery>:last-child{margin-bottom:0}
+.order-legal{margin-bottom:.5rem;border:1px solid var(--border);border-radius:var(--radius-md)}
+.order-legal summary{padding:.75rem 1rem;font-weight:500;cursor:pointer}
+.order-legal>div{max-height:24rem;overflow:auto;padding:0 1rem 1rem}
+.shop-company address{display:flex;flex-direction:column;gap:.125rem;margin:0;font-style:normal}
+.shop-company-name{font-weight:600}
+.shop-company[data-fc-company]{flex-basis:100%;margin-top:.5rem;color:var(--muted-foreground);font-size:.75rem}
+.shop-company[data-fc-company] address{flex-flow:row wrap;gap:.125rem .75rem}
+.shop-company a{color:inherit}
+.review-check{color:var(--muted-foreground);font-size:.875rem}
+.review-bought{color:var(--success);font-size:.8125rem;white-space:nowrap}
+.cookie-choice{margin-bottom:.75rem;text-align:start}
+.cookie-choice summary{margin-bottom:.5rem;text-align:center;text-decoration:underline;cursor:pointer}
+.cookie-choice .form-check{margin-bottom:.5rem}
+.cookie-choice small{display:block;color:var(--muted-foreground)}
+.cookie-reference{display:block;margin-top:.5rem;color:var(--muted-foreground);font-size:.75rem}
 
 /* Cart panel, filter panel and pop-ups */
 .cart-button{position:relative}

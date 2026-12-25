@@ -54,6 +54,7 @@ class Store extends Resource {
 			'tax_classes'      => $list('tax_class', 'tax_class_id', 'title', false),
 			'weight_classes'   => $list('weight_class_description', 'weight_class_id', 'title'),
 			'length_classes'   => $list('length_class_description', 'length_class_id', 'title'),
+			'features'         => array_map(static fn (array $feature): bool => $feature['on'] && !$feature['missing'], $this->feature->all()),
 			'product_codes'    => array_column($this->db->query("SELECT `code` FROM `" . DB_PREFIX . "identifier` WHERE `status` = '1'")->rows, 'code')
 		]];
 	}

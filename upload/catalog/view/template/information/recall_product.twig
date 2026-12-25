@@ -1,0 +1,7 @@
+{% for notice in notices %}
+  <div class="alert alert-danger recall-notice" role="alert" data-fc-recall-notice>
+    <strong>{{ notice.label }}</strong>
+    <span>{{ notice.text }}</span>
+    <a href="{{ notice.href }}">{{ text_page_link }}</a>
+  </div>
+{% endfor %}

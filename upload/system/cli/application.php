@@ -21,6 +21,7 @@ class Application {
 		'maintenance'    => Command\Maintenance::class,
 		'cron'           => Command\Cron::class,
 		'setting'        => Command\Setting::class,
+		'feature'        => Command\Feature::class,
 		'search-replace' => Command\SearchReplace::class,
 		'user'           => Command\User::class,
 		'captcha'        => Command\Captcha::class,

@@ -65,6 +65,10 @@
                 <dd class="col-sm-7">{{ order.order_status }}</dd>
                 <dt class="col-sm-5">{{ text_time }}</dt>
                 <dd class="col-sm-7">{{ text_time_result }}<br/><small class="text-muted">{{ help_time }}</small></dd>
+                {% if text_download %}
+                  <dt class="col-sm-5">{{ text_downloads }}</dt>
+                  <dd class="col-sm-7">{{ text_download }}</dd>
+                {% endif %}
               </dl>
             {% else %}
               <p class="mb-0">{{ help_no_order }}</p>

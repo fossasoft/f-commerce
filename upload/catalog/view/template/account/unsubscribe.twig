@@ -1,0 +1,18 @@
+{{ header }}
+<div id="account-unsubscribe" class="container">
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <p>{{ text_message }}</p>
+      {% if action %}
+        <p>{{ text_orders }}</p>
+        <form action="{{ action }}" method="post">
+          <button type="submit" class="btn btn-primary">{{ button_unsubscribe }}</button>
+        </form>
+      {% else %}
+        <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

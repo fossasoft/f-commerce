@@ -10,7 +10,7 @@ $_['decimal_point']         = '.';
 $_['thousand_point']        = ',';
 
 // Text
-$_['text_home']             = '<i class="fas fa-home"></i>';
+$_['text_home']             = '<i class="fas fa-home" aria-hidden="true"></i><span class="visually-hidden">Home</span>';
 $_['text_yes']              = 'Yes';
 $_['text_no']               = 'No';
 $_['text_none']             = ' --- None --- ';
@@ -44,6 +44,7 @@ $_['button_compare']        = 'Compare this Product';
 $_['button_wishlist']       = 'Add to Wish List';
 $_['button_checkout']       = 'Checkout';
 $_['button_confirm']        = 'Order with obligation to pay';
+$_['button_order']          = 'Place order';
 $_['button_coupon']         = 'Apply Coupon';
 $_['button_delete']         = 'Delete';
 $_['button_download']       = 'Download';

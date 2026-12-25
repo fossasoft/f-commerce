@@ -34,14 +34,18 @@
         </div>
         <div class="col-sm-6">
           <ul>
-            <li><a href="{{ special }}">{{ text_special }}</a></li>
+            {% if special %}
+              <li><a href="{{ special }}">{{ text_special }}</a></li>
+            {% endif %}
             <li><a href="{{ account }}">{{ text_account }}</a>
               <ul>
                 <li><a href="{{ edit }}">{{ text_edit }}</a></li>
                 <li><a href="{{ password }}">{{ text_password }}</a></li>
                 <li><a href="{{ address }}">{{ text_address }}</a></li>
                 <li><a href="{{ history }}">{{ text_history }}</a></li>
-                <li><a href="{{ download }}">{{ text_download }}</a></li>
+                {% if download %}
+                  <li><a href="{{ download }}">{{ text_download }}</a></li>
+                {% endif %}
               </ul>
             </li>
             <li><a href="{{ cart }}">{{ text_cart }}</a></li>
@@ -52,7 +56,9 @@
                 {% for information in informations %}
                   <li><a href="{{ information.href }}">{{ information.title }}</a></li>
                 {% endfor %}
-                <li><a href="{{ contact }}">{{ text_contact }}</a></li>
+                {% if contact %}
+                  <li><a href="{{ contact }}">{{ text_contact }}</a></li>
+                {% endif %}
               </ul>
             </li>
           </ul>

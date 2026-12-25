@@ -14,9 +14,12 @@ namespace Fcommerce\System\Library;
  *       ]
  *   ];
  *
- * Types: text, number, date, color, textarea, switch, select, checkboxes, products, image, secret, note.
+ * Types: text, number, date, color, textarea, switch, select, checkboxes, products, image, secret, note, languages.
  *
  * products: a list the admin searches in. "options" has the names of the chosen ones by id, for the page.
+ *
+ * languages: a text for each language, saved as a list by language_id. "languages" has the languages of the shop, "rows" the
+ * height: without it the text has one line.
  *
  * Texts come from the language file: tab_general, then entry_id and help_id for a field "analytics_acme_id" when the prefix is
  * "analytics_acme_". Show it with {% include '@application/common/setting_form.twig' %}.
@@ -62,6 +65,7 @@ class SettingForm {
 					'help'     => $text('help_' . $short),
 					'required' => false,
 					'options'  => [],
+					'rows'     => $field['type'] == 'languages' ? 0 : 4,
 					'thumb'    => ''
 				];
 			}
@@ -105,6 +109,17 @@ class SettingForm {
 					case 'products':
 						$values[$name] = array_values(array_unique(array_filter(array_map('intval', (array)$value))));
 						break;
+					case 'languages':
+						$values[$name] = [];
+
+						foreach (array_column($field['languages'] ?? [], 'language_id') as $language_id) {
+							$text = is_array($value) && is_string($value[$language_id] ?? null) ? trim($value[$language_id]) : '';
+
+							if ($text !== '') {
+								$values[$name][(int)$language_id] = $text;
+							}
+						}
+						break;
 					case 'color':
 						$values[$name] = preg_match('/^#[0-9a-f]{6}$/i', (string)$value) ? strtolower((string)$value) : '';
 						break;
@@ -144,7 +159,7 @@ class SettingForm {
 
 		foreach ($tabs as $fields) {
 			foreach ($fields as $name => $field) {
-				if (!empty($field['required']) && ($values[$name] ?? '') === '') {
+				if (!empty($field['required']) && in_array($values[$name] ?? '', ['', []], true)) {
 					$missing[] = $name;
 				}
 			}

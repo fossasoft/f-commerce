@@ -43,12 +43,15 @@
   {% endfor %}
 </head>
 <body>
+<button type="button" class="skip-link">{{ text_skip }}</button>
 <div id="container">
-  <div id="alert"></div>
+  <div id="alert" aria-live="polite" data-fc-close="{{ text_close }}"></div>
   <div id="top">
     <div class="container">
       {% if telephone %}<a href="tel:{{ telephone|replace({' ': ''})|e }}"><i class="fa-solid fa-phone"></i> {{ telephone|e }}</a>{% endif %}
-      <a href="{{ contact }}">{{ text_contact }}</a>
+      {% if contact %}
+        <a href="{{ contact }}">{{ text_contact }}</a>
+      {% endif %}
       <div class="top-end">{{ currency }}{{ language }}</div>
     </div>
   </div>
@@ -68,13 +71,19 @@
             {% else %}
               <li><a href="{{ account }}" class="dropdown-item">{{ text_account }}</a></li>
               <li><a href="{{ order }}" class="dropdown-item">{{ text_order }}</a></li>
-              <li><a href="{{ transaction }}" class="dropdown-item">{{ text_transaction }}</a></li>
-              <li><a href="{{ download }}" class="dropdown-item">{{ text_download }}</a></li>
+              {% if transaction %}
+                <li><a href="{{ transaction }}" class="dropdown-item">{{ text_transaction }}</a></li>
+              {% endif %}
+              {% if download %}
+                <li><a href="{{ download }}" class="dropdown-item">{{ text_download }}</a></li>
+              {% endif %}
               <li><a href="{{ logout }}" class="dropdown-item">{{ text_logout }}</a></li>
             {% endif %}
           </ul>
         </div>
-        <a href="{{ wishlist }}" id="wishlist-total" aria-label="{{ text_wishlist }}" title="{{ text_wishlist }}"><i class="fa-solid fa-heart"></i></a>
+        {% if wishlist %}
+          <a href="{{ wishlist }}" id="wishlist-total" aria-label="{{ text_wishlist }}" title="{{ text_wishlist }}"><i class="fa-solid fa-heart"></i></a>
+        {% endif %}
         <div id="cart">{{ cart }}</div>
       </div>
     </div>

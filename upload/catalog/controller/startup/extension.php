@@ -35,6 +35,8 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 			$this->config->addPath('extension/' . $result['extension'], DIR_EXTENSION . $result['extension'] . '/system/config/');
 		}
 
+		$this->feature->extensions(array_column($results, 'extension'));
+
 		// Register FCMOD
 		$this->autoloader->register('Fcommerce\Catalog\Controller\Extension\Fcmod', DIR_EXTENSION . 'fcmod/catalog/controller/');
 		$this->autoloader->register('Fcommerce\Catalog\Model\Extension\Fcmod', DIR_EXTENSION . 'fcmod/catalog/model/');

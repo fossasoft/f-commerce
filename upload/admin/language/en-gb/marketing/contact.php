@@ -24,11 +24,14 @@ $_['entry_affiliate']      = 'Affiliate';
 $_['entry_product']        = 'Products';
 $_['entry_subject']        = 'Subject';
 $_['entry_message']        = 'Message';
+$_['entry_service']        = 'Not advertising';
 
 // Help
 $_['help_customer']        = '(Autocomplete)';
 $_['help_affiliate']       = '(Autocomplete)';
 $_['help_product']         = 'Send only to customers who have ordered products in the list. (Autocomplete)';
+
+$_['help_service']         = 'Only for a message that has to arrive, such as new terms or a problem with a product. It has no link to stop the emails, and goes also to people who stopped them.';
 
 // Error
 $_['error_permission']     = 'Warning: You do not have permission to send E-Mails!';

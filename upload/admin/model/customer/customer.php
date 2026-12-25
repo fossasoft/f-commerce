@@ -78,11 +78,33 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 * $this->model_customer_customer->editCustomer($customer_id, $customer_data);
 	 */
 	public function editCustomer(int $customer_id, array $data): void {
+		// Somebody asked the shop for the newsletter again. Until then, who stopped the emails gets none.
+		if (!empty($data['newsletter']) && $this->db->query("SELECT `customer_id` FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$customer_id . "' AND `newsletter` = '0'")->num_rows) {
+			(new \Fcommerce\System\Library\Unsubscribe($this->registry))->start((string)$data['email']);
+		}
+
 		$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `store_id` = '" . (int)$data['store_id'] . "', `language_id` = '" . (int)$data['language_id'] . "', `customer_group_id` = '" . (int)$data['customer_group_id'] . "', `firstname` = '" . $this->db->escape((string)$data['firstname']) . "', `lastname` = '" . $this->db->escape((string)$data['lastname']) . "', `email` = '" . $this->db->escape(fc_strtolower($data['email'])) . "', `telephone` = '" . $this->db->escape((string)$data['telephone']) . "', `custom_field` = '" . $this->db->escape(isset($data['custom_field']) ? json_encode($data['custom_field']) : json_encode([])) . "', `newsletter` = '" . (isset($data['newsletter']) ? (bool)$data['newsletter'] : 0) . "', `status` = '" . (isset($data['status']) ? (bool)$data['status'] : 0) . "', `safe` = '" . (isset($data['safe']) ? (bool)$data['safe'] : 0) . "', `commenter` = '" . (isset($data['commenter']) ? (bool)$data['commenter'] : 0) . "' WHERE `customer_id` = '" . (int)$customer_id . "'");
 
 		if ($data['password']) {
 			$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `password` = '" . $this->db->escape(password_hash(html_entity_decode($data['password'], ENT_QUOTES, 'UTF-8'), PASSWORD_DEFAULT)) . "' WHERE `customer_id` = '" . (int)$customer_id . "'");
 		}
+	}
+
+	/**
+	 * The language of the customers with these addresses
+	 *
+	 * @param array<int|string, string> $emails
+	 *
+	 * @return array<string, string> language code by address in small letters
+	 */
+	public function getLanguagesByEmails(array $emails): array {
+		if (!$emails) {
+			return [];
+		}
+
+		$emails = array_map(fn (string $email): string => "'" . $this->db->escape(fc_strtolower(trim($email))) . "'", $emails);
+
+		return array_column($this->db->query("SELECT LOWER(`c`.`email`) AS `email`, `l`.`code` FROM `" . DB_PREFIX . "customer` `c` INNER JOIN `" . DB_PREFIX . "language` `l` ON (`l`.`language_id` = `c`.`language_id`) WHERE `c`.`email` IN (" . implode(',', $emails) . ")")->rows, 'code', 'email');
 	}
 
 	/**

@@ -27,6 +27,8 @@ class Logout extends \Fcommerce\System\Engine\Controller {
 			unset($this->session->data['payment_method']);
 			unset($this->session->data['payment_methods']);
 			unset($this->session->data['comment']);
+			unset($this->session->data['agree']);
+			unset($this->session->data['download_consent']);
 			unset($this->session->data['coupon']);
 			unset($this->session->data['reward']);
 

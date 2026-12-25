@@ -73,6 +73,11 @@ class Loader {
 		// Trigger the pre events
 		$this->event->trigger('controller/' . $trigger . '/before', [&$route, &$args]);
 
+		// A feature that is switched off gives nothing, whoever asks. See System > Features.
+		if ($this->registry->has('feature') && $this->registry->get('feature')->blocks($route)) {
+			return '';
+		}
+
 		$pos = strrpos($route, '.');
 
 		if ($pos !== false) {

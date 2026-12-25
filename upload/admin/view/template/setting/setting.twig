@@ -310,6 +310,7 @@
               </fieldset>
             </div>
             <div id="tab-option" class="tab-pane">
+              {% if feature %}<p class="text-body-secondary">{{ text_feature }} <a href="{{ feature }}">{{ button_feature }}</a></p>{% endif %}
               <div class="accordion" id="accordion-option">
                 <div class="accordion-item">
                   <h2 class="accordion-header"><button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-product">{{ text_product }}</button></h2>
@@ -893,7 +894,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="accordion-item">
+                <div class="accordion-item" data-fc-feature="subscription">
                   <h2 class="accordion-header"><button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-subscription">{{ text_subscription }}</button></h2>
                   <div id="collapse-subscription" class="accordion-collapse collapse" data-bs-parent="#accordion-option">
                     <div class="accordion-body">
@@ -1094,7 +1095,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="accordion-item">
+                <div class="accordion-item" data-fc-feature="returns">
                   <h2 class="accordion-header"><button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-return">{{ text_return }}</button></h2>
                   <div id="collapse-return" class="accordion-collapse collapse" data-bs-parent="#accordion-option">
                     <div class="accordion-body">

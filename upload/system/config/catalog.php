@@ -29,6 +29,7 @@ $_['action_pre_action']  = [
 	'startup/currency',
 	'startup/tax',
 	'startup/extension',
+	'startup/feature',
 	'startup/application',
 	'startup/startup',
 	'startup/marketing',

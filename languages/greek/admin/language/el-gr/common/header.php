@@ -13,3 +13,4 @@ $_['text_logout'] = 'Αποσύνδεση';
 $_['text_menu'] = 'Μενού';
 $_['text_appearance'] = 'Φωτεινό ή σκούρο';
 $_['text_loading'] = 'Φόρτωση';
+$_['text_notification'] = 'Ειδοποιήσεις';

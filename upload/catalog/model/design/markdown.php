@@ -111,7 +111,7 @@ class Markdown extends \Fcommerce\System\Engine\Model {
 	public function getUnitPrice(array $product_info): string {
 		$base = \Fcommerce\System\Library\UnitPrice::base((float)$product_info['contents'], $product_info['contents_unit']);
 
-		if (!$base['unit'] || $this->config->get('config_customer_price')) {
+		if (!$base['unit'] || $this->config->get('config_customer_price') || !$this->feature->on('unit_price')) {
 			return '';
 		}
 
@@ -128,6 +128,10 @@ class Markdown extends \Fcommerce\System\Engine\Model {
 	 * @return array<string, string> maker, responsible person and warnings as text
 	 */
 	public function getSafety(array $product_info): array {
+		if (!$this->feature->on('safety')) {
+			return ['maker' => '', 'responsible' => '', 'warnings' => ''];
+		}
+
 		$this->load->model('catalog/safety');
 
 		$safety = $this->model_catalog_safety->getSafety($product_info);

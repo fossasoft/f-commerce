@@ -11,3 +11,5 @@ $_['text_download']      = 'Downloads';
 $_['text_logout']        = 'Logout';
 $_['text_checkout']      = 'Checkout';
 $_['text_contact']       = 'Contact us';
+$_['text_skip']          = 'Skip to the content';
+$_['text_close']         = 'Close';

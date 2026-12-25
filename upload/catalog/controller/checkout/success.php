@@ -35,6 +35,7 @@ class Success extends \Fcommerce\System\Engine\Controller {
 			unset($this->session->data['shipping_methods']);
 			unset($this->session->data['comment']);
 			unset($this->session->data['agree']);
+			unset($this->session->data['download_consent']);
 			unset($this->session->data['coupon']);
 			unset($this->session->data['reward']);
 		}
@@ -64,10 +65,13 @@ class Success extends \Fcommerce\System\Engine\Controller {
 		];
 
 		if ($this->customer->isLogged()) {
-			$data['text_message'] = sprintf($this->language->get('text_customer'), $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']), $this->url->link('account/order', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']), $this->url->link('account/download', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')));
+			$data['text_message'] = sprintf($this->language->get('text_customer'), $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']), $this->url->link('account/order', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']), $this->url->link('account/download', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 		} else {
-			$data['text_message'] = sprintf($this->language->get('text_guest'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')));
+			$data['text_message'] = sprintf($this->language->get('text_guest'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 		}
+
+		// Not a word about pages that are switched off, such as downloads
+		$data['text_message'] = preg_replace('~<p>(?:(?!</p>).)*href=""(?:(?!</p>).)*</p>~s', '', $data['text_message']);
 
 		$data['continue'] = $this->url->link('common/home', 'language=' . $this->config->get('config_language'));
 

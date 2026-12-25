@@ -3,7 +3,7 @@
   <ul>
     {% for product in products %}
       <li>
-        <a href="{{ product.href }}" class="cart-line-image" tabindex="-1"><img src="{{ product.thumb }}" alt=""/></a>
+        <a href="{{ product.href }}" class="cart-line-image" tabindex="-1" aria-hidden="true"><img src="{{ product.thumb }}" alt=""/></a>
         <div>
           <a href="{{ product.href }}">{{ product.name }}</a>
           {% if product.price %}<div class="price">{% if product.special %}<span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>{% else %}<span class="price-new">{{ product.price }}</span>{% endif %} {{ product.unit_price }}</div>{% endif %}

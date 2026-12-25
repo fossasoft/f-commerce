@@ -340,5 +340,10 @@ while ($action) {
 // Trigger the post events
 $event->trigger('controller/' . $trigger . '/after', [&$route, &$args, &$output]);
 
+// A theme may still have links to features that are switched off
+if (APPLICATION == 'Catalog' && $registry->has('feature')) {
+	$response->setOutput($registry->get('feature')->clean($response->getOutput()));
+}
+
 // Output
 $response->output();

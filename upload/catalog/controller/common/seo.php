@@ -480,7 +480,9 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 
 		$special = (float)$product_info['special'];
 
-		if ((int)$product_info['quantity'] > 0) {
+		if (!empty($product_info['recall_id'])) {
+			$availability = 'OutOfStock';
+		} elseif ((int)$product_info['quantity'] > 0) {
 			$availability = 'InStock';
 		} elseif ($this->cart->isStockCheckout((int)$product_info['stock_status_id'])) {
 			$availability = 'BackOrder';
@@ -503,7 +505,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		// What is in the package, and the unit its price is compared in
 		$base = UnitPrice::base((float)$product_info['contents'], $product_info['contents_unit']);
 
-		if (isset(UnitPrice::CODES[$base['unit']])) {
+		if (isset(UnitPrice::CODES[$base['unit']]) && $this->feature->on('unit_price')) {
 			$specification[] = [
 				'@type'             => 'UnitPriceSpecification',
 				'price'             => $offer['price'],

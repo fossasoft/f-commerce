@@ -5,15 +5,15 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Menu | What is there |
 |---|---|
 | Dashboard | Sales, orders and customers at a glance, and a [sales map](#the-sales-map) by country or by region. A notice shows here when a new f-commerce version is out. |
-| Catalog | Products, categories, options, filters, attributes, manufacturers, **[Safety Contacts](legal.md#product-safety)** for the makers of your products, downloads, reviews and information pages |
+| Catalog | Products, categories, options, filters, attributes, manufacturers, **[Safety Contacts](legal.md#product-safety)** for the makers of your products, **[Recalls](legal.md#recalls)**, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. [Shipping and payment rules](extensions.md#cash-on-delivery-and-checkout-rules), under the shipping and the payment methods, change a method's cost from the cart, coupon or address. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
 | Design | **Themes** to install and switch store themes, **[Page Builder](page-builder.md)** for the home page, information pages and campaign pages, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, **[Custom Code](shop-tools.md#custom-code)**, layouts, the theme editor for single templates, translations, banners and SEO URLs |
 | File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
-| Customers | Customers, groups, **[Flags](shop-tools.md#orders)**, approvals and custom fields |
+| Customers | Customers, groups, **[Flags](shop-tools.md#orders)**, approvals, custom fields and **[Cookie answers](legal.md#cookies)** |
 | Marketing | **[Campaigns](shop-tools.md#sale-campaigns)** for sales by category or brand. **[SEO](seo.md)**: page addresses, titles and descriptions, redirects, and what search engines and AI assistants see. Affiliates, coupons and mail |
-| System | Settings, **[Invoices](invoices.md)**, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
+| System | Settings, **[Features](features.md)** to switch parts of the shop on and off, **[EU law](legal.md)** for the details and texts that the law asks for, **[Invoices](invoices.md)**, users and their permissions, **REST API**, localisation (languages, currencies, countries, taxes) and maintenance (**Updates**, backup and restore, uploads, error logs) |
 | Reports | Reports, and **[Visitors and Carts](shop-tools.md#visitors-and-carts)** for who is in the shop now |
 
 Every admin page has the title **F-Commerce | page name** in the browser tab. A thin bar at the bottom of the screen shows while a page or a request is loading.
@@ -22,7 +22,7 @@ The moon button at the top switches the admin to dark mode. The flag switches th
 
 ## Who can see what
 
-System > Users > User Groups sets which pages each group can open (access) and change (modify). The Administrator group can use everything. To let someone manage the REST API, updates or the theme builder, tick `tool/rest`, `tool/update`, `design/theme_installer` (themes) or `design/theme_builder`.
+System > Users > User Groups sets which pages each group can open (access) and change (modify). The Administrator group can use everything. To let someone manage the REST API, updates or the theme builder, tick `tool/rest`, `tool/update`, `design/theme_installer` (themes) or `design/theme_builder`. The switches in System > Features need `setting/feature`.
 
 ## The sales map
 
@@ -45,6 +45,8 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 - [Design > Theme Builder](theme-builder.md)
 - File Manager: the image manager as a page of its own
 - [Extensions > Installer](extensions.md): update sources for plugins and themes
+- [System > Features](features.md)
+- [System > EU law](legal.md)
 - [System > REST API](rest-api.md#the-admin-page)
 - [System > Maintenance > Updates](updates.md)
 
@@ -66,6 +68,6 @@ While email is off, the dashboard says so: customers get no order confirmation, 
 
 ## Shop health and payment exceptions
 
-Open **Shop health** from the dashboard or **System > Maintenance**. It shows the last scheduled runner check-in, results of individual cron tasks, the last customer order email attempt per store, the last SQL export result, and the newest SQL backup file in shop storage. Mail acceptance and backup file presence are separate from delivery and a successful test restore. Payments show recorded provider activity. A quiet provider can simply mean no recent orders. **Selling in the EU** counts the products without a maker or without contents, and opens them.
+Open **Shop health** from the dashboard or **System > Maintenance**. It shows the last scheduled runner check-in, results of individual cron tasks, the last customer order email attempt per store, the last SQL export result, and the newest SQL backup file in shop storage. Mail acceptance and backup file presence are separate from delivery and a successful test restore. Payments show recorded provider activity. A quiet provider can simply mean no recent orders. **Selling in the EU** counts the products without a maker or without contents, and opens them. It also says which rules wait for a detail, and which ones you switched off.
 
 Open **Sales > Payment exceptions** to compare provider payments with their orders. The inbox includes myPOS, Piraeus Bank, and extensions using the [payment monitoring API](extensions.md#reporting-payment-activity). It can surface payments for held or missing orders and situations such as amount changes or multiple charges. Use **Open payment tab** to reach the provider’s order actions, including refunds when the extension offers them. If the order is missing or the provider has no in-shop refund, use the provider dashboard. **Mark reviewed** records the review without changing the order, taking stock or moving money.

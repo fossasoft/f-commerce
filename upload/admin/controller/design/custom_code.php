@@ -15,13 +15,15 @@ class CustomCode extends \Fcommerce\System\Engine\Controller {
 	 * @return array<string, array<string, array<string, mixed>>>
 	 */
 	private function tabs(): array {
+		$wait = ['type' => 'select', 'default' => 1, 'options' => [0 => $this->language->get('text_wait_no'), 1 => $this->language->get('text_wait_all'), 2 => $this->language->get('text_wait_statistics'), 3 => $this->language->get('text_wait_marketing')]];
+
 		return [
 			'code' => [
 				'custom_code_status'       => ['type' => 'switch'],
 				'custom_code_head'         => ['type' => 'textarea', 'rows' => 10],
-				'custom_code_head_consent' => ['type' => 'switch', 'default' => 1],
+				'custom_code_head_consent' => $wait,
 				'custom_code_body'         => ['type' => 'textarea', 'rows' => 10],
-				'custom_code_body_consent' => ['type' => 'switch', 'default' => 1]
+				'custom_code_body_consent' => $wait
 			]
 		];
 	}

@@ -7,7 +7,7 @@
 
 html:not([data-bs-theme=dark]) {
   --primary:#0a0a0a;
-  --muted-foreground:#737373;
+  --muted-foreground:#6b6b6b;
   --sidebar-foreground:#404040;
   --sidebar-accent:#ededed;
   --destructive:#e7000b;

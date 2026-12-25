@@ -55,6 +55,7 @@ class ShopHealth extends \Fcommerce\System\Engine\Controller {
 			$data['payment_providers'][] = ['name' => $name, 'last' => $this->model_sale_payment_exception->getLastPaid($code)];
 		}
 
+		$data['payment_status'] = $this->feature->on('payment_exception');
 		$data['payment_count'] = $this->model_sale_payment_exception->getTotalExceptions($providers);
 
 		// Selling in the EU: what is still missing
@@ -67,8 +68,44 @@ class ShopHealth extends \Fcommerce\System\Engine\Controller {
 			$data[$missing . '_url'] = $product ? $this->url->link('catalog/product', $token . '&filter_status=1&filter_missing=' . $missing) : '';
 		}
 
-		$data['guarantee_notice'] = (bool)$this->config->get('config_guarantee_notice');
 		$data['gdpr_limit'] = (int)$this->config->get('config_gdpr_limit');
+		$data['eu'] = [];
+
+		foreach (['safety', 'unit_price', 'gdpr'] as $code) {
+			$data['eu'][$code] = $this->feature->on($code);
+		}
+
+		// Features of the list that wait for a detail, and those that somebody switched off, for each store
+		$this->load->model('setting/store');
+
+		$stores = array_merge([['store_id' => 0, 'name' => $this->config->get('config_name')]], $this->model_setting_store->getStores());
+		$data['eu_stores'] = [];
+
+		foreach ($stores as $store) {
+			$waiting = [];
+			$off = [];
+
+			foreach ($this->feature->all((int)$store['store_id']) as $code => $feature) {
+				if ($feature['group'] != 'eu') {
+					continue;
+				}
+
+				if (!$feature['on']) {
+					$off[] = $this->feature->texts($code)['name'];
+				} elseif ($feature['empty'] && !$feature['missing']) {
+					$waiting[] = $this->feature->texts($code)['name'];
+				}
+			}
+
+			$data['eu_stores'][] = [
+				'name'    => count($stores) > 1 ? $store['name'] : '',
+				'waiting' => implode(', ', $waiting),
+				'off'     => implode(', ', $off)
+			];
+		}
+
+		$data['feature_url'] = $this->user->hasPermission('access', 'setting/feature') ? $this->url->link('setting/feature', $token) : '';
+		$data['legal_url'] = $this->user->hasPermission('access', 'setting/legal') ? $this->url->link('setting/legal', $token) : '';
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');

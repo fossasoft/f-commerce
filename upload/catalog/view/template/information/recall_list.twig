@@ -1,0 +1,32 @@
+{{ header }}
+<div id="information-recall" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      {% if notices %}
+        <ul class="recall-list">
+          {% for notice in notices %}
+            <li>
+              {% if notice.image %}<img src="{{ notice.image }}" alt="" width="120" height="120" loading="lazy"/>{% endif %}
+              <div>
+                <strong class="recall-label">{{ notice.label }}</strong> <small>{{ notice.date }}</small>
+                <h2><a href="{{ notice.href }}">{{ notice.title }}</a></h2>
+                <p>{{ notice.hazard }}</p>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{{ text_none }}</p>
+      {% endif %}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

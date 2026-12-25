@@ -71,7 +71,7 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$this->cart->hasShipping()) {
-			$json['error']['warning'] = sprintf($this->language->get('error_no_shipping'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')));
+			$json['error']['warning'] = sprintf($this->language->get('error_no_shipping'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 		}
 
 		// Country
@@ -147,7 +147,7 @@ class Shipping extends \Fcommerce\System\Engine\Controller {
 			if ($shipping_methods) {
 				$json['shipping_methods'] = $this->session->data['shipping_methods'] = $shipping_methods;
 			} else {
-				$json['error']['warning'] = sprintf($this->language->get('error_no_shipping'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')));
+				$json['error']['warning'] = sprintf($this->language->get('error_no_shipping'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 			}
 		}
 

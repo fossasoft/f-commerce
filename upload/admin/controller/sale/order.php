@@ -1091,6 +1091,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['flag'] = $order_id && !empty($order_info) ? $this->load->controller('customer/flag.order', $order_info) : '';
 		$data['withdrawal'] = $order_id && !empty($order_info) ? $this->load->controller('sale/withdrawal.order', (int)$order_id) : '';
 		$data['business'] = $order_id && !empty($order_info) ? $this->businessForm($order_id, $order_info['business']) : '';
+		$data['legal'] = $order_id && !empty($order_info) ? $this->legal((int)$order_id) : '';
 
 		$data['complete_status'] = in_array($data['order_status_id'], (array)$this->config->get('config_complete_status'));
 
@@ -1178,7 +1179,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
 
-		$data['record_list_panel'] = $order_info ? $this->load->controller('tool/record_list.panel', 'order', (int)$order_id, (int)$order_info['customer_id']) : '';
+		$data['record_list_panel'] = !empty($order_info) ? $this->load->controller('tool/record_list.panel', 'order', (int)$order_id, (int)$order_info['customer_id']) : '';
 
 		$this->response->setOutput($this->load->view('sale/order_info', $data));
 	}
@@ -1997,6 +1998,23 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * The terms and the texts the customer agreed to, as they were on the day of the order
+	 *
+	 * @param int $order_id
+	 *
+	 * @return string
+	 */
+	private function legal(int $order_id): string {
+		$data['texts'] = [];
+
+		foreach ((new \Fcommerce\System\Library\Legal($this->registry))->getOrder($order_id) as $text) {
+			$data['texts'][] = ['date' => date($this->language->get('datetime_format'), strtotime($text['date_added']))] + $text;
+		}
+
+		return $data['texts'] ? $this->load->view('sale/order_legal', $data) : '';
 	}
 
 	/**

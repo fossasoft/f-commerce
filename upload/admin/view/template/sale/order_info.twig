@@ -453,6 +453,7 @@
                 </tbody>
               </table>
             </div>
+            {{ legal }}
           </div>
           {% for tab in tabs %}
             <div id="tab-{{ tab.code }}" class="tab-pane{% if active_tab == tab.code %} active{% endif %}">{{ tab.content }}</div>

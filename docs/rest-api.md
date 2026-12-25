@@ -63,7 +63,7 @@ A key can also have:
 
 | Method | Path | Scope | |
 |---|---|---|---|
-| GET | `/store` | store: read | The shop, its stores, languages, currencies and the lists other resources refer to (order statuses, stock statuses, customer groups, tax, weight and length classes, product codes) |
+| GET | `/store` | store: read | The shop, its stores, languages, currencies and the lists other resources refer to (order statuses, stock statuses, customer groups, tax, weight and length classes, product codes), and which [features](features.md) are on |
 | GET | `/products` | products: read | List products |
 | POST | `/products` | products: write | Create a product |
 | GET | `/products/{id}` | products: read | Get a product |

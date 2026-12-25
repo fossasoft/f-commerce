@@ -149,7 +149,12 @@ If you copy `common/footer.twig`, add the links for [withdrawals and cookies](le
 ```twig
 {% if withdrawal %}<a href="{{ withdrawal }}" data-fc-withdrawal>{{ text_withdrawal }}</a>{% endif %}
 {% if cookie_settings %}<a href="{{ cookie_settings }}" rel="nofollow" data-fc-cookie>{{ text_cookie_settings }}</a>{% endif %}
+{% if recall %}<a href="{{ recall }}" data-fc-recall>{{ text_recall }}</a>{% endif %}
+{% if accessibility %}<a href="{{ accessibility }}" data-fc-accessibility>{{ text_accessibility }}</a>{% endif %}
+{{ company }}
 ```
+
+The last three are from version 3.2.0. The shop owner can switch any of them off in [System > Features](features.md), so keep the `{% if %}` around each link. Links to pages that are off have an empty address, and the shop takes them out of the page.
 
 In a copy of `product/product.twig`, `price_lowest` is true when the crossed-out price is the lowest one of the 30 days before the sale, and `text_price_lowest` says so. Copies of `account/order_info.twig` and `mail/order_add.twig` have `withdrawal`, the address of the button.
 
@@ -166,7 +171,29 @@ From version 3.1.0 products can have a [price per unit](legal.md#the-price-per-u
 | `checkout/cart_list.twig`, `checkout/confirm.twig`, `product/compare.twig`, `account/wishlist_list.twig`, `common/search_suggest.twig`, `common/suggest.twig` | `{{ product.unit_price }}` | The price per unit of the line |
 | `checkout/confirm.twig` | `{{ guarantee }}` | The labels and the notice, above the payment |
 
+From version 3.2.0 there are also these. Without them the shop puts each one in by itself:
+
+| Your copy of | Print | What it is |
+|---|---|---|
+| `checkout/cart.twig`, `checkout/checkout.twig` | `{{ delivery }}` | Where the shop delivers and how to pay |
+| `checkout/confirm.twig` | `{{ consent }}` | The box for downloads, above the payment |
+| `information/contact.twig` | `{{ company }}` | The details of the company |
+| `product/product.twig` | `{{ recall }}` | The notice when the product is recalled |
+| `product/review.twig` | `{{ review_check }}` | How reviews are checked |
+| `product/review_list.twig` | `{{ review.bought }}` | True for a review of somebody who bought the product |
+
 `.price-unit` is the class of the price per unit, and `.price-unit-large` is there when it has to be as large as the price.
+
+### Accessibility
+
+The default pages follow WCAG 2.1, level AA, and the [accessibility statement](legal.md#accessibility) of the shop says so. Keep it that way in your theme:
+
+- Each field has a `<label for="…">` or an `aria-label`, and each button with only an icon an `aria-label` or a `title`.
+- Keep the button `.skip-link` at the top of `common/header.twig`, and `aria-live="polite"` on `#alert`.
+- Keep the outline of what has the focus, and a contrast of 4.5 to 1 for text.
+- What moves by itself for more than five seconds needs a button to stop it.
+
+An error next to a field needs nothing more: when its id is `error-…` and the field is `input-…`, the shop ties them together for screen readers.
 
 ### Pages of the Page Builder
 

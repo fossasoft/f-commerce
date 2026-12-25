@@ -38,6 +38,7 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 
 		$data['save'] = $this->url->link('setting/setting.save', 'user_token=' . $this->session->data['user_token']);
 		$data['back'] = $this->url->link('setting/store', 'user_token=' . $this->session->data['user_token']);
+		$data['feature'] = $this->user->hasPermission('access', 'setting/feature') ? $this->url->link('setting/feature', 'user_token=' . $this->session->data['user_token']) : '';
 
 		// General
 		$data['config_description'] = (array)$this->config->get('config_description');

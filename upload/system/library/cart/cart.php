@@ -42,6 +42,14 @@ class Cart {
 	 * @var string whose cart was read
 	 */
 	private string $loaded = '';
+	/**
+	 * @var ?object
+	 */
+	private ?object $feature;
+	/**
+	 * @var array<int, int>|null products of the order that this cart is for, null for a visitor
+	 */
+	private ?array $order = null;
 
 	/**
 	 * Constructor
@@ -55,6 +63,7 @@ class Cart {
 		$this->session = $registry->get('session');
 		$this->tax = $registry->get('tax');
 		$this->weight = $registry->get('weight');
+		$this->feature = $registry->get('feature');
 
 		// Remove all the expired carts for visitors who never registered. Now and then is enough.
 		if (mt_rand(1, 50) == 1) {
@@ -71,6 +80,26 @@ class Cart {
 
 		// Populate the cart data
 		$this->data = $this->getProducts();
+	}
+
+	/**
+	 * For Order
+	 *
+	 * This cart is for an order that the admin or a scheduled task makes: subscriptions stay in it also when customers cannot
+	 * buy them any more, and so do the products that the order already has when they are called back
+	 *
+	 * @param array<int, int> $product_ids products of the order
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->cart->forOrder($product_ids);
+	 */
+	public function forOrder(array $product_ids = []): void {
+		$this->order = array_map('intval', $product_ids);
+		$this->data = [];
+		$this->loaded = '';
 	}
 
 	/**
@@ -186,6 +215,16 @@ class Cart {
 		$product_info = $lines['product'][(int)$cart['product_id']] ?? [];
 
 		if (!$product_info || $cart['quantity'] <= 0) {
+			return [];
+		}
+
+		// A product that is called back is not for sale: Catalog > Recalls. An order that has it keeps it.
+		if (!empty($product_info['recall_id']) && !in_array((int)$cart['product_id'], $this->order ?? [], true)) {
+			return [];
+		}
+
+		// Sold with a subscription plan only, and subscriptions are switched off
+		if (isset($lines['closed'][(int)$cart['product_id']])) {
 			return [];
 		}
 
@@ -442,6 +481,10 @@ class Cart {
 
 		foreach ($query->rows as $row) {
 			$lines['product'][(int)$row['product_id']] = $row;
+		}
+
+		if ($this->order === null && $this->feature && !$this->feature->on('subscription')) {
+			$lines['closed'] = array_column($this->db->query("SELECT DISTINCT `ps`.`product_id` FROM `" . DB_PREFIX . "product_subscription` `ps` INNER JOIN `" . DB_PREFIX . "subscription_plan` `sp` ON (`sp`.`subscription_plan_id` = `ps`.`subscription_plan_id`) WHERE `ps`.`product_id` IN (" . $product_ids . ") AND `ps`.`customer_group_id` = '" . $customer_group_id . "' AND `sp`.`status` = '1'")->rows, 'product_id', 'product_id');
 		}
 
 		// The options of all lines. Whether they belong to the product and to each other is checked by how they are filed.

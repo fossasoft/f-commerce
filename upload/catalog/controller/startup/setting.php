@@ -27,7 +27,8 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 			$this->config->set('config_store_id', 0);
 		}
 
-		if (!$store_info) {
+		// Its own address comes with the settings of a store
+		if (!$store_info || (int)$store_info['store_id'] !== (int)$this->config->get('config_store_id')) {
 			// If catalog constant is defined
 			if (defined('HTTP_CATALOG')) {
 				$this->config->set('config_url', HTTP_CATALOG);
@@ -49,8 +50,16 @@ class Setting extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		// What of the shop is switched on
+		$feature = new \Fcommerce\System\Library\Feature($this->registry);
+
+		$this->registry->set('feature', $feature);
+
 		// Url
-		$this->registry->set('url', new \Fcommerce\System\Library\Url($this->config->get('config_url')));
+		$url = new \Fcommerce\System\Library\Url($this->config->get('config_url'));
+		$url->setFeature($feature);
+
+		$this->registry->set('url', $url);
 
 		// Set time zone
 		if ($this->config->get('config_timezone')) {

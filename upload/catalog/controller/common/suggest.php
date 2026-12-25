@@ -66,7 +66,7 @@ class Suggest extends \Fcommerce\System\Engine\Controller {
 		$shown = $this->customer->isLogged() || !$this->config->get('config_customer_price');
 		$price = fn (float $value, array $result): string => $this->currency->format((float)$this->tax->calculate($value, $result['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
 
-		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, 'cart');
 
 		$data['products'] = [];
 

@@ -7,6 +7,7 @@ $_['text_extra']        = 'Extras';
 $_['text_contact']      = 'Contact Us';
 $_['text_return']       = 'Returns';
 $_['text_withdrawal']   = 'Withdraw from contract here';
+$_['text_recall']       = 'Recalls and safety warnings';
 $_['text_sitemap']      = 'Site Map';
 $_['text_cookie_settings'] = 'Cookie settings';
 $_['text_gdpr']         = 'GDPR';

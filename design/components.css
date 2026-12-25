@@ -266,6 +266,7 @@ a.list-group-item:hover,.list-group-item.active{background:var(--accent);color:v
 .carousel-fade :is(.active.carousel-item-start,.active.carousel-item-end){z-index:0;opacity:0;transition:opacity 0s .6s}
 .carousel-control-prev,.carousel-control-next{position:absolute;z-index:1;top:50%;display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--background);color:var(--foreground);box-shadow:var(--shadow-xs);transform:translateY(-50%)}
 .carousel-control-prev{left:.75rem}.carousel-control-next{right:.75rem}
+.carousel-pause{position:absolute;z-index:2;right:.75rem;bottom:.5rem;display:flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--background);color:var(--foreground)}
 .carousel-indicators{position:absolute;z-index:2;inset:auto 0 .75rem;display:flex;justify-content:center;gap:.375rem;margin:0;padding:0;list-style:none}
 .carousel-indicators [data-bs-target]{width:.5rem;height:.5rem;padding:0;border:0;border-radius:50%;background:var(--foreground);opacity:.25}
 .carousel-indicators .active{opacity:1}

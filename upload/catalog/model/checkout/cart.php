@@ -30,7 +30,7 @@ class Cart extends \Fcommerce\System\Engine\Model {
 
 		$products = $this->cart->getProducts();
 
-		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+		$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, str_starts_with((string)($this->request->get['route'] ?? ''), 'checkout/') && !str_starts_with((string)$this->request->get['route'], 'checkout/cart') ? 'checkout' : 'cart');
 
 		foreach ($products as $product) {
 			if ($product['image'] && is_file(DIR_IMAGE . html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'))) {

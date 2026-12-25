@@ -46,6 +46,9 @@ class Header extends \Fcommerce\System\Engine\Controller {
 			$data['common'] .= '?v=' . filemtime(DIR_APPLICATION . $data['common']);
 		}
 
+		// Fields and tabs of features that are switched off
+		$data['feature_css'] = $this->feature->css();
+
 		$data['links'] = $this->document->getLinks();
 		$data['styles'] = $this->document->getStyles();
 		$data['scripts'] = $this->document->getScripts();

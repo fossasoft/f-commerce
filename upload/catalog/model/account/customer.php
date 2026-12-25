@@ -55,6 +55,11 @@ class Customer extends \Fcommerce\System\Engine\Model {
 
 		$customer_id = $this->db->getLastId();
 
+		// Somebody who stopped the emails before asks for them again
+		if (!empty($data['newsletter'])) {
+			(new \Fcommerce\System\Library\Unsubscribe($this->registry))->start($data['email']);
+		}
+
 		// Approval
 		if ($approval) {
 			$this->load->model('account/approval');
@@ -128,6 +133,14 @@ class Customer extends \Fcommerce\System\Engine\Model {
 	 * $this->model_account_customer->editNewsletter($customer_id, $newsletter);
 	 */
 	public function editNewsletter(int $customer_id, bool $newsletter): void {
+		if ($newsletter) {
+			$customer_info = $this->getCustomer($customer_id);
+
+			if ($customer_info) {
+				(new \Fcommerce\System\Library\Unsubscribe($this->registry))->start($customer_info['email']);
+			}
+		}
+
 		$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `newsletter` = '" . (bool)$newsletter . "' WHERE `customer_id` = '" . (int)$customer_id . "'");
 	}
 

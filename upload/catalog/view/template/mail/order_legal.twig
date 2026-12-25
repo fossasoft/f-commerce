@@ -1,0 +1,13 @@
+<div data-fc-legal style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #333333;">
+  {% if company %}
+    <p style="margin-top: 0px; margin-bottom: 20px; border-top: 1px solid #DDDDDD; padding-top: 12px;"><b>{{ text_legal_company }}</b><br/>{{ company|join('<br/>') }}</p>
+  {% endif %}
+  {% if texts %}
+    <h2 style="font-size: 15px; border-top: 1px solid #DDDDDD; padding-top: 12px;">{{ text_legal }}</h2>
+    {% for code, text in texts %}
+      <h3 style="font-size: 13px;">{{ text.title }}</h3>
+      {% if code == 'download' %}<p>{{ text_legal_consent }}</p>{% endif %}
+      <div>{{ text.text }}</div>
+    {% endfor %}
+  {% endif %}
+</div>

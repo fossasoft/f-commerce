@@ -294,6 +294,8 @@ $_['help_file_mime_allowed']              = 'Add which file mime types are allow
 $_['help_maintenance']                    = 'Prevents customers from browsing your store. They will instead see a maintenance message. If logged in as admin, you will see the store as normal.';
 $_['help_compression']                    = 'Makes pages about ten times smaller on their way to the visitor. 5 is a good choice, 9 the most, 0 is off.';
 $_['button_mail_test']                    = 'Send test email';
+$_['text_feature']                        = 'These are the details of each part of the shop. To switch a part off, or only in some places, use:';
+$_['button_feature']                      = 'System > Features';
 
 // Error
 $_['error_warning']                       = 'Warning: Please check the form carefully for errors!';

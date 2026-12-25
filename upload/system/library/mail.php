@@ -112,6 +112,26 @@ class Mail {
 	}
 
 	/**
+	 * Set Headers
+	 *
+	 * More headers, such as List-Unsubscribe. Those of the message itself cannot be changed with it.
+	 *
+	 * @param array<string, string> $headers by name
+	 *
+	 * @return void
+	 */
+	public function setHeaders(array $headers): void {
+		$this->option['headers'] = [];
+
+		foreach ($headers as $name => $value) {
+			// Nothing that decides who gets the message, who sends it or what is in it
+			if (preg_match('/^(?:List|X|Auto|Precedence|Feedback)[A-Za-z-]*$/D', (string)$name) && preg_match('/^[\x20-\x7e]+$/D', $this->stripCrlf($value))) {
+				$this->option['headers'][$name] = $this->stripCrlf($value);
+			}
+		}
+	}
+
+	/**
 	 * Set Text
 	 *
 	 * @param string $text

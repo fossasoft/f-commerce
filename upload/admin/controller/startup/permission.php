@@ -42,6 +42,10 @@ class Permission extends \Fcommerce\System\Engine\Controller {
 				return null;
 			}
 
+			if ($this->feature->blocks($this->request->get['route'])) {
+				return new \Fcommerce\System\Engine\Action('error/feature');
+			}
+
 			if (!in_array($route, $ignore) && !$this->user->hasPermission('access', $route)) {
 				return new \Fcommerce\System\Engine\Action('error/permission');
 			}

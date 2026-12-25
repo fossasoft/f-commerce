@@ -1,0 +1,34 @@
+<form id="form-recall" method="post" data-fc-toggle="ajax" data-fc-load="{{ action }}" data-fc-target="#recall">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th>{{ column_name }}</th>
+          <th>{{ column_type }}</th>
+          <th>{{ column_date }}</th>
+          <th class="text-end">{{ column_buyers }}</th>
+          <th>{{ column_status }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for recall in recalls %}
+          <tr>
+            <td class="text-center"><input type="checkbox" name="selected[]" value="{{ recall.recall_id }}" class="form-check-input"/></td>
+            <td>{{ recall.name }}</td>
+            <td>{{ recall.type_text }}</td>
+            <td>{{ recall.date_added }}</td>
+            <td class="text-end">{{ recall.told }} / {{ recall.buyers }}</td>
+            <td><span class="badge {% if recall.status %}bg-success{% else %}bg-secondary{% endif %}">{{ recall.status ? text_on : text_off }}</span></td>
+            <td class="text-end"><a href="{{ recall.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="7">{% include '@application/common/empty_state.twig' with {icon: 'fa-triangle-exclamation', title: text_empty, hint: text_empty_hint} %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</form>

@@ -41,6 +41,8 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 
 		$data['customer_groups'] = $this->model_customer_customer_group->getCustomerGroups();
 
+		$data['unsubscribe'] = $this->feature->on('unsubscribe');
+
 		$data['user_token'] = $this->session->data['user_token'];
 
 		$data['header'] = $this->load->controller('common/header');
@@ -73,7 +75,8 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 			'store_id'          => 0,
 			'customer'          => [],
 			'customer_group_id' => 0,
-			'affiliate'         => []
+			'affiliate'         => [],
+			'service'           => 0
 		];
 
 		$post_info = $this->request->post + $required;
@@ -109,6 +112,8 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 			} else {
 				$store_name = $this->config->get('config_name');
 			}
+
+			$store_url = $store_info ? $store_info['url'] : HTTP_CATALOG;
 
 			$setting = $this->model_setting_setting->getSetting('config', $post_info['store_id']);
 
@@ -242,12 +247,23 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 					$json['next'] = '';
 				}
 
+				// Advertising has a link to stop it. It never goes to who said stop, also when the link is switched off since.
+				$advertising = !$post_info['service'] && $this->feature->in('unsubscribe', (int)$post_info['store_id']);
+
+				$unsubscribe = new \Fcommerce\System\Library\Unsubscribe($this->registry);
+
+				if (!$post_info['service']) {
+					$emails = array_diff_key($emails, $unsubscribe->stopped($emails));
+				}
+
+				$languages = $advertising ? $this->model_customer_customer->getLanguagesByEmails($emails) : [];
+
 				$message  = '<html dir="ltr" lang="' . $this->language->get('code') . '">' . "\n";
 				$message .= '  <head>' . "\n";
 				$message .= '    <title>' . $post_info['subject'] . '</title>' . "\n";
 				$message .= '    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">' . "\n";
 				$message .= '  </head>' . "\n";
-				$message .= '  <body>' . html_entity_decode($post_info['message'], ENT_QUOTES, 'UTF-8') . '</body>' . "\n";
+				$message .= '  <body>' . html_entity_decode($post_info['message'], ENT_QUOTES, 'UTF-8') . '[unsubscribe]</body>' . "\n";
 				$message .= '</html>' . "\n";
 
 				if ($this->config->get('config_mail_engine')) {
@@ -268,7 +284,12 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 							$mail->setFrom($store_email);
 							$mail->setSender(html_entity_decode($store_name, ENT_QUOTES, 'UTF-8'));
 							$mail->setSubject(html_entity_decode($post_info['subject'], ENT_QUOTES, 'UTF-8'));
-							$mail->setHtml($message);
+
+							$code = $languages[fc_strtolower(trim($email))] ?? $this->config->get('config_language_catalog') ?: 'en-gb';
+							$link = $advertising ? $unsubscribe->link($email, $store_url, $code) : '';
+
+							$mail->setHeaders($unsubscribe->headers($link));
+							$mail->setHtml(substr_replace($message, $unsubscribe->html($link, $code), (int)strrpos($message, '[unsubscribe]'), strlen('[unsubscribe]')));
 							$mail->send();
 						}
 					}

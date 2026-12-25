@@ -46,19 +46,44 @@ class Storefront {
 	];
 
 	/**
+	 * What a visitor can say yes or no to, besides the cookies that the shop needs
+	 */
+	public const COOKIES = ['statistics', 'marketing'];
+
+	/**
 	 * What the visitor said about cookies
 	 *
 	 * @param object $config
 	 * @param object $request
+	 * @param string $kind    statistics or marketing. Without it: a yes to all of them.
 	 *
 	 * @return bool|null null when the shop asks and the visitor has not answered
 	 */
-	public static function consent(object $config, object $request): ?bool {
+	public static function consent(object $config, object $request, string $kind = ''): ?bool {
 		if (!$config->get('config_cookie_id')) {
 			return true;
 		}
 
-		return isset($request->cookie['policy']) ? (bool)$request->cookie['policy'] : null;
+		if (!isset($request->cookie['policy'])) {
+			return null;
+		}
+
+		// Next to "policy" is what a visitor chose one by one. Code from before 3.2 sees a no, unless it is a yes to all.
+		return $request->cookie['policy'] || ($kind !== '' && ($request->cookie['policy_choice'] ?? '') === $kind);
+	}
+
+	/**
+	 * The kind of cookies of an analytics extension, as System > EU law has it
+	 *
+	 * @param object $config
+	 * @param string $code   of the extension
+	 *
+	 * @return string statistics or marketing, empty when it waits for a yes to all
+	 */
+	public static function kind(object $config, string $code): string {
+		$kinds = $config->get('legal_cookie_kinds');
+
+		return is_array($kinds) && in_array($kinds[$code] ?? '', self::COOKIES, true) ? $kinds[$code] : '';
 	}
 
 	/**
@@ -66,14 +91,35 @@ class Storefront {
 	 *
 	 * @param string    $html
 	 * @param bool|null $consent
+	 * @param string    $kind    statistics or marketing, when it does not wait for a yes to all
 	 *
 	 * @return string
 	 */
-	public static function afterConsent(string $html, ?bool $consent): string {
+	public static function afterConsent(string $html, ?bool $consent, string $kind = ''): string {
 		if ($consent || trim($html) === '') {
 			return $html;
 		}
 
-		return $consent === null ? '<template data-fc-consent>' . $html . '</template>' : '';
+		return $consent === null ? '<template data-fc-consent' . ($kind !== '' ? '="' . $kind . '"' : '') . '>' . $html . '</template>' : '';
+	}
+
+	/**
+	 * Design > Custom Code: when the code of a place runs. 0 is at once, 1 after a yes to all, 2 and 3 after a yes to one kind.
+	 *
+	 * @param string $html
+	 * @param int    $wait
+	 * @param object $config
+	 * @param object $request
+	 *
+	 * @return string
+	 */
+	public static function customCode(string $html, int $wait, object $config, object $request): string {
+		if (!$wait) {
+			return $html;
+		}
+
+		$kind = [2 => 'statistics', 3 => 'marketing'][$wait] ?? '';
+
+		return self::afterConsent($html, self::consent($config, $request, $kind), $kind);
 	}
 }

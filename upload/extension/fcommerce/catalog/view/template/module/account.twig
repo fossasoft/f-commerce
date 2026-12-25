@@ -11,14 +11,28 @@
   {% endif %}
   <a href="{{ payment_method }}" class="list-group-item">{{ text_payment_method }}</a>
   <a href="{{ address }}" class="list-group-item">{{ text_address }}</a>
-  <a href="{{ wishlist }}" class="list-group-item">{{ text_wishlist }}</a>
+  {% if wishlist %}
+    <a href="{{ wishlist }}" class="list-group-item">{{ text_wishlist }}</a>
+  {% endif %}
   <a href="{{ order }}" class="list-group-item">{{ text_order }}</a>
-  <a href="{{ download }}" class="list-group-item">{{ text_download }}</a>
-  <a href="{{ subscription }}" class="list-group-item">{{ text_subscription }}</a>
-  <a href="{{ reward }}" class="list-group-item">{{ text_reward }}</a>
-  <a href="{{ return }}" class="list-group-item">{{ text_return }}</a>
-  <a href="{{ transaction }}" class="list-group-item">{{ text_transaction }}</a>
-  <a href="{{ newsletter }}" class="list-group-item">{{ text_newsletter }}</a>
+  {% if download %}
+    <a href="{{ download }}" class="list-group-item">{{ text_download }}</a>
+  {% endif %}
+  {% if subscription %}
+    <a href="{{ subscription }}" class="list-group-item">{{ text_subscription }}</a>
+  {% endif %}
+  {% if reward %}
+    <a href="{{ reward }}" class="list-group-item">{{ text_reward }}</a>
+  {% endif %}
+  {% if return %}
+    <a href="{{ return }}" class="list-group-item">{{ text_return }}</a>
+  {% endif %}
+  {% if transaction %}
+    <a href="{{ transaction }}" class="list-group-item">{{ text_transaction }}</a>
+  {% endif %}
+  {% if newsletter %}
+    <a href="{{ newsletter }}" class="list-group-item">{{ text_newsletter }}</a>
+  {% endif %}
   {% if logged %}
     <a href="{{ logout }}" class="list-group-item">{{ text_logout }}</a>
   {% endif %}

@@ -125,7 +125,7 @@ class WishList extends \Fcommerce\System\Engine\Controller {
 					$price = false;
 				}
 
-				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry);
+				$unit_price = new \Fcommerce\System\Library\UnitPrice($this->registry, 'list');
 
 				if ((float)$product_info['special']) {
 					$special = $this->currency->format($this->tax->calculate($product_info['special'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);

@@ -1,0 +1,15 @@
+<section class="checkout-delivery" data-fc-delivery>
+  <h2>{{ text_delivery_title }}</h2>
+  {% if text %}
+    <p>{{ text }}</p>
+  {% else %}
+    {% if countries %}
+      {% if more %}
+        <details><summary>{{ more }}</summary><p>{{ countries }}</p></details>
+      {% else %}
+        <p>{{ countries }}</p>
+      {% endif %}
+    {% endif %}
+    {% if payments %}<p>{{ payments }}</p>{% endif %}
+  {% endif %}
+</section>

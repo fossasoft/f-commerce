@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Catalog\Controller\Checkout;
+
+use Fcommerce\System\Library\Legal;
+
 /**
  * Class Checkout
  *
@@ -67,13 +70,15 @@ class Checkout extends \Fcommerce\System\Engine\Controller {
 		$data['business'] = $this->load->controller('checkout/business');
 		$data['confirm'] = $this->load->controller('checkout/confirm');
 
+		$data['delivery'] = $this->load->controller('checkout/delivery', 'checkout');
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');
-		$data['content_bottom'] = $this->load->controller('common/content_bottom');
+		$data['content_bottom'] = Legal::MARK . $this->load->controller('common/content_bottom');
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 
-		$this->response->setOutput($this->load->view('checkout/checkout', $data));
+		$this->response->setOutput(Legal::late($this->load->view('checkout/checkout', $data), 'data-fc-delivery', $data['delivery']));
 	}
 }

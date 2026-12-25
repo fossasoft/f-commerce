@@ -1,9 +1,9 @@
-<div id="carousel-banner-{{ module }}" class="carousel slide{% if effect == 'fade' %} carousel-fade{% endif %}" data-bs-ride="carousel">
+<div id="carousel-banner-{{ module }}" class="carousel slide{% if effect == 'fade' %} carousel-fade{% endif %}">
   {% if indicators and banners|batch(items)|length > 1 %}
     <div class="carousel-indicators">
       {% set banner_row = 0 %}
       {% for banner in banners|batch(items) %}
-        <button type="button" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide-to="{{ banner_row }}"{% if banner_row == 0 %} class="active"{% endif %}></button>
+        <button type="button" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide-to="{{ banner_row }}" aria-label="{{ banner_row + 1 }} / {{ banners|batch(items)|length }}"{% if banner_row == 0 %} class="active"{% endif %}></button>
         {% set banner_row = banner_row + 1 %}
       {% endfor %}
     </div>
@@ -28,16 +28,47 @@
     {% endfor %}
   </div>
   {% if controls and banners|batch(items)|length > 1 %}
-    <button type="button" class="carousel-control-prev" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="prev"><span class="fa-solid fa-chevron-left"></span></button>
-    <button type="button" class="carousel-control-next" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="next"><span class="fa-solid fa-chevron-right"></span></button>
+    <button type="button" class="carousel-control-prev" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="prev" aria-label="{{ button_prev }}"><span class="fa-solid fa-chevron-left"></span></button>
+    <button type="button" class="carousel-control-next" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="next" aria-label="{{ button_next }}"><span class="fa-solid fa-chevron-right"></span></button>
+  {% endif %}
+  {% if banners|batch(items)|length > 1 %}
+    <button type="button" class="carousel-pause" aria-label="{{ button_pause }}" data-fc-play="{{ button_play }}" data-fc-pause="{{ button_pause }}"><i class="fa-solid fa-pause"></i></button>
   {% endif %}
 </div>
 <script type="text/javascript"><!--
 $(document).ready(function() {
-    new bootstrap.Carousel(document.querySelector('#carousel-banner-{{ module }}'), {
-        ride: 'carousel',
-        interval: {{ interval|escape('js') }},
-        wrap: true
+    var element = document.querySelector('#carousel-banner-{{ module }}');
+    var button = element.querySelector('.carousel-pause');
+    var moving = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // It moves by itself until somebody stops it
+    function start() {
+        var before = bootstrap.Carousel.getInstance(element);
+
+        // Its timer goes on when it is only thrown away
+        if (before) {
+            before.pause();
+            before.dispose();
+        }
+
+        var carousel = new bootstrap.Carousel(element, {ride: moving ? 'carousel' : false, interval: moving ? {{ interval|escape('js') }} : false, wrap: true});
+
+        if (moving) {
+            carousel.cycle();
+        }
+
+        if (button) {
+            button.setAttribute('aria-label', button.getAttribute(moving ? 'data-fc-pause' : 'data-fc-play'));
+            button.firstElementChild.className = 'fa-solid fa-' + (moving ? 'pause' : 'play');
+        }
+    }
+
+    button?.addEventListener('click', function() {
+        moving = !moving;
+
+        start();
     });
+
+    start();
 });
 //--></script>

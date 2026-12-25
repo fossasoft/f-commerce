@@ -35,6 +35,13 @@ class Extension extends \Fcommerce\System\Engine\Controller {
 			$this->config->addPath('extension/' . $result['code'], DIR_EXTENSION . $result['code'] . '/system/config/');
 		}
 
+		$this->feature->extensions(array_column($results, 'code'));
+
+		// Subscriptions that run are paid again, also while the feature is off: there has to be a page to stop them
+		if (!$this->feature->on('subscription') && $this->db->query("SELECT `subscription_id` FROM `" . DB_PREFIX . "subscription` LIMIT 1")->num_rows) {
+			$this->feature->open('sale/subscription');
+		}
+
 		// Register FCMOD
 		$this->autoloader->register('Fcommerce\Admin\Controller\Extension\Fcmod', DIR_EXTENSION . 'fcmod/admin/controller/');
 		$this->autoloader->register('Fcommerce\Admin\Model\Extension\Fcmod', DIR_EXTENSION . 'fcmod/admin/model/');

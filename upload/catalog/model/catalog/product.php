@@ -24,6 +24,10 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * @var array<string, array<int, array<string, mixed>>> a category with the ones above it, per language
 	 */
 	private array $trees = [];
+	/**
+	 * @var array<int, float>|null what the fixed values of all variants add to their price
+	 */
+	private ?array $fixed = null;
 
 	/**
 	 * Constructor
@@ -49,7 +53,11 @@ class Product extends \Fcommerce\System\Engine\Model {
 		$special = substr($this->statement['special'], 0, (int)strrpos($this->statement['special'], ' AS '));
 		$discount = substr($this->statement['discount'], 0, (int)strrpos($this->statement['discount'], ' AS '));
 
-		return "COALESCE(" . $special . ", " . $discount . ", `p`.`price`)";
+		$price = "COALESCE(" . $special . ", " . $discount . ", `p`.`price`)";
+
+		$extras = $this->allFixed();
+
+		return $extras ? $this->fixedSql($price, $extras) : $price;
 	}
 
 	/**
@@ -168,13 +176,13 @@ class Product extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (!$this->config->get('config_price_lowest')) {
-			return $rows;
+			return $this->withFixed($rows);
 		}
 
 		$sale = array_column(array_filter($rows, static fn (array $row): bool => $row['special_value'] > 0), 'special_value', 'product_id');
 
 		if (!$sale) {
-			return $rows;
+			return $this->withFixed($rows);
 		}
 
 		$lowest = (new \Fcommerce\System\Library\PriceHistory($this->registry))->lowest($sale, (int)$this->config->get('config_customer_group_id'));
@@ -194,7 +202,155 @@ class Product extends \Fcommerce\System\Engine\Model {
 			}
 		}
 
+		return $this->withFixed($rows);
+	}
+
+	/**
+	 * A variant that is fixed to a value with a price of its own, such as Large for 5 more, costs that much more in the cart. It
+	 * has to say so before.
+	 *
+	 * @param array<int, array<string, mixed>> $rows from withPrices()
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withFixed(array $rows): array {
+		$extras = $this->fixedPrices($rows);
+
+		if (!$extras) {
+			return $rows;
+		}
+
+		$prices = [];
+
+		foreach ($this->db->query("SELECT `p`.`product_id`, " . $this->fixedSql($this->statement['discount'], $extras) . ", " . $this->fixedSql($this->statement['special'], $extras) . " FROM `" . DB_PREFIX . "product` `p` WHERE `p`.`product_id` IN (" . implode(',', array_keys($extras)) . ")")->rows as $row) {
+			$prices[$row['product_id']] = $row;
+		}
+
+		foreach ($rows as $key => $row) {
+			$fixed = $prices[$row['product_id']] ?? null;
+
+			if (!$fixed) {
+				continue;
+			}
+
+			// What the value adds to the normal price, and to the sale price: a percentage off is off both
+			$normal = (float)($fixed['discount'] ?? $row['price_normal'] + $extras[$row['product_id']]) - $row['price_normal'];
+			$special = $fixed['special'] === null ? $normal : (float)$fixed['special'] - ($row['special_value'] > 0 ? $row['special_value'] : $row['price']);
+
+			$sale = $row['special_value'] > 0;
+
+			// The price to cross out can be an older one, and nobody knows how it was reduced then: the smaller of the two never
+			// crosses out too much. A sale that is not lower than before has no crossed-out price.
+			$older = $sale && $row['price'] < $row['price_normal'] - 0.0001;
+
+			$rows[$key]['price'] += ($fixed['special'] === null || ($sale && !$older)) ? $normal : $special;
+			$rows[$key]['price_value'] = $rows[$key]['price'];
+			$rows[$key]['price_normal'] += $normal;
+
+			if ($sale) {
+				$rows[$key]['special_value'] += $special;
+				$rows[$key]['special'] = $rows[$key]['special_value'];
+			}
+		}
+
 		return $rows;
+	}
+
+	/**
+	 * What the fixed values of variants add to the price
+	 *
+	 * @param array<int, array<string, mixed>> $rows product records
+	 *
+	 * @return array<int, float> by product ID, without the ones that add nothing
+	 */
+	private function fixedPrices(array $rows): array {
+		$fixed = [];
+
+		foreach ($rows as $row) {
+			if (empty($row['master_id']) || empty($row['variant']) || empty($row['override'])) {
+				continue;
+			}
+
+			$variant = is_array($row['variant']) ? $row['variant'] : (array)json_decode($row['variant'], true);
+			$override = is_array($row['override']) ? $row['override'] : (array)json_decode($row['override'], true);
+
+			foreach (array_intersect_key($variant, array_filter((array)($override['variant'] ?? []))) as $product_option_id => $value) {
+				foreach (array_unique(array_map('intval', array_filter((array)$value, 'is_scalar'))) as $product_option_value_id) {
+					if ($product_option_value_id) {
+						$fixed[(int)$row['product_id']][] = [(int)$row['master_id'], (int)$product_option_id, $product_option_value_id];
+					}
+				}
+			}
+		}
+
+		if (!$fixed) {
+			return [];
+		}
+
+		$values = [];
+
+		foreach ($this->db->query("SELECT `pov`.`product_id`, `pov`.`product_option_id`, `pov`.`product_option_value_id`, IF(`pov`.`price_prefix` = '-', -`pov`.`price`, `pov`.`price`) AS `price` FROM `" . DB_PREFIX . "product_option_value` `pov` INNER JOIN `" . DB_PREFIX . "product_option` `po` ON (`po`.`product_option_id` = `pov`.`product_option_id`) INNER JOIN `" . DB_PREFIX . "option` `o` ON (`o`.`option_id` = `po`.`option_id`) WHERE `pov`.`product_option_value_id` IN (" . implode(',', array_unique(array_column(array_merge(...array_values($fixed)), 2))) . ") AND `pov`.`price` <> '0' AND `pov`.`price_prefix` IN ('+', '-') AND `o`.`type` IN ('select', 'radio', 'checkbox')")->rows as $row) {
+			$values[$row['product_id']][$row['product_option_id']][$row['product_option_value_id']] = (float)$row['price'];
+		}
+
+		$extras = [];
+
+		foreach ($fixed as $product_id => $list) {
+			$extras[$product_id] = 0.0;
+
+			foreach ($list as [$master_id, $product_option_id, $product_option_value_id]) {
+				$extras[$product_id] += $values[$master_id][$product_option_id][$product_option_value_id] ?? 0.0;
+			}
+		}
+
+		return array_filter($extras);
+	}
+
+	/**
+	 * The same for every variant in the shop, for lists that are sorted or filtered by price
+	 *
+	 * @return array<int, float> by product ID
+	 */
+	private function allFixed(): array {
+		if ($this->fixed === null) {
+			$cached = $this->cache->get('product.fixed');
+
+			if (!is_array($cached) || !isset($cached['extras'])) {
+				$cached = ['extras' => $this->fixedPrices($this->db->query("SELECT `product_id`, `master_id`, `variant`, `override` FROM `" . DB_PREFIX . "product` WHERE `master_id` > '0' AND `override` LIKE '%\"variant\"%'")->rows)];
+
+				$this->cache->set('product.fixed', $cached);
+			}
+
+			$this->fixed = $cached['extras'];
+		}
+
+		return $this->fixed;
+	}
+
+	/**
+	 * A price sub query for variants with fixed values: each kind of discount as the cart takes it off
+	 *
+	 * @param string            $sql
+	 * @param array<int, float> $extras by product ID
+	 *
+	 * @return string
+	 */
+	private function fixedSql(string $sql, array $extras): string {
+		$product_ids = [];
+
+		foreach ($extras as $product_id => $extra) {
+			$product_ids[sprintf('%.4F', $extra)][] = (int)$product_id;
+		}
+
+		$cases = '';
+
+		foreach ($product_ids as $extra => $ids) {
+			$cases .= " WHEN `p`.`product_id` IN (" . implode(',', $ids) . ") THEN " . $extra;
+		}
+
+		$extra = "(CASE" . $cases . " ELSE 0 END)";
+
+		return (string)preg_replace('/ ELSE (`\w+`\.`price`) END\)/', ' ELSE ($1 + ' . $extra . ') END)', str_replace("`p`.`price`", "(`p`.`price` + " . $extra . ")", $sql));
 	}
 
 	/**
@@ -1134,7 +1290,15 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $discounts = $this->model_catalog_product->getDiscounts($product_id);
 	 */
 	public function getDiscounts(int $product_id): array {
-		$query = $this->db->query("SELECT `pd`.*, (CASE WHEN `type` = 'P' THEN (`p`.`price` - (`p`.`price` * (`pd`.`price` / 100))) WHEN `pd`.`type` = 'S' THEN (`p`.`price` - `pd`.`price`) ELSE `pd`.`price` END) AS `price` FROM `" . DB_PREFIX . "product_discount` `pd` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `pd`.`product_id` = '" . (int)$product_id . "' AND `pd`.`customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `pd`.`quantity` > '1' AND ((`pd`.`date_start` = '0000-00-00' OR `pd`.`date_start` < NOW()) AND (`pd`.`date_end` = '0000-00-00' OR `pd`.`date_end` > NOW())) ORDER BY `pd`.`quantity` ASC, `pd`.`priority` ASC, `pd`.`price` ASC");
+		$query = $this->db->query("SELECT `pd`.*, `pd`.`price` AS `percent`, (CASE WHEN `type` = 'P' THEN (`p`.`price` - (`p`.`price` * (`pd`.`price` / 100))) WHEN `pd`.`type` = 'S' THEN (`p`.`price` - `pd`.`price`) ELSE `pd`.`price` END) AS `price` FROM `" . DB_PREFIX . "product_discount` `pd` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `pd`.`product_id`) WHERE `pd`.`product_id` = '" . (int)$product_id . "' AND `pd`.`customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `pd`.`quantity` > '1' AND ((`pd`.`date_start` = '0000-00-00' OR `pd`.`date_start` < NOW()) AND (`pd`.`date_end` = '0000-00-00' OR `pd`.`date_end` > NOW())) ORDER BY `pd`.`quantity` ASC, `pd`.`priority` ASC, `pd`.`price` ASC");
+
+		$extra = $query->num_rows ? $this->fixedPrices($this->db->query("SELECT `product_id`, `master_id`, `variant`, `override` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "'")->rows)[$product_id] ?? 0.0 : 0.0;
+
+		if ($extra) {
+			foreach ($query->rows as $key => $row) {
+				$query->rows[$key]['price'] = (float)$row['price'] + ($row['type'] == 'P' ? $extra * (1 - (float)$row['percent'] / 100) : $extra);
+			}
+		}
 
 		return $query->rows;
 	}
@@ -1198,9 +1362,27 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $subscriptions = $this->model_catalog_product->getSubscriptions($product_id);
 	 */
 	public function getSubscriptions(int $product_id): array {
+		if (!$this->feature->on('subscription')) {
+			return [];
+		}
+
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_subscription` `ps` LEFT JOIN `" . DB_PREFIX . "subscription_plan` `sp` ON (`ps`.`subscription_plan_id` = `sp`.`subscription_plan_id`) LEFT JOIN `" . DB_PREFIX . "subscription_plan_description` `spd` ON (`sp`.`subscription_plan_id` = `spd`.`subscription_plan_id`) WHERE `ps`.`product_id` = '" . (int)$product_id . "' AND `ps`.`customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `spd`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' AND `sp`.`status` = '1' ORDER BY `sp`.`sort_order` ASC");
 
 		return $query->rows;
+	}
+
+	/**
+	 * Has Subscriptions
+	 *
+	 * Whether a product is sold with a subscription plan only. Such a product is not for sale while subscriptions are switched
+	 * off: its own price is often 0.
+	 *
+	 * @param int $product_id primary key of the product record
+	 *
+	 * @return bool
+	 */
+	public function hasSubscriptions(int $product_id): bool {
+		return (bool)$this->db->query("SELECT `ps`.`product_id` FROM `" . DB_PREFIX . "product_subscription` `ps` INNER JOIN `" . DB_PREFIX . "subscription_plan` `sp` ON (`sp`.`subscription_plan_id` = `ps`.`subscription_plan_id`) WHERE `ps`.`product_id` = '" . (int)$product_id . "' AND `ps`.`customer_group_id` = '" . (int)$this->config->get('config_customer_group_id') . "' AND `sp`.`status` = '1' LIMIT 1")->num_rows;
 	}
 
 	/**

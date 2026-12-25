@@ -12,7 +12,7 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 	 * @return void
 	 */
 	public function index(): void {
-		$consent = \Fcommerce\System\Library\Storefront::consent($this->config, $this->request);
+		$consent = \Fcommerce\System\Library\Storefront::consent($this->config, $this->request, 'marketing');
 
 		// A no to cookies is a no to this too
 		if ($consent === false) {
@@ -38,10 +38,12 @@ class Marketing extends \Fcommerce\System\Engine\Controller {
 
 		// Tracking Code
 		if ($tracking) {
-			// A visit counts once, not on every page
-			$counted = ($this->session->data['tracking_counted'] ?? '') === $tracking;
+			// A visit counts once, not on every page, and only after a yes: the report has the address of the visitor
+			$counted = !$consent || ($this->session->data['tracking_counted'] ?? '') === $tracking;
 
-			$this->session->data['tracking_counted'] = $tracking;
+			if ($consent) {
+				$this->session->data['tracking_counted'] = $tracking;
+			}
 
 			$this->load->model('marketing/marketing');
 

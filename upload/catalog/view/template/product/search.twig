@@ -22,7 +22,7 @@
           </div>
         </div>
         <div class="col mb-3">
-          <select name="category_id" id="input-category" class="form-select mb-1">
+          <select name="category_id" id="input-category" class="form-select mb-1" aria-label="{{ text_category }}">
             <option value="0">{{ text_category }}</option>
             {% for category_1 in categories %}
               <option value="{{ category_1.category_id }}"{% if category_1.category_id == category_id %} selected{% endif %}>{{ category_1.name }}</option>
@@ -52,7 +52,9 @@
         <div id="display-control" class="row">
           <div class="col-md-3">
             <div class="mb-3">
-              <a href="{{ compare }}" id="compare-total" class="btn btn-light w-100"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-inline d-md-none d-lg-inline">{{ text_compare }}</span></a>
+              {% if compare %}
+                <a href="{{ compare }}" id="compare-total" class="btn btn-light w-100"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="compare-text compare-text-md">{{ text_compare }}</span></a>
+              {% endif %}
             </div>
           </div>
           <div class="col-md-1 d-none d-md-block">

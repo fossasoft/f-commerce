@@ -1,0 +1,4 @@
+<div class="shop-company"{% if small %} data-fc-company{% else %} data-fc-company-details{% endif %}>
+  {% if not small %}<h3>{{ text_company }}</h3>{% endif %}
+  <address>{% for kind, line in lines %}<span class="shop-company-{{ kind }}">{{ line }}</span>{% endfor %}</address>
+</div>

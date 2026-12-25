@@ -16,6 +16,10 @@ class Campaign {
 	 */
 	private object $cache;
 	/**
+	 * @var ?object
+	 */
+	private ?object $feature;
+	/**
 	 * @var PriceHistory
 	 */
 	private PriceHistory $history;
@@ -28,6 +32,7 @@ class Campaign {
 	public function __construct(\Fcommerce\System\Engine\Registry $registry) {
 		$this->db = $registry->get('db');
 		$this->cache = $registry->get('cache');
+		$this->feature = $registry->get('feature');
 		$this->history = new PriceHistory($registry);
 	}
 
@@ -39,7 +44,12 @@ class Campaign {
 	 * @return void
 	 */
 	public function refresh(int $product_id = 0): void {
-		$campaigns = $this->db->query("SELECT * FROM `" . DB_PREFIX . "campaign` WHERE `status` = '1' AND (`date_end` = '0000-00-00' OR `date_end` >= CURDATE()) ORDER BY `sort_order`, `campaign_id`")->rows;
+		$campaigns = [];
+
+		// System > Features can switch all campaigns off
+		if (!$this->feature || $this->feature->on('campaign')) {
+			$campaigns = $this->db->query("SELECT * FROM `" . DB_PREFIX . "campaign` WHERE `status` = '1' AND (`date_end` = '0000-00-00' OR `date_end` >= CURDATE()) ORDER BY `sort_order`, `campaign_id`")->rows;
+		}
 
 		$only = $product_id ? " AND `product_id` = '" . (int)$product_id . "'" : "";
 

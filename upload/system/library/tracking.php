@@ -13,7 +13,7 @@ class Tracking {
 	/**
 	 * Cookies that say which ad or visit an order came from. They are kept with the order only after a yes to cookies.
 	 */
-	private const COOKIES = ['_fbp', '_fbc', '_ttp', 'ttclid', '_ga', '_gcl_aw'];
+	private const COOKIES = ['_fbp' => 'marketing', '_fbc' => 'marketing', '_ttp' => 'marketing', 'ttclid' => 'marketing', '_ga' => 'statistics', '_gcl_aw' => 'marketing'];
 	/**
 	 * @var object
 	 */
@@ -131,13 +131,19 @@ class Tracking {
 	public function saveVisit(int $order_id): void {
 		$request = $this->registry->get('request');
 
-		$consent = Storefront::consent($this->config, $request) === true;
+		// 1 is a yes to all, 2 only to statistics, 3 only to advertising
+		$consent = match (true) {
+			Storefront::consent($this->config, $request) === true               => 1,
+			Storefront::consent($this->config, $request, 'statistics') === true => 2,
+			Storefront::consent($this->config, $request, 'marketing') === true  => 3,
+			default                                                             => 0
+		};
 
 		$data = [];
 
 		if ($consent) {
-			foreach (self::COOKIES as $name) {
-				if (!empty($request->cookie[$name]) && is_string($request->cookie[$name])) {
+			foreach (self::COOKIES as $name => $kind) {
+				if (($consent == 1 || $consent == ($kind == 'statistics' ? 2 : 3)) && !empty($request->cookie[$name]) && is_string($request->cookie[$name])) {
 					$data[$name] = substr(html_entity_decode($request->cookie[$name], ENT_QUOTES, 'UTF-8'), 0, 500);
 				}
 			}
@@ -158,7 +164,7 @@ class Tracking {
 	public function takeVisit(int $order_id, string $code): ?array {
 		$code = (string)preg_replace('/[^a-z0-9_]/', '', $code);
 
-		$this->db->query("UPDATE `" . DB_PREFIX . "order_visit` SET `sent` = TRIM(BOTH ',' FROM CONCAT(`sent`, '," . $code . "')) WHERE `order_id` = '" . $order_id . "' AND `consent` = '1' AND NOT FIND_IN_SET('" . $code . "', `sent`)");
+		$this->db->query("UPDATE `" . DB_PREFIX . "order_visit` SET `sent` = TRIM(BOTH ',' FROM CONCAT(`sent`, '," . $code . "')) WHERE `order_id` = '" . $order_id . "' AND `consent` IN (" . (['statistics' => '1,2', 'marketing' => '1,3'][Storefront::kind($this->config, $code)] ?? '1') . ") AND NOT FIND_IN_SET('" . $code . "', `sent`)");
 
 		if (!$this->db->countAffected()) {
 			return null;

@@ -29,6 +29,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$this->deleteHistories($order_id);
 
 		(new \Fcommerce\System\Library\Business($this->registry))->setOrder($order_id, []);
+		(new \Fcommerce\System\Library\Legal($this->registry))->deleteOrder($order_id);
 
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'");
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "record_list_member` WHERE `record_type` = 'order' AND `record_id` = '" . $order_id . "'");

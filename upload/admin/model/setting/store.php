@@ -273,7 +273,7 @@ class Store extends \Fcommerce\System\Engine\Model {
 
 		// Create a dummy request class, so we can feed the data to the order editor
 		$request = new \stdClass();
-		$request->get = [];
+		$request->get = ['store_id' => $store_id];
 		$request->post = [];
 		$request->server = $this->request->server;
 		$request->cookie = [];

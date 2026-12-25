@@ -1,4 +1,5 @@
 <form id="form-review">
+  {{ review_check }}
   <div id="review">{{ list }}</div>
   <h2>{{ text_write }}</h2>
   {% if review_guest %}
@@ -12,18 +13,18 @@
       <div class="invalid-feedback">{{ text_note }}</div>
     </div>
     <div class="row mb-3 required">
-      <label class="form-label">{{ entry_rating }}</label>
-      <div id="input-rating">
+      <div id="label-rating" class="form-label">{{ entry_rating }}</div>
+      <div id="input-rating" role="radiogroup" aria-labelledby="label-rating">
         {{ entry_bad }}&nbsp;
-        <input type="radio" name="rating" value="1" class="form-check-input"/>
+        <input type="radio" name="rating" value="1" class="form-check-input" aria-label="1 / 5"/>
         &nbsp;
-        <input type="radio" name="rating" value="2" class="form-check-input"/>
+        <input type="radio" name="rating" value="2" class="form-check-input" aria-label="2 / 5"/>
         &nbsp;
-        <input type="radio" name="rating" value="3" class="form-check-input"/>
+        <input type="radio" name="rating" value="3" class="form-check-input" aria-label="3 / 5"/>
         &nbsp;
-        <input type="radio" name="rating" value="4" class="form-check-input"/>
+        <input type="radio" name="rating" value="4" class="form-check-input" aria-label="4 / 5"/>
         &nbsp;
-        <input type="radio" name="rating" value="5" class="form-check-input"/>
+        <input type="radio" name="rating" value="5" class="form-check-input" aria-label="5 / 5"/>
         &nbsp;{{ entry_good }}
       </div>
       <div id="error-rating" class="invalid-feedback"></div>

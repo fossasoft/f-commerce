@@ -196,6 +196,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 		// Prices of sale campaigns
 		(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
 
+		// A variant of a product that is called back
+		(new \Fcommerce\System\Library\Recall($this->registry))->follow();
+
 		return $product_id;
 	}
 
@@ -411,6 +414,9 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		// Prices of sale campaigns
 		(new \Fcommerce\System\Library\Campaign($this->registry))->refresh($product_id);
+
+		// A variant of a product that is called back
+		(new \Fcommerce\System\Library\Recall($this->registry))->follow();
 	}
 
 	/**
@@ -534,6 +540,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 		(new \Fcommerce\System\Library\PriceHistory($this->registry))->delete($product_id);
 
 		$this->cache->delete('product');
+
+		(new \Fcommerce\System\Library\Recall($this->registry))->follow();
 	}
 
 	/**

@@ -26,7 +26,7 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 
 		$article_total = $this->model_cms_article->getTotalArticles();
 
-		if ($article_total) {
+		if ($article_total && $this->feature->on('blog')) {
 			$data['blog'] = $this->url->link('cms/blog', 'language=' . $this->config->get('config_language'));
 		} else {
 			$data['blog'] = '';
@@ -47,10 +47,29 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 		$data['return'] = $this->url->link('account/returns.add', 'language=' . $this->config->get('config_language'));
 
 		// Withdraw from an order, on every page as EU law asks
-		$data['withdrawal'] = $this->config->get('config_withdrawal_status') ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : '')) : '';
+		$data['withdrawal'] = $this->feature->on('withdrawal', 'footer') ? $this->url->link('account/withdrawal', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : '')) : '';
 
 		// Change the answer about cookies
 		$data['cookie_settings'] = $this->config->get('config_cookie_id') ? $this->url->link('common/cookie.settings', 'language=' . $this->config->get('config_language')) : '';
+
+		// Products that are called back, as long as there are any
+		$data['recall'] = '';
+
+		if ($this->feature->on('recall', 'footer') && (new \Fcommerce\System\Library\Recall($this->registry))->open()) {
+			$data['recall'] = $this->url->link('information/recall', 'language=' . $this->config->get('config_language'));
+		}
+
+		// The accessibility statement has its own place, so it is not in the list of pages a second time
+		$data['accessibility'] = '';
+
+		foreach ($data['informations'] as $key => $information) {
+			if ((int)$information['information_id'] == (int)$this->config->get('legal_accessibility_id')) {
+				$data['accessibility'] = $information['href'];
+				$data['text_accessibility'] = $information['title'];
+
+				unset($data['informations'][$key]);
+			}
+		}
 
 		if ($this->config->get('config_gdpr_id')) {
 			$data['gdpr'] = $this->url->link('information/gdpr', 'language=' . $this->config->get('config_language'));
@@ -72,6 +91,9 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 		$data['order'] = $this->url->link('account/order', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''));
 		$data['wishlist'] = $this->url->link('account/wishlist', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''));
 		$data['newsletter'] = $this->url->link('account/newsletter', 'language=' . $this->config->get('config_language') . (isset($this->session->data['customer_token']) ? '&customer_token=' . $this->session->data['customer_token'] : ''));
+
+		// Who the shop is, on every page as EU law asks
+		$data['company'] = $this->feature->on('company', 'footer') ? $this->company() : '';
 
 		$data['name'] = $this->config->get('config_name');
 
@@ -104,17 +126,20 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 		if ($this->config->get('custom_code_status') && !$this->config->get('builder_preview')) {
 			$code = html_entity_decode((string)$this->config->get('custom_code_body'), ENT_QUOTES, 'UTF-8');
 
-			$data['cookie'] .= $this->config->get('custom_code_body_consent') ? \Fcommerce\System\Library\Storefront::afterConsent($code, \Fcommerce\System\Library\Storefront::consent($this->config, $this->request)) : $code;
+			$data['cookie'] .= \Fcommerce\System\Library\Storefront::customCode($code, (int)$this->config->get('custom_code_body_consent'), $this->config, $this->request);
 		}
 
-		// A theme with its own footer may not have the two links yet. They go where it prints the cookie notice.
+		// A theme with its own footer may not have these links yet. They go where it prints the cookie notice.
 		$data['cookie'] = self::LEGAL . $data['cookie'];
 
 		$output = $this->load->view('common/footer', $data);
 
 		$legal = [
 			'withdrawal'      => $data['withdrawal'] && !str_contains($output, 'data-fc-withdrawal') ? $data['withdrawal'] : '',
-			'cookie_settings' => $data['cookie_settings'] && !str_contains($output, 'data-fc-cookie') ? $data['cookie_settings'] : ''
+			'cookie_settings' => $data['cookie_settings'] && !str_contains($output, 'data-fc-cookie') ? $data['cookie_settings'] : '',
+			'recall'          => $data['recall'] && !str_contains($output, 'data-fc-recall') ? $data['recall'] : '',
+			'accessibility'   => $data['accessibility'] && !str_contains($output, 'data-fc-accessibility') ? $data['accessibility'] : '',
+			'company'         => $data['company'] && !str_contains($output, 'data-fc-company') ? $data['company'] : ''
 		];
 
 		$strip = array_filter($legal) ? $this->load->view('common/legal', $legal) : '';
@@ -127,5 +152,17 @@ class Footer extends \Fcommerce\System\Engine\Controller {
 		}
 
 		return str_replace(self::LEGAL, $strip, $output);
+	}
+	/**
+	 * The details of the company as small print
+	 *
+	 * @return string
+	 */
+	private function company(): string {
+		$texts = $this->load->texts('common/company');
+
+		$lines = (new \Fcommerce\System\Library\Legal($this->registry))->company((int)$this->config->get('config_store_id'), (int)$this->config->get('config_language_id'), $texts);
+
+		return $lines ? $this->load->view('common/company', ['lines' => $lines, 'small' => true] + $texts) : '';
 	}
 }

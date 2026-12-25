@@ -135,7 +135,7 @@
                 <td class="text-end text-nowrap" style="width: 1px;">
                   <div class="d-grid">
                     <button type="submit" form="form-product-{{ product_row }}" class="btn btn-primary mb-1">{{ button_reorder }}</button>
-                    <a href="{{ product.return }}" class="btn btn-danger">{{ button_return }}</a>
+                    {% if product.return %}<a href="{{ product.return }}" class="btn btn-danger">{{ button_return }}</a>{% endif %}
                   </div>
                 </td>
               </tr>
@@ -169,6 +169,17 @@
             <p class="mb-2">{{ text_withdrawal_help }}</p>
             <a href="{{ withdrawal }}" class="btn btn-primary">{{ text_withdrawal }}</a>
           {% endif %}
+        </div>
+      {% endif %}
+      {% if legal %}
+        <div id="order-legal" class="mb-3">
+          <h2>{{ text_legal }}</h2>
+          {% for text in legal %}
+            <details class="order-legal">
+              <summary>{{ text.title }}</summary>
+              <div>{{ text.text }}</div>
+            </details>
+          {% endfor %}
         </div>
       {% endif %}
       <h2>{{ text_history }}</h2>

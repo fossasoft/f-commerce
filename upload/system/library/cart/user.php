@@ -15,6 +15,10 @@ class User {
 	 */
 	private object $session;
 	/**
+	 * @var ?object
+	 */
+	private ?object $feature;
+	/**
 	 * @var int
 	 */
 	private int $user_id = 0;
@@ -51,6 +55,7 @@ class User {
 	public function __construct(\Fcommerce\System\Engine\Registry $registry) {
 		$this->db = $registry->get('db');
 		$this->session = $registry->get('session');
+		$this->feature = $registry->get('feature');
 
 		if (isset($this->session->data['user_id'])) {
 			$user_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE `user_id` = '" . (int)$this->session->data['user_id'] . "' AND `status` = '1'");
@@ -225,6 +230,11 @@ class User {
 	 * $permission = $this->user->hasPermission();
 	 */
 	public function hasPermission(string $key, string $value): bool {
+		// Nobody can open the pages of a feature that is switched off, see System > Features
+		if ($key == 'access' && $this->feature && $this->feature->blocks($value)) {
+			return false;
+		}
+
 		if (isset($this->permission[$key])) {
 			return in_array($value, $this->permission[$key]);
 		} else {

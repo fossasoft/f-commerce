@@ -195,10 +195,13 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 
 		$products = $store->model_checkout_subscription->getProducts($result['subscription_id']);
 
+		$store->cart->forOrder();
+
 		foreach ($products as $product) {
 			$product_info = $store->model_catalog_product->getProduct($product['product_id']);
 
-			if ($product_info) {
+			// Nobody pays for a product that is called back
+			if ($product_info && empty($product_info['recall_id'])) {
 				$option_data = [];
 
 				$options = $store->model_catalog_product->getOptions($product['product_id']);
@@ -371,6 +374,11 @@ class Subscription extends \Fcommerce\System\Engine\Controller {
 			$order_data['currency_id'] = $store->currency->getId($store->session->data['currency']);
 			$order_data['currency_code'] = $store->session->data['currency'];
 			$order_data['currency_value'] = $store->currency->getValue($store->session->data['currency']);
+
+			// The terms as they are today
+			$store->load->model('checkout/legal');
+
+			$order_data['legal'] = $store->model_checkout_legal->getTexts((bool)(new \Fcommerce\System\Library\Business($this->registry))->getOrder((int)$result['order_id']));
 
 			// Order
 			$this->load->model('checkout/order');

@@ -128,6 +128,10 @@ $_['help_override']              = 'If the customers order is being blocked from
 // Button
 $_['button_status']              = 'Change status';
 
+// Terms
+$_['text_legal']                 = 'Terms of this order';
+$_['text_legal_help']            = 'As they were when the customer ordered. A later change of your pages does not change them.';
+
 // Error
 $_['error_warning']              = 'Warning: Please check the form carefully for errors!';
 $_['error_permission']           = 'Warning: You do not have permission to modify orders!';

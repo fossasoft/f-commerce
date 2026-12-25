@@ -1,0 +1,89 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        {% if view %}<a href="{{ view }}" target="_blank" data-bs-toggle="tooltip" title="{{ text_view }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>{% endif %}
+        <button type="submit" form="form-recall" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-recall" action="{{ save }}" method="post" data-fc-toggle="ajax">
+          {% include '@application/common/setting_form.twig' %}
+          <input type="hidden" name="recall_id" value="{{ recall_id }}" id="input-recall-id"/>
+        </form>
+      </div>
+    </div>
+    {% if recall_id %}
+      <div class="card">
+        <div class="card-header"><i class="fa-solid fa-envelope"></i> {{ text_buyers }}</div>
+        <div id="recall-buyers" class="card-body">{{ buyers }}</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#recall-buyers').on('click', '.pagination a', function(e) {
+    e.preventDefault();
+
+    $('#recall-buyers').load(this.href);
+});
+
+$('#recall-buyers').on('click', '#button-recall-send', function() {
+    if (!confirm({{ text_confirm_send|json_encode }})) {
+        return;
+    }
+
+    var button = $(this);
+    var progress = $('#recall-progress');
+    var before = -1;
+
+    button.prop('disabled', true);
+
+    // A few emails with each call. It goes on until nobody waits any more, or nothing moves.
+    var next = function(start) {
+        $.ajax({
+            url: button.attr('data-send'),
+            type: 'post',
+            data: {start: start},
+            dataType: 'json',
+            success: function(json) {
+                if (json['error']) {
+                    progress.text(json['error']).addClass('text-danger');
+                    button.prop('disabled', false);
+
+                    return;
+                }
+
+                progress.removeClass('text-danger').text(json['text']);
+
+                if (json['left'] && json['left'] !== before) {
+                    before = json['left'];
+
+                    next(0);
+                } else {
+                    $('#recall-buyers').load(button.attr('data-list'));
+                }
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                progress.text(thrownError + ' ' + xhr.statusText).addClass('text-danger');
+                button.prop('disabled', false);
+            }
+        });
+    };
+
+    next(1);
+});
+//--></script>
+{{ footer }}

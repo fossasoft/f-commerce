@@ -329,6 +329,7 @@ a.list-group-item:hover,.list-group-item.active{background:var(--accent);color:v
 .carousel-fade :is(.active.carousel-item-start,.active.carousel-item-end){z-index:0;opacity:0;transition:opacity 0s .6s}
 .carousel-control-prev,.carousel-control-next{position:absolute;z-index:1;top:50%;display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--background);color:var(--foreground);box-shadow:var(--shadow-xs);transform:translateY(-50%)}
 .carousel-control-prev{left:.75rem}.carousel-control-next{right:.75rem}
+.carousel-pause{position:absolute;z-index:2;right:.75rem;bottom:.5rem;display:flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--background);color:var(--foreground)}
 .carousel-indicators{position:absolute;z-index:2;inset:auto 0 .75rem;display:flex;justify-content:center;gap:.375rem;margin:0;padding:0;list-style:none}
 .carousel-indicators [data-bs-target]{width:.5rem;height:.5rem;padding:0;border:0;border-radius:50%;background:var(--foreground);opacity:.25}
 .carousel-indicators .active{opacity:1}
@@ -465,6 +466,7 @@ img[src*="/language/"][src$=".svg"],img[src*="/language/"][src$=".png"]{display:
 .fa-receipt{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17V7'/%3E%3Cpath d='M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8'/%3E%3Cpath d='M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
 .fa-question-circle,.fa-circle-question{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E")}
 .fa-play{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'/%3E%3C/svg%3E")}
+.fa-pause{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='14' y='4' width='4' height='16' rx='1'/%3E%3Crect x='6' y='4' width='4' height='16' rx='1'/%3E%3C/svg%3E")}
 .fa-phone{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384'/%3E%3C/svg%3E")}
 .fa-newspaper{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18h-5'/%3E%3Cpath d='M18 14h-8'/%3E%3Cpath d='M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2'/%3E%3Crect width='8' height='4' x='10' y='6' rx='1'/%3E%3C/svg%3E")}
 .fa-home,.fa-house{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'/%3E%3Cpath d='M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
@@ -508,7 +510,7 @@ img[src*="/language/"][src$=".svg"],img[src*="/language/"][src$=".png"]{display:
 .fa-money-bill{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E")}
 .fa-coins{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.744 17.736a6 6 0 1 1-7.48-7.48'/%3E%3Cpath d='M15 6h1v4'/%3E%3Cpath d='m6.134 14.768.866-.5 2 3.464'/%3E%3Ccircle cx='16' cy='8' r='6'/%3E%3C/svg%3E")}
 .fa-percent{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='19' x2='5' y1='5' y2='19'/%3E%3Ccircle cx='6.5' cy='6.5' r='2.5'/%3E%3Ccircle cx='17.5' cy='17.5' r='2.5'/%3E%3C/svg%3E")}
-:is(.fa-solid,.fa-regular,.fas,.far,.fa):is(.fa-pencil,.fa-pen,.fa-edit,.fa-pen-to-square,.fa-circle-exclamation,.fa-exclamation-circle,.fa-reply,.fa-arrow-left,.fa-trash-can,.fa-trash,.fa-filter,.fa-filter-circle-xmark,.fa-minus-circle,.fa-circle-minus,.fa-check-circle,.fa-circle-check,.fa-check-circle-circle,.fa-list,.fa-save,.fa-floppy-disk,.fa-plus-circle,.fa-circle-plus,.fa-plus,.fa-minus,.fa-check,.fa-info-circle,.fa-circle-info,.fa-upload,.fa-download,.fa-cloud-arrow-down,.fa-cog,.fa-gear,.fa-cogs,.fa-gears,.fa-star,.fa-circle-xmark,.fa-times-circle,.fa-xmark,.fa-times,.fa-rotate,.fa-sync,.fa-refresh,.fa-redo,.fa-rotate-right,.fa-chart-bar,.fa-caret-down,.fa-angle-down,.fa-chevron-down,.fa-caret-up,.fa-angle-up,.fa-chevron-up,.fa-chevron-right,.fa-angle-right,.fa-chevron-left,.fa-angle-left,.fa-triangle-exclamation,.fa-eraser,.fa-unlock,.fa-lock,.fa-eye,.fa-envelope,.fa-mail-bulk,.fa-truck,.fa-credit-card,.fa-bell,.fa-arrow-right-arrow-left,.fa-exchange-alt,.fa-user,.fa-user-circle,.fa-circle-user,.fa-users,.fa-user-plus,.fa-thumbs-up,.fa-thumbs-down,.fa-shopping-cart,.fa-cart-shopping,.fa-puzzle-piece,.fa-table-list,.fa-table-cells,.fa-folder,.fa-folder-open,.fa-circle-notch,.fa-spinner,.fa-key,.fa-heart,.fa-copy,.fa-bars,.fa-share-alt,.fa-share,.fa-print,.fa-location-dot,.fa-level-up-alt,.fa-expire,.fa-comments,.fa-comment,.fa-circle-right,.fa-calendar,.fa-ban,.fa-tag,.fa-tags,.fa-sign-out,.fa-right-from-bracket,.fa-search,.fa-magnifying-glass,.fa-receipt,.fa-question-circle,.fa-circle-question,.fa-play,.fa-phone,.fa-newspaper,.fa-home,.fa-house,.fa-gauge,.fa-globe,.fa-file-csv,.fa-file-excel,.fa-flag,.fa-list-check,.fa-file,.fa-desktop,.fa-paper-plane,.fa-terminal,.fa-arrows-rotate,.fa-shield-halved,.fa-box-archive,.fa-clock-rotate-left,.fa-circle,.fa-circle-arrow-up,.fa-file-export,.fa-file-import,.fa-rotate-left,.fa-tablet-screen-button,.fa-mobile-screen-button,.fa-arrow-up-right-from-square,.fa-display,.fa-database,.fa-clock,.fa-arrow-down-short-wide,.fa-sun,.fa-moon,.fa-store,.fa-link,.fa-image,.fa-grip-vertical,.fa-weight-hanging,.fa-box-open,.fa-box,.fa-ticket,.fa-gift,.fa-wallet,.fa-money-bill,.fa-coins,.fa-percent)::before{content:"";display:inline-block;width:1.125em;height:1.125em;vertical-align:-.2em;background:currentColor;mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
+:is(.fa-solid,.fa-regular,.fas,.far,.fa):is(.fa-pencil,.fa-pen,.fa-edit,.fa-pen-to-square,.fa-circle-exclamation,.fa-exclamation-circle,.fa-reply,.fa-arrow-left,.fa-trash-can,.fa-trash,.fa-filter,.fa-filter-circle-xmark,.fa-minus-circle,.fa-circle-minus,.fa-check-circle,.fa-circle-check,.fa-check-circle-circle,.fa-list,.fa-save,.fa-floppy-disk,.fa-plus-circle,.fa-circle-plus,.fa-plus,.fa-minus,.fa-check,.fa-info-circle,.fa-circle-info,.fa-upload,.fa-download,.fa-cloud-arrow-down,.fa-cog,.fa-gear,.fa-cogs,.fa-gears,.fa-star,.fa-circle-xmark,.fa-times-circle,.fa-xmark,.fa-times,.fa-rotate,.fa-sync,.fa-refresh,.fa-redo,.fa-rotate-right,.fa-chart-bar,.fa-caret-down,.fa-angle-down,.fa-chevron-down,.fa-caret-up,.fa-angle-up,.fa-chevron-up,.fa-chevron-right,.fa-angle-right,.fa-chevron-left,.fa-angle-left,.fa-triangle-exclamation,.fa-eraser,.fa-unlock,.fa-lock,.fa-eye,.fa-envelope,.fa-mail-bulk,.fa-truck,.fa-credit-card,.fa-bell,.fa-arrow-right-arrow-left,.fa-exchange-alt,.fa-user,.fa-user-circle,.fa-circle-user,.fa-users,.fa-user-plus,.fa-thumbs-up,.fa-thumbs-down,.fa-shopping-cart,.fa-cart-shopping,.fa-puzzle-piece,.fa-table-list,.fa-table-cells,.fa-folder,.fa-folder-open,.fa-circle-notch,.fa-spinner,.fa-key,.fa-heart,.fa-copy,.fa-bars,.fa-share-alt,.fa-share,.fa-print,.fa-location-dot,.fa-level-up-alt,.fa-expire,.fa-comments,.fa-comment,.fa-circle-right,.fa-calendar,.fa-ban,.fa-tag,.fa-tags,.fa-sign-out,.fa-right-from-bracket,.fa-search,.fa-magnifying-glass,.fa-receipt,.fa-question-circle,.fa-circle-question,.fa-play,.fa-pause,.fa-phone,.fa-newspaper,.fa-home,.fa-house,.fa-gauge,.fa-globe,.fa-file-csv,.fa-file-excel,.fa-flag,.fa-list-check,.fa-file,.fa-desktop,.fa-paper-plane,.fa-terminal,.fa-arrows-rotate,.fa-shield-halved,.fa-box-archive,.fa-clock-rotate-left,.fa-circle,.fa-circle-arrow-up,.fa-file-export,.fa-file-import,.fa-rotate-left,.fa-tablet-screen-button,.fa-mobile-screen-button,.fa-arrow-up-right-from-square,.fa-display,.fa-database,.fa-clock,.fa-arrow-down-short-wide,.fa-sun,.fa-moon,.fa-store,.fa-link,.fa-image,.fa-grip-vertical,.fa-weight-hanging,.fa-box-open,.fa-box,.fa-ticket,.fa-gift,.fa-wallet,.fa-money-bill,.fa-coins,.fa-percent)::before{content:"";display:inline-block;width:1.125em;height:1.125em;vertical-align:-.2em;background:currentColor;mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
 .fa-solid.fa-star.fa-star::before{background:currentColor;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z'/%3E%3C/svg%3E")}
 .fa-solid,.fa-regular,.fas,.far,.fa{display:inline-block;width:var(--fa-width,1.25em);font-style:normal;line-height:1;text-align:center}
 .fa-stack{position:relative;display:inline-block;width:2.5em;height:2em;line-height:2em;vertical-align:middle}.fa-stack-1x{--fa-width:100%;position:absolute;inset:0;line-height:inherit;text-align:center}
@@ -541,7 +543,7 @@ img[src*="/language/"][src$=".svg"],img[src*="/language/"][src$=".png"]{display:
 
 html:not([data-bs-theme=dark]) {
   --primary:#0a0a0a;
-  --muted-foreground:#737373;
+  --muted-foreground:#6b6b6b;
   --sidebar-foreground:#404040;
   --sidebar-accent:#ededed;
   --destructive:#e7000b;
@@ -1328,4 +1330,107 @@ html:not([data-bs-theme=dark]) .bg-danger.badge {
 }
 .fc-rule-foot .form-check .form-check-input {
   margin: 0;
+}
+
+/* System > Features */
+.fc-feature-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.fc-feature-tools .form-control {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+.fc-feature-tools .form-select {
+  width: auto;
+}
+.fc-feature-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fc-feature-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.fc-feature-note {
+  margin: 0;
+  padding: 12px 20px 0;
+  color: var(--muted-foreground);
+}
+.fc-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-features > li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  scroll-margin-top: 80px;
+}
+.fc-features > li + li {
+  border-top: 1px solid var(--border);
+}
+.fc-features > li[hidden], #fc-features section[hidden] {
+  display: none;
+}
+.fc-features > .is-current {
+  background: var(--muted);
+}
+.fc-feature-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fc-feature-text > label {
+  font-weight: 500;
+  cursor: pointer;
+}
+.fc-feature-text p {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+.fc-feature-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: .8125rem;
+}
+.fc-feature-places[hidden] {
+  display: none;
+}
+.fc-feature-places > span {
+  color: var(--muted-foreground);
+}
+.fc-feature-places label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  cursor: pointer;
+}
+.fc-feature-places .form-check-input {
+  margin: 0;
+}
+.fc-features .form-select {
+  flex: 0 0 auto;
+  width: auto;
+}
+@media (max-width: 575px) {
+  .fc-features > li {
+    flex-wrap: wrap;
+    padding-inline: 16px;
+  }
+  .fc-feature-text {
+    flex-basis: calc(100% - 80px);
+  }
 }

@@ -55,7 +55,39 @@ class Review extends \Fcommerce\System\Engine\Controller {
 
 		$data['language'] = $this->config->get('config_language');
 
-		return $this->load->view('product/review', $data);
+		$data['review_check'] = $this->check();
+
+		$output = $this->load->view('product/review', $data);
+
+		// A theme with a review page of its own from before 3.2
+		if ($data['review_check'] !== '' && !str_contains($output, 'data-fc-review-check')) {
+			$output = $data['review_check'] . $output;
+		}
+
+		return $output;
+	}
+
+	/**
+	 * How the shop makes sure that reviews are from people who bought the product: directive 2005/29, article 7(6)
+	 *
+	 * @return string safe HTML, empty when it is off
+	 */
+	private function check(): string {
+		if (!$this->feature->on('review_check', 'text')) {
+			return '';
+		}
+
+		$text = (new \Fcommerce\System\Library\Legal($this->registry))->text('legal_review_text', (int)$this->config->get('config_store_id'), (int)$this->config->get('config_language_id'));
+
+		if ($text === '') {
+			$text = $this->language->get($this->config->get('config_review_purchased') ? 'text_check_purchased' : 'text_check_open');
+
+			if ($this->feature->on('review_check', 'badge') && !$this->config->get('config_review_purchased')) {
+				$text .= ' ' . $this->language->get('text_check_badge');
+			}
+		}
+
+		return '<p class="review-check" data-fc-review-check><i class="fa-solid fa-circle-info" aria-hidden="true"></i> ' . nl2br($text, false) . '</p>';
 	}
 
 	/**
@@ -96,8 +128,11 @@ class Review extends \Fcommerce\System\Engine\Controller {
 
 		$results = $this->model_catalog_review->getReviewsByProductId($product_id, ($page - 1) * $limit, $limit);
 
+		$badge = $this->feature->on('review_check', 'badge');
+
 		foreach ($results as $result) {
 			$data['reviews'][] = [
+				'bought'     => $badge && !empty($result['bought']),
 				'text'       => nl2br($result['text']),
 				'rating'     => (int)$result['rating'],
 				'date_added' => date($this->language->get('date_format_short'), strtotime($result['date_added']))

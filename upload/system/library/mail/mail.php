@@ -64,6 +64,11 @@ class Mail {
 
 		$header .= 'Return-Path: ' . $this->option['from'] . $eol;
 		$header .= 'X-Mailer: f-commerce' . $eol;
+
+		foreach ($this->option['headers'] ?? [] as $name => $value) {
+			$header .= $name . ': ' . $value . $eol;
+		}
+
 		$header .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . $eol . $eol;
 
 		$message = '--' . $boundary . $eol;

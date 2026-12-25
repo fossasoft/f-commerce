@@ -18,6 +18,7 @@ $_['text_date_added_desc'] = 'Date Added (Latest)';
 
 // Entry
 $_['entry_search'] = 'Search';
+$_['entry_topic'] = 'Topic';
 
 // Button
 $_['button_continue'] = 'Continue Reading';
