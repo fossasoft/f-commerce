@@ -1,0 +1,12 @@
+{% if pictures %}
+  <div class="fcb-gallery fcb-gallery-{{ style }} fcb-ratio-{{ ratio }} fcb-fit-{{ fit }} fcb-corners-{{ corners }}{% if frame %} fcb-framed{% endif %}"{% if zoom %} data-fc-zoom{% endif %}>
+    <div class="fcb-shots"{% if pictures|length > 1 %} tabindex="0" role="group" aria-label="{{ text_pictures }}"{% endif %}>
+      {% for picture in pictures %}{% if zoom %}<a href="{{ picture.large }}" title="{{ product.heading_title }}">{{ picture.html }}</a>{% else %}<div>{{ picture.html }}</div>{% endif %}{% endfor %}
+    </div>
+    {% if pictures|length > 1 and style in ['below', 'side', 'swipe'] %}
+      <div class="{{ style == 'swipe' ? 'fcb-dots' : 'fcb-shots-small' }}">
+        {% for picture in pictures %}<button type="button" data-fc-shot="{{ loop.index0 }}" aria-label="{{ text_picture|format(loop.index) }}"{% if loop.first %} aria-current="true"{% endif %}>{% if style != 'swipe' %}<img src="{{ picture.thumb }}" alt="" width="80" height="80" loading="lazy"/>{% endif %}</button>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

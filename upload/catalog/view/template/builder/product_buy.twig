@@ -1,0 +1,58 @@
+<div id="product" class="fcb-buy fcb-buy-{{ style }}{% if stretch %} fcb-buy-wide{% endif %}">
+  {{ product.recall }}
+  {% if not product.stopped %}<form id="form-product" method="post" data-fc-toggle="ajax" data-fc-load="{{ cart }}" data-fc-target="#cart">{% endif %}
+  {% for part in parts %}
+    {% if part == 'price' %}
+      {{ price }}
+    {% elseif part == 'stock' %}
+      <p class="fcb-buy-stock"><span class="stock"{% if product.stock_color %} style="--stock: {{ product.stock_color }};"{% endif %}>{{ product.stock }}</span></p>
+    {% elseif part == 'assurance' %}
+      {% if product.guarantee or product.guarantee_notice or product.safety %}
+        <div class="product-assurance">
+          {{ product.guarantee }}
+          {{ product.guarantee_notice }}
+          {% if product.safety %}<a href="{{ here }}product-safety" class="safety-link"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>{{ text_safety }}</span></a>{% endif %}
+        </div>
+      {% endif %}
+    {% elseif product.stopped %}
+    {% elseif part == 'options' %}
+      {{ options }}
+    {% elseif part == 'subscription' and product.subscription_plans %}
+      <div class="fcb-option required">
+        <label for="input-subscription" class="form-label">{{ text_subscription }}</label>
+        <select name="subscription_plan_id" id="input-subscription" class="form-select" data-fc-plans>
+          <option value="">{{ text_select }}</option>
+          {% for plan in product.subscription_plans %}<option value="{{ plan.subscription_plan_id }}">{{ plan.name }}</option>{% endfor %}
+        </select>
+        {% for plan in product.subscription_plans %}<div data-fc-plan="{{ plan.subscription_plan_id }}" class="form-text" hidden>{{ plan.description }}</div>{% endfor %}
+        <div id="error-subscription" class="invalid-feedback"></div>
+      </div>
+    {% elseif part == 'button' %}
+      <div>
+        <div class="buy">
+          <input type="number" name="quantity" value="{{ product.minimum }}" min="1" id="input-quantity" class="form-control form-control-lg" aria-label="{{ entry_qty }}"/>
+          <button type="submit" id="button-cart" formaction="{{ cart_add }}" class="btn btn-primary btn-lg">{{ button ?: button_cart }}</button>
+        </div>
+        <input type="hidden" name="product_id" value="{{ product.product_id }}" id="input-product-id"/>
+        <input type="hidden" name="stay" value="1"/>
+        <div id="error-quantity" class="invalid-feedback"></div>
+        {% if product.minimum > 1 %}<div class="alert alert-warning mt-2 mb-0"><i class="fa-solid fa-circle-info"></i> {{ product.text_minimum }}</div>{% endif %}
+      </div>
+    {% elseif part == 'wishlist' and (product.wishlist_add or product.compare_add) %}
+      <div class="fcb-buy-later">
+        {% if product.wishlist_add %}<button type="submit" form="form-wishlist" formaction="{{ product.wishlist_add }}" class="btn btn-light"><i class="fa-solid fa-heart" aria-hidden="true"></i> {{ button_wishlist }}</button>{% endif %}
+        {% if product.compare_add %}<button type="submit" form="form-wishlist" formaction="{{ product.compare_add }}" class="btn btn-light"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> {{ button_compare }}</button>{% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if not product.stopped %}
+    </form>
+    <form id="form-wishlist" method="post" data-fc-toggle="ajax"><input type="hidden" name="product_id" value="{{ product.product_id }}"/></form>
+    {% if bar and not is_edit %}
+      <div class="fcb-bar" data-fc-bar hidden>
+        <span><strong>{{ product.heading_title }}</strong>{% if product.price %} <span class="price-new">{{ product.special ?: product.price }}</span>{% endif %}</span>
+        {% if product.options or product.subscription_plans %}<a href="{{ here }}product" class="btn btn-primary">{{ button ?: button_cart }}</a>{% else %}<button type="submit" form="form-product" formaction="{{ cart_add }}" class="btn btn-primary">{{ button ?: button_cart }}</button>{% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>

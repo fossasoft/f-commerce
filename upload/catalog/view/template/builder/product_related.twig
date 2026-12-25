@@ -1,0 +1,5 @@
+{% if cards %}
+  <div class="fcb-{{ view }} fcb-cards"{% if view == 'slide' %} tabindex="0"{% endif %} style="--fcb-cols:{{ columns }};--fcb-phone:{{ phone }}">
+    {% for card in cards %}<div>{{ card }}</div>{% endfor %}
+  </div>
+{% endif %}

@@ -102,9 +102,11 @@ class Document {
 		$list = [];
 
 		foreach (is_array($document['blocks'] ?? null) ? $document['blocks'] : [] as $block) {
-			// Everything on a page is in a section
+			// Everything on a page is in a section. A column or a tab alone is only what is in it.
 			if (is_array($block) && ($block['type'] ?? '') !== 'section') {
-				$block = ['type' => 'section', 'blocks' => ($block['type'] ?? '') === 'column' ? ($block['blocks'] ?? []) : [$block]];
+				$part = is_string($block['type'] ?? null) && !empty($blocks->get($block['type'])['part']);
+
+				$block = ['type' => 'section', 'blocks' => $part ? ($block['blocks'] ?? []) : [$block]];
 			}
 
 			$clean = self::block($block, '', $blocks, $ids, 1);
@@ -124,11 +126,11 @@ class Document {
 	}
 
 	/**
-	 * @param mixed               $block
-	 * @param string              $parent
-	 * @param Blocks              $blocks
-	 * @param array<string, bool> $ids
-	 * @param int                 $depth
+	 * @param mixed                 $block
+	 * @param string                $parent
+	 * @param Blocks                $blocks
+	 * @param array<string, string> $ids    the type of each block so far
+	 * @param int                   $depth
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -141,7 +143,12 @@ class Document {
 		$known = $blocks->get($type);
 
 		// Old text blocks may sit where the new version does not allow them: they go, their parent stays
-		if (($known && !$blocks->fits($parent, $type)) || (!$known && in_array($parent, ['', 'columns'], true))) {
+		if (($known && !$blocks->fits($parent, $type)) || (!$known && ($parent === '' || !empty($blocks->get($parent)['child'])))) {
+			return [];
+		}
+
+		// The page can have one of them. Before 3.3 a copied section could bring a second text of the page along: that stays.
+		if (!empty($known['once']) && $type !== 'content' && in_array($type, $ids, true)) {
 			return [];
 		}
 
@@ -155,14 +162,14 @@ class Document {
 
 		$id = is_string($block['id'] ?? null) && preg_match('/^[a-z][a-z0-9]{3,19}$/', $block['id']) && !isset($ids[$block['id']]) ? $block['id'] : self::id($ids);
 
-		$ids[$id] = true;
+		$ids[$id] = $type;
 
 		$clean = [
 			'id'    => $id,
 			'type'  => $type,
 			'v'     => $known ? (int)($known['version'] ?? 1) : max(1, (int)($block['v'] ?? 1)),
 			'props' => $known ? $blocks->props($type, $block['props'] ?? []) : (is_array($block['props'] ?? null) ? $block['props'] : []),
-			'set'   => self::set($block['set'] ?? [])
+			'set'   => self::set($block['set'] ?? [], !empty($known['keep']))
 		];
 
 		if (!empty($known['container']) || (!$known && !empty($block['blocks']))) {
@@ -184,12 +191,17 @@ class Document {
 	 * What every block has: where it is shown, a name for links to it and classes for custom CSS
 	 *
 	 * @param mixed $set
+	 * @param bool  $keep it is always there, so it cannot be hidden
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function set(mixed $set): array {
+	private static function set(mixed $set, bool $keep = false): array {
 		$set = is_array($set) ? $set : [];
 		$clean = [];
+
+		if ($keep) {
+			unset($set['hide'], $set['languages']);
+		}
 
 		$hide = array_values(array_intersect(self::DEVICES, is_array($set['hide'] ?? null) ? $set['hide'] : []));
 
@@ -221,7 +233,7 @@ class Document {
 	/**
 	 * Id
 	 *
-	 * @param array<string, bool> $ids the ones that are taken
+	 * @param array<string, mixed> $ids the ones that are taken
 	 *
 	 * @return string
 	 */
@@ -288,6 +300,60 @@ class Document {
 	}
 
 	/**
+	 * Visible
+	 *
+	 * @param array<int, array<string, mixed>> $list
+	 * @param string                           $language count what is only for this language too; empty for no such blocks
+	 * @param bool                             $tabs     count what is in a tab or behind a title too
+	 *
+	 * @return array<int, string> types of blocks that every visitor sees on every screen
+	 */
+	public static function visible(array $list, string $language = '', bool $tabs = false): array {
+		$types = [];
+
+		foreach ($list as $block) {
+			if (!empty($block['set']['hide']) || (!empty($block['set']['languages']) && ($language === '' || !self::shown($block, $language)))) {
+				continue;
+			}
+
+			$types[] = $block['type'];
+
+			if (!empty($block['blocks']) && ($tabs || !in_array($block['type'], ['tabs', 'accordion'], true))) {
+				$types = array_merge($types, self::visible($block['blocks'], $language, $tabs));
+			}
+		}
+
+		return array_values(array_unique($types));
+	}
+
+	/**
+	 * Lacks
+	 *
+	 * @param array<string, mixed> $document
+	 * @param Blocks               $blocks
+	 * @param string               $kind
+	 *
+	 * @return array<int, string> types of blocks that a page of this kind needs and that not every visitor would see on it
+	 */
+	public static function lacks(array $document, Blocks $blocks, string $kind): array {
+		$need = array_keys(array_filter($blocks->all(), static fn (array $block): bool => !empty($block['keep']) && in_array($kind, $block['kinds'] ?? [$kind], true)));
+
+		return array_values(array_diff($need, self::visible($document['blocks'] ?? [])));
+	}
+
+	/**
+	 * Fill
+	 *
+	 * @param string                $text
+	 * @param array<string, string> $values by name, as HTML
+	 *
+	 * @return string the text with "{name}" and the like replaced
+	 */
+	public static function fill(string $text, array $values): string {
+		return $values && str_contains($text, '{') ? strtr($text, array_combine(array_map(static fn (string $name): string => '{' . $name . '}', array_keys($values)), $values)) : $text;
+	}
+
+	/**
 	 * Text
 	 *
 	 * The words of a page as simple HTML: for search engines, the Markdown version of the page and assistants
@@ -296,7 +362,7 @@ class Document {
 	 * @param Blocks               $blocks
 	 * @param string               $language
 	 * @param string               $default
-	 * @param string               $content what the page had before the builder, for its "content" block
+	 * @param string               $content what the page had before the builder, or the description of the product, for the block that shows it
 	 *
 	 * @return string
 	 */
@@ -322,7 +388,7 @@ class Document {
 				continue;
 			}
 
-			if ($block['type'] === 'content') {
+			if ($block['type'] === 'content' || $block['type'] === 'product_description') {
 				$html .= $content . "\n";
 			}
 

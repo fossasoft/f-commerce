@@ -8,13 +8,23 @@ namespace Fcommerce\System\Library\Builder;
  *
  * An extension adds blocks of its own with files in extension/<code>/builder/, see docs/extensions.md.
  *
+ * A block:
+ *   container  other blocks can be in it
+ *   child      only blocks of this type can be in it, such as the columns of "columns"
+ *   part       it can only be where a block names it as its child
+ *   kinds      only for these pages: home, information or product
+ *   once       a page can have one of them
+ *   keep       a page needs it: it cannot be deleted or hidden
+ *
  * A field:
  *   type       line, text (more lines), rich (bold, links, lists), select, toggle, number, color, image, focus, link,
- *              icon, ids (products, categories, brands), module or items (a list of things with fields of their own)
+ *              icon, ids (products, categories, brands), module, order (parts that can be sorted and left out) or items
+ *              (a list of things with fields of their own)
  *   tab        content (default) or look
  *   translate  a text for each language of the shop
  *   default    the value of a new block. "@name" is a text of the language file admin/language/<code>/design/page_builder.php
  *   if         shown only when another field has one of these values: ['source' => ['category']]
+ *   always     the parts of an order that cannot be left out
  *
  * @package Fcommerce\System\Library\Builder
  */
@@ -22,7 +32,7 @@ class Blocks {
 	/**
 	 * How the groups follow each other in the editor
 	 */
-	public const GROUPS = ['layout', 'content', 'shop', 'extension'];
+	public const GROUPS = ['product', 'layout', 'content', 'shop', 'extension'];
 	/**
 	 * Colours of the theme that a block can use. Everything else is a colour of its own, such as #ff0000.
 	 */
@@ -104,11 +114,11 @@ class Blocks {
 			return $type === 'section';
 		}
 
-		if ($parent === 'columns') {
-			return $type === 'column';
+		if (!empty($this->blocks[$parent]['child'])) {
+			return $type === $this->blocks[$parent]['child'];
 		}
 
-		if ($type === 'section' || $type === 'column') {
+		if ($type === 'section' || !empty($this->blocks[$type]['part'])) {
 			return false;
 		}
 
@@ -219,6 +229,12 @@ class Blocks {
 
 				return array_slice($ids, 0, $field['max'] ?? 50);
 
+			case 'order':
+				$options = array_map('strval', $field['options'] ?? []);
+				$order = array_values(array_unique(array_intersect(is_array($value) ? array_filter($value, 'is_string') : ($default ?? $options), $options)));
+
+				return array_merge($order, array_values(array_diff($field['always'] ?? [], $order)));
+
 			case 'module':
 				return preg_match('/^[a-z0-9_]+\.[a-z0-9_]+(\.\d+)?$/', $text) ? $text : '';
 
@@ -323,6 +339,7 @@ class Blocks {
 				'group'     => 'layout',
 				'icon'      => 'columns-2',
 				'container' => true,
+				'child'     => 'column',
 				'fields'    => [
 					'layout'  => ['type' => 'select', 'options' => ['1-1', '1-2', '2-1', '1-3', '3-1', '1-1-1', '1-2-1', '1-1-1-1', '1-1-1-1-1', '1-1-1-1-1-1'], 'default' => '1-1', 'show' => 'columns'],
 					'gap'     => ['options' => ['none', 'small', 'medium', 'large', 'xlarge'], 'default' => 'medium', 'tab' => 'content'] + $space,
@@ -335,10 +352,11 @@ class Blocks {
 				'group'     => 'layout',
 				'icon'      => 'rectangle-vertical',
 				'container' => true,
-				'hidden'    => true,
+				'part'      => true,
 				'fields'    => [
 					'gap'    => ['options' => ['none', 'small', 'medium', 'large'], 'default' => 'medium', 'tab' => 'content'] + $space,
-					'valign' => ['type' => 'select', 'options' => ['top', 'center', 'bottom'], 'default' => 'top']
+					'valign' => ['type' => 'select', 'options' => ['top', 'center', 'bottom'], 'default' => 'top'],
+					'sticky' => ['type' => 'toggle', 'default' => false]
 				]
 			],
 			'box' => [
@@ -355,6 +373,37 @@ class Blocks {
 					'border'     => ['type' => 'toggle', 'default' => true, 'tab' => 'look'],
 					'shadow'     => ['type' => 'toggle', 'default' => false, 'tab' => 'look'],
 					'corners'    => ['type' => 'select', 'options' => ['none', 'normal', 'large'], 'default' => 'normal', 'tab' => 'look']
+				]
+			],
+			'tabs' => [
+				'group'     => 'layout',
+				'icon'      => 'app-window',
+				'container' => true,
+				'child'     => 'tab',
+				'fields'    => [
+					'style' => ['type' => 'select', 'options' => ['line', 'buttons'], 'default' => 'line', 'tab' => 'look'],
+					'align' => ['options' => ['left', 'center', 'stretch'], 'default' => 'left', 'tab' => 'look', 'type' => 'select']
+				]
+			],
+			'accordion' => [
+				'group'     => 'layout',
+				'icon'      => 'list-collapse',
+				'container' => true,
+				'child'     => 'tab',
+				'fields'    => [
+					'open'   => ['type' => 'toggle', 'default' => true],
+					'single' => ['type' => 'toggle', 'default' => false],
+					'style'  => ['type' => 'select', 'options' => ['lines', 'cards'], 'default' => 'lines', 'tab' => 'look']
+				]
+			],
+			'tab' => [
+				'group'     => 'layout',
+				'icon'      => 'square',
+				'container' => true,
+				'part'      => true,
+				'fields'    => [
+					'title' => ['type' => 'line', 'translate' => true, 'default' => '@text_new_title'],
+					'gap'   => ['options' => ['none', 'small', 'medium', 'large'], 'default' => 'medium', 'tab' => 'content'] + $space
 				]
 			],
 			'space' => [
@@ -560,6 +609,138 @@ class Blocks {
 				'group'  => 'shop',
 				'icon'   => 'file-text',
 				'kinds'  => ['information'],
+				'once'   => true,
+				'fields' => []
+			]
+		] + self::product($align, $ratio);
+	}
+
+	/**
+	 * The parts of a product page
+	 *
+	 * @param array<string, mixed> $align
+	 * @param array<string, mixed> $ratio
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function product(array $align, array $ratio): array {
+		$block = ['group' => 'product', 'kinds' => ['product']];
+		$size = ['type' => 'select', 'options' => ['small', 'normal', 'large'], 'default' => 'normal', 'tab' => 'look'];
+
+		return [
+			'product_gallery' => $block + [
+				'icon'   => 'images',
+				'fields' => [
+					'style'   => ['type' => 'select', 'options' => ['below', 'side', 'swipe', 'grid', 'stack'], 'default' => 'below'],
+					'zoom'    => ['type' => 'toggle', 'default' => true],
+					'ratio'   => ['options' => ['auto', '1-1', '4-3', '3-2', '3-4'], 'default' => '1-1'] + $ratio,
+					'fit'     => ['type' => 'select', 'options' => ['whole', 'fill'], 'default' => 'whole', 'tab' => 'look', 'if' => ['ratio' => ['1-1', '4-3', '3-2', '3-4']]],
+					'frame'   => ['type' => 'toggle', 'default' => true, 'tab' => 'look'],
+					'corners' => ['type' => 'select', 'options' => ['none', 'normal', 'large'], 'default' => 'normal', 'tab' => 'look']
+				]
+			],
+			'product_title' => $block + [
+				'icon'   => 'heading',
+				'once'   => true,
+				'fields' => [
+					'size'  => ['type' => 'select', 'options' => ['auto', 'medium', 'large', 'xlarge', 'huge'], 'default' => 'auto', 'tab' => 'look'],
+					'align' => $align,
+					'color' => ['type' => 'color', 'default' => '', 'tab' => 'look']
+				]
+			],
+			'product_price' => $block + [
+				'icon'   => 'banknote',
+				'once'   => true,
+				'fields' => [
+					'tax'       => ['type' => 'toggle', 'default' => true],
+					'points'    => ['type' => 'toggle', 'default' => true],
+					'discounts' => ['type' => 'toggle', 'default' => true],
+					'size'      => ['options' => ['normal', 'large', 'xlarge'], 'default' => 'large'] + $size,
+					'align'     => $align
+				]
+			],
+			'product_buy' => $block + [
+				'icon'   => 'shopping-cart',
+				'once'   => true,
+				'keep'   => true,
+				'fields' => [
+					'parts'   => ['type' => 'order', 'options' => ['price', 'stock', 'options', 'subscription', 'button', 'wishlist', 'assurance'], 'always' => ['options', 'subscription', 'button', 'assurance'], 'default' => ['options', 'subscription', 'button', 'wishlist', 'assurance']],
+					'button'  => ['type' => 'line', 'translate' => true],
+					'choices' => ['type' => 'select', 'options' => ['list', 'buttons'], 'default' => 'list', 'tab' => 'look'],
+					'style'   => ['type' => 'select', 'options' => ['plain', 'card'], 'default' => 'plain', 'tab' => 'look'],
+					'stretch' => ['type' => 'toggle', 'default' => true, 'tab' => 'look'],
+					'bar'     => ['type' => 'toggle', 'default' => false, 'tab' => 'look']
+				]
+			],
+			'product_rating' => $block + [
+				'icon'   => 'star',
+				'fields' => [
+					'write' => ['type' => 'toggle', 'default' => true],
+					'always' => ['type' => 'toggle', 'default' => true],
+					'align' => $align
+				]
+			],
+			'product_badges' => $block + [
+				'icon'   => 'tag',
+				'fields' => [
+					'align' => $align
+				]
+			],
+			'product_facts' => $block + [
+				'icon'   => 'list',
+				'fields' => [
+					'parts' => ['type' => 'order', 'options' => ['brand', 'model', 'codes', 'contents', 'weight', 'size', 'reward', 'stock'], 'default' => ['brand', 'model', 'codes', 'contents', 'reward', 'stock']],
+					'style' => ['type' => 'select', 'options' => ['plain', 'table', 'row'], 'default' => 'plain', 'tab' => 'look']
+				]
+			],
+			'product_field' => $block + [
+				'icon'   => 'info',
+				'fields' => [
+					'field'     => ['type' => 'select', 'options' => ['brand', 'logo', 'category', 'model', 'summary', 'contents', 'weight', 'size', 'stock', 'attribute'], 'default' => 'brand'],
+					'attribute' => ['type' => 'ids', 'of' => 'attribute', 'max' => 1, 'need' => true, 'if' => ['field' => ['attribute']]],
+					'label'     => ['type' => 'line', 'translate' => true],
+					'text_size' => $size,
+					'align'     => $align,
+					'color'     => ['type' => 'color', 'default' => '', 'tab' => 'look']
+				]
+			],
+			'product_description' => $block + [
+				'icon'   => 'file-text',
+				'once'   => true,
+				'fields' => [
+					'tags'      => ['type' => 'toggle', 'default' => true],
+					'fold'      => ['type' => 'toggle', 'default' => false],
+					'text_size' => $size,
+					'width'     => ['type' => 'select', 'options' => ['full', 'readable'], 'default' => 'full', 'tab' => 'look']
+				]
+			],
+			'product_attributes' => $block + [
+				'icon'   => 'clipboard-list',
+				'once'   => true,
+				'fields' => [
+					'names'   => ['type' => 'toggle', 'default' => true],
+					'style'   => ['type' => 'select', 'options' => ['table', 'plain', 'card'], 'default' => 'table', 'tab' => 'look'],
+					'columns' => ['type' => 'number', 'min' => 1, 'max' => 3, 'default' => 1, 'tab' => 'look']
+				]
+			],
+			'product_reviews' => $block + [
+				'icon'   => 'message-circle',
+				'once'   => true,
+				'fields' => []
+			],
+			'product_related' => $block + [
+				'icon'   => 'shopping-bag',
+				'fields' => [
+					'source'  => ['type' => 'select', 'options' => ['related', 'category', 'manufacturer'], 'default' => 'related'],
+					'limit'   => ['type' => 'number', 'min' => 1, 'max' => 24, 'default' => 8],
+					'stock'   => ['type' => 'toggle', 'default' => false],
+					'view'    => ['type' => 'select', 'options' => ['grid', 'slide'], 'default' => 'grid', 'tab' => 'look'],
+					'columns' => ['type' => 'number', 'min' => 2, 'max' => 6, 'default' => 4, 'tab' => 'look'],
+					'phone'   => ['type' => 'number', 'min' => 1, 'max' => 2, 'default' => 2, 'tab' => 'look']
+				]
+			],
+			'product_safety' => $block + [
+				'icon'   => 'shield-check',
 				'once'   => true,
 				'fields' => []
 			]

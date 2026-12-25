@@ -539,6 +539,7 @@ require __DIR__ . '/admin_operations.php';
 require __DIR__ . '/eu_sales.php';
 require __DIR__ . '/builder.php';
 require __DIR__ . '/product_details.php';
+require __DIR__ . '/product_pages.php';
 require __DIR__ . '/features.php';
 
 echo "\n" . ($failed ? $failed . ' checks failed.' : 'All checks passed.') . "\n";

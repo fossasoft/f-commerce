@@ -99,7 +99,6 @@ Who sells by weight, volume, length or area shows [the price per kilo, litre, me
 - **Sizes.** When a size changes what is in the package, write the contents in the window of the option value, in the tab **Option**. A variant follows its main product, unless you turn on the switch next to the field.
 - **Many products at once.** Tick them in **Catalog > Products** and press **Contents for price per unit**: the same for all, or from the weight of each. You see what changes before you save. The filter **Missing** shows the products without contents.
 - **Drained weight.** For olives in brine or fruit in syrup, write the weight without the liquid.
-
 - **Not everywhere?** In **System > Features** you can leave it out in lists, search suggestions, the cart or the checkout.
 
 The price per unit is as large as the price, because Greek rules (ministerial decision 35952/2023) ask online shops for that. In other countries it only has to be clear and easy to read: turn off **Price per unit as large as the price** if you want it smaller.
@@ -164,7 +163,7 @@ When more has to be said, such as "not to islands", write your own text in **Sys
 
 ## Company details
 
-A website has to say [who runs it](https://eur-lex.europa.eu/eli/dir/2000/31/oj): name, address, email, the number in the register of companies and the VAT number. Fill them in in **System > EU law > Company**. They show at the bottom of every page, on the contact page and in the order email. Nothing shows until you write the name.
+A website has to say [who runs it](https://eur-lex.europa.eu/eli/dir/2000/31/oj): name, address, email, the number in the register of companies and the VAT number. Fill them in in **System > EU law > Company**. They show at the bottom of every page, on the contact page, in the order email and on the invoice that you print in **Sales > Orders**. Nothing shows until you write the name. **System > Features** has a box for each of these places.
 
 Each store can have its own company.
 

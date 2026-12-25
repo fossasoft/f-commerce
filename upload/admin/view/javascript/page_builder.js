@@ -172,8 +172,14 @@ function texts(fields, props) {
 		} else if (field.type === 'items') {
 			props[name] = Array.isArray(props[name]) ? props[name] : [];
 			props[name].forEach((item) => texts(field.fields, item));
+		} else if (field.type === 'order') {
+			props[name] = Array.isArray(props[name]) ? props[name] : order(field);
 		}
 	}
+}
+
+function order(field) {
+	return copy(field.default || field.options.map((option) => option[0]));
 }
 
 function pick(value, code) {
@@ -229,11 +235,79 @@ function fits(parent, type) {
 		return type === 'section';
 	}
 
-	if (parent === 'columns') {
-		return type === 'column';
+	const into = def(parent);
+
+	if (into && into.child) {
+		return type === into.child;
 	}
 
-	return type !== 'section' && type !== 'column' && !!def(parent) && def(parent).container;
+	return type !== 'section' && !isPart(type) && !!into && into.container;
+}
+
+// A column or a tab: it can only be in the block it belongs to
+const isPart = (type) => !!def(type) && def(type).part;
+
+// Their parts are next to each other
+const across = (block) => !!block && ['columns', 'tabs'].includes(block.type);
+
+// The block a page cannot do without, when it is this one or in it
+function needed(block) {
+	const found = Array.from(walk([block])).find((item) => def(item.block.type) && def(item.block.type).keep && !def(item.block.type).foreign);
+
+	return found ? found.block : null;
+}
+
+// Types of blocks that a visitor sees, as the shop counts them: without a language those that everybody sees
+function seen(list, code, tabs) {
+	const types = new Set();
+
+	list.forEach((block) => {
+		if ((block.set.hide || []).length || ((block.set.languages || []).length && !block.set.languages.includes(code))) {
+			return;
+		}
+
+		types.add(block.type);
+
+		if (block.blocks && (tabs || !['tabs', 'accordion'].includes(block.type))) {
+			seen(block.blocks, code, tabs).forEach((type) => types.add(type));
+		}
+	});
+
+	return Array.from(types).sort();
+}
+
+// Blocks of other pages, and those the page has already and can have only once, do not come along
+function strip(block) {
+	const has = new Set(Array.from(walk(doc.blocks)).map((found) => found.block.type));
+	let out = 0;
+
+	(function each(item) {
+		if (!item.blocks) {
+			return;
+		}
+
+		item.blocks = item.blocks.filter((child) => {
+			const type = def(child.type);
+			const full = !!child.blocks && child.blocks.length > 0;
+
+			if (type && (type.foreign || (type.once && has.has(child.type)))) {
+				out++;
+
+				return false;
+			}
+
+			if (type && type.once) {
+				has.add(child.type);
+			}
+
+			each(child);
+
+			// A tab with nothing left in it goes too
+			return !(full && !child.blocks.length && type && (type.child || type.part) && child.type !== 'column');
+		});
+	})(block);
+
+	return out;
 }
 
 function height(block) {
@@ -264,6 +338,8 @@ function defaults(fields) {
 			props[name] = field.default !== undefined ? field.default : field.options[0][0];
 		} else if (field.type === 'focus') {
 			props[name] = '50 50';
+		} else if (field.type === 'order') {
+			props[name] = order(field);
 		} else {
 			props[name] = field.default || '';
 		}
@@ -276,7 +352,7 @@ function create(type) {
 	const block = {id: uid(), type: type, v: 1, props: defaults(def(type).fields), set: {}};
 
 	if (def(type).container) {
-		block.blocks = type === 'columns' ? [create('column'), create('column')] : [];
+		block.blocks = def(type).child ? [create(def(type).child), create(def(type).child)] : [];
 	}
 
 	return block;
@@ -312,8 +388,8 @@ function summary(block) {
 			return plain(pick(block.props[key][0][field.title], lang)).slice(0, 60);
 		}
 
-		if (key === 'source') {
-			return (field.options.find((option) => option[0] === block.props.source) || ['', ''])[1];
+		if ((key === 'source' || key === 'field') && Array.isArray(field.options)) {
+			return (field.options.find((option) => option[0] === block.props[key]) || ['', ''])[1];
 		}
 	}
 
@@ -440,7 +516,7 @@ const redo = () => step(redoList, undoList);
 async function post(url, data) {
 	const body = new FormData();
 
-	Object.entries(data).forEach(([key, value]) => body.append(key, value));
+	Object.entries(data).forEach(([key, value]) => Array.isArray(value) ? value.forEach((item) => body.append(key + '[]', item)) : body.append(key, value));
 
 	const response = await fetch(url, {method: 'POST', body: body, credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}});
 
@@ -658,8 +734,17 @@ function size() {
 
 let scrollBack = 0;
 
+// A page for products is shown with one of them
+const sample = () => E.product ? '&product_id=' + E.product.product_id : '';
+
 async function reload() {
 	stopInline();
+
+	if (page.kind === 'product' && !E.product) {
+		loading(true, t('product_none'));
+
+		return;
+	}
 
 	if (dirty) {
 		await save();
@@ -674,7 +759,7 @@ async function reload() {
 
 	loading(true);
 
-	frame.src = E.url.preview + '&edit=1&language=' + encodeURIComponent(lang) + '&time=' + Date.now();
+	frame.src = E.url.preview + sample() + '&edit=1&language=' + encodeURIComponent(lang) + '&time=' + Date.now();
 }
 
 function loading(on, text) {
@@ -702,7 +787,10 @@ frame.addEventListener('load', () => {
 	ready = true;
 	rendered.clear();
 	failed.clear();
-	JSON.parse(shown).blocks.forEach((block) => rendered.set(block.id, JSON.stringify(block)));
+
+	const was = JSON.parse(shown).blocks;
+
+	was.forEach((block) => rendered.set(block.id, stamp(block, others(was))));
 
 	inside.addEventListener('mousedown', press, true);
 	inside.addEventListener('click', click, true);
@@ -733,6 +821,10 @@ function sync() {
 	syncTimer = setTimeout(render, 40);
 }
 
+// Blocks of a product look at the others: the buy box has the price in it when no other block shows it
+const others = (blocks) => page.kind === 'product' ? seen(blocks, lang, false).join() + '|' + seen(blocks, lang, true).join() : '';
+const stamp = (block, rest) => JSON.stringify(block) + (rest && Array.from(walk([block])).some((found) => def(found.block.type) && def(found.block.type).group === 'product') ? rest : '');
+
 async function render() {
 	const root = canvas();
 
@@ -746,19 +838,21 @@ async function render() {
 		return;
 	}
 
-	const blocks = doc.blocks.filter((block) => rendered.get(block.id) !== JSON.stringify(block) && failed.get(block.id) !== JSON.stringify(block) && !(inline && rootOf(inline.id) === block));
+	const rest = others(doc.blocks);
+	const blocks = doc.blocks.filter((block) => ![rendered.get(block.id), failed.get(block.id)].includes(stamp(block, rest)) && !(inline && rootOf(inline.id) === block));
 
 	if (!blocks.length) {
 		return;
 	}
 
-	const sent = blocks.map((block) => JSON.stringify(block));
+	const sent = blocks.map((block) => ({id: block.id, stamp: stamp(block, rest)}));
+	const json = JSON.stringify(blocks);
 	const now = visit;
 
 	syncing = true;
 
 	try {
-		const result = await post(E.url.render + '&language=' + encodeURIComponent(lang), {document: '{"schema":1,"settings":{},"blocks":[' + sent.join(',') + ']}'});
+		const result = await post(E.url.render + sample() + '&language=' + encodeURIComponent(lang), {document: '{"schema":1,"settings":{},"blocks":' + json + '}', visible: seen(doc.blocks, lang, false).join(), present: seen(doc.blocks, lang, true).join()});
 
 		if (result.error === 'login') {
 			loggedOut();
@@ -767,21 +861,19 @@ async function render() {
 		} else if (!result.html) {
 			toast('danger', t('error'));
 		} else {
-			blocks.forEach((block, i) => {
-				const id = JSON.parse(sent[i]).id;
-
+			sent.forEach((item) => {
 				// Somebody types in there now: afterwards
-				if (inline && (rootOf(inline.id) || {}).id === id) {
+				if (inline && (rootOf(inline.id) || {}).id === item.id) {
 					return;
 				}
 
-				rendered.set(id, sent[i]);
-				put(id, result.html[id] || '');
+				rendered.set(item.id, item.stamp);
+				put(item.id, result.html[item.id] || '');
 			});
 		}
 		// Not again until they change
 		if (result.error && now === visit) {
-			blocks.forEach((block, i) => failed.set(JSON.parse(sent[i]).id, sent[i]));
+			sent.forEach((item) => failed.set(item.id, item.stamp));
 		}
 	} catch (error) {
 		toast('danger', t('error'));
@@ -800,6 +892,7 @@ function put(id, html) {
 	const old = root.querySelector(':scope > [data-fcb="' + id + '"]');
 	const jquery = frame.contentWindow.jQuery;
 	const open = old ? Array.from(old.querySelectorAll('details')).map((item) => item.open) : [];
+	const panes = old ? Array.from(old.querySelectorAll('.tab-pane.active')).map((item) => item.id.slice(4)) : [];
 	let node;
 
 	// The shop's own jQuery, so that scripts of modules run as they do in the shop
@@ -837,6 +930,50 @@ function put(id, html) {
 			item.open = open[i];
 		}
 	});
+
+	panes.forEach(openTab);
+
+	if (node.contains(element(selected))) {
+		unfold(selected);
+	}
+}
+
+// Tabs of the page open here, not with the script of the shop: a click on them means the block
+function openTab(id) {
+	const root = canvas();
+	const pane = root && root.querySelector('#tab-' + id);
+
+	if (!pane || pane.classList.contains('active')) {
+		return;
+	}
+
+	Array.from(pane.parentNode.children).forEach((other) => ['show', 'active'].forEach((name) => other.classList.toggle(name, other === pane)));
+
+	pane.parentNode.parentNode.querySelectorAll(':scope > [role=tablist] > [data-fcb-tab]').forEach((label) => {
+		label.classList.toggle('active', label.dataset.fcbTab === id);
+		label.setAttribute('aria-selected', String(label.dataset.fcbTab === id));
+	});
+
+	outline();
+}
+
+// A block in a closed tab, or behind a closed title, cannot be seen
+function unfold(id, self) {
+	const node = element(id);
+
+	for (let above = node && node.parentElement; above; above = above.parentElement) {
+		if (above.matches('.tab-pane')) {
+			openTab(above.id.slice(4));
+		} else if (above.matches('details')) {
+			above.open = true;
+		}
+	}
+
+	const own = self && node && node.querySelector(':scope > details');
+
+	if (own) {
+		own.open = true;
+	}
 }
 
 // Same sections in the same order as the data
@@ -864,6 +1001,13 @@ function arrange() {
 		}
 	});
 
+	// What the law wants to be seen comes after the blocks when no block shows it
+	const extra = inner().querySelector('[data-fcb-extra]');
+
+	if (extra) {
+		extra.hidden = seen(doc.blocks, lang, true).includes('product_safety');
+	}
+
 	outline();
 }
 
@@ -880,6 +1024,17 @@ function press(event) {
 		if (!block && !event.button) {
 			select(null);
 		}
+
+		return;
+	}
+
+	const label = event.target.closest('[data-fcb-tab]');
+
+	if (label) {
+		event.preventDefault();
+		openTab(label.dataset.fcbTab);
+		select(label.dataset.fcbTab);
+		frame.contentWindow.focus();
 
 		return;
 	}
@@ -970,9 +1125,18 @@ function startInline(id, el) {
 
 	inline = {id: id, el: el, kind: kind, path: path, hold: false};
 
+	const raw = pick(props[key], lang);
+
+	// The page shows the name of a product where the text says {name}
 	if (kind === 'text') {
 		el.style.whiteSpace = 'pre-wrap';
-		el.textContent = pick(props[key], lang);
+		el.textContent = raw;
+	} else if (/\{[a-z]+\}/.test(raw)) {
+		if (kind === 'line') {
+			el.textContent = raw;
+		} else {
+			el.innerHTML = tidy(raw, kind === 'inline');
+		}
 	}
 
 	el.setAttribute('contenteditable', kind === 'line' || kind === 'text' ? 'plaintext-only' : 'true');
@@ -1335,7 +1499,15 @@ function tools(node) {
 	}
 
 	const inside = box.top < 34;
-	const top = inside ? Math.min(Math.max(box.top, 0) + 2, box.bottom - 34) : box.top - 32;
+	let top = inside ? Math.min(Math.max(box.top, 0) + 2, box.bottom - 34) : box.top - 32;
+
+	// Not over the names of the tabs it is in: they are to be clicked
+	const pane = node.closest('.tab-pane');
+	const labels = pane && pane.parentNode.parentNode.querySelector(':scope > [role=tablist]');
+
+	if (labels && top < rect(labels).bottom && top + 32 > rect(labels).top) {
+		top = box.bottom + 36 < over.clientHeight ? box.bottom + 4 : box.top + 2;
+	}
 
 	if (box.bottom < 0 || box.top > over.clientHeight) {
 		return nodes;
@@ -1349,17 +1521,20 @@ function tools(node) {
 		bars.append(
 			h('button', {type: 'button', class: 'pb-grip', title: t('drag'), 'aria-label': t('drag') + ': ' + name(found.block), on: {pointerdown: (event) => startDrag(event, {id: selected})}}, icon('grip-vertical'), name(found.block)),
 			found.parent ? tool('corner', 'chevron-up', t('select_parent'), () => select(found.parent.id, true)) : '',
-			tool('up', found.parent && found.parent.type === 'columns' ? 'arrow-left' : 'arrow-up', t('move_up'), () => move(-1), !canMove(-1)),
-			tool('down', found.parent && found.parent.type === 'columns' ? 'arrow-right' : 'arrow-down', t('move_down'), () => move(1), !canMove(1)),
-			tool('copy', 'copy', t('duplicate'), duplicate),
-			tool('delete', 'trash-2', t('delete'), remove)
+			tool('up', across(found.parent) ? 'arrow-left' : 'arrow-up', t('move_up'), () => move(-1), !canMove(-1)),
+			tool('down', across(found.parent) ? 'arrow-right' : 'arrow-down', t('move_down'), () => move(1), !canMove(1)),
+			tool('copy', 'copy', t('duplicate'), duplicate, !!def(found.block.type) && def(found.block.type).once),
+			needed(found.block) ? '' : tool('delete', 'trash-2', t('delete'), remove)
 		);
 	}
 
 	nodes.push(bars);
 
 	if (!readonly && found.block.type !== 'column') {
-		nodes.push(h('button', {type: 'button', class: 'pb-plus', title: t('add_after'), 'aria-label': t('add_after'), style: 'left:' + (box.left + box.width / 2) + 'px;top:' + Math.min(box.bottom, over.clientHeight - 14) + 'px', on: {click: () => aim(found.parent ? found.parent.id : null, found.index + 1)}}, icon('plus')));
+		const part = isPart(found.block.type);
+		const label = part ? t('add') + ': ' + name(found.block) : t('add_after');
+
+		nodes.push(h('button', {type: 'button', class: 'pb-plus', title: label, 'aria-label': label, style: 'left:' + (box.left + box.width / 2) + 'px;top:' + Math.min(box.bottom, over.clientHeight - 14) + 'px', on: {click: () => part ? insert(create(found.block.type), found.parent.id, found.index + 1) : aim(found.parent ? found.parent.id : null, found.index + 1)}}, icon('plus')));
 	}
 
 	return nodes;
@@ -1385,6 +1560,8 @@ function select(id, scroll) {
 		right();
 	}
 
+	unfold(id);
+
 	if (scroll) {
 		reveal(id);
 	}
@@ -1394,6 +1571,8 @@ function select(id, scroll) {
 
 function reveal(id) {
 	const node = element(id);
+
+	unfold(id, true);
 
 	if (node) {
 		const box = node.getBoundingClientRect();
@@ -1492,7 +1671,7 @@ function place(type) {
 
 	let found = selected ? find(selected) : null;
 
-	if (found && fits(found.block.type, type) && (!found.block.blocks.length || found.block.type === 'section' || found.block.type === 'column')) {
+	if (found && fits(found.block.type, type) && (!found.block.blocks.length || found.block.type === 'section' || isPart(found.block.type))) {
 		return {parent: found.block.id, index: found.block.blocks.length};
 	}
 
@@ -1535,7 +1714,7 @@ function canMove(by) {
 	}
 
 	// Out of what it is in, into the section before or after
-	return !!found.parent && found.parent.type !== 'columns' && !!doc.blocks[doc.blocks.indexOf(rootOf(selected)) + by];
+	return !!found.parent && !isPart(found.block.type) && !!doc.blocks[doc.blocks.indexOf(rootOf(selected)) + by];
 }
 
 function move(by) {
@@ -1564,6 +1743,28 @@ function move(by) {
 
 const equal = (total) => Array(total).fill('1').join('-');
 
+// After a column or a tab went away: as many columns as the layout says, and no block without any part
+function mend(id) {
+	const found = find(id);
+
+	if (!found || !def(found.block.type) || !def(found.block.type).child) {
+		return;
+	}
+
+	const total = found.block.blocks.length;
+
+	if (!total) {
+		found.list.splice(found.index, 1);
+	} else if (found.block.type === 'columns') {
+		if (total === 1) {
+			// One column is no columns: what is in it takes their place
+			found.list.splice(found.index, 1, ...found.block.blocks[0].blocks);
+		} else if (found.block.props.layout.split('-').length !== total) {
+			found.block.props.layout = equal(total);
+		}
+	}
+}
+
 function remove() {
 	const found = selected ? find(selected) : null;
 
@@ -1571,20 +1772,19 @@ function remove() {
 		return;
 	}
 
+	const stays = needed(found.block);
+
+	if (stays) {
+		toast('warning', t('keep', name(stays)));
+
+		return;
+	}
+
 	change(() => {
 		found.list.splice(found.index, 1);
 
-		if (found.parent && found.parent.type === 'columns') {
-			const total = found.list.length;
-
-			if (total > 1) {
-				found.parent.props.layout = equal(total);
-			} else {
-				// One column is no columns: what is in it takes their place
-				const columns = find(found.parent.id);
-
-				columns.list.splice(columns.index, 1, ...(total ? found.list[0].blocks : []));
-			}
+		if (found.parent) {
+			mend(found.parent.id);
 		}
 
 		const next = found.list[found.index] || found.list[found.index - 1];
@@ -1608,6 +1808,8 @@ function duplicate() {
 
 	const again = fresh(found.block);
 
+	strip(again);
+
 	if (found.block.type === 'column') {
 		if (found.list.length > 5 || !allowed([again], found.parent.id)) {
 			return;
@@ -1628,7 +1830,7 @@ function duplicate() {
 function copyBlock() {
 	const found = selected ? find(selected) : null;
 
-	if (found && found.block.type !== 'column') {
+	if (found && !isPart(found.block.type)) {
 		localStorage.setItem('fc_builder_clipboard', JSON.stringify(found.block));
 		toast('success', t('copied', name(found.block)));
 		right();
@@ -1650,6 +1852,17 @@ function pasteBlock() {
 
 	block = fresh(block);
 	normalize({blocks: [block]});
+
+	// What is copied may come from another page
+	const type = def(block.type);
+
+	if (type.foreign || type.part || (type.once && Array.from(walk(doc.blocks)).some((found) => found.block.type === block.type))) {
+		toast('warning', t(type.foreign ? 'paste_foreign' : 'paste_once', name(block)));
+
+		return;
+	}
+
+	strip(block);
 
 	const where = place(block.type);
 
@@ -1805,6 +2018,10 @@ function finish(what, drop) {
 
 		list.splice(index, 0, block);
 		selected = found.block.id;
+
+		if (!same) {
+			[found.parent && found.parent.id, drop.parent].filter(Boolean).forEach(mend);
+		}
 	});
 
 	say(t('moved', name(found.block)));
@@ -1815,6 +2032,10 @@ function takes(id) {
 	const found = find(id);
 
 	if (!found || !fits(found.block.type, drag.type)) {
+		return false;
+	}
+
+	if (found.block.type === 'columns' && found.block.blocks.length > 5 && !found.block.blocks.some((block) => block.id === drag.what.id)) {
 		return false;
 	}
 
@@ -1859,15 +2080,21 @@ function dropAt(clientX, clientY) {
 		return sections.length ? between(null, sections, false) : {parent: null, index: 0, inside: true, box: rect(root)};
 	}
 
-	let node = inner().elementFromPoint(x, y);
+	const under = inner().elementFromPoint(x, y);
+	const label = under && under.closest('[data-fcb-tab]');
+	let node = under && under.closest('[data-fcb]');
 
-	node = node && node.closest('[data-fcb]');
+	// Over the name of a tab: it opens and takes the block
+	if (label && !isPart(drag.type)) {
+		openTab(label.dataset.fcbTab);
+		node = element(label.dataset.fcbTab);
+	}
 
 	// At the edge of a section: a section of its own between the two
 	const section = node && sections.find((item) => item.contains(node));
 	const edge = section && section.getBoundingClientRect();
 
-	if (drag.type !== 'column' && (!section || y - edge.top < 8 || edge.bottom - y < 8)) {
+	if (!isPart(drag.type) && (!section || y - edge.top < 8 || edge.bottom - y < 8)) {
 		return between(null, sections, false);
 	}
 
@@ -1875,10 +2102,10 @@ function dropAt(clientX, clientY) {
 		const id = node.dataset.fcb;
 
 		if (takes(id)) {
-			const nodes = find(id).block.blocks.map((block) => element(block.id)).filter(Boolean);
-			const box = rect(node);
+			const parent = find(id).block;
+			const nodes = parent.blocks.map((block) => parent.type === 'tabs' ? root.querySelector('[data-fcb-tab="' + block.id + '"]') : element(block.id)).filter(Boolean);
 
-			return nodes.length ? between(id, nodes, find(id).block.type === 'columns') : {parent: id, index: 0, inside: true, box: rect(node.querySelector('.fcb-empty') || node)};
+			return nodes.length ? between(id, nodes, across(parent)) : {parent: id, index: 0, inside: true, box: rect(node.querySelector('.fcb-empty') || node)};
 		}
 
 		node = node.parentElement && node.parentElement.closest('[data-fcb]');
@@ -2007,15 +2234,17 @@ async function leave(event) {
 let menuOpen = false;
 
 function menu() {
+	const off = page.landing ? 'landing_off' : (page.kind === 'product' ? 'product_off' : 'back_old');
+
 	const items = [
 		['history', t('versions'), versions],
 		readonly ? null : ['layout-template', t('start_again'), () => start(false)],
-		page.status || page.scheduled ? ['external-link', t('view'), () => open(E.url.view, '_blank', 'noopener')] : ['eye', t('preview'), preview],
+		page.status || page.scheduled ? ['external-link', t('view'), () => open(E.url.view + sample(), '_blank', 'noopener')] : ['eye', t('preview'), preview],
 		E.url.details ? ['settings', t('details'), () => open(E.url.details, '_blank', 'noopener')] : null,
 		['circle-question-mark', t('help'), help],
 		page.scheduled && E.user.publish ? ['calendar-clock', t('cancel_date'), () => act(E.url.cancel, () => { page.scheduled = ''; })] : null,
-		page.status && E.user.publish ? ['undo-2', t(page.landing ? 'landing_off' : 'back_old'), async () => {
-			if (await ask(t(page.landing ? 'landing_off' : 'back_old'), t(page.landing ? 'landing_off_confirm' : 'back_old_confirm'), t(page.landing ? 'landing_off' : 'back_old'))) {
+		page.status && E.user.publish ? ['undo-2', t(off), async () => {
+			if (await ask(t(off), t(off + '_confirm'), t(off))) {
 				act(E.url.unpublish, () => { page.status = false; page.scheduled = ''; });
 			}
 		}] : null
@@ -2084,7 +2313,7 @@ async function preview() {
 	await settle();
 
 	if (tab) {
-		tab.location = E.url.preview + '&language=' + encodeURIComponent(lang);
+		tab.location = E.url.preview + sample() + '&language=' + encodeURIComponent(lang);
 	}
 }
 
@@ -2171,7 +2400,7 @@ async function start(first) {
 	const choice = await dialog(t('start_title'), (close) => [
 		h('p', {class: 'mb-0 text-muted'}, t('start_help')),
 		h('div', {class: 'pb-starts'},
-			page.landing ? null : h('button', {type: 'button', class: 'pb-design', on: {click: () => close('now')}}, h('div', {}, icon('file-text')), h('span', {}, t('start_now'))),
+			page.landing || page.kind === 'product' ? null : h('button', {type: 'button', class: 'pb-design', on: {click: () => close('now')}}, h('div', {}, icon('file-text')), h('span', {}, t('start_now'))),
 			E.designs.pages.map((design) => designCard(design, () => close(design.code), 360)),
 			h('button', {type: 'button', class: 'pb-design', on: {click: () => close('empty')}}, h('div', {}, icon('plus')), h('span', {}, t('start_empty')))
 		)
@@ -2182,7 +2411,15 @@ async function start(first) {
 	}
 
 	if (choice === 'empty') {
-		replace({schema: 1, settings: {title: page.kind !== 'home', breadcrumb: page.kind !== 'home', columns: false}, blocks: []});
+		const needs = Object.values(E.blocks).filter((block) => block.keep && !block.foreign);
+		const blocks = [];
+
+		if (needs.length) {
+			blocks.push(create('section'));
+			blocks[0].blocks = needs.map((block) => create(block.type));
+		}
+
+		replace({schema: 1, settings: {title: !['home', 'product'].includes(page.kind), breadcrumb: page.kind !== 'home', columns: false}, blocks: blocks});
 
 		return;
 	}
@@ -2191,11 +2428,15 @@ async function start(first) {
 		if (choice === 'now') {
 			replace(normalize((await get(E.url.start)).document));
 		} else {
-			replace(normalize({schema: 1, settings: {title: false, breadcrumb: false, columns: false}, blocks: (await get(E.url.design + '&of=page&code=' + choice)).blocks}));
+			await useDesign(choice);
 		}
 	} catch (error) {
 		toast('danger', t('error'));
 	}
+}
+
+async function useDesign(code) {
+	replace(normalize({schema: 1, settings: {title: false, breadcrumb: page.kind === 'product', columns: false}, blocks: (await get(E.url.design + '&of=page&code=' + code)).blocks}));
 }
 
 // What a visitor would notice
@@ -2257,6 +2498,20 @@ async function publish() {
 		return;
 	}
 
+	// A product page on which not everybody could buy
+	const everybody = seen(doc.blocks, '', false);
+	const without = Object.values(E.blocks).find((block) => block.keep && !block.foreign && !everybody.includes(block.type));
+
+	if (without) {
+		dialog(t('publish'), h('p', {class: 'mb-0'}, t('keep_seen', without.name)), [{label: t('close')}]);
+
+		return;
+	}
+
+	if (E.used && E.used.use === 'none' && !await useDialog(t('use_first'))) {
+		return;
+	}
+
 	// What is published is what is on the screen now
 	const looked = version;
 	const list = checks();
@@ -2264,7 +2519,9 @@ async function publish() {
 	const radio = (value, label, checked) => h('label', {class: 'pb-check'}, h('input', {type: 'radio', name: 'when', value: value, class: 'form-check-input', checked: checked, on: {change: () => { when.hidden = value !== 'date'; if (value === 'date') { when.focus(); } }}}), label);
 
 	const go = await dialog(t('publish'), (close) => [
-		h('p', {}, t(page.status ? 'publish_again' : (page.landing ? 'publish_landing' : 'publish_first'))),
+		h('p', {}, t(page.status ? 'publish_again' : (page.landing ? 'publish_landing' : (E.used ? 'publish_product' : 'publish_first')))),
+		E.used ? h('ul', {}, E.used.usage.map((line) => h('li', {}, line))) : null,
+		E.used && !page.status && E.used.rivals.length ? h('p', {}, t('publish_rivals', E.used.rivals.join(', '))) : null,
 		radio('now', t('publish_now'), true),
 		radio('date', t('publish_date')),
 		when,
@@ -2295,10 +2552,16 @@ async function publish() {
 	}
 
 	try {
-		const result = await post(E.url.publish, {version: looked, date: chosen});
+		const result = await post(E.url.publish, {version: looked, date: chosen, state: E.used ? E.used.state : ''});
 
 		if (result.error) {
 			toast('danger', result.error);
+
+			// Somebody chose other products for it in the list
+			if (result.used) {
+				E.used = result.used;
+				right();
+			}
 
 			return;
 		}
@@ -2376,7 +2639,7 @@ function left() {
 			h('div', {class: 'pb-designs'}, E.designs.pages.map((design) => designCard(design, async () => {
 				if (!doc.blocks.length || await ask(design.name, t('design_replace'), t('choose'))) {
 					try {
-						replace(normalize({schema: 1, settings: {title: false, breadcrumb: false, columns: false}, blocks: (await get(E.url.design + '&of=page&code=' + design.code)).blocks}));
+						await useDesign(design.code);
 					} catch (error) {
 						toast('danger', t('error'));
 					}
@@ -2410,10 +2673,17 @@ function tree() {
 async function addDesign(design) {
 	try {
 		const result = await get(E.url.design + '&of=section&code=' + design.code);
-		const page = normalize({blocks: result.blocks});
+		const section = normalize({blocks: result.blocks}).blocks[0];
 		const where = place('section');
 
-		insert(page.blocks[0], null, where.parent === null ? where.index : doc.blocks.length, t('added', design.name));
+		// Everything in it but the heading is on the page already
+		if (strip(section) && !Array.from(walk([section])).some((found) => found.block.type !== 'heading' && !def(found.block.type).container)) {
+			toast('warning', t('design_once', design.name));
+
+			return;
+		}
+
+		insert(section, null, where.parent === null ? where.index : doc.blocks.length, t('added', design.name));
 	} catch (error) {
 		toast('danger', t('error'));
 	}
@@ -2464,14 +2734,14 @@ function right() {
 		button('arrow-up', t('move_up'), () => move(-1), {disabled: !canMove(-1), data: {key: 'up'}}),
 		button('arrow-down', t('move_down'), () => move(1), {disabled: !canMove(1), data: {key: 'down'}}),
 		button('copy', t('duplicate'), duplicate, {disabled: !!(type && type.once), data: {key: 'duplicate'}}),
-		button('clipboard-copy', t('copy'), copyBlock, {disabled: block.type === 'column', data: {key: 'copy'}}),
+		button('clipboard-copy', t('copy'), copyBlock, {disabled: isPart(block.type), data: {key: 'copy'}}),
 		button('clipboard-paste', t('paste'), pasteBlock, {disabled: !localStorage.getItem('fc_builder_clipboard'), data: {key: 'paste'}}),
-		button('trash-2', t('delete'), remove, {data: {key: 'delete'}})
+		button('trash-2', t('delete'), remove, {disabled: !!needed(block), data: {key: 'delete'}})
 	);
 
 	const crumbs = h('nav', {class: 'pb-crumbs', 'aria-label': t('select_parent')}, h('button', {type: 'button', on: {click: () => select(null)}}, t('page')), up.map((item) => [icon('chevron-right'), h('button', {type: 'button', on: {click: () => select(item.id, true)}}, name(item))]));
 
-	const list = [['content', t('tab_content')], ['look', t('tab_look')], ['show', t('tab_show')]].filter(([code]) => code === 'show' || (type && Object.values(type.fields).some((field) => (field.tab || 'content') === code)) || (type && type.help && code === 'content'));
+	const list = [['content', t('tab_content')], ['look', t('tab_look')], ['show', t('tab_show')]].filter(([code]) => code === 'show' || (type && Object.values(type.fields).some((field) => (field.tab || 'content') === code)) || (type && (type.help || hasParts(block)) && code === 'content'));
 
 	if (!list.some(([code]) => code === rightTab)) {
 		rightTab = list[0][0];
@@ -2484,6 +2754,10 @@ function right() {
 	} else {
 		if (type.help && rightTab === 'content') {
 			body.append(h('div', {class: 'pb-hint'}, type.help));
+		}
+
+		if (hasParts(block) && rightTab === 'content') {
+			body.append(partList(block));
 		}
 
 		fields(body, type.fields, block.props, '', (field) => (field.tab || 'content') === rightTab, block);
@@ -2543,7 +2817,13 @@ function pageSettings(body) {
 
 	body.append(h('div', {class: 'pb-hint'}, t('select')));
 
-	if (page.kind !== 'home') {
+	if (page.kind === 'product') {
+		body.append(
+			h('div', {class: 'pb-field', data: {path: 'use'}}, h('div', {class: 'pb-label'}, t('use')), h('ul', {class: 'pb-used'}, E.used.usage.map((line) => h('li', {}, line))), h('button', {type: 'button', class: 'btn btn-light w-100', on: {click: () => useDialog()}}, t('use_change'))),
+			h('div', {class: 'pb-field', data: {path: 'sample'}}, h('label', {for: 'pb-sample'}, t('sample')), E.product ? h('ul', {class: 'pb-chosen'}, row('product', E.product.product_id, [])) : null, searchBox('pb-sample', 'product', showWith, '&shown=' + E.product_store), h('div', {class: 'form-text'}, t('sample_help'))),
+			toggle('breadcrumb', t('breadcrumb'))
+		);
+	} else if (page.kind !== 'home') {
 		body.append(toggle('title', t('title')), toggle('breadcrumb', t('breadcrumb')));
 	}
 
@@ -2554,6 +2834,96 @@ function pageSettings(body) {
 	}
 
 	body.append(h('button', {type: 'button', class: 'btn btn-light w-100', on: {click: () => start(false)}}, icon('layout-template'), t('start_again')));
+}
+
+// The page with another product: one without a picture, with many options, on sale
+function showWith(id) {
+	const address = new URL(location.href);
+
+	E.product = {product_id: id, name: ((names.product || {})[id] || {name: ''}).name};
+
+	address.searchParams.set('product_id', id);
+	history.replaceState(null, '', address);
+
+	right();
+	reload();
+}
+
+// Which products have this page. An answer is true when it is saved.
+async function useDialog(intro) {
+	const state = copy(E.used);
+	const body = h('div', {class: 'pb-uses'});
+
+	const radio = (value) => h('label', {class: 'pb-check'}, h('input', {type: 'radio', name: 'use', value: value, class: 'form-check-input', checked: state.use === value, on: {change: () => { state.use = value; draw(); body.querySelector('input[value="' + value + '"]').focus(); }}}), t('use_' + value));
+
+	const list = (type) => {
+		const box = h('div', {class: 'pb-field'});
+
+		(function fill() {
+			box.replaceChildren(h('label', {for: 'pb-use-' + type}, t('use_' + type)), chosen('pb-use-' + type, {of: type, max: 500}, state[type], (value) => { state[type] = value; fill(); }), type === 'category' ? h('div', {class: 'form-text'}, t('use_category_help')) : '');
+		})();
+
+		return box;
+	};
+
+	const draw = () => body.replaceChildren(...[
+		state.error ? h('div', {class: 'alert alert-danger', role: 'alert'}, state.error) : null,
+		intro ? h('p', {class: 'mb-0'}, intro) : null,
+		h('div', {class: 'pb-field'}, h('label', {for: 'pb-use-name'}, t('use_name')), h('input', {type: 'text', id: 'pb-use-name', class: 'form-control', maxlength: 64, value: state.name, on: {input: (event) => { state.name = event.target.value; }}}), h('div', {class: 'form-text'}, t('use_name_help'))),
+		E.stores.length > 1 ? h('div', {class: 'pb-field'}, h('label', {for: 'pb-use-store'}, t('use_store')), h('select', {id: 'pb-use-store', class: 'form-select', on: {change: (event) => { state.store_id = Number(event.target.value); }}}, [{store_id: -1, name: t('use_stores')}].concat(E.stores).map((store) => h('option', {value: store.store_id, selected: store.store_id === state.store_id}, store.name)))) : null,
+		h('div', {class: 'pb-field', role: 'radiogroup', 'aria-label': t('use')}, h('div', {class: 'pb-label'}, t('use')), radio('all'), radio('some'), radio('none')),
+		state.use === 'some' ? [list('category'), list('product')] : null,
+		page.status ? h('div', {class: 'form-text'}, t('use_live')) : null
+	].flat().filter(Boolean));
+
+	for (;;) {
+		draw();
+
+		if (!await dialog(t('use'), body, [{label: t('cancel')}, {label: t('use_save'), value: true, main: true}])) {
+			return false;
+		}
+
+		try {
+			const result = await post(E.url.use, {template_id: state.template_id, name: state.name, store_id: state.store_id, use: state.use, category: state.category.join(), product: state.product.join()});
+
+			if (result.used) {
+				const moved = result.used.store_id !== E.used.store_id;
+
+				E.used = result.used;
+				document.title = 'F-Commerce | ' + E.used.name;
+
+				// Another store has other products, languages and colours
+				if (moved && await settle()) {
+					location.reload();
+
+					return false;
+				}
+
+				toast('success', result.success);
+				top();
+				right();
+
+				return E.used.use !== 'none';
+			}
+
+			state.error = Object.values(result.error || {})[0] || t('error');
+		} catch (error) {
+			state.error = t('error');
+		}
+	}
+}
+
+// The tabs of a block, to open, sort and add
+const hasParts = (block) => !!def(block.type) && !!def(block.type).child && block.type !== 'columns';
+
+function partList(block) {
+	const part = def(block.type).child;
+	const swap = (from, to) => change(() => block.blocks.splice(to, 0, block.blocks.splice(from, 1)[0]));
+
+	return h('div', {class: 'pb-field', data: {path: 'parts'}}, block.blocks.length ? h('ul', {class: 'pb-chosen'}, block.blocks.map((item, i) => h('li', {}, h('button', {type: 'button', class: 'pb-open', on: {click: () => select(item.id, true)}}, summary(item) || name(item) + ' ' + (i + 1)),
+		button('arrow-up', t('move_up'), () => swap(i, i - 1), {disabled: !i}),
+		button('arrow-down', t('move_down'), () => swap(i, i + 1), {disabled: i === block.blocks.length - 1})
+	))) : null, h('button', {type: 'button', class: 'btn btn-light btn-sm w-100', on: {click: () => insert(create(part), block.id, block.blocks.length)}}, icon('plus'), t('add') + ': ' + (def(part) ? def(part).name : '')));
 }
 
 function switcher(label, value, set, path) {
@@ -2579,9 +2949,19 @@ function showSettings(body, block) {
 
 	const check = (label, checked, set, path) => h('label', {class: 'pb-check', data: {path: path}}, h('input', {type: 'checkbox', class: 'form-check-input', checked: checked, on: {change: (event) => set(event.target.checked)}}), label);
 
-	body.append(h('div', {class: 'pb-field', role: 'group', 'aria-label': t('hide_on')}, h('div', {class: 'pb-label'}, t('hide_on')), ['phone', 'tablet', 'desktop'].map((code) => check(t(code), (block.set.hide || []).includes(code), (on) => setList('hide', code, on), 'hide-' + code))));
+	// Everybody has to be able to buy
+	const stays = needed(block);
+	const free = !stays || (block.set.hide || block.set.languages);
 
-	if (E.languages.length > 1) {
+	if (stays) {
+		body.append(h('div', {class: 'pb-hint'}, t('keep_seen', name(stays))));
+	}
+
+	if (free) {
+		body.append(h('div', {class: 'pb-field', role: 'group', 'aria-label': t('hide_on')}, h('div', {class: 'pb-label'}, t('hide_on')), ['phone', 'tablet', 'desktop'].map((code) => check(t(code), (block.set.hide || []).includes(code), (on) => setList('hide', code, on), 'hide-' + code))));
+	}
+
+	if (free && E.languages.length > 1) {
 		body.append(h('div', {class: 'pb-field', role: 'group', 'aria-label': t('only_languages')}, h('div', {class: 'pb-label'}, t('only_languages')), E.languages.map((language) => check(language.name, (block.set.languages || []).includes(language.code), (on) => setList('languages', language.code, on), 'language-' + language.code)), block.set.languages ? null : h('div', {class: 'form-text'}, t('all_languages'))));
 	}
 
@@ -2639,6 +3019,14 @@ function control(key, field, props, path, block) {
 	const set = (value, options) => change(() => { props[key] = value; }, options);
 
 	const wrap = (label, node, extra) => h('div', {class: 'pb-field', data: {path: path}}, label, node, extra, field.help ? h('div', {class: 'form-text'}, field.help) : null);
+
+	// The name of the product, its price and the like, in a text that many products have
+	const withPlaces = (label, insertText) => (E.places || []).length && !readonly ? h('div', {class: 'pb-labels'}, label, h('select', {class: 'pb-places', title: t('insert_help'), 'aria-label': t('insert_help'), on: {change: (event) => {
+		const code = event.target.value;
+
+		event.target.value = '';
+		insertText('{' + code + '}');
+	}}}, h('option', {value: ''}, t('insert')), E.places.map((place) => h('option', {value: place.code}, place.name)))) : label;
 	const label = (output) => h('label', {for: id}, field.label, field.translate && E.languages.length > 1 ? h('span', {class: 'pb-lang'}, languageName(lang)) : null, output || null);
 	const title = () => h('div', {class: 'pb-label', id: id}, field.label);
 
@@ -2651,7 +3039,7 @@ function control(key, field, props, path, block) {
 
 		if (field.type === 'rich') {
 			const box = rich(id, field, value, plain(other), write);
-			const node = wrap(h('div', {class: 'pb-label', id: id}, field.label, E.languages.length > 1 ? h('span', {class: 'pb-lang'}, languageName(lang)) : null), box, note);
+			const node = wrap(withPlaces(h('div', {class: 'pb-label', id: id}, field.label, E.languages.length > 1 ? h('span', {class: 'pb-lang'}, languageName(lang)) : null), box.pbInsert), box, note);
 
 			node.pbSet = (text) => { box.pbEdit.innerHTML = tidy(text, field.inline); };
 
@@ -2659,7 +3047,11 @@ function control(key, field, props, path, block) {
 		}
 
 		const input = h(field.type === 'text' ? 'textarea' : 'input', {id: id, class: 'form-control', type: field.type === 'text' ? null : 'text', rows: field.type === 'text' ? field.rows || 3 : null, maxlength: field.type === 'text' ? 5000 : 1000, placeholder: other.slice(0, 200), value: value, on: {input: () => write(input.value)}});
-		const node = wrap(label(), input, note);
+		const node = wrap(withPlaces(label(), (text) => {
+			input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
+			input.focus();
+			write(input.value);
+		}), input, note);
 
 		node.pbSet = (text) => { input.value = text; };
 
@@ -2703,6 +3095,9 @@ function control(key, field, props, path, block) {
 
 		case 'items':
 			return wrap(title(), items(key, field, props, path, block));
+
+		case 'order':
+			return wrap(title(), sortable(id, field, props[key], (value) => set(value)));
 	}
 
 	return h('span', {hidden: true});
@@ -2712,6 +3107,21 @@ function typed() {
 	sync();
 
 	return true;
+}
+
+// Parts of a block in the order they are shown in, then those that are left out
+function sortable(id, field, value, set) {
+	const label = (code) => (field.options.find((option) => option[0] === code) || [code, code])[1];
+	const swap = (from, to) => { const list = value.slice(); list.splice(to, 0, list.splice(from, 1)[0]); set(list); };
+	const check = (code, on) => h('label', {class: 'pb-check'}, h('input', {type: 'checkbox', class: 'form-check-input', checked: on, disabled: on && (field.always || []).includes(code), on: {change: () => set(on ? value.filter((other) => other !== code) : value.concat(code))}}), label(code));
+
+	return h('ul', {class: 'pb-chosen pb-order', 'aria-labelledby': id},
+		value.map((code, i) => h('li', {}, check(code, true),
+			button('arrow-up', t('move_up') + ': ' + label(code), () => swap(i, i - 1), {disabled: !i}),
+			button('arrow-down', t('move_down') + ': ' + label(code), () => swap(i, i + 1), {disabled: i === value.length - 1})
+		)),
+		field.options.filter((option) => !value.includes(option[0])).map((option) => h('li', {class: 'is-off'}, check(option[0], false)))
+	);
 }
 
 function select_(id, key, field, props, path, wrap, label, title, block) {
@@ -2800,6 +3210,32 @@ function rich(id, field, value, placeholder, write) {
 
 	box.pbEdit = edit;
 
+	// The place of the cursor, for what is chosen from a list next to it
+	let last = null;
+
+	['keyup', 'mouseup', 'blur'].forEach((name) => edit.addEventListener(name, () => {
+		const selection = getSelection();
+
+		if (selection.rangeCount && edit.contains(selection.anchorNode)) {
+			last = selection.getRangeAt(0).cloneRange();
+		}
+	}));
+
+	box.pbInsert = (text) => {
+		const selection = getSelection();
+		const range = last && edit.contains(last.startContainer) ? last : document.createRange();
+
+		if (range !== last) {
+			range.selectNodeContents(edit);
+			range.collapse(false);
+		}
+
+		edit.focus();
+		selection.removeAllRanges();
+		selection.addRange(range);
+		document.execCommand('insertText', false, text);
+	};
+
 	return box;
 }
 
@@ -2874,13 +3310,20 @@ function icons(value, set) {
 }
 
 const names = {};
+let waiting = [];
 
 function found(type, id, row) {
 	const known = (names[type] = names[type] || {})[id];
 
 	if (known) {
 		row(known);
-	} else if (known === undefined) {
+
+		return;
+	}
+
+	waiting.push([type, id, row]);
+
+	if (known === undefined) {
 		names[type][id] = null;
 		clearTimeout(found.timer);
 
@@ -2888,46 +3331,61 @@ function found(type, id, row) {
 			for (const kind of Object.keys(names)) {
 				const missing = Object.keys(names[kind]).filter((id) => names[kind][id] === null);
 
-				if (missing.length) {
-					const result = await get(E.url.lookup + '&type=' + kind + '&ids=' + missing.join(',')).catch(() => ({}));
+				// The shop answers for a hundred at a time
+				for (let i = 0; i < missing.length; i += 100) {
+					const result = await get(E.url.lookup + '&type=' + kind + '&ids=' + missing.slice(i, i + 100).join(',')).catch(() => ({}));
 
 					(result.items || []).forEach((item) => { names[kind][item.id] = item; });
-					missing.forEach((id) => { names[kind][id] = names[kind][id] || {id: id, name: '#' + id, more: '', image: ''}; });
 				}
+
+				missing.forEach((id) => { names[kind][id] = names[kind][id] || {id: id, name: '#' + id, more: '', image: ''}; });
 			}
 
-			right();
+			const rows = waiting;
+
+			waiting = [];
+			rows.forEach((item) => found(...item));
 		}, 30);
 	}
 }
 
-function searchBox(id, type, chosenOne) {
+function searchBox(id, type, chosenOne, more) {
 	let timer = 0;
 	let at = -1;
 
-	const list = h('ul', {class: 'pb-found', role: 'listbox', id: id + '-list', hidden: true});
+	const list = h('ul', {class: 'pb-found', role: 'listbox', id: id + '-list', 'aria-label': t('search'), hidden: true});
+
+	const show = (on) => {
+		list.hidden = !on;
+		input.setAttribute('aria-expanded', String(on));
+
+		if (!on) {
+			input.removeAttribute('aria-activedescendant');
+		}
+	};
 
 	const look = () => {
 		clearTimeout(timer);
 
 		timer = setTimeout(async () => {
-			const result = await get(E.url.lookup + '&type=' + type + '&name=' + encodeURIComponent(input.value.trim())).catch(() => ({items: []}));
+			const result = await get(E.url.lookup + '&type=' + type + (more || '') + '&name=' + encodeURIComponent(input.value.trim())).catch(() => ({items: []}));
 
 			at = -1;
-			list.replaceChildren(...(result.items || []).map((item) => h('li', {role: 'none'}, h('button', {type: 'button', role: 'option', tabindex: -1, on: {mousedown: (event) => event.preventDefault(), click: () => { (names[type] = names[type] || {})[item.id] = item; list.hidden = true; chosenOne(item.id); }}}, item.image ? h('img', {src: item.image, alt: ''}) : null, h('span', {}, item.name, item.more ? h('small', {}, item.more) : null)))));
+			list.replaceChildren(...(result.items || []).map((item, i) => h('li', {role: 'none'}, h('button', {type: 'button', id: id + '-option-' + i, role: 'option', 'aria-selected': 'false', tabindex: -1, on: {mousedown: (event) => event.preventDefault(), click: () => { (names[type] = names[type] || {})[item.id] = item; show(false); chosenOne(item.id); }}}, item.image ? h('img', {src: item.image, alt: ''}) : null, h('span', {}, item.name, item.more ? h('small', {}, item.more) : null)))));
 
 			if (!list.children.length) {
-				list.append(h('li', {}, t('no_results')));
+				list.append(h('li', {role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false'}, t('no_results')));
 			}
 
-			list.hidden = document.activeElement !== input;
+			input.removeAttribute('aria-activedescendant');
+			show(document.activeElement === input);
 		}, 180);
 	};
 
-	const input = h('input', {type: 'text', id: id, class: 'form-control', role: 'combobox', autocomplete: 'off', 'aria-controls': id + '-list', placeholder: t('search'), on: {
+	const input = h('input', {type: 'text', id: id, class: 'form-control', role: 'combobox', autocomplete: 'off', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id + '-list', placeholder: t('search'), on: {
 		focus: look,
 		input: look,
-		blur: () => { list.hidden = true; },
+		blur: () => show(false),
 		keydown: (event) => {
 			const buttons = Array.from(list.querySelectorAll('button'));
 
@@ -2935,13 +3393,14 @@ function searchBox(id, type, chosenOne) {
 				event.preventDefault();
 				at = (at + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
 				buttons.forEach((item, i) => item.setAttribute('aria-selected', String(i === at)));
+				input.setAttribute('aria-activedescendant', buttons[at].id);
 				buttons[at].scrollIntoView({block: 'nearest'});
 			} else if (event.key === 'Enter' && buttons.length) {
 				event.preventDefault();
 				buttons[Math.max(0, at)].click();
 			} else if (event.key === 'Escape' && !list.hidden) {
 				event.stopPropagation();
-				list.hidden = true;
+				show(false);
 			}
 		}
 	}});

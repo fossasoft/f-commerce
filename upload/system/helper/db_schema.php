@@ -3630,6 +3630,41 @@ function fc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	// One page for many products. What it looks like is in builder_page, with the template as its target. The store -1 is
+	// all stores. When two are for the same products, the one with the later date_live is shown.
+	$tables[] = [
+		'name'  => 'builder_template',
+		'field' => [
+			['name' => 'template_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'type', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'name', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'store_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '-1'],
+			['name' => 'date_live', 'type' => 'datetime'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['template_id'],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// What a template is used for: all products, the products of a category or one product
+	$tables[] = [
+		'name'  => 'builder_assignment',
+		'field' => [
+			['name' => 'template_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'scope', 'type' => 'varchar(16)', 'not_null' => true],
+			['name' => 'target_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0']
+		],
+		'primary' => ['template_id', 'scope', 'target_id'],
+		'index' => [
+			['name' => 'target', 'key' => ['scope', 'target_id']]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	$tables[] = [
 		'name'  => 'information',
 		'field' => [

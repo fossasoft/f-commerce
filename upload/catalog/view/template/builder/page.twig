@@ -15,6 +15,7 @@
         <div id="content" class="col fcb-content fcb-beside">
           {% if title %}<h1>{{ heading_title }}</h1>{% elseif heading %}<h1 class="visually-hidden">{{ heading_title }}</h1>{% endif %}
           <div class="fcb-blocks"{% if edit %} data-fcb-page{% endif %}>{{ builder }}</div>
+          {% if extra %}<div class="fcb-extra"{% if edit %} data-fcb-extra{% endif %}{% if extra_hidden %} hidden{% endif %}>{{ extra }}</div>{% endif %}
         </div>
         {{ column_right }}</div>
     </div>
@@ -22,6 +23,7 @@
     <div id="content" class="fcb-content">
       {% if title %}<div class="container"><h1>{{ heading_title }}</h1></div>{% elseif heading %}<h1 class="visually-hidden">{{ heading_title }}</h1>{% endif %}
       <div class="fcb-blocks"{% if edit %} data-fcb-page{% endif %}>{{ builder }}</div>
+      {% if extra %}<div class="container fcb-extra"{% if edit %} data-fcb-extra{% endif %}{% if extra_hidden %} hidden{% endif %}>{{ extra }}</div>{% endif %}
     </div>
   {% endif %}
 </div>

@@ -318,6 +318,11 @@ class Category extends \Fcommerce\System\Engine\Model {
 
 		$this->model_marketing_coupon->deleteCategoriesByCategoryId($category_id);
 
+		// Page Builder
+		$this->load->model('design/page_builder');
+
+		$this->model_design_page_builder->deleteAssignments('category', $category_id);
+
 		// SEO
 		$this->load->model('design/seo_url');
 

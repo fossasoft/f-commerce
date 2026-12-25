@@ -336,7 +336,8 @@ class Cart extends \Fcommerce\System\Engine\Controller {
 			unset($this->session->data['shipping_methods']);
 			unset($this->session->data['payment_method']);
 			unset($this->session->data['payment_methods']);
-		} else {
+		} elseif (empty($this->request->post['stay'])) {
+			// From a list: the page of the product has the fields. A form that has them already sends "stay" and shows the errors.
 			$json['redirect'] = $this->url->link('product/product', 'language=' . $this->config->get('config_language') . '&product_id=' . $product_id, true);
 		}
 

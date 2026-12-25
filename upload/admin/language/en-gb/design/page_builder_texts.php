@@ -126,3 +126,13 @@ $_['design_visit_text_3']        = 'Your telephone number';
 $_['design_call_title']          = 'Not sure what to choose?';
 $_['design_call_text']           = '<p>Write to us and we will help you find it.</p>';
 $_['design_call_button']         = 'Contact us';
+
+// Pages for products
+$_['design_product_description']   = 'Description';
+$_['design_product_attributes']    = 'Specifications';
+$_['design_product_reviews']       = 'Reviews ({reviews})';
+$_['design_product_delivery']      = 'Delivery and returns';
+$_['design_product_delivery_text'] = '<p>How fast an order arrives, what delivery costs, and how a customer sends something back.</p>';
+$_['design_product_safety']        = 'Safety and manufacturer';
+$_['design_product_related']       = 'You may also like';
+$_['design_product_similar']       = 'More from {category}';

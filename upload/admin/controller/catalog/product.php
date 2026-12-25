@@ -1230,6 +1230,25 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$data['product_layout'] = [];
 		}
 
+		// A page of its own in the Page Builder
+		$data['builder'] = '';
+
+		if ($product_id && $this->feature->on('product_page') && $this->user->hasPermission('access', 'design/page_builder')) {
+			$this->load->model('design/page_builder');
+
+			$token = 'user_token=' . $this->session->data['user_token'];
+			$names = [];
+
+			// With more than one store there can be more than one
+			foreach ($this->model_design_page_builder->getTemplatesByTarget('product', 'product', $product_id) as $template) {
+				$names[] = '<a href="' . $this->url->link('design/page_builder.edit', $token . '&kind=product&target_id=' . $template['template_id'] . '&product_id=' . $product_id) . '" class="alert-link">' . $template['name'] . '</a>';
+			}
+
+			$data['builder'] = $this->url->link('design/page_builder', $token . '&product_id=' . $product_id);
+			$data['text_builder'] = $names ? sprintf($this->language->get('text_builder_used'), implode(', ', $names)) : $this->language->get('text_builder');
+			$data['builder_used'] = (bool)$names;
+		}
+
 		$data['report'] = $this->getReport();
 
 		$data['user_token'] = $this->session->data['user_token'];

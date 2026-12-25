@@ -4,6 +4,7 @@
     <div class="container-fluid">
       {% if modify %}
         <div class="float-end">
+          {% if product_page %}<button type="button" data-use="new" class="btn btn-light"><i class="fa-solid fa-plus"></i> {{ text_new_product }}</button>{% endif %}
           <button type="button" data-bs-toggle="modal" data-bs-target="#modal-page" class="btn btn-primary"><i class="fa-solid fa-plus"></i> {{ text_new }}</button>
         </div>
       {% endif %}
@@ -17,7 +18,10 @@
   </div>
   <div class="container-fluid">
     <p class="text-muted">{{ text_intro }}</p>
-    {% for group in [{'title': text_homes, 'help': '', 'none': '', 'rows': homes}, {'title': text_landings, 'help': text_landings_help, 'none': text_landings_none, 'rows': landings}, {'title': text_informations, 'help': text_informations_help, 'none': '', 'rows': informations}] %}
+    {% set groups = [{'title': text_homes, 'help': '', 'none': '', 'rows': homes, 'delete': ''}] %}
+    {% if product_page %}{% set groups = groups|merge([{'title': text_products, 'help': text_products_help, 'none': text_products_none, 'rows': products, 'delete': text_delete_product_confirm}]) %}{% endif %}
+    {% set groups = groups|merge([{'title': text_landings, 'help': text_landings_help, 'none': text_landings_none, 'rows': landings, 'delete': text_delete_confirm}, {'title': text_informations, 'help': text_informations_help, 'none': '', 'rows': informations, 'delete': ''}]) %}
+    {% for group in groups %}
       <div class="card mb-3">
         <div class="card-header">{{ group.title }}</div>
         <div class="card-body">
@@ -36,13 +40,17 @@
                 <tbody>
                   {% for row in group.rows %}
                     <tr>
-                      <td><a href="{{ row.edit }}">{{ row.name }}</a>{% if row.editor %}<br/><small class="text-muted">{{ text_editing|format(row.editor) }}</small>{% endif %}</td>
+                      <td><a href="{{ row.edit }}">{{ row.name }}</a>{% if row.usage %}<br/><small class="text-muted">{{ row.usage }}{% if row.store %}<br/>{{ row.store }}{% endif %}</small>{% endif %}{% if row.first %}<br/><small class="text-warning-emphasis"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ row.first }}</small>{% endif %}{% if row.editor %}<br/><small class="text-muted">{{ text_editing|format(row.editor) }}</small>{% endif %}</td>
                       <td><span class="badge {% if row.status == 'published' %}bg-success{% elseif row.status == 'scheduled' %}bg-info{% elseif row.status == 'changed' %}bg-warning{% else %}bg-secondary{% endif %}">{{ row.text_status }}</span>{% if not row.visible and row.status != 'draft' and row.status != 'scheduled' %} <span class="badge bg-secondary">{{ text_hidden }}</span>{% endif %}</td>
                       <td class="d-none d-lg-table-cell">{{ row.date_modified }}</td>
                       <td class="text-end text-nowrap">
-                        {% if row.visible %}<a href="{{ row.view }}" target="_blank" rel="noopener" data-bs-toggle="tooltip" title="{{ button_view }}" aria-label="{{ button_view }}: {{ row.name }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>{% endif %}
+                        {% if row.visible and row.view %}<a href="{{ row.view }}" target="_blank" rel="noopener" data-bs-toggle="tooltip" title="{{ button_view }}" aria-label="{{ button_view }}: {{ row.name }}" class="btn btn-light"><i class="fa-solid fa-eye"></i></a>{% endif %}
                         {% if row.details %}<a href="{{ row.details }}" data-bs-toggle="tooltip" title="{{ button_details }}" aria-label="{{ button_details }}: {{ row.name }}" class="btn btn-light"><i class="fa-solid fa-cog"></i></a>{% endif %}
-                        {% if row.page_id and modify and loop.parent.loop.index == 2 %}<button type="button" data-page="{{ row.page_id }}" data-bs-toggle="tooltip" title="{{ button_delete }}" aria-label="{{ button_delete }}: {{ row.name }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>{% endif %}
+                        {% if row.used and modify %}
+                          <button type="button" data-use='{{ row.used }}' data-bs-toggle="tooltip" title="{{ button_use }}" aria-label="{{ button_use }}: {{ row.name }}" class="btn btn-light"><i class="fa-solid fa-cog"></i></button>
+                          <button type="button" data-copy="{{ row.page_id }}" data-bs-toggle="tooltip" title="{{ button_copy }}" aria-label="{{ button_copy }}: {{ row.name }}" class="btn btn-light"><i class="fa-regular fa-copy"></i></button>
+                        {% endif %}
+                        {% if row.page_id and modify and group.delete %}<button type="button" data-page="{{ row.page_id }}" data-confirm="{{ group.delete|escape('html_attr') }}" data-bs-toggle="tooltip" title="{{ button_delete }}" aria-label="{{ button_delete }}: {{ row.name }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>{% endif %}
                         <a href="{{ row.edit }}" data-bs-toggle="tooltip" title="{{ button_edit_page }}" aria-label="{{ button_edit_page }}: {{ row.name }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a>
                       </td>
                     </tr>
@@ -108,11 +116,218 @@
       </div>
     </div>
   </div>
+  {% if product_page %}
+    <div id="modal-product" class="modal" tabindex="-1" aria-labelledby="modal-product-title">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <form id="form-product" action="{{ save_product }}" method="post" data-fc-toggle="ajax">
+            <div class="modal-header">
+              <h2 class="modal-title" id="modal-product-title">{{ text_new_product }}</h2>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" name="template_id" value="0"/>
+              <input type="hidden" name="list" value="1"/>
+              <div class="mb-3">
+                <label for="input-product-name" class="form-label">{{ entry_product_name }}</label>
+                <input type="text" name="name" id="input-product-name" class="form-control" maxlength="64" required aria-describedby="help-product-name"/>
+                <div id="help-product-name" class="form-text">{{ help_product_name }}</div>
+                <div id="error-product-name" class="invalid-feedback"></div>
+              </div>
+              {% if stores|length > 1 %}
+                <div class="mb-3">
+                  <label for="input-product-store" class="form-label">{{ entry_store }}</label>
+                  <select name="store_id" id="input-product-store" class="form-select">
+                    <option value="-1">{{ text_all_stores }}</option>
+                    {% for store in stores %}
+                      <option value="{{ store.store_id }}">{{ store.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+              <fieldset class="mb-3">
+                <legend class="form-label">{{ entry_use }}</legend>
+                {% for use in [{'code': 'all', 'text': text_use_all}, {'code': 'some', 'text': text_use_some}, {'code': 'none', 'text': text_use_none}] %}
+                  <div class="form-check">
+                    <input type="radio" name="use" value="{{ use.code }}" id="input-use-{{ use.code }}" class="form-check-input"/> <label for="input-use-{{ use.code }}" class="form-check-label">{{ use.text }}</label>
+                  </div>
+                {% endfor %}
+                <div id="error-use" class="invalid-feedback"></div>
+                <div id="use-some" class="mt-3" hidden>
+                  {% for pick in [{'type': 'category', 'text': entry_use_category, 'help': help_use_category}, {'type': 'product', 'text': entry_use_product, 'help': ''}] %}
+                    <div class="mb-3">
+                      <label for="input-use-{{ pick.type }}" class="form-label">{{ pick.text }}</label>
+                      <input type="text" value="" id="input-use-{{ pick.type }}" data-pick="{{ pick.type }}" data-fc-target="autocomplete-use-{{ pick.type }}" class="form-control" autocomplete="off"/>
+                      <ul id="autocomplete-use-{{ pick.type }}" class="dropdown-menu"></ul>
+                      <input type="hidden" name="{{ pick.type }}" value=""/>
+                      <div class="input-group fc-choice">
+                        <div class="fc-choice-list">
+                          <table class="table table-sm table-hover table-borderless m-0">
+                            <tbody id="use-{{ pick.type }}"></tbody>
+                          </table>
+                        </div>
+                      </div>
+                      {% if pick.help %}<div class="form-text">{{ pick.help }}</div>{% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              </fieldset>
+              <fieldset id="use-designs">
+                <legend class="form-label">{{ entry_design }}</legend>
+                <div class="fc-designs">
+                  {% for design in product_designs %}
+                    <label><input type="radio" name="design" value="{{ design.code }}"{% if loop.first %} checked{% endif %}/>{% if design.image %}<img src="{{ design.image }}" alt="" width="480" height="360" loading="lazy"/>{% endif %}<span>{{ design.name }}</span></label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+              <button type="submit" class="btn btn-primary" id="button-product">{{ button_create }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
   <script type="text/javascript"><!--
+{% if product_page %}
+// Pages for products: a new one, or what one is used for
+function pick(type, id, name) {
+    $('#use-' + type + ' [data-id="' + Number(id) + '"]').remove();
+
+    $('#use-' + type).append('<tr data-id="' + Number(id) + '"><td>' + escapeHtml(name) + '</td><td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" title="{{ button_remove|escape('js') }}" aria-label="{{ button_remove|escape('js') }}"><i class="fa-solid fa-xmark"></i></button></td></tr>');
+}
+
+// One field for all of them: PHP takes only so many
+function picked() {
+    ['category', 'product'].forEach(function(type) {
+        $('#form-product [name="' + type + '"]').val($('#use-' + type + ' tr').map(function() {
+            return $(this).attr('data-id');
+        }).get().join());
+    });
+}
+
+// The names of the ones that were chosen before
+function names(type, ids) {
+    for (var i = 0; i < ids.length; i += 100) {
+        $.ajax({
+            url: '{{ lookup }}&type=' + type + '&ids=' + ids.slice(i, i + 100).join(),
+            dataType: 'json',
+            success: function(json) {
+                (json['items'] || []).forEach(function(item) {
+                    $('#use-' + type + ' [data-id="' + Number(item['id']) + '"] td').first().text(item['name']);
+                });
+            }
+        });
+    }
+}
+
+function use(used) {
+    var form = $('#form-product');
+
+    form.find('.is-invalid').removeClass('is-invalid');
+    form.find('.invalid-feedback').removeClass('d-block');
+    form.find('[name="template_id"]').val(used.template_id || 0);
+    form.find('[name="name"]').val(used.name || '');
+    form.find('[name="store_id"]').val(used.store_id === undefined ? -1 : used.store_id);
+    form.find('[name="use"][value="' + (used.use || 'all') + '"]').prop('checked', true).trigger('change');
+
+    ['category', 'product'].forEach(function(type) {
+        $('#use-' + type).empty();
+
+        (used[type] || []).forEach(function(id) {
+            pick(type, id, '#' + id);
+        });
+
+        names(type, used[type] || []);
+    });
+
+    picked();
+
+    $('#use-designs').prop('hidden', !!used.template_id).prop('disabled', !!used.template_id);
+    $('#modal-product-title').text(used.template_id ? '{{ button_use|escape('js') }}' : '{{ text_new_product|escape('js') }}');
+    $('#button-product').text(used.template_id ? '{{ button_save|escape('js') }}' : '{{ button_create|escape('js') }}');
+
+    bootstrap.Modal.getOrCreateInstance('#modal-product').show();
+}
+
+$('[data-use]').on('click', function() {
+    use($(this).attr('data-use') == 'new' ? {} : JSON.parse($(this).attr('data-use')));
+});
+
+$('#form-product [name="use"]').on('change', function() {
+    $('#use-some').prop('hidden', $('#form-product [name="use"]:checked').val() != 'some');
+});
+
+$('#use-some').on('click', 'tbody button', function() {
+    $(this).closest('tr').remove();
+
+    picked();
+});
+
+$('[data-pick]').each(function() {
+    var input = this;
+    var type = $(this).attr('data-pick');
+
+    $(this).autocomplete({
+        'source': function(request, response) {
+            $.ajax({
+                url: '{{ lookup }}&type=' + type + '&name=' + encodeURIComponent(request),
+                dataType: 'json',
+                success: function(json) {
+                    response($.map(json['items'] || [], function(item) {
+                        return {
+                            label: escapeHtml(item['name'] + (item['more'] ? ' (' + item['more'] + ')' : '')),
+                            value: item['id'],
+                            name: item['name']
+                        }
+                    }));
+                }
+            });
+        },
+        'select': function(item) {
+            $(input).val('');
+
+            pick(type, item['value'], item['name']);
+            picked();
+        }
+    });
+});
+
+$('#modal-product').on('shown.bs.modal', function() {
+    $('#input-product-name').trigger('focus');
+});
+
+$('[data-copy]').on('click', function() {
+    $.ajax({
+        url: '{{ copy }}&page_id=' + $(this).attr('data-copy'),
+        type: 'post',
+        dataType: 'json',
+        success: function(json) {
+            if (json['redirect']) {
+                location = json['redirect'];
+            }
+
+            if (json['error']) {
+                $('.alert-dismissible').remove();
+
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+        }
+    });
+});
+{% if open.used %}
+// The dialog comes with a script at the end of the page
+$(document).ready(function() {
+    use({{ open.used }});
+});
+{% endif %}
+{% endif %}
 $('[data-page]').on('click', function() {
     var element = this;
 
-    if (!confirm('{{ text_delete_confirm|escape('js') }}')) {
+    if (!confirm($(element).attr('data-confirm'))) {
         return;
     }
 

@@ -15,7 +15,7 @@ gamepad-2 laptop monitor plug battery-charging wifi lightbulb rocket target tren
 
 const own = `panel-top columns-2 rectangle-vertical square move-vertical minus heading text list quote mouse-pointer-click layout-grid messages-square folder-tree badge puzzle file-text layers layout-template
 redo-2 tablet eye-off history trash-2 copy clipboard-paste clipboard-copy arrow-up arrow-down arrow-left grip-vertical plus x chevron-down chevron-right chevron-up link bold italic list-ordered languages calendar-clock
-external-link ellipsis triangle-alert panel-left sliders-horizontal align-left align-center align-right circle-minus circle-plus unlink remove-formatting images`.split(/\s+/);
+external-link ellipsis triangle-alert panel-left sliders-horizontal align-left align-center align-right circle-minus circle-plus unlink remove-formatting images app-window list-collapse clipboard-list braces`.split(/\s+/);
 
 const php = (names) => names.map((name) => {
 	const file = join(src, 'icons', name + '.svg');

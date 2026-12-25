@@ -421,6 +421,25 @@ class Category extends \Fcommerce\System\Engine\Controller {
 			$data['category_layout'] = [];
 		}
 
+		// A page of its own in the Page Builder
+		$data['builder'] = '';
+
+		if (!empty($category_info) && $this->feature->on('product_page') && $this->user->hasPermission('access', 'design/page_builder')) {
+			$this->load->model('design/page_builder');
+
+			$token = 'user_token=' . $this->session->data['user_token'];
+			$names = [];
+
+			// With more than one store there can be more than one
+			foreach ($this->model_design_page_builder->getTemplatesByTarget('product', 'category', (int)$category_info['category_id']) as $template) {
+				$names[] = '<a href="' . $this->url->link('design/page_builder.edit', $token . '&kind=product&target_id=' . $template['template_id']) . '" class="alert-link">' . $template['name'] . '</a>';
+			}
+
+			$data['builder'] = $this->url->link('design/page_builder', $token . '&category_id=' . (int)$category_info['category_id']);
+			$data['text_builder'] = $names ? sprintf($this->language->get('text_builder_used'), implode(', ', $names)) : $this->language->get('text_builder');
+			$data['builder_used'] = (bool)$names;
+		}
+
 		$data['user_token'] = $this->session->data['user_token'];
 
 		$data['seo_fields'] = $this->load->controller('marketing/seo_page.fields', 'category', (int)$data['category_id']);

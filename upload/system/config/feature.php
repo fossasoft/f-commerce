@@ -79,7 +79,7 @@ return [
 	],
 	'company' => [
 		'group'  => 'eu',
-		'places' => ['footer', 'contact', 'email'],
+		'places' => ['footer', 'contact', 'email', 'invoice'],
 		'ready'  => 'legal_company_name',
 		'page'   => 'setting/legal'
 	],
@@ -290,6 +290,11 @@ return [
 		'catalog' => ['common/builder'],
 		'admin'   => ['design/page_builder', 'design/page_publish'],
 		'page'    => 'design/page_builder'
+	],
+	'product_page' => [
+		'group' => 'page',
+		'needs' => ['page_builder'],
+		'page'  => 'design/page_builder'
 	],
 	'theme_builder' => [
 		'group' => 'page',

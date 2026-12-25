@@ -27,6 +27,10 @@ class Builder extends \Fcommerce\System\Engine\Model {
 	 * @var ?int the page that may be previewed in this request
 	 */
 	private ?int $preview = null;
+	/**
+	 * @var array<string, int> the template of each product that was asked for
+	 */
+	private array $templates = [];
 
 	/**
 	 * Get Blocks
@@ -78,8 +82,8 @@ class Builder extends \Fcommerce\System\Engine\Model {
 	/**
 	 * Get Page
 	 *
-	 * @param string $kind      home or information
-	 * @param int    $target_id the information page
+	 * @param string $kind      home, information, or product for a template
+	 * @param int    $target_id the information page or the template
 	 *
 	 * @return array<string, mixed> the page with its document, or nothing when the shop shows this page without the builder
 	 *
@@ -150,6 +154,151 @@ class Builder extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Get Template
+	 *
+	 * The page for a product. The nearest one wins: made for this product, for its category, for one above it, for all
+	 * products. When two are as near as each other, the one for this store alone comes before the one for all stores, and
+	 * then the one that visitors got last.
+	 *
+	 * @param string               $type         product
+	 * @param array<string, mixed> $product_info from the model catalog/product
+	 *
+	 * @return array<string, mixed> as getPage(), or nothing when the shop shows its own product page
+	 *
+	 * @example
+	 *
+	 * $this->load->model('design/builder');
+	 *
+	 * $page = $this->model_design_builder->getTemplate('product', $product_info);
+	 */
+	public function getTemplate(string $type, array $product_info): array {
+		if (!$this->feature->on('product_page')) {
+			return [];
+		}
+
+		$key = $type . '-' . (int)$product_info['product_id'] . '-' . (int)$this->config->get('config_store_id');
+
+		if (!isset($this->templates[$key])) {
+			// The editor shows the page that is open in it, with any product
+			$page = $this->getPreview() ? $this->db->query("SELECT `target_id` FROM `" . DB_PREFIX . "builder_page` WHERE `page_id` = '" . $this->getPreview() . "' AND `kind` = '" . $this->db->escape($type) . "'")->row : [];
+
+			$this->templates[$key] = $page ? (int)$page['target_id'] : $this->findTemplate($type, (int)$product_info['product_id'], (int)$product_info['master_id']);
+		}
+
+		return $this->templates[$key] ? $this->getPage($type, $this->templates[$key]) : [];
+	}
+
+	/**
+	 * @param string $type
+	 * @param int    $product_id
+	 * @param int    $master_id
+	 *
+	 * @return int template ID, or 0
+	 */
+	private function findTemplate(string $type, int $product_id, int $master_id): int {
+		$store_id = (int)$this->config->get('config_store_id');
+
+		// All that could be for this product, the one that comes first at the same distance on top
+		$rows = $this->db->query("SELECT `ba`.`scope`, `ba`.`target_id`, `ba`.`template_id` FROM `" . DB_PREFIX . "builder_assignment` `ba` INNER JOIN `" . DB_PREFIX . "builder_template` `bt` ON (`bt`.`template_id` = `ba`.`template_id`) INNER JOIN `" . DB_PREFIX . "builder_page` `bp` ON (`bp`.`kind` = `bt`.`type` AND `bp`.`target_id` = `bt`.`template_id` AND `bp`.`store_id` = '0') WHERE `bt`.`type` = '" . $this->db->escape($type) . "' AND `bt`.`store_id` IN (-1, " . $store_id . ") AND (`ba`.`scope` = 'all' OR (`ba`.`scope` = 'product' AND `ba`.`target_id` IN (" . $product_id . ", " . $master_id . ")) OR (`ba`.`scope` = 'category' AND `ba`.`target_id` IN (SELECT `cp`.`path_id` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`cp`.`category_id` = `p2c`.`category_id`) WHERE `p2c`.`product_id` = '" . $product_id . "'))) AND (`bp`.`status` = '1' OR (`bp`.`scheduled_id` > '0' AND `bp`.`date_publish` <= NOW())) ORDER BY `bt`.`store_id` DESC, IF(`bp`.`status` = '1', `bt`.`date_live`, `bp`.`date_publish`) DESC, `bt`.`template_id` DESC")->rows;
+
+		$first = static function (string $scope, array $target_ids) use ($rows): int {
+			foreach ($rows as $row) {
+				if ($row['scope'] === $scope && in_array((int)$row['target_id'], $target_ids, true)) {
+					return (int)$row['template_id'];
+				}
+			}
+
+			return 0;
+		};
+
+		// A variant looks like its main product, unless it has a page of its own
+		foreach (array_filter([$product_id, $master_id]) as $id) {
+			if ($template_id = $first('product', [$id])) {
+				return $template_id;
+			}
+		}
+
+		if (in_array('category', array_column($rows, 'scope'), true)) {
+			$this->load->model('catalog/product');
+
+			// The way that the page shows above the name of the product, from its end
+			foreach (array_reverse($this->model_catalog_product->getMainCategories($product_id)) as $category) {
+				if ($template_id = $first('category', [(int)$category['category_id']])) {
+					return $template_id;
+				}
+			}
+
+			// Then the other categories it is in, and what is above them
+			$near = [];
+
+			foreach ($this->db->query("SELECT `cp`.`path_id`, MIN(`own`.`level` - `cp`.`level`) AS `distance` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category` `c` ON (`c`.`category_id` = `p2c`.`category_id` AND `c`.`status` = '1') INNER JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c2s`.`category_id` = `c`.`category_id` AND `c2s`.`store_id` = '" . $store_id . "') INNER JOIN `" . DB_PREFIX . "category_path` `own` ON (`own`.`category_id` = `c`.`category_id` AND `own`.`path_id` = `c`.`category_id`) INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`cp`.`category_id` = `c`.`category_id`) WHERE `p2c`.`product_id` = '" . $product_id . "' GROUP BY `cp`.`path_id` ORDER BY `distance`")->rows as $row) {
+				$near[(int)$row['distance']][] = (int)$row['path_id'];
+			}
+
+			foreach ($near as $category_ids) {
+				if ($template_id = $first('category', $category_ids)) {
+					return $template_id;
+				}
+			}
+		}
+
+		return $first('all', [0]);
+	}
+
+	/**
+	 * Get Values
+	 *
+	 * What {name} and the like stand for in the texts of a product page
+	 *
+	 * @param array<string, mixed> $product_info
+	 *
+	 * @return array<string, string> as HTML
+	 */
+	public function getValues(array $product_info): array {
+		$this->load->model('catalog/product');
+		$this->load->model('catalog/manufacturer');
+		$this->load->model('localisation/stock_status');
+
+		$categories = $this->model_catalog_product->getMainCategories((int)$product_info['product_id']);
+		$price = '';
+
+		if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
+			$price = $this->currency->format($this->tax->calculate((float)$product_info['special'] ?: $product_info['price'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
+		}
+
+		return [
+			'name'     => (string)$product_info['name'],
+			'brand'    => (string)($this->model_catalog_manufacturer->getManufacturer((int)$product_info['manufacturer_id'])['name'] ?? ''),
+			'model'    => (string)$product_info['model'],
+			'category' => (string)(end($categories)['name'] ?? ''),
+			'price'    => $price,
+			'reviews'  => (string)(int)$product_info['reviews'],
+			'stock'    => (string)$this->model_localisation_stock_status->getAvailability($product_info)['name']
+		];
+	}
+
+	/**
+	 * Get Product Text
+	 *
+	 * The words of the page of a product for search engines
+	 *
+	 * @param array<string, mixed> $product_info
+	 *
+	 * @return string its description, or the text of the builder's page with the description in it, as the database would have it
+	 */
+	public function getProductText(array $product_info): string {
+		$page = $this->getTemplate('product', $product_info);
+
+		if (!$page) {
+			return (string)$product_info['description'];
+		}
+
+		$text = Document::text($page['document'], $this->getBlocks(), (string)$this->config->get('config_language'), (string)$this->config->get('config_language_catalog'), html_entity_decode($product_info['description'], ENT_QUOTES, 'UTF-8'));
+
+		return htmlspecialchars(Document::fill($text, $this->getValues($product_info)), ENT_QUOTES, 'UTF-8');
+	}
+
+	/**
 	 * Publish Due
 	 *
 	 * Pages whose date has come. A visitor who asks for such a page does this, and the hourly task does it for the rest.
@@ -161,7 +310,7 @@ class Builder extends \Fcommerce\System\Engine\Model {
 	public function publishDue(int $page_id = 0): int {
 		$total = 0;
 
-		foreach ($this->db->query("SELECT `page_id`, `kind`, `target_id`, `landing`, `scheduled_id` FROM `" . DB_PREFIX . "builder_page` WHERE `scheduled_id` > '0' AND `date_publish` <= NOW()" . ($page_id ? " AND `page_id` = '" . $page_id . "'" : ""))->rows as $row) {
+		foreach ($this->db->query("SELECT `page_id`, `kind`, `target_id`, `landing`, `status`, `scheduled_id`, `date_publish` FROM `" . DB_PREFIX . "builder_page` WHERE `scheduled_id` > '0' AND `date_publish` <= NOW()" . ($page_id ? " AND `page_id` = '" . $page_id . "'" : ""))->rows as $row) {
 			// Both or none, and only when nobody took the date away in the meantime
 			$this->db->query("START TRANSACTION");
 
@@ -170,6 +319,10 @@ class Builder extends \Fcommerce\System\Engine\Model {
 			if ($this->db->countAffected()) {
 				if ($row['kind'] === 'information' && $row['landing']) {
 					$this->db->query("UPDATE `" . DB_PREFIX . "information` SET `status` = '1' WHERE `information_id` = '" . (int)$row['target_id'] . "'");
+				}
+
+				if ($row['kind'] === 'product' && !$row['status']) {
+					$this->db->query("UPDATE `" . DB_PREFIX . "builder_template` SET `date_live` = '" . $this->db->escape($row['date_publish']) . "' WHERE `template_id` = '" . (int)$row['target_id'] . "'");
 				}
 
 				$total++;

@@ -49,6 +49,26 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 	 * @var array<string, bool> blocks of this page that have nothing to show now
 	 */
 	private array $empty = [];
+	/**
+	 * @var array<string, mixed> everything about the product whose page this is, as product/product.data gives it
+	 */
+	private array $info = [];
+	/**
+	 * @var ?array<string, string> what {name} and the like stand for in the texts of this page
+	 */
+	private ?array $words = null;
+	/**
+	 * @var array<int, string> types of blocks that every visitor sees at once
+	 */
+	private array $visible = [];
+	/**
+	 * @var array<int, string> the same, with those in tabs
+	 */
+	private array $present = [];
+	/**
+	 * @var array<string, mixed> the block whose tab is made now
+	 */
+	private array $within = [];
 
 	/**
 	 * Page
@@ -56,7 +76,7 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 	 * The whole page: header, side columns when the page has them, blocks and footer
 	 *
 	 * @param array<string, mixed> $page from the model design/builder
-	 * @param array<string, mixed> $data id (of the page's element), heading_title, breadcrumbs and content
+	 * @param array<string, mixed> $data page_id (of the page's element), heading_title, breadcrumbs, and content or product
 	 *
 	 * @return bool false when the page has nothing to show: then the shop shows its own
 	 */
@@ -70,10 +90,33 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 			$this->response->addHeader('Cache-Control: no-store');
 		}
 
-		$data['builder'] = $this->index($page, (string)($data['content'] ?? ''));
+		$product = $data['product'] ?? [];
+
+		$data['builder'] = $this->index($page, (string)($data['content'] ?? ''), $product);
 
 		if ($data['builder'] === '' && !$page['preview']) {
 			return false;
+		}
+
+		$data['extra'] = '';
+		$data['extra_hidden'] = false;
+
+		if ($product) {
+			$missing = $this->missing($data['builder'], $product);
+
+			if ($missing !== '' && !$page['preview']) {
+				$this->log->write('Page Builder: page ' . (int)$page['page_id'] . ' has no ' . $missing . ' for product ' . (int)$product['product_id'] . '. The shop shows its own product page.');
+
+				return false;
+			}
+
+			$data['extra'] = $this->extra($data['builder'], $product);
+
+			// In the editor it comes and goes with the block that shows it
+			if ($page['edit'] && $data['extra'] === '') {
+				$data['extra'] = $product['safety'];
+				$data['extra_hidden'] = true;
+			}
 		}
 
 		$data['title'] = $settings['title'];
@@ -88,12 +131,25 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 
 		$this->document->addStyle('catalog/view/stylesheet/builder.css');
 
+		if ($page['preview'] || $product || array_intersect(['tabs', 'accordion'], $this->present)) {
+			$this->document->addScript('catalog/view/javascript/builder.js', 'footer');
+		}
+
 		$data['column_left'] = $settings['columns'] ? $this->load->controller('common/column_left') : '';
 		$data['column_right'] = $settings['columns'] ? $this->load->controller('common/column_right') : '';
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 
-		$this->response->setOutput($this->load->view('builder/page', $data));
+		$html = $this->load->view('builder/page', $data);
+
+		// A theme from before 3.3 with a page of its own does not know this part. What the law wants is there anyway.
+		if ($data['extra'] !== '' && !str_contains($html, $data['extra'])) {
+			$data['builder'] .= '<div class="container fcb-extra"' . ($page['edit'] ? ' data-fcb-extra' : '') . ($data['extra_hidden'] ? ' hidden' : '') . '>' . $data['extra'] . '</div>';
+
+			$html = $this->load->view('builder/page', $data);
+		}
+
+		$this->response->setOutput($html);
 
 		return true;
 	}
@@ -103,10 +159,15 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 	 *
 	 * @param array<string, mixed> $page    from the model design/builder
 	 * @param string               $content HTML the page had before the builder
+	 * @param array<string, mixed> $product what product/product.data says about the product of this page
 	 *
 	 * @return string the blocks as HTML
 	 */
-	public function index(array $page, string $content = ''): string {
+	public function index(array $page, string $content = '', array $product = []): string {
+		if ($product) {
+			$this->load->language('product/product');
+		}
+
 		$this->load->language('product/thumb');
 		$this->load->language('common/builder');
 		$this->load->model('design/builder');
@@ -116,8 +177,15 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 		$this->blocks = $this->model_design_builder->getBlocks();
 		$this->edit = !empty($page['edit']);
 		$this->content = $content;
+		$this->info = $product;
 
 		$blocks = $page['document']['blocks'] ?? [];
+
+		// The editor sends only the sections that changed, and says what the others have
+		$language = (string)$this->config->get('config_language');
+
+		$this->visible = $page['visible'] ?? Document::visible($blocks, $language);
+		$this->present = $page['present'] ?? Document::visible($blocks, $language, true);
 
 		$this->prepare($blocks);
 
@@ -155,12 +223,26 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 					$content = html_entity_decode($this->model_design_builder->getDraftInformation($information_id)['description'] ?? '', ENT_QUOTES, 'UTF-8');
 				}
 
+				$product = [];
+
+				if (!empty($this->request->get['product_id']) && $this->feature->on('product_page')) {
+					$this->load->model('catalog/product');
+
+					$product_info = $this->model_catalog_product->getProduct((int)$this->request->get['product_id']);
+
+					if ($product_info) {
+						$product = $this->load->controller('product/product.data', $product_info);
+					}
+				}
+
+				$types = static fn (mixed $list): array => is_string($list) ? explode(',', $list) : [];
+
 				$json['html'] = [];
 
 				foreach ($document['blocks'] as $block) {
 					$this->pictures = 0;
 
-					$json['html'][$block['id']] = $this->index(['edit' => true, 'document' => ['blocks' => [$block]]], $content);
+					$json['html'][$block['id']] = $this->index(['edit' => true, 'document' => ['blocks' => [$block]], 'visible' => $types($this->request->post['visible'] ?? ''), 'present' => $types($this->request->post['present'] ?? '')], $content, is_array($product) ? $product : []);
 				}
 			} catch (\LengthException $e) {
 				$json['error'] = $e->getMessage();
@@ -170,6 +252,46 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->addHeader('Cache-Control: no-store');
 		$this->response->setOutput(json_encode($json, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE));
+	}
+
+	/**
+	 * Missing
+	 *
+	 * What a customer cannot do without. A theme or an extension may have changed a block so that it is gone.
+	 *
+	 * @param string               $html
+	 * @param array<string, mixed> $product
+	 *
+	 * @return string
+	 */
+	private function missing(string $html, array $product): string {
+		if (!$product['stopped'] && !str_contains($html, 'id="form-product"')) {
+			return 'form to buy';
+		}
+
+		return $product['price'] && !str_contains($html, 'data-fc-price') ? 'price' : '';
+	}
+
+	/**
+	 * Extra
+	 *
+	 * What the law wants on the page of a product and no block of it shows. It comes after the blocks.
+	 *
+	 * @param string               $html
+	 * @param array<string, mixed> $product
+	 *
+	 * @return string
+	 */
+	private function extra(string $html, array $product): string {
+		$extra = '';
+
+		foreach (['recall' => 'data-fc-recall-notice', 'guarantee' => 'data-fc-garan', 'guarantee_notice' => 'data-fc-guarantee', 'safety' => 'id="product-safety"'] as $key => $mark) {
+			if ($product[$key] && !str_contains($html, $mark)) {
+				$extra .= $product[$key];
+			}
+		}
+
+		return $extra;
 	}
 
 	/**
@@ -292,12 +414,37 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 		// It may have been saved while the extension was not installed, so nobody checked it yet
 		if (!empty($definition['extension'])) {
 			$props = $this->blocks->props($block['type'], $props);
+		} elseif (array_diff_key($definition['fields'], $props)) {
+			// Or before the block had this setting
+			$props += $this->blocks->props($block['type'], []);
+		}
+
+		$own = in_array('product', $definition['kinds'] ?? [], true);
+
+		// Copied from the page of a product to one that has none
+		if ($own && !$this->info && $definition['kinds'] === ['product']) {
+			$this->empty[$block['id']] = true;
+
+			return $this->edit ? $this->wrap($block, '<div class="fcb-note">' . $this->language->get('text_no_product') . '</div>') : '';
 		}
 
 		$data = ['id' => $block['id'], 'language' => $language] + $this->values($definition['fields'], $props);
 
+		if ($own) {
+			$data['product'] = $this->info;
+		}
+
+		if ($block['type'] === 'tab') {
+			$data['within'] = $this->within;
+		}
+
 		if (!empty($definition['container'])) {
-			$data['blocks'] = $this->blocks($block['blocks'] ?? []);
+			if (!empty($definition['child']) && $block['type'] !== 'columns') {
+				$data['parts'] = $this->parts($block, $props);
+				$data['blocks'] = implode('', array_column($data['parts'], 'html'));
+			} else {
+				$data['blocks'] = $this->blocks($block['blocks'] ?? []);
+			}
 
 			if ($data['blocks'] === '') {
 				if ($block['type'] !== 'column' && $block['type'] !== 'section' && !$this->edit) {
@@ -305,7 +452,7 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 				}
 
 				// A place to drop the first block
-				$data['blocks'] = $this->edit && $block['type'] !== 'columns' ? '<div class="fcb-empty"></div>' : '';
+				$data['blocks'] = $this->edit && empty($definition['child']) ? '<div class="fcb-empty"></div>' : '';
 			}
 		}
 
@@ -333,7 +480,11 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 
 				break;
 			case 'column':
-				$classes = ['fcb-gap-' . $props['gap'], 'fcb-valign-' . $props['valign']];
+				$classes = ['fcb-gap-' . $props['gap'], 'fcb-valign-' . $props['valign'], $props['sticky'] ? 'fcb-sticky' : ''];
+
+				break;
+			case 'tab':
+				$classes = ['fcb-gap-' . $props['gap']];
 
 				break;
 			case 'box':
@@ -384,6 +535,10 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 				$data['manufacturers'] = $this->manufacturers($props);
 
 				break;
+			default:
+				if (str_starts_with($block['type'], 'product_')) {
+					$data = $this->part($block['type'], $props, $data);
+				}
 		}
 
 		$view = 'builder/' . $block['type'];
@@ -438,7 +593,7 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 		$missing = false;
 
 		foreach (Document::walk($blocks) as $block) {
-			if (in_array($block['type'], ['columns', 'column', 'box', 'space', 'line', 'heading', 'buttons'], true)) {
+			if (in_array($block['type'], ['columns', 'column', 'box', 'tabs', 'accordion', 'tab', 'space', 'line', 'heading', 'buttons'], true)) {
 				continue;
 			}
 
@@ -515,8 +670,9 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$data[$name] = match ($field['type']) {
-				'line'  => Html::escape((string)$value),
-				'text'  => nl2br(Html::escape((string)$value), false),
+				'line'  => $this->fill(Html::escape((string)$value)),
+				'text'  => $this->fill(nl2br(Html::escape((string)$value), false)),
+				'rich'  => $this->fill((string)$value),
 				'color' => $value === null || $value === '' ? '' : ($value[0] === '#' ? $value : 'var(--' . $value . ')'),
 				'icon'  => Icons::svg((string)$value),
 				'link'  => $this->link(is_array($value) ? $value : []),
@@ -527,6 +683,299 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * On the page of a product, {name} in a text is the name of the product
+	 *
+	 * @param string $html
+	 *
+	 * @return string
+	 */
+	private function fill(string $html): string {
+		if (!$this->info || !str_contains($html, '{')) {
+			return $html;
+		}
+
+		$this->words ??= ['stock' => (string)$this->info['stock']] + $this->model_design_builder->getValues($this->info['product_info']);
+
+		return Document::fill($html, $this->words);
+	}
+
+	/**
+	 * The tabs of a block, or the parts of an extension's one
+	 *
+	 * @param array<string, mixed> $block
+	 * @param array<string, mixed> $props
+	 *
+	 * @return array<int, array<string, mixed>> those with something in them
+	 */
+	private function parts(array $block, array $props): array {
+		$before = $this->within;
+		$parts = [];
+
+		foreach ($block['blocks'] ?? [] as $child) {
+			$this->within = ['id' => $block['id'], 'type' => $block['type'], 'first' => !$parts] + $props;
+
+			$html = $this->blocks([$child]);
+
+			if ($html === '') {
+				continue;
+			}
+
+			$hide = $child['set']['hide'] ?? [];
+
+			$parts[] = [
+				'id'     => $child['id'],
+				'html'   => $html,
+				'hide'   => $hide,
+				'class'  => implode(' ', array_map(static fn (string $device): string => 'fcb-hide-' . $device, $hide)),
+				'active' => false
+			] + $this->values($this->blocks->get($child['type'])['fields'] ?? [], $child['props'] ?? []);
+		}
+
+		$this->within = $before;
+
+		// The one that is open is one that everybody sees
+		if ($parts) {
+			$parts[(int)(array_find_key($parts, static fn (array $part): bool => !$part['hide']) ?? 0)]['active'] = true;
+		}
+
+		return $parts;
+	}
+
+	/**
+	 * A part of a product page
+	 *
+	 * @param string               $type
+	 * @param array<string, mixed> $props
+	 * @param array<string, mixed> $data
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function part(string $type, array $props, array $data): array {
+		$info = $this->info;
+		$product_info = $info['product_info'];
+		$language = 'language=' . $this->config->get('config_language');
+
+		// An address on this page. The shop has a base address, so "#reviews" alone would lead to the home page.
+		$here = strtok((string)$info['safety_link'], '#') . '#';
+
+		switch ($type) {
+			case 'product_gallery':
+				$data['pictures'] = $this->gallery($props);
+
+				if ($props['zoom']) {
+					$this->document->addScript('catalog/view/javascript/jquery/magnific/jquery.magnific-popup.min.js');
+					$this->document->addStyle('catalog/view/javascript/jquery/magnific/magnific-popup.css');
+				}
+
+				break;
+			case 'product_buy':
+				$data['parts'] = $props['parts'];
+
+				// A price that only some visitors see somewhere else is not enough
+				if (!in_array('price', $data['parts'], true) && !in_array('product_price', $this->visible, true)) {
+					array_unshift($data['parts'], 'price');
+				}
+
+				$data['price'] = $this->load->view('builder/product_price', ['product' => $info, 'tax' => true, 'points' => true, 'discounts' => true, 'size' => 'large', 'align' => 'auto']);
+				$data['options'] = $this->load->view('builder/product_options', ['choices' => $props['choices']] + array_intersect_key($info, array_flip(['options', 'upload', 'config_file_max_size', 'error_upload_size'])));
+				$data['cart'] = $this->url->link('common/cart.info', $language);
+				$data['cart_add'] = $this->url->link('checkout/cart.add', $language);
+				$data['here'] = $here;
+				$data['is_edit'] = $this->edit;
+
+				break;
+			case 'product_rating':
+				$data['stars'] = (int)$info['rating'];
+				$data['reviews'] = in_array('product_reviews', $this->present, true) ? $here . 'product-reviews' : '';
+
+				break;
+			case 'product_facts':
+				$data['facts'] = [];
+
+				foreach ($props['parts'] as $part) {
+					$data['facts'] = array_merge($data['facts'], $this->facts($part));
+				}
+
+				break;
+			case 'product_field':
+				$data['value'] = $this->field($props);
+
+				break;
+			case 'product_reviews':
+				$data['review'] = $info['review_status'] ? $this->load->controller('product/review') : '';
+
+				break;
+			case 'product_related':
+				$data['cards'] = $this->cards($this->related($props));
+
+				break;
+			case 'product_safety':
+				// It has to be seen by everybody. When it is not, it comes at the end of the page.
+				$data['empty'] = !in_array('product_safety', $this->present, true);
+
+				break;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * The pictures of the product
+	 *
+	 * @param array<string, mixed> $props
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function gallery(array $props): array {
+		$pictures = [];
+		$sizes = in_array($props['style'], ['grid'], true) ? '(max-width: 767px) 100vw, 33vw' : '(max-width: 767px) 100vw, 50vw';
+
+		foreach (array_unique(array_filter([$this->info['product_info']['image'], ...array_column($this->info['images'], 'image')])) as $file) {
+			$picture = $this->picture((string)$file, $this->info['image_alt'], '50 50', $sizes, 1600);
+
+			if ($picture) {
+				$pictures[] = $picture + ['thumb' => $this->model_tool_image->resize($file, 160, 160)];
+			}
+		}
+
+		return $pictures ?: array_filter([$this->picture('placeholder.png')]);
+	}
+
+	/**
+	 * One line of what is known about the product, or more when there are more codes
+	 *
+	 * @param string $part
+	 *
+	 * @return array<int, array{code: string, label: string, value: string}> nothing when the product does not have it
+	 */
+	private function facts(string $part): array {
+		$info = $this->info;
+
+		if ($part === 'codes') {
+			return array_map(static fn (array $code): array => ['code' => 'code', 'label' => $code['code'], 'value' => (string)$code['value']], $info['product_codes']);
+		}
+
+		$value = $this->fact($part);
+
+		$label = match ($part) {
+			'brand'  => 'text_manufacturer',
+			'weight' => 'text_product_weight',
+			'size'   => 'text_product_size',
+			default  => 'text_' . $part
+		};
+
+		return $value === '' ? [] : [['code' => $part, 'label' => rtrim($this->language->get($label), ': '), 'value' => $value]];
+	}
+
+	/**
+	 * @param string $part
+	 *
+	 * @return string HTML
+	 */
+	private function fact(string $part): string {
+		$info = $this->info;
+		$product_info = $info['product_info'];
+		$point = [$this->language->get('decimal_point'), $this->language->get('thousand_point')];
+
+		switch ($part) {
+			case 'brand':
+				return $info['manufacturer'] === '' ? '' : '<a href="' . $info['manufacturers'] . '">' . $info['manufacturer'] . '</a>';
+			case 'model':
+				return (string)$info['model'];
+			case 'contents':
+				return $info['contents'] ? '<span data-fc-contents>' . $info['contents'] . '</span>' : '';
+			case 'weight':
+				return (float)$product_info['weight'] > 0 ? $this->weight->format((float)$product_info['weight'], (int)$product_info['weight_class_id'], ...$point) : '';
+			case 'size':
+				$sides = array_filter([(float)$product_info['length'], (float)$product_info['width'], (float)$product_info['height']], static fn (float $side): bool => $side > 0);
+
+				if (!$sides) {
+					return '';
+				}
+
+				$last = array_pop($sides);
+
+				return implode('', array_map(static fn (float $side): string => rtrim(rtrim(number_format($side, 2, ...$point), '0'), $point[0]) . ' × ', $sides)) . rtrim(rtrim(number_format($last, 2, ...$point), '0'), $point[0]) . ' ' . trim($this->length->getUnit((int)$product_info['length_class_id']));
+			case 'reward':
+				return $info['reward'] ? (string)$info['reward'] : '';
+			case 'stock':
+				return '<span class="stock"' . ($info['stock_color'] ? ' style="--stock: ' . $info['stock_color'] . ';"' : '') . '>' . $info['stock'] . '</span>';
+		}
+
+		return '';
+	}
+
+	/**
+	 * What one block with a detail of the product shows
+	 *
+	 * @param array<string, mixed> $props
+	 *
+	 * @return string HTML
+	 */
+	private function field(array $props): string {
+		$info = $this->info;
+
+		switch ($props['field']) {
+			case 'logo':
+				$manufacturer_info = $info['manufacturer'] === '' ? [] : $this->model_catalog_manufacturer->getManufacturer((int)$info['product_info']['manufacturer_id']);
+				$picture = $this->picture((string)($manufacturer_info['image'] ?? ''), $info['manufacturer'], '50 50', '10rem', 480);
+
+				return $picture ? '<a href="' . $info['manufacturers'] . '" class="fcb-logo">' . $picture['html'] . '</a>' : '';
+			case 'category':
+				$categories = $this->model_catalog_product->getMainCategories((int)$info['product_id']);
+				$category = end($categories);
+
+				return $category ? '<a href="' . $this->url->link('product/category', 'language=' . $this->config->get('config_language') . '&path=' . $category['path']) . '">' . $category['name'] . '</a>' : '';
+			case 'summary':
+				$text = trim((string)preg_replace('/\s+/u', ' ', strip_tags((string)preg_replace('~<(script|style)\b.*?</\1>|</(p|li|h[1-6]|div|td)>|<br\b[^>]*>~is', ' ', $info['description']))));
+
+				if (fc_strlen($text) > 220) {
+					$text = rtrim((string)preg_replace('/\s+\S*$/u', '', fc_substr($text, 0, 220)), ' .,;:-') . '…';
+				}
+
+				return $text;
+			case 'attribute':
+				foreach ($info['attribute_groups'] as $group) {
+					foreach ($group['attribute'] as $attribute) {
+						if ((int)$attribute['attribute_id'] === ($props['attribute'][0] ?? 0)) {
+							return (string)$attribute['text'];
+						}
+					}
+				}
+
+				return '';
+		}
+
+		return $this->fact($props['field']);
+	}
+
+	/**
+	 * Other products that go with this one
+	 *
+	 * @param array<string, mixed> $props
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function related(array $props): array {
+		$product_id = (int)$this->info['product_id'];
+
+		if ($props['source'] === 'related') {
+			$products = array_filter($this->model_catalog_product->getRelated($product_id), static fn (array $product): bool => !$props['stock'] || $product['quantity'] > 0);
+
+			return array_slice(array_values($products), 0, (int)$props['limit']);
+		}
+
+		$categories = $this->model_catalog_product->getMainCategories($product_id);
+
+		$of = $props['source'] === 'category' ? ['category' => array_filter([(int)(end($categories)['category_id'] ?? 0)])] : ['manufacturer' => array_filter([(int)$this->info['product_info']['manufacturer_id']])];
+
+		// One more, because this product is among them
+		$products = $this->find(['source' => $props['source'], 'sort' => 'default', 'limit' => (int)$props['limit'] + 1, 'stock' => $props['stock']] + $of);
+
+		return array_slice(array_values(array_filter($products, static fn (array $product): bool => (int)$product['product_id'] !== $product_id)), 0, (int)$props['limit']);
 	}
 
 	/**
@@ -675,7 +1124,7 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 			$html .= ' style="object-position:' . str_replace(' ', '% ', $focus) . '%"';
 		}
 
-		return ['src' => $src, 'html' => $html . '/>'];
+		return ['src' => $src, 'large' => end($sources) ?: $src, 'html' => $html . '/>'];
 	}
 
 	/**
@@ -900,7 +1349,9 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 			'categories', 'brands'                => 'text_empty_list',
 			'module'                              => empty($props['code']) ? 'text_empty_module' : 'text_empty_module_output',
 			'content'                             => 'text_empty_content',
-			default                               => 'text_empty'
+			'product_safety'                      => $this->info['safety'] && !in_array('product_safety', $this->present, true) ? 'text_empty_safety' : 'text_empty_product',
+			'product_related'                     => 'text_empty_related',
+			default                               => str_starts_with($type, 'product_') ? 'text_empty_product' : 'text_empty'
 		};
 
 		return $this->language->get($key);

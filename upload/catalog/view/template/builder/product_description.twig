@@ -1,0 +1,7 @@
+{% if product.description|striptags|trim or product.description matches '/<(img|iframe|video|audio|picture|object|embed|svg)\\b/i' or (tags and product.tags) %}
+  <div class="fcb-description fcb-text-{{ text_size }} fcb-measure-{{ width }}">
+    <div{% if fold %} data-fc-fold{% endif %}>{{ product.description }}</div>
+    {% if fold %}<button type="button" class="btn btn-link p-0" data-fc-unfold hidden>{{ text_more }}</button>{% endif %}
+    {% if tags and product.tags %}<p class="fcb-tags">{{ text_tags }} {% for tag in product.tags %}<a href="{{ tag.href }}">{{ tag.tag }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,12 @@
+{% if product.attribute_groups %}
+  <div class="fcb-specs fcb-specs-{{ style }}" style="--fcb-cols:{{ columns }}">
+    {% for group in product.attribute_groups %}
+      <div>
+        {% if names %}<h3>{{ group.name }}</h3>{% endif %}
+        <dl>
+          {% for attribute in group.attribute %}<div><dt>{{ attribute.name }}</dt><dd>{{ attribute.text }}</dd></div>{% endfor %}
+        </dl>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,42 @@
+{% for option in options %}
+  {% set id = option.product_option_id %}
+  {% set chips = choices == 'buttons' and option.type in ['select', 'radio', 'checkbox'] %}
+  <div class="fcb-option{% if option.required %} required{% endif %}">
+    {% if chips or option.type in ['radio', 'checkbox'] %}
+      <div id="label-option-{{ id }}" class="form-label">{{ option.name }}</div>
+      <div id="input-option-{{ id }}" role="{{ option.type == 'checkbox' ? 'group' : 'radiogroup' }}" aria-labelledby="label-option-{{ id }}" class="{{ chips ? 'fcb-chips' : 'fcb-checks' }}">
+        {% if not option.required and option.type != 'checkbox' %}
+          <div{% if not chips %} class="form-check"{% endif %}>
+            <input type="radio" name="option[{{ id }}]" value="" id="input-option-{{ id }}-none" class="form-check-input" checked/>
+            <label for="input-option-{{ id }}-none" class="form-check-label"><span>{{ text_no_choice }}</span></label>
+          </div>
+        {% endif %}
+        {% for value in option.product_option_value %}
+          <div{% if not chips %} class="form-check"{% endif %}>
+            <input type="{{ option.type == 'checkbox' ? 'checkbox' : 'radio' }}" name="option[{{ id }}]{% if option.type == 'checkbox' %}[]{% endif %}" value="{{ value.product_option_value_id }}" id="input-option-value-{{ value.product_option_value_id }}" class="form-check-input"/>
+            <label for="input-option-value-{{ value.product_option_value_id }}" class="form-check-label">{% if value.image %}<img src="{{ value.image }}" alt="" width="50" height="50"/> {% endif %}<span>{{ value.name }}{% if value.price %} <small>{{ value.price_prefix }}{{ value.price }}</small>{% endif %}</span></label>
+          </div>
+        {% endfor %}
+      </div>
+    {% elseif option.type == 'file' %}
+      <label for="button-upload-{{ id }}" class="form-label">{{ option.name }}</label>
+      <div>
+        <button type="button" id="button-upload-{{ id }}" data-fc-toggle="upload" data-fc-url="{{ upload }}" data-fc-target="#input-option-{{ id }}" data-fc-size-max="{{ config_file_max_size }}" data-fc-size-error="{{ error_upload_size }}" class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+        <input type="hidden" name="option[{{ id }}]" value="" id="input-option-{{ id }}"/>
+      </div>
+    {% else %}
+      <label for="input-option-{{ id }}" class="form-label">{{ option.name }}</label>
+      {% if option.type == 'select' %}
+        <select name="option[{{ id }}]" id="input-option-{{ id }}" class="form-select">
+          <option value="">{{ text_select }}</option>
+          {% for value in option.product_option_value %}<option value="{{ value.product_option_value_id }}">{{ value.name }}{% if value.price %} ({{ value.price_prefix }}{{ value.price }}){% endif %}</option>{% endfor %}
+        </select>
+      {% elseif option.type == 'textarea' %}
+        <textarea name="option[{{ id }}]" rows="4" id="input-option-{{ id }}" class="form-control">{{ option.value }}</textarea>
+      {% else %}
+        <input type="{{ {'date': 'date', 'time': 'time', 'datetime': 'datetime-local'}[option.type]|default('text') }}" name="option[{{ id }}]" value="{{ option.value }}" id="input-option-{{ id }}" class="form-control"/>
+      {% endif %}
+    {% endif %}
+    <div id="error-option-{{ id }}" class="invalid-feedback"></div>
+  </div>
+{% endfor %}

@@ -1,0 +1,6 @@
+{% if within.type == 'accordion' %}
+  <details{% if within.open and within.first %} open{% endif %}{% if within.single %} name="fcb-{{ within.id }}"{% endif %}>
+    <summary><span{{ edit.title }}>{{ title }}</span></summary>
+    <div class="fcb-inside fcb-gap-{{ gap }}">{{ blocks }}</div>
+  </details>
+{% else %}{{ blocks }}{% endif %}

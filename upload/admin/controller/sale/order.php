@@ -1462,6 +1462,11 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		$this->load->language('common/business', 'business');
 
+		$legal = new \Fcommerce\System\Library\Legal($this->registry);
+		$company_texts = $legal->texts('common/company', (string)$this->config->get('config_language'));
+
+		$data['text_company'] = $company_texts['text_company'];
+
 		$data['title'] = $this->language->get('text_invoice');
 		$data['text_business'] = $this->language->get('business_text_invoice');
 
@@ -1685,6 +1690,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 					'store_address'    => nl2br($store_address),
 					'store_email'      => $store_email,
 					'store_telephone'  => $store_telephone,
+					'company'          => $this->feature->in('company', (int)$order_info['store_id'], 'invoice') ? array_diff_key($legal->company((int)$order_info['store_id'], (int)$this->config->get('config_language_id'), $company_texts), ['email' => '', 'telephone' => '']) : [],
 					'email'            => $order_info['email'],
 					'telephone'        => $order_info['telephone'],
 					'shipping_address' => $shipping_address,

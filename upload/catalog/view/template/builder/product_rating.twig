@@ -1,0 +1,6 @@
+{% if product.review_status and (always or product.product_info.reviews) %}
+  <p class="fcb-rating fcb-align-{{ align }}">
+    <span class="fcb-stars" role="img" aria-label="{{ text_stars|format(stars) }}">{% for i in 1..5 %}<span{% if i > stars %} class="fcb-off"{% endif %}></span>{% endfor %}</span>
+    {% if reviews %}<a href="{{ reviews }}">{{ product.text_reviews }}</a>{% if write %} <a href="{{ reviews }}">{{ text_write }}</a>{% endif %}{% else %}<span>{{ product.text_reviews }}</span>{% endif %}
+  </p>
+{% endif %}

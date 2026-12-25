@@ -85,6 +85,8 @@ $_['text_warnings']              = 'Warnings';
 $_['text_documents']             = 'Documents';
 $_['text_document_upload']       = 'The file is here. Save the product to keep it.';
 $_['text_all_languages']         = 'All languages';
+$_['text_builder']               = 'Give this product a page of its own, made of blocks.';
+$_['text_builder_used']          = 'This product has a page of its own in the Page Builder: %s.';
 $_['text_guarantee']             = 'Guarantee of the maker';
 $_['text_warning_age_3']         = 'Not for children under 36 months';
 $_['text_warning_small_parts']   = 'Small parts, choking hazard';
@@ -219,6 +221,7 @@ $_['help_guarantee_model']       = 'Leave it empty to use the model of the produ
 $_['help_points']                = 'Number of points needed to buy this item. If you don\'t want this product to be purchased with points leave as 0.';
 
 // Button
+$_['button_builder']             = 'Open in the Page Builder';
 $_['button_export']              = 'Export to Excel';
 $_['button_contents']            = 'Contents for price per unit';
 $_['button_document']            = 'Add a PDF';

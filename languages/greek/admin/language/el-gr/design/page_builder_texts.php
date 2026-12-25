@@ -126,3 +126,13 @@ $_['design_visit_text_3']        = 'Ο αριθμός τηλεφώνου σας'
 $_['design_call_title']          = 'Δεν ξέρετε τι να διαλέξετε;';
 $_['design_call_text']           = '<p>Γράψτε μας και θα σας βοηθήσουμε να το βρείτε.</p>';
 $_['design_call_button']         = 'Επικοινωνία';
+
+// Pages for products
+$_['design_product_description'] = 'Περιγραφή';
+$_['design_product_attributes']  = 'Προδιαγραφές';
+$_['design_product_reviews']     = 'Κριτικές ({reviews})';
+$_['design_product_delivery']    = 'Αποστολή και επιστροφές';
+$_['design_product_delivery_text'] = '<p>Πόσο γρήγορα φτάνει μια παραγγελία, πόσο κοστίζει η αποστολή και πώς ένας πελάτης επιστρέφει κάτι.</p>';
+$_['design_product_safety']        = 'Ασφάλεια και κατασκευαστής';
+$_['design_product_related']       = 'Ίσως σας αρέσουν επίσης';
+$_['design_product_similar']       = 'Περισσότερα από {category}';

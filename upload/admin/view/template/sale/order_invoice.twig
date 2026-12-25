@@ -52,14 +52,25 @@
             </div>
           </div>
         </div>
-        <div class="col">
-          <div class="form-control-plaintext p-0 border rounded mb-3">
-            <div class="lead p-2"><strong>{{ text_store_address }}</strong>
-              <br/>
-              {{ order.store_address }}
+        {% if order.company %}
+          <div class="col">
+            <div class="form-control-plaintext p-0 border rounded mb-3">
+              <div class="lead p-2"><strong>{{ text_company }}</strong>
+                {% for line in order.company %}<br/>
+                  {{ line }}{% endfor %}
+              </div>
             </div>
           </div>
-        </div>
+        {% else %}
+          <div class="col">
+            <div class="form-control-plaintext p-0 border rounded mb-3">
+              <div class="lead p-2"><strong>{{ text_store_address }}</strong>
+                <br/>
+                {{ order.store_address }}
+              </div>
+            </div>
+          </div>
+        {% endif %}
         <div class="col">
           <div class="form-control-plaintext p-0 border rounded mb-3">
             <div class="lead p-2"><strong>{{ text_store_telephone }}</strong>

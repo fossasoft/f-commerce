@@ -16,7 +16,7 @@ An update switches nothing off.
 | Products | Reviews, wish list, compare, specials page, brand pages, search suggestions, suggestions in the cart, subscriptions, downloads, campaigns |
 | Orders and checkout | Checkout without an account, invoices for companies, free shipping bar, coupons, reward points, store credit, returns, payment problems |
 | Customers | Newsletter, affiliates, customer flags, customers online, customer activity |
-| Pages and design | Blog, comments, contact page, site map page, currency menu, language menu, Page Builder, Theme Builder, custom code |
+| Pages and design | Blog, comments, contact page, site map page, currency menu, language menu, Page Builder, Page Builder for products, Theme Builder, custom code |
 | Search engines and AI assistants | Structured data, sitemap.xml, llms.txt, pages as Markdown, IndexNow |
 | System | REST API, lists of orders and customers |
 | Extensions | What your extensions add |

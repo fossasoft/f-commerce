@@ -14,7 +14,7 @@ f-commerce is free, open source shop software that you install on your own hosti
 - [Selling in the EU](legal.md): withdrawals, order terms, the lowest price of 30 days, prices per unit, product safety, recalls, cookies, newsletters and accessibility
 - [Shop tools](shop-tools.md): sale campaigns, availability colours, customer flags, live carts, Excel export and postcodes
 - [SEO](seo.md): page addresses, titles, redirects, structured data, sitemaps and `llms.txt`
-- [Page Builder](page-builder.md): build the home page, information pages and campaign pages out of blocks
+- [Page Builder](page-builder.md): build the home page, information pages, campaign pages and product pages out of blocks
 - [Theme builder](theme-builder.md): colours, corners, font, dark mode and custom CSS, with a live preview
 - [Extensions](extensions.md): install plugins and themes by hand and keep them up to date
 - [Updates](updates.md): update f-commerce itself from GitHub releases, backups and restore

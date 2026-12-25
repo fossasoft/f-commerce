@@ -28,6 +28,19 @@ class Designs {
 	 */
 	public const SECTIONS = ['hero', 'cover', 'offer', 'side_right', 'side_left', 'benefits', 'benefits_cards', 'latest', 'special', 'bestseller', 'product', 'categories', 'categories_round', 'brands', 'quotes', 'steps', 'faq', 'story', 'visit', 'call'];
 	/**
+	 * Pages for products. Each has the buy box, once.
+	 */
+	public const PRODUCTS = [
+		'product_classic'  => ['product_main', 'product_tabs', 'product_safety', 'product_related'],
+		'product_showcase' => ['product_large', 'product_reviews', 'product_related'],
+		'product_story'    => ['product_cover', 'product_order', 'side_left', 'benefits_cards:launch', 'product_details', 'product_reviews', 'product_related'],
+		'product_compact'  => ['product_short', 'product_details', 'product_related:similar']
+	];
+	/**
+	 * Sections with something of the product, one at a time
+	 */
+	public const PRODUCT_SECTIONS = ['product_tabs', 'product_details', 'product_reviews', 'product_related'];
+	/**
 	 * @var array<string, array<string, string>>
 	 */
 	private array $texts;
@@ -205,6 +218,87 @@ class Designs {
 					$heading($text('title'), ['level' => 'h1', 'size' => 'xlarge']),
 					$block('text', ['text' => $text('text'), 'size' => 'large', 'align' => 'center'])
 				]);
+			case 'product_main':
+				return $block('section', ['space_top' => 'small', 'space_bottom' => 'medium'], [
+					$block('columns', ['layout' => '1-1', 'gap' => 'large'], [
+						$block('column', [], [$block('product_gallery', ['style' => 'below'])]),
+						$block('column', ['gap' => 'medium'], [
+							$block('product_title'),
+							$block('product_rating'),
+							$block('product_facts'),
+							$block('product_badges'),
+							$block('product_price'),
+							$block('product_buy')
+						])
+					])
+				]);
+			case 'product_large':
+				return $block('section', ['space_top' => 'small', 'space_bottom' => 'large'], [
+					$block('columns', ['layout' => '2-1', 'gap' => 'large', 'stack' => 'tablet'], [
+						$block('column', [], [$block('product_gallery', ['style' => 'grid', 'ratio' => '3-4', 'fit' => 'fill', 'frame' => false, 'corners' => 'none'])]),
+						$block('column', ['gap' => 'medium', 'sticky' => true], [
+							$block('product_field', ['field' => 'brand', 'text_size' => 'small', 'color' => 'muted-foreground']),
+							$block('product_title', ['size' => 'large']),
+							$block('product_rating', ['write' => false, 'always' => false]),
+							$block('product_price'),
+							$block('product_buy', ['choices' => 'buttons', 'bar' => true, 'parts' => ['options', 'subscription', 'button', 'stock', 'wishlist', 'assurance']]),
+							$this->details(false)
+						])
+					])
+				]);
+			case 'product_cover':
+				return $block('section', ['background' => 'muted', 'space_top' => 'large', 'space_bottom' => 'large'], [
+					$block('columns', ['layout' => '1-1', 'gap' => 'large', 'valign' => 'center', 'reverse' => true], [
+						$block('column', ['gap' => 'medium', 'valign' => 'center'], [
+							$block('product_field', ['field' => 'category', 'text_size' => 'small', 'color' => 'muted-foreground']),
+							$block('product_title', ['size' => 'huge']),
+							$block('product_field', ['field' => 'summary', 'text_size' => 'large']),
+							$block('product_rating', ['write' => false, 'always' => false])
+						]),
+						$block('column', [], [$block('product_gallery', ['style' => 'swipe', 'corners' => 'large'])])
+					])
+				]);
+			case 'product_order':
+				return $block('section', ['width' => 'narrow', 'space_top' => 'large', 'space_bottom' => 'medium'], [
+					$block('product_buy', ['style' => 'card', 'choices' => 'buttons', 'bar' => true, 'parts' => ['price', 'options', 'subscription', 'button', 'stock', 'assurance']])
+				]);
+			case 'product_short':
+				return $block('section', ['space_top' => 'small', 'space_bottom' => 'medium'], [
+					$block('columns', ['layout' => '1-1-1', 'gap' => 'large', 'stack' => 'tablet'], [
+						$block('column', [], [$block('product_gallery', ['style' => 'below'])]),
+						$block('column', ['gap' => 'medium'], [
+							$block('product_title', ['size' => 'medium']),
+							$block('product_rating', ['write' => false, 'always' => false]),
+							$block('product_facts', ['style' => 'table', 'parts' => ['brand', 'model', 'codes', 'contents', 'weight', 'size']]),
+							$block('product_badges')
+						]),
+						$block('column', [], [$block('product_buy', ['style' => 'card', 'parts' => ['price', 'stock', 'options', 'subscription', 'button', 'wishlist', 'assurance']])])
+					])
+				]);
+			case 'product_tabs':
+				return $block('section', ['space_top' => 'small', 'space_bottom' => 'medium'], [
+					$block('tabs', [], [
+						$block('tab', ['title' => $this->text('design_product_description')], [$block('product_description')]),
+						$block('tab', ['title' => $this->text('design_product_attributes')], [$block('product_attributes')]),
+						$block('tab', ['title' => $this->text('design_product_reviews')], [$block('product_reviews')])
+					])
+				]);
+			case 'product_details':
+				return $block('section', ['width' => 'narrow', 'space_top' => 'medium', 'space_bottom' => 'medium'], [$this->details(true)]);
+			case 'product_reviews':
+				return $block('section', ['width' => 'narrow'], [
+					$block('heading', ['text' => $this->text('design_product_reviews')]),
+					$block('product_reviews')
+				]);
+			case 'product_safety':
+				return $block('section', ['space_top' => 'small', 'space_bottom' => 'medium'], [$block('product_safety')]);
+			case 'product_related':
+				$similar = $words === 'similar';
+
+				return $block('section', [], [
+					$block('heading', ['text' => $this->text('design_product_' . ($similar ? 'similar' : 'related'))]),
+					$block('product_related', ['source' => $similar ? 'category' : 'related', 'limit' => 8, 'view' => $similar ? 'slide' : 'grid'])
+				]);
 			case 'call':
 				return $block('section', ['space_top' => 'medium', 'space_bottom' => 'large'], [
 					$block('box', ['background' => 'primary', 'padding' => 'large', 'corners' => 'large', 'border' => false, 'align' => 'center', 'gap' => 'medium'], [
@@ -219,6 +313,24 @@ class Designs {
 	}
 
 	/**
+	 * What is worth knowing about a product, one below the other, to open and close
+	 *
+	 * @param bool $all with the text about delivery and the details of safety
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function details(bool $all): array {
+		$tab = fn (string $title, string $type, array $props = []): array => ['type' => 'tab', 'props' => ['title' => $this->text('design_product_' . $title)], 'blocks' => [['type' => $type, 'props' => $props]]];
+
+		return ['type' => 'accordion', 'props' => ['open' => true], 'blocks' => array_values(array_filter([
+			$tab('description', 'product_description'),
+			$tab('attributes', 'product_attributes', ['style' => 'plain']),
+			$tab('delivery', 'text', ['text' => $this->text('design_product_delivery_text')]),
+			$all ? $tab('safety', 'product_safety') : null
+		]))];
+	}
+
+	/**
 	 * Page
 	 *
 	 * @param string $name
@@ -226,6 +338,6 @@ class Designs {
 	 * @return array<int, array<string, mixed>> its sections
 	 */
 	public function page(string $name): array {
-		return array_values(array_filter(array_map(fn (string $section): array => $this->section($section), self::PAGES[$name] ?? [])));
+		return array_values(array_filter(array_map(fn (string $section): array => $this->section($section), self::PAGES[$name] ?? self::PRODUCTS[$name] ?? [])));
 	}
 }

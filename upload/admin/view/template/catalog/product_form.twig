@@ -1331,6 +1331,12 @@
             </div>
 
             <div id="tab-design" class="tab-pane">
+              {% if builder %}
+                <div class="alert alert-info d-flex flex-wrap align-items-center gap-2">
+                  <span class="flex-fill"><i class="fa-solid fa-info-circle"></i> {{ text_builder }}</span>
+                  {% if not builder_used %}<a href="{{ builder }}" class="btn btn-light btn-sm"><i class="fa-solid fa-table-cells-large"></i> {{ button_builder }}</a>{% endif %}
+                </div>
+              {% endif %}
               <div class="table-responsive">
                 <table id="product-layout" class="table table-bordered table-hover">
                   <thead>

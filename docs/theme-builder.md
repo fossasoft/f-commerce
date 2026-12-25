@@ -47,7 +47,7 @@ The preview needs the shop and the admin on the same address. When they are not,
 
 The theme builder covers colours and shapes. For other changes:
 
-- **[Page Builder](page-builder.md)** (Design > Page Builder) builds the home page, information pages and campaign pages out of blocks.
+- **[Page Builder](page-builder.md)** (Design > Page Builder) builds the home page, information pages, campaign pages and product pages out of blocks.
 - **Layouts** (Design > Layouts) choose which modules show on which pages.
 - **Theme Editor** (Design > Theme Editor) changes single templates. Changes are stored in the database, so updates keep them.
 - **A theme extension** can replace templates and styles. See [extensions](extensions.md).

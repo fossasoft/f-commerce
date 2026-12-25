@@ -522,6 +522,11 @@ class Product extends \Fcommerce\System\Engine\Model {
 
 		$safety->delete($product_id);
 
+		// Page Builder
+		$this->load->model('design/page_builder');
+
+		$this->model_design_page_builder->deleteAssignments('product', $product_id);
+
 		// Review
 		$this->load->model('catalog/review');
 

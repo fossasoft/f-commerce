@@ -329,12 +329,16 @@ $_['option_style_card']  = 'Card';
 | `link` | A page of the shop or an address | `link.href` and `link.attributes` |
 | `ids` | `'of' => 'product'`, `'category'` or `'manufacturer'`, up to `max` | A list of ids |
 | `items` | A list of things with `fields` of their own, up to `max` | A list |
+| `order` | Parts from `options` that can be sorted and left out. Those in `always` stay | A list of the parts, in their order |
 
 - `translate` gives a text for each language. The template gets the one of the visitor.
 - `tab` is `content` (default) or `look`. `if` shows a field only with some values of another one: `'if' => ['style' => ['card']]`.
 - `{{ edit.title }}` in the tag around a translated text lets people click it and write. Visitors never get it.
 - `'group' => 'shop'` puts the block in another group of the editor: `layout`, `content`, `shop` or `extension`.
 - `'container' => true` makes a block that other blocks go into. The template prints them with `{{ blocks }}`.
+- `'kinds' => ['product']` offers the block only on these pages: `home`, `information` (campaign pages too) or `product`. On a product page the template and the controller get everything about the product in `product`.
+- `'once' => true` allows the block once on a page.
+- Do not call a setting `id`, `language`, `edit`, `blocks`, `product` or `empty`: the shop uses these names itself.
 
 With `'controller' => true` the shop asks your controller for data first. Return a list, or `false` when there is nothing to show. The page then goes without the block:
 

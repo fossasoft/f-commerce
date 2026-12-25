@@ -778,8 +778,8 @@ $(document).ready(function() {
 
     $(document).on('change input', '#form-product', function() {
         var form = this;
-        var target = document.querySelector('[data-fc-unit-price]');
-        var url = target ? target.getAttribute('data-fc-unit-price') : '';
+        var target = $('[data-fc-unit-price]');
+        var url = target.attr('data-fc-unit-price') || '';
 
         if (!url) {
             return;
@@ -796,19 +796,22 @@ $(document).ready(function() {
                     return;
                 }
 
-                $(target).html(json['text']);
+                target.html(json['text']);
 
                 if (json['contents']) {
                     $('[data-fc-contents]').html(json['contents']);
                 }
 
-                $('[data-fc-unit-discount]').each(function(i) {
-                    $(this).children().html((json['discounts'] || [])[i] || '');
+                // A page can show the price in two places
+                $('[data-fc-unit-discount]').closest('ul').each(function() {
+                    $(this).find('[data-fc-unit-discount]').each(function(i) {
+                        $(this).children().html((json['discounts'] || [])[i] || '');
+                    });
                 });
             }).fail(function() {
                 // No price is better than the one of another size
                 if (count == unit.count) {
-                    $(target).empty();
+                    target.empty();
                 }
             });
         }, 250);

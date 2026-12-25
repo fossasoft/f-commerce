@@ -1,0 +1,10 @@
+{% if parts %}
+  <div class="fcb-tabs-bar fcb-tabs-{{ style }} fcb-tabs-{{ align }}" role="tablist">
+    {% for part in parts %}
+      <button type="button" role="tab" id="tab-{{ part.id }}-label" data-bs-toggle="tab" data-bs-target="#tab-{{ part.id }}" data-fcb-tab="{{ part.id }}" aria-controls="tab-{{ part.id }}" aria-selected="{{ part.active ? 'true' : 'false' }}"{% if not part.active %} tabindex="-1"{% endif %} class="{% if part.active %}active{% endif %}{% if part.class %} {{ part.class }}{% endif %}">{{ part.title ?: loop.index }}</button>
+    {% endfor %}
+  </div>
+  <div class="tab-content">
+    {% for part in parts %}<div id="tab-{{ part.id }}" role="tabpanel" aria-labelledby="tab-{{ part.id }}-label" class="tab-pane{% if part.active %} show active{% endif %}">{{ part.html }}</div>{% endfor %}
+  </div>
+{% endif %}

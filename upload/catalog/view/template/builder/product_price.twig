@@ -1,0 +1,15 @@
+{% if product.price %}
+  <div class="fcb-price fcb-price-{{ size }} fcb-align-{{ align }}" data-fc-price>
+    <p class="fcb-amount">
+      {% if product.special %}<span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>{% if product.price_lowest %} <small>{{ text_price_lowest }}</small>{% endif %}{% else %}<span class="price-new">{{ product.price }}</span>{% endif %}
+    </p>
+    {% if product.unit_price %}<p class="price-unit-main">{{ product.unit_price }}</p>{% endif %}
+    {% if tax and product.tax %}<p>{{ text_tax }} {{ product.tax }}</p>{% endif %}
+    {% if points and product.points %}<p>{{ text_points }} {{ product.points }}</p>{% endif %}
+    {% if discounts and product.discounts %}
+      <ul>
+        {% for discount in product.discounts %}<li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }} <span data-fc-unit-discount>{{ discount.unit_price }}</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endif %}

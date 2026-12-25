@@ -257,6 +257,12 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		$args = '&product_id=' . $product_id;
 		$url = $this->link('product/product', $args);
 		$name = Library::plain($product_info['name']);
+
+		// The questions and answers of its page in the Page Builder count too
+		$this->load->model('design/builder');
+
+		$text = $this->config->get('seo_schema_faq') ? $this->model_design_builder->getProductText($product_info) : '';
+
 		$description = Library::plain($product_info['meta_description'] ?: $product_info['description'], 5000);
 		$image = $this->picture($product_info['image']);
 
@@ -377,7 +383,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 			'image'       => $image,
 			'og'          => 'product',
 			'properties'  => $og,
-			'schema'      => array_merge($schemas, $this->questions($product_info['description'], $url))
+			'schema'      => array_merge($schemas, $this->questions($text, $url))
 		];
 	}
 

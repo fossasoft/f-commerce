@@ -1,5 +1,8 @@
 <?php
 namespace Fcommerce\Admin\Controller\Design;
+
+use Fcommerce\System\Library\Builder\Document;
+
 /**
  * Class Page Publish
  *
@@ -43,9 +46,20 @@ class PagePublish extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 
+			// A product page on which nobody can buy
+			$document = Document::decode((string)$page_info['draft']);
+
+			if (!$json && (!$document || Document::lacks($document, $this->model_design_page_builder->getBlocks(), $page_info['kind']))) {
+				$json['error'] = $this->language->get($document ? 'error_keep' : 'error_document');
+			}
+
 			// What is published is what the editor shows: not the changes of somebody else in the meantime
-			if (!$json && !$this->model_design_page_builder->publish((int)$page_info['page_id'], (int)($this->request->post['version'] ?? 0), $this->user->getUserName(), $date)) {
+			if (!$json && !$this->model_design_page_builder->publish((int)$page_info['page_id'], (int)($this->request->post['version'] ?? 0), $this->user->getUserName(), $date, (string)($this->request->post['state'] ?? ''))) {
 				$json['error'] = $this->language->get('error_changed');
+
+				if ($page_info['kind'] === 'product') {
+					$json['used'] = $this->load->controller('design/page_builder.products', (int)$page_info['target_id']);
+				}
 			}
 
 			if (!$json) {
@@ -70,7 +84,7 @@ class PagePublish extends \Fcommerce\System\Engine\Controller {
 		if ($page_info) {
 			$this->model_design_page_builder->unpublish((int)$page_info['page_id']);
 
-			$json['success'] = $this->language->get($page_info['landing'] ? 'text_unpublished_landing' : 'text_unpublished');
+			$json['success'] = $this->language->get($page_info['landing'] ? 'text_unpublished_landing' : ($page_info['kind'] === 'product' ? 'text_unpublished_product' : 'text_unpublished'));
 		}
 
 		$this->answer($json);

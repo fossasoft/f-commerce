@@ -4,6 +4,40 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.3.0: Build your product pages
+
+Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.3.0) · [Changes since 3.2.0](https://github.com/fossasoft/f-commerce/compare/v3.2.0...v3.3.0)
+
+**The [Page Builder](docs/page-builder.md#product-pages) makes product pages.** One page is for all products, for some categories or for a single product, and each product fills it with its own name, pictures, price and texts.
+
+### Product pages
+
+- **Four ready designs:** classic, large pictures, a story, and short and clear.
+- **Thirteen blocks of a product:** pictures (five ways to show them), name, price, buy box, stars, badges, facts, one detail, description, specifications, reviews, related products, and safety with the manufacturer.
+- **The buy box is yours to arrange:** the order of its parts, options as lists or as buttons, your own words on the button, and a bar with the price and the button at the bottom of phones.
+- **Texts that follow the product.** `Why {name}?` shows the name of each product. Brand, model, category, price, number of reviews and availability work the same way.
+- **The nearest page wins:** one for the product, then its category, then the category above, then all products. The list says when another page comes first.
+- **Look at it with any product** while you work: one without a picture, one on sale, one with many options.
+- **A customer can always buy.** The buy box cannot be deleted or hidden, and when something is wrong with a page, visitors get the product page of the theme.
+- **What the law asks for stays:** lowest price, price per unit, recalls, guarantee and safety details show by themselves.
+- Dates, drafts, older versions, languages and rights work as on the other pages. Each store can have product pages of its own.
+
+### More in the Page Builder
+
+- **Tabs** and **texts to open**, on every page. They work with the keyboard, and a link to something inside opens them.
+- A column can **stay in view** while the others scroll.
+
+### Invoices
+
+- The invoice that you print has your company details from **System > EU law**: legal name, address, register number and VAT number. **System > Features** has a box to leave them out.
+
+### Corrected
+
+- Only somebody who may publish can delete a page that has a date to be published.
+- The search fields in the Page Builder tell screen readers when their list is open and which line is chosen.
+
+**After the update:** product pages look as before until you publish one in **Design > Page Builder**. To do without it, switch off **Page Builder for products** in **System > Features**. When you filled in your company details, the printed invoice shows them in place of the address of the store.
+
 ## 3.2.0: Features on and off
 
 Released 25 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.2.0) · [Changes since 3.1.1](https://github.com/fossasoft/f-commerce/compare/v3.1.1...v3.2.0)

@@ -11,6 +11,8 @@ $_['text_filter']             = 'Filter';
 $_['text_default']            = 'Default';
 $_['text_general']            = 'General';
 $_['text_meta']               = 'Meta Tags';
+$_['text_builder']            = 'Give the products of this category a page of their own, made of blocks.';
+$_['text_builder_used']       = 'The products of this category have a page in the Page Builder: %s.';
 $_['text_keyword']            = 'Do not use spaces, instead replace spaces with - and make sure the SEO URL is globally unique.';
 
 // Column
@@ -19,6 +21,9 @@ $_['column_name']             = 'Category Name';
 $_['column_status']           = 'Status';
 $_['column_sort_order']       = 'Sort Order';
 $_['column_action']           = 'Action';
+
+// Button
+$_['button_builder']          = 'Open in the Page Builder';
 
 // Entry
 $_['entry_name']              = 'Category Name';

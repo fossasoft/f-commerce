@@ -287,6 +287,12 @@ shop('cache', 'flush');
 check('a theme with an old footer shows it too', substr_count(visit($home)[1], 'data-fc-company'), 1);
 sql("DELETE FROM fc_theme WHERE route = 'common/footer'");
 shop('cache', 'flush');
+$order_id = (int)value('SELECT MAX(order_id) FROM fc_order WHERE order_status_id > 0');
+$invoice = static fn (): string => words(adminRequest('sale/order.invoice&order_id=' . $order_id . $session));
+check('and on the printed invoice', str_contains($printed = $invoice(), 'Test Company, Ltd') && str_contains($printed, 'HRB 12345') && str_contains($printed, 'DE123456789'), true);
+shop('feature', 'off', 'company', '--place=invoice');
+check('unless it is off there', [str_contains($invoice(), 'HRB 12345'), str_contains(words(visit($home)[1]), 'HRB 12345')], [false, true]);
+shop('feature', 'on', 'company', '--place=invoice');
 setting('legal_company_name', '');
 check('without a name there is nothing', str_contains(visit($home)[1], 'data-fc-company'), false);
 

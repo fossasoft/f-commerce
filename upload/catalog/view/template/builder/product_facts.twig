@@ -1,0 +1,5 @@
+{% if facts %}
+  <dl class="fcb-facts fcb-facts-{{ style }}">
+    {% for fact in facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}
+  </dl>
+{% endif %}

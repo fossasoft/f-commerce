@@ -203,7 +203,12 @@ To change a block, copy its template from `catalog/view/template/builder/` to `t
 
 In your stylesheet, each block has a class with its name, such as `.fcb-banner` or `.fcb-quote`, and a section has its background, such as `.fcb-bg-muted`. `catalog/view/stylesheet/builder.css` is loaded only on these pages, before yours.
 
-A copy of `common/home.twig` or `information/information.twig` is used until the shop owner publishes that page in the Page Builder.
+A copy of `common/home.twig`, `information/information.twig` or `product/product.twig` is used until the shop owner publishes that page in the Page Builder.
+
+From f-commerce 3.3.0 there are blocks for product pages, `builder/product_….twig`. They get the same data as `product/product.twig`, in `product`: `product.price`, `product.options`, `product.images` and so on. In your copies keep:
+
+- in `product_buy.twig`: `id="form-product"`, the names of the fields, `id="input-…"` and `id="error-…"`, and the hidden field `stay`. Without the form, visitors get the product page of the theme.
+- in `product_price.twig`: `data-fc-price`, for the same reason.
 
 ### Add data to a template
 
