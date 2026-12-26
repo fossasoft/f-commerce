@@ -4,6 +4,22 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.4.3: Every page in your language
+
+Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.3) · [Changes since 3.4.2](https://github.com/fossasoft/f-commerce/compare/v3.4.2...v3.4.3)
+
+**Some pages of the admin were in English in every language.** They now use the language that you chose: **System > Shop health**, the payment exceptions, and the lists of orders and customers. Extensions that had the same problem are corrected too.
+
+- **There is a [French language pack](https://github.com/fossasoft/f-commerce-french)**, for the whole shop and admin. See [languages](docs/languages.md).
+- **The Greek pack** has the Greek names of Ivory Coast and Laos. A shop that already has Greek keeps its own names: change them in **System > Localisation > Countries**.
+
+**After the update:** update your language pack in **Extensions > Installer** too.
+
+### For developers
+
+- `$this->load->language()` gives back the texts in the language of the page. Before, it gave back the English ones.
+- **The language packs have moved to their own repositories**, [Greek](https://github.com/fossasoft/f-commerce-greek) and [French](https://github.com/fossasoft/f-commerce-french). `tools/language-pack/pack.mjs` takes the path of a pack. See [make a language pack](docs/languages.md#make-a-language-pack).
+
 ## 3.4.2: Imports by themselves
 
 Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.2) · [Changes since 3.4.1](https://github.com/fossasoft/f-commerce/compare/v3.4.1...v3.4.2)
