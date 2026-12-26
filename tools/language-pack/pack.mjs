@@ -5,6 +5,8 @@
 //   node tools/language-pack/pack.mjs new <folder> <code> <name> [locale]
 //                                                           starts a pack from the English files, to translate
 //
+// A pack that lives in its own repository is named by its path, such as ../f-commerce-french/french
+//
 // A pack folder:
 //   install.json                       name, description, and "language": { code, name, locale }
 //   admin/language/<code>/...          the admin, as admin/language/en-gb/ in the core
@@ -50,12 +52,17 @@ function files(dir, base = dir) {
 	}).sort();
 }
 
+// Where a pack is: languages/<folder>, or a path to a pack outside this repository
+function home(pack) {
+	return pack.includes('/') ? path.resolve(pack) : path.join(languages, pack);
+}
+
 function folders(list) {
 	const all = fs.readdirSync(languages, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 
 	for (const name of list) {
-		if (!all.includes(name)) {
-			throw new Error('No pack languages/' + name);
+		if (!fs.existsSync(path.join(home(name), 'install.json'))) {
+			throw new Error('No pack ' + (name.includes('/') ? name : 'languages/' + name));
 		}
 	}
 
@@ -63,10 +70,10 @@ function folders(list) {
 }
 
 function info(folder) {
-	const data = JSON.parse(fs.readFileSync(path.join(languages, folder, 'install.json'), 'utf8'));
+	const data = JSON.parse(fs.readFileSync(path.join(home(folder), 'install.json'), 'utf8'));
 	const language = data.language || {};
 
-	if (!/^[a-z0-9_]+$/.test(folder)) {
+	if (!/^[a-z0-9_]+$/.test(path.basename(home(folder)))) {
 		throw new Error(folder + ': use small letters, numbers and _ for the folder name');
 	}
 
@@ -111,7 +118,7 @@ function keys(file) {
 
 // The language of the text editor that a pack asks for in admin/language/<code>/default.php, such as el
 function editorCode(folder, code) {
-	const file = path.join(languages, folder, 'admin/language', code, 'default.php');
+	const file = path.join(home(folder), 'admin/language', code, 'default.php');
 	const match = fs.existsSync(file) && fs.readFileSync(file, 'utf8').match(/^\$_\['ckeditor'\]\s*=\s*'([a-z-]+)'/m);
 
 	return match ? match[1] : '';
@@ -299,9 +306,10 @@ class ${className(language.code)} extends \\Fcommerce\\System\\Engine\\Controlle
 `;
 }
 
-function build(folder) {
-	const data = info(folder);
-	const source = path.join(languages, folder);
+function build(pack) {
+	const data = info(pack);
+	const source = home(pack);
+	const folder = path.basename(source);
 	const code = data.language.code;
 	const file = code.replace(/-/g, '_');
 	const stage = fs.mkdtempSync(path.join(dist, '.pack-'));
@@ -322,7 +330,7 @@ function build(folder) {
 
 		write('admin/controller/language/' + file + '.php', controller(folder, data));
 
-		for (const [target, from] of extras(folder, code)) {
+		for (const [target, from] of extras(pack, code)) {
 			if (!fs.existsSync(path.join(stage, target))) {
 				fs.mkdirSync(path.dirname(path.join(stage, target)), { recursive: true });
 				fs.copyFileSync(from, path.join(stage, target));
@@ -354,7 +362,7 @@ function build(folder) {
 function check(folder) {
 	const data = info(folder);
 	const code = data.language.code;
-	const source = path.join(languages, folder);
+	const source = home(folder);
 	let missingFiles = 0;
 	let missingKeys = 0;
 	const report = [];
