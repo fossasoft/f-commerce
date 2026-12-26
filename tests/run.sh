@@ -14,8 +14,8 @@ test -f "$zip" || { echo "There is no $zip. Run ./build.sh first, or FC_UNSIGNED
 run=$(command -v podman || command -v docker)
 name=fc-test-$$
 work=$(mktemp -d)
-# One after the other: the first one uses the network of the second, which cannot go before it
-trap '"$run" rm -f "$name" >/dev/null 2>&1 || true; "$run" rm -f "$name-db" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
+# One after the other: the first one uses the network of the second, which cannot go before it. -v takes the data of the database too
+trap '"$run" rm -f -v "$name" >/dev/null 2>&1 || true; "$run" rm -f -v "$name-db" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 
 "$run" build -q -t fc-test tests >/dev/null 2>&1
 "$run" run -d --name "$name-db" -e MARIADB_ROOT_PASSWORD=test -e MARIADB_DATABASE=fc -e MARIADB_USER=fc -e MARIADB_PASSWORD=test docker.io/library/mariadb:11.4 >/dev/null
