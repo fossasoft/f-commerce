@@ -1,25 +1,24 @@
-// Language packs: languages/<folder>/ holds a pack's translations, this tool turns them into <folder>.fcmod.zip.
+// Language packs live outside this repository, each in its own. This tool turns the folder of one into <folder>.fcmod.zip.
 //
-//   node tools/language-pack/pack.mjs build [folder ...]    zips packs into dist/ (all packs when none is named)
-//   node tools/language-pack/pack.mjs check [folder ...]    lists files and texts the pack lacks, compared with English
-//   node tools/language-pack/pack.mjs new <folder> <code> <name> [locale]
+//   node tools/language-pack/pack.mjs build <path> ...      zips packs into dist/
+//   node tools/language-pack/pack.mjs check <path> ...      lists files and texts the pack lacks, compared with English
+//   node tools/language-pack/pack.mjs new <path> <code> <name> [locale]
 //                                                           starts a pack from the English files, to translate
 //
-// A pack that lives in its own repository is named by its path, such as ../f-commerce-french/french
+// The path is the pack's folder, such as ../f-commerce-greek/greek. The name of that folder is the code of the pack.
 //
 // A pack folder:
 //   install.json                       name, description, and "language": { code, name, locale }
 //   admin/language/<code>/...          the admin, as admin/language/en-gb/ in the core
 //   admin/language/<code>/extension/fcommerce/...   the built-in extension's admin texts
+//   admin/language/<code>/ckeditor/... the words of the text editor, in the language that $_['ckeditor'] in
+//                                      admin/language/<code>/default.php names
 //   catalog/language/<code>/...        the shop, with <code>.svg (the flag) and extension/fcommerce/...
+//   catalog/language/<code>/guarantee.webp          the official EU notice about the legal guarantee
 //   data/<code>.json                   optional: translations of the shop's data (statuses, countries, zones...)
 //
-// f-commerce itself is English only, so a pack brings everything else its language needs. The build adds:
-//   admin/controller/language/<code>.php      installs the language, and its name for the Extensions > Languages list
-//   admin/language/<code>/ckeditor/...        the words of the text editor, from ckeditor/ here, in the language that
-//                                             $_['ckeditor'] in admin/language/<code>/default.php names
-//   catalog/language/<code>/guarantee.webp    the official EU notice about the legal guarantee, from guarantee/ here
-// A pack folder that has one of these files itself keeps its own. The version is set to the f-commerce version.
+// The build adds admin/controller/language/<code>.php, which installs the language, and its name for the
+// Extensions > Languages list. The version is set to the f-commerce version.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -29,10 +28,11 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const upload = path.join(root, 'upload');
-const languages = path.join(root, 'languages');
 const dist = path.join(root, 'dist');
-const editor = path.join(here, 'ckeditor');
-const guarantee = path.join(here, 'guarantee');
+
+// f-commerce 3.4.2 was the last one with the words of the editor in 66 languages and the EU notice in 23. A new pack gets its own from there.
+const library = 'https://raw.githubusercontent.com/fossasoft/f-commerce/v3.4.2/tools/language-pack/';
+const editor = ['lang', 'plugins/a11yhelp/dialogs/lang', 'plugins/codemirror/lang', 'plugins/specialchar/dialogs/lang', 'plugins/youtube/lang'];
 
 function version() {
 	const match = fs.readFileSync(path.join(upload, 'index.php'), 'utf8').match(/define\('VERSION', '([^']+)'\)/);
@@ -52,28 +52,26 @@ function files(dir, base = dir) {
 	}).sort();
 }
 
-// Where a pack is: languages/<folder>, or a path to a pack outside this repository
-function home(pack) {
-	return pack.includes('/') ? path.resolve(pack) : path.join(languages, pack);
-}
-
 function folders(list) {
-	const all = fs.readdirSync(languages, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+	if (!list.length) {
+		throw new Error('Name the folder of a pack, such as ../f-commerce-greek/greek');
+	}
 
-	for (const name of list) {
-		if (!fs.existsSync(path.join(home(name), 'install.json'))) {
-			throw new Error('No pack ' + (name.includes('/') ? name : 'languages/' + name));
+	for (const pack of list) {
+		if (!fs.existsSync(path.join(pack, 'install.json'))) {
+			throw new Error('No pack in ' + pack);
 		}
 	}
 
-	return list.length ? list : all;
+	return list.map((pack) => path.resolve(pack));
 }
 
-function info(folder) {
-	const data = JSON.parse(fs.readFileSync(path.join(home(folder), 'install.json'), 'utf8'));
+function info(source) {
+	const folder = path.basename(source);
+	const data = JSON.parse(fs.readFileSync(path.join(source, 'install.json'), 'utf8'));
 	const language = data.language || {};
 
-	if (!/^[a-z0-9_]+$/.test(path.basename(home(folder)))) {
+	if (!/^[a-z0-9_]+$/.test(folder)) {
 		throw new Error(folder + ': use small letters, numbers and _ for the folder name');
 	}
 
@@ -117,23 +115,11 @@ function keys(file) {
 }
 
 // The language of the text editor that a pack asks for in admin/language/<code>/default.php, such as el
-function editorCode(folder, code) {
-	const file = path.join(home(folder), 'admin/language', code, 'default.php');
+function editorCode(source, code) {
+	const file = path.join(source, 'admin/language', code, 'default.php');
 	const match = fs.existsSync(file) && fs.readFileSync(file, 'utf8').match(/^\$_\['ckeditor'\]\s*=\s*'([a-z-]+)'/m);
 
 	return match ? match[1] : '';
-}
-
-// What every pack brings besides its texts: [path in the pack, file here]
-function extras(folder, code) {
-	const list = files(editor).filter((file) => path.basename(file) == editorCode(folder, code) + '.js').map((file) => ['admin/language/' + code + '/ckeditor/' + file, path.join(editor, file)]);
-	const notice = path.join(guarantee, code.split('-')[0] + '.webp');
-
-	if (fs.existsSync(notice)) {
-		list.push(['catalog/language/' + code + '/guarantee.webp', notice]);
-	}
-
-	return list;
 }
 
 function php(value) {
@@ -306,9 +292,8 @@ class ${className(language.code)} extends \\Fcommerce\\System\\Engine\\Controlle
 `;
 }
 
-function build(pack) {
-	const data = info(pack);
-	const source = home(pack);
+function build(source) {
+	const data = info(source);
 	const folder = path.basename(source);
 	const code = data.language.code;
 	const file = code.replace(/-/g, '_');
@@ -329,13 +314,6 @@ function build(pack) {
 		};
 
 		write('admin/controller/language/' + file + '.php', controller(folder, data));
-
-		for (const [target, from] of extras(pack, code)) {
-			if (!fs.existsSync(path.join(stage, target))) {
-				fs.mkdirSync(path.dirname(path.join(stage, target)), { recursive: true });
-				fs.copyFileSync(from, path.join(stage, target));
-			}
-		}
 
 		// The pack's name in Extensions > Languages, in English and in its own language
 		const title = data.language.name + (data.language.english && data.language.english != data.language.name ? ' (' + data.language.english + ')' : '');
@@ -359,10 +337,10 @@ function build(pack) {
 	}
 }
 
-function check(folder) {
-	const data = info(folder);
+function check(source) {
+	const data = info(source);
+	const folder = path.basename(source);
 	const code = data.language.code;
-	const source = home(folder);
 	let missingFiles = 0;
 	let missingKeys = 0;
 	const report = [];
@@ -389,14 +367,12 @@ function check(folder) {
 		report.push('missing flag  catalog/language/' + code + '/' + code + '.svg');
 	}
 
-	const extra = extras(folder, code).map(([target]) => target);
-
-	if (!extra.includes('admin/language/' + code + '/ckeditor/lang/' + editorCode(folder, code) + '.js') && !fs.existsSync(path.join(source, 'admin/language', code, 'ckeditor/lang'))) {
-		report.push("English editor: no words for $_['ckeditor'] = '" + editorCode(folder, code) + "'. The languages are in tools/language-pack/ckeditor/lang/");
+	if (!fs.existsSync(path.join(source, 'admin/language', code, 'ckeditor/lang', editorCode(source, code) + '.js'))) {
+		report.push('English editor: no words in admin/language/' + code + "/ckeditor/lang/ for $_['ckeditor'] = '" + editorCode(source, code) + "'");
 	}
 
-	if (!extra.includes('catalog/language/' + code + '/guarantee.webp') && !fs.existsSync(path.join(source, 'catalog/language', code, 'guarantee.webp'))) {
-		report.push('English notice about the legal guarantee: the EU has none in this language');
+	if (!fs.existsSync(path.join(source, 'catalog/language', code, 'guarantee.webp'))) {
+		report.push('English notice about the legal guarantee: no catalog/language/' + code + '/guarantee.webp');
 	}
 
 	console.log(folder + ' (' + code + '): ' + (missingFiles || missingKeys ? missingFiles + ' files and ' + missingKeys + ' texts missing. English shows where a text is missing.' : 'complete'));
@@ -406,15 +382,34 @@ function check(folder) {
 	}
 }
 
-function create(folder, code, name, locale) {
-	const target = path.join(languages, folder);
+// Saves a file of the library in the pack. False when the library does not have it.
+async function download(from, to) {
+	const response = await fetch(library + from);
 
-	if (!folder || !code || !name) {
-		throw new Error('Use: new <folder> <code> <name> [locale], for example: new german de-de Deutsch de_DE.UTF-8,de_DE,de-de,de,german');
+	if (response.status == 404) {
+		return false;
 	}
 
+	if (!response.ok) {
+		throw new Error(library + from + ': ' + response.status);
+	}
+
+	fs.mkdirSync(path.dirname(to), { recursive: true });
+	fs.writeFileSync(to, Buffer.from(await response.arrayBuffer()));
+
+	return true;
+}
+
+async function create(pack, code, name, locale) {
+	if (!pack || !code || !name) {
+		throw new Error('Use: new <path> <code> <name> [locale], for example: new ../f-commerce-german/german de-de Deutsch de_DE.UTF-8,de_DE,de-de,de,german');
+	}
+
+	const target = path.resolve(pack);
+	const folder = path.basename(target);
+
 	if (fs.existsSync(target)) {
-		throw new Error('languages/' + folder + ' exists already');
+		throw new Error(pack + ' exists already');
 	}
 
 	for (const [to, from] of english(code)) {
@@ -423,7 +418,21 @@ function create(folder, code, name, locale) {
 	}
 
 	// The editor in the same language, when it has it
-	const words = [code, code.split('-')[0]].find((item) => fs.existsSync(path.join(editor, 'lang', item + '.js')));
+	let words = '';
+
+	for (const item of new Set([code, code.split('-')[0]])) {
+		for (const dir of words ? [] : editor) {
+			const found = await download('ckeditor/' + dir + '/' + item + '.js', path.join(target, 'admin/language', code, 'ckeditor', dir, item + '.js'));
+
+			if (dir == 'lang' && !found) {
+				break;
+			}
+
+			words = item;
+		}
+	}
+
+	await download('guarantee/' + code.split('-')[0] + '.webp', path.join(target, 'catalog/language', code, 'guarantee.webp'));
 
 	if (words) {
 		const file = path.join(target, 'admin/language', code, 'default.php');
@@ -443,7 +452,7 @@ function create(folder, code, name, locale) {
 
 	fs.writeFileSync(path.join(target, 'catalog/language', code, '.add-the-flag-here'), 'Put the flag here as ' + code + '.svg (or .png), and delete this file.\n');
 
-	console.log('Made languages/' + folder + ' from the English files. Translate the texts, add the flag, then: node tools/language-pack/pack.mjs check ' + folder);
+	console.log('Made ' + pack + ' from the English files. Translate the texts, add the flag, then: node tools/language-pack/pack.mjs check ' + pack);
 }
 
 const [command, ...args] = process.argv.slice(2);
@@ -456,9 +465,9 @@ try {
 	} else if (command == 'check') {
 		folders(args).forEach(check);
 	} else if (command == 'new') {
-		create(...args);
+		await create(...args);
 	} else {
-		console.log('Use: build [folder ...] | check [folder ...] | new <folder> <code> <name> [locale]');
+		console.log('Use: build <path> ... | check <path> ... | new <path> <code> <name> [locale]');
 		process.exitCode = 1;
 	}
 } catch (error) {

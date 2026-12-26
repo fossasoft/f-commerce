@@ -18,7 +18,6 @@ upload/                 what gets installed
     library/            libraries, such as theme_builder.php, and builder/ for the Page Builder
     upgrade/            one script per version, run by updates
     storage/            cache, logs, sessions, uploads, Composer libraries in vendor/
-languages/              the language packs: greek/. French is in fossasoft/f-commerce-french (see languages.md)
 themes/                 example themes: starter/ (see themes.md)
 design/                 the design system and its build
 docs/                   this documentation
@@ -72,7 +71,7 @@ A new block is an entry in `blocks.php`, a template, and its words in `admin/lan
 
 ## Texts
 
-Every text is in English in `upload/admin/language/en-gb/` and `upload/catalog/language/en-gb/` (and `extension/fcommerce/.../en-gb/`). When you add one, add its translation to each pack in `languages/` too. `node tools/language-pack/pack.mjs check` lists what is missing. See [make a language pack](languages.md#make-a-language-pack). f-commerce itself stays English only: whatever belongs to another language goes in its pack, and `tests/languages.php` fails when it finds something else.
+Every text is in English in `upload/admin/language/en-gb/` and `upload/catalog/language/en-gb/` (and `extension/fcommerce/.../en-gb/`). When you add one, add its translation to the [Greek](https://github.com/fossasoft/f-commerce-greek) and [French](https://github.com/fossasoft/f-commerce-french) packs too, in their own repositories. `node tools/language-pack/pack.mjs check ../f-commerce-greek/greek` lists what is missing. See [make a language pack](languages.md#make-a-language-pack). f-commerce itself stays English only: whatever belongs to another language goes in its pack, and `tests/languages.php` fails when it finds something else.
 
 ## Database changes
 
@@ -127,10 +126,9 @@ Publish a new version on GitHub after each completed f-commerce change. Use a pa
    - `dist/f-commerce-x.y.z.zip`
    - `dist/f-commerce-x.y.z.zip.sha256`
    - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
-   - `dist/greek.fcmod.zip` and `.sha256`. Before that it runs `pack.mjs check`, which lists the texts a pack still lacks: add them, or they show in English
    - `dist/<theme>.fcmod.zip` and `.sha256` for each example theme in `themes/`
 4. Run `./tests/run.sh` and `./tests/nginx.sh`. Stop if one fails.
-5. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Publish the Greek pack to [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek) and put the same files on the docs site under `/packs/`. Then check, build and publish the French pack from [its own repository](https://github.com/fossasoft/f-commerce-french). Shops update the pack from that repository, the same way as an extension:
+5. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Then clone the Greek and French packs next to this repository, `check` and `build` them with `tools/language-pack/pack.mjs`, and publish each zip and checksum in a release of its own repository, with the same version. A text that a pack still lacks shows in English. Put the Greek files on the docs site under `/packs/` too. Shops update a pack from its repository, the same way as an extension:
 
 ```sh
 gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 dist/f-commerce-X.Y.Z.zip.sig \
