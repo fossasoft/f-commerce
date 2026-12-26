@@ -75,48 +75,36 @@ They are drawn at 4:3 and shown at 20 × 15 pixels with rounded corners and a th
 
 ## Make a language pack
 
-The packs are built from the f-commerce repository. Each one is a folder in `languages/`:
+Each pack has its own repository, such as [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek) and [fossasoft/f-commerce-french](https://github.com/fossasoft/f-commerce-french). f-commerce itself has only English, and the tool that starts, checks and builds a pack. A pack is one folder:
 
 ```
-languages/greek/
+greek/
   install.json                                   name, description and the language: code, name, locale
   admin/language/el-gr/...                       the admin, like upload/admin/language/en-gb/
   admin/language/el-gr/extension/fcommerce/...   the built-in extension's admin texts
+  admin/language/el-gr/ckeditor/...              the words of the text editor
   catalog/language/el-gr/...                     the shop, with el-gr.svg, the flag
   catalog/language/el-gr/extension/fcommerce/... the built-in extension's shop texts
+  catalog/language/el-gr/guarantee.webp          the official EU notice about the legal guarantee
   data/el-gr.json                                optional: texts for the built-in lists
 ```
 
-Two things need no work, because the build takes them from `tools/language-pack/` and puts them in the pack:
-
-| In the pack | What | Chosen by |
-|---|---|---|
-| `admin/language/<code>/ckeditor/` | The words of the text editor, in 66 languages | `$_['ckeditor']` in `admin/language/<code>/default.php` |
-| `catalog/language/<code>/guarantee.webp` | The official EU notice about the legal guarantee, in 23 languages | The language code |
-
-A pack that has one of these files itself keeps its own. Without them the editor and the notice are in English.
-
-To start a new one, such as German:
+To start a new one, such as German, clone the f-commerce repository and run this in it:
 
 ```sh
-node tools/language-pack/pack.mjs new german de-de Deutsch de_DE.UTF-8,de_DE,de-de,de
+node tools/language-pack/pack.mjs new ../f-commerce-german/german de-de Deutsch de_DE.UTF-8,de_DE,de-de,de
 ```
 
-This copies the English files to `languages/german/`. Translate them, leaving the keys (`$_['text_...']`) as they are, and replace the flag `catalog/language/de-de/de-de.svg` with one drawn at 4:3, such as `viewBox="0 0 640 480"`, with `width="20" height="15"`. Then:
+This makes the folder from the English files. It also downloads two things that need no work: the words of the text editor, which exist in 66 languages, and the official EU notice about the legal guarantee, in the 24 languages of the EU. In a language without them, the editor and the notice are in English.
+
+Translate the files, leaving the keys (`$_['text_...']`) as they are, and add the flag as `catalog/language/de-de/de-de.svg`, drawn at 4:3, such as `viewBox="0 0 640 480"`, with `width="20" height="15"`. Then:
 
 ```sh
-node tools/language-pack/pack.mjs check german   # lists files and texts that are still missing
-node tools/language-pack/pack.mjs build german   # makes dist/german.fcmod.zip
+node tools/language-pack/pack.mjs check ../f-commerce-german/german   # lists files and texts that are still missing
+node tools/language-pack/pack.mjs build ../f-commerce-german/german   # makes dist/german.fcmod.zip
 ```
 
-The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks every pack in `languages/` and builds the Greek pack.
-
-A pack can also live in its own repository, as the French one does. Give the tool the path of its folder:
-
-```sh
-node tools/language-pack/pack.mjs check ../f-commerce-french/french
-node tools/language-pack/pack.mjs build ../f-commerce-french/french   # makes dist/french.fcmod.zip
-```
+The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version.
 
 `admin/language/<code>/catalog/import.php` also has the words by which the [import of products](import.md) knows a column. A column is recognised by its name (`field_price`) and by the words in `alias_price`, with commas between them. `word_yes`, `word_kg` and the like are words in cells. Put there what suppliers in your country write, not translations. The words of all languages in the shop count at the same time.
 

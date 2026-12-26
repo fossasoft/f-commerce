@@ -52,10 +52,6 @@ else
 fi
 echo "$out $(du -h "$out" | cut -f1)"
 
-# f-commerce is English only. The Greek pack is built here. The French one has its own repository: fossasoft/f-commerce-french.
-node tools/language-pack/pack.mjs check
-node tools/language-pack/pack.mjs build greek
-
 # Example themes, attached to the same release: dist/<theme>.fcmod.zip and .sha256
 for theme in themes/*/; do
 	code=$(basename "$theme")
