@@ -93,7 +93,7 @@ The details are under [Install](#install). To look around first, open the [live 
 
 - **Products.** Options, sizes and colours with their own stock, sale prices, campaigns and downloads.
 - **REST API.** Products, categories, manufacturers, customers and orders, with keys, scopes, IP lists, rate limits, a request log, an explorer and an OpenAPI file. [More](docs/rest-api.md)
-- **Languages.** The shop and admin start in English. Add the [Greek pack](https://github.com/fossasoft/f-commerce-greek) or make your own. Visitors switch with the flag menu. [More](docs/languages.md)
+- **Languages.** The shop and admin start in English. Add the [Greek](https://github.com/fossasoft/f-commerce-greek) or [French](https://github.com/fossasoft/f-commerce-french) pack, or make your own. Visitors switch with the flag menu. [More](docs/languages.md)
 
 ## Extensions
 
@@ -113,6 +113,7 @@ Each one lives in its own repository and updates from there. In the admin, open 
 | [**TikTok Pixel**](https://github.com/fossasoft/f-commerce-tiktok) | Pixel and Events API |
 | [**Telegram Alerts**](https://github.com/fossasoft/f-commerce-telegram) | Orders, low stock and messages in a chat |
 | [**Greek language pack**](https://github.com/fossasoft/f-commerce-greek) | The whole shop and admin in Greek |
+| [**French language pack**](https://github.com/fossasoft/f-commerce-french) | The whole shop and admin in French |
 
 Bank transfer, cash on delivery, flat rate, weight based shipping, store pickup and many more [come with the shop](https://f-commerce.io/marketplace). To write your own, see [Build an extension](docs/extensions.md#build-an-extension).
 

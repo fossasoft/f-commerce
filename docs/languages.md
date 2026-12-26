@@ -6,18 +6,28 @@ f-commerce is in English only: the installer, the shop and the admin. Every othe
 |---|---|
 | Installer | English |
 | Shop and admin, after install | English (`en-gb`) |
-| Language packs | Greek (`greek.fcmod.zip`, `el-gr`) |
+| Language packs | Greek (`greek.fcmod.zip`, `el-gr`), French (`french.fcmod.zip`, `fr-fr`) |
 
-A new shop starts with English only. Download the Greek pack from this page, then install it like any other extension.
+A new shop starts with English only. Download a pack from this page, then install it like any other extension.
 
-## Download the Greek pack
+## Download a pack
+
+**Greek**
 
 - [greek.fcmod.zip](https://docs.f-commerce.io/packs/greek.fcmod.zip)
 - [SHA-256 checksum](https://docs.f-commerce.io/packs/greek.fcmod.zip.sha256)
 - Update file: [greek.json](https://docs.f-commerce.io/packs/greek.json)
 - GitHub: [fossasoft/f-commerce-greek](https://github.com/fossasoft/f-commerce-greek)
 
+**French**
+
+- [french.fcmod.zip](https://github.com/fossasoft/f-commerce-french/releases/latest/download/french.fcmod.zip)
+- [SHA-256 checksum](https://github.com/fossasoft/f-commerce-french/releases/latest/download/french.fcmod.zip.sha256)
+- GitHub: [fossasoft/f-commerce-french](https://github.com/fossasoft/f-commerce-french), with its texts
+
 ## Add a language
+
+The steps show Greek. For French, use `french` instead of `greek` and `fr_fr` instead of `el_gr`.
 
 1. Download `greek.fcmod.zip` from the links above, or paste `https://github.com/fossasoft/f-commerce-greek` under **Extensions > Installer > Add from GitHub**.
 2. If you uploaded the zip, press **Install** beside Greek language pack. GitHub install does that in the same step.
@@ -99,7 +109,14 @@ node tools/language-pack/pack.mjs check german   # lists files and texts that ar
 node tools/language-pack/pack.mjs build german   # makes dist/german.fcmod.zip
 ```
 
-The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks every pack in `languages/` and builds the official Greek pack.
+The build adds the code that installs and uninstalls the language, and gives the pack the f-commerce version. `./build.sh` checks every pack in `languages/` and builds the Greek pack.
+
+A pack can also live in its own repository, as the French one does. Give the tool the path of its folder:
+
+```sh
+node tools/language-pack/pack.mjs check ../f-commerce-french/french
+node tools/language-pack/pack.mjs build ../f-commerce-french/french   # makes dist/french.fcmod.zip
+```
 
 `admin/language/<code>/catalog/import.php` also has the words by which the [import of products](import.md) knows a column. A column is recognised by its name (`field_price`) and by the words in `alias_price`, with commas between them. `word_yes`, `word_kg` and the like are words in cells. Put there what suppliers in your country write, not translations. The words of all languages in the shop count at the same time.
 
