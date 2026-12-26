@@ -117,6 +117,34 @@
             });
         });
 
+        // The shop fetches a file: that can take a while
+        all('[data-fetch]').forEach(function(button) {
+            button.addEventListener('click', async function() {
+                const words = Array.from(button.childNodes);
+
+                show('');
+                button.disabled = true;
+                button.textContent = data.texts.fetching;
+
+                try {
+                    const json = await send(data.fetch, {import_schedule_id: button.dataset.fetch});
+
+                    if (json.redirect) {
+                        location = json.redirect;
+
+                        return;
+                    }
+
+                    show(json.error);
+                } catch (error) {
+                    show(data.texts.send);
+                }
+
+                button.replaceChildren.apply(button, words);
+                button.disabled = false;
+            });
+        });
+
         if (!drop) {
             return;
         }
@@ -577,6 +605,91 @@
     }
 
     /*
+     * An automatic import
+     */
+    function auto(data) {
+        const form = $('#form-auto');
+        const cycle = $('#auto-cycle');
+
+        function value(input) {
+            return input.type == 'checkbox' ? (input.checked ? 1 : 0) : input.value;
+        }
+
+        function when() {
+            all('[data-cycle]').forEach(function(part) {
+                part.hidden = part.dataset.cycle != cycle.value;
+            });
+        }
+
+        cycle.addEventListener('change', when);
+        when();
+
+        form.addEventListener('submit', async function(event) {
+            const button = $('button[type="submit"]', form);
+            const values = {setting: {limits: {}, days: []}};
+
+            event.preventDefault();
+
+            all('[data-auto]', form).forEach(function(input) {
+                values[input.dataset.auto] = value(input);
+            });
+
+            all('[data-setting]', form).forEach(function(input) {
+                values.setting[input.dataset.setting] = value(input);
+            });
+
+            all('[data-limit]', form).forEach(function(input) {
+                values.setting.limits[input.dataset.limit] = value(input);
+            });
+
+            all('[data-day]:checked', form).forEach(function(input) {
+                values.setting.days.push(input.value);
+            });
+
+            // Left empty: the one that is saved stays
+            if ($('#auto-password').value !== '') {
+                values.password = $('#auto-password').value;
+            }
+
+            show('');
+            button.disabled = true;
+
+            all('.is-invalid', form).forEach(function(input) {
+                input.classList.remove('is-invalid');
+                input.removeAttribute('aria-invalid');
+            });
+
+            try {
+                const json = await send(data.urls.save, {auto: JSON.stringify(values)}, 2);
+
+                if (json.redirect) {
+                    location = json.redirect;
+
+                    return;
+                }
+
+                Object.keys(json.errors || {}).forEach(function(name, i) {
+                    const input = $('#auto-' + name);
+
+                    input.classList.add('is-invalid');
+                    input.setAttribute('aria-invalid', 'true');
+                    $('#error-auto-' + name).textContent = json.errors[name];
+
+                    if (!i) {
+                        input.focus();
+                    }
+                });
+
+                show(json.error || '');
+            } catch (error) {
+                show(data.texts.send);
+            }
+
+            button.disabled = false;
+        });
+    }
+
+    /*
      * Preview and result
      */
     function result(data) {
@@ -708,6 +821,10 @@
 
         if ($('#form-import')) {
             columns(data);
+        }
+
+        if ($('#form-auto')) {
+            auto(data);
         }
 
         if ($('#import-rows')) {

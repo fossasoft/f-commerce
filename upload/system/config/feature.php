@@ -185,6 +185,13 @@ return [
 		'admin'  => ['catalog/import'],
 		'page'   => 'catalog/import'
 	],
+	'product_import_auto' => [
+		'group'  => 'product',
+		'global' => true,
+		'needs'  => ['product_import'],
+		'admin'  => ['catalog/import.auto', 'catalog/import.autoSave', 'catalog/import.autoDelete', 'catalog/import.autoFetch'],
+		'page'   => 'catalog/import'
+	],
 
 	// Orders
 	'guest' => [

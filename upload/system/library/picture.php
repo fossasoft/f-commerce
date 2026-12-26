@@ -23,15 +23,8 @@ class Picture {
 	private const TYPES = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
 	private const REDIRECTS = 3;
 	private const TOGETHER = 6;
-	/**
-	 * Addresses that are not public, besides those that PHP knows
-	 */
-	private const CLOSED = ['0.0.0.0/8', '100.64.0.0/10', '192.0.0.0/24', '192.88.99.0/24', '198.18.0.0/15', '224.0.0.0/4', '240.0.0.0/4', '::/96', '::ffff:0:0/96', '64:ff9b::/96', '64:ff9b:1::/48', '100::/64', '2001::/23', '2002::/16', 'fc00::/7', 'fe80::/10', 'fec0::/10', 'ff00::/8'];
 	private string $folder;
-	/**
-	 * @var array<string, array<int, string>> hosts that were looked up
-	 */
-	private array $ips = [];
+	private WebAddress $address;
 
 	/**
 	 * Constructor
@@ -46,6 +39,7 @@ class Picture {
 		}
 
 		$this->folder = implode('/', array_map('trim', $parts)) . '/';
+		$this->address = new WebAddress(defined('PICTURE_HOSTS') ? (array)PICTURE_HOSTS : []);
 	}
 
 	/**
@@ -252,7 +246,7 @@ class Picture {
 			throw new \RuntimeException('answer');
 		}
 
-		[$url, $resolve] = $this->check($job->next);
+		[$url, $resolve] = $this->address->check($job->next);
 
 		if (is_resource($job->stream)) {
 			fclose($job->stream);
@@ -325,53 +319,5 @@ class Picture {
 		if (is_file($job->file)) {
 			unlink($job->file);
 		}
-	}
-
-	/**
-	 * @throws \RuntimeException
-	 *
-	 * @return array{0: string, 1: string} the address, and host:port:ip for curl
-	 */
-	private function check(string $url): array {
-		// Letters of other alphabets in a path are sent the way a browser does
-		$url = (string)preg_replace_callback('/[^\x21-\x7e]/', static fn (array $match): string => rawurlencode($match[0]), $url);
-		$part = parse_url($url);
-		$scheme = strtolower($part['scheme'] ?? '');
-		$host = strtolower(trim($part['host'] ?? '', '[]'));
-
-		if (!$part || !in_array($scheme, ['http', 'https'], true) || $host === '' || isset($part['user']) || isset($part['pass']) || preg_match('/[^a-z0-9.:_-]/', $host)) {
-			throw new \RuntimeException('address');
-		}
-
-		$own = defined('PICTURE_HOSTS') && in_array($host, array_map('strtolower', (array)PICTURE_HOSTS), true);
-		$port = $part['port'] ?? ($scheme == 'https' ? 443 : 80);
-
-		if (!$own && !in_array($port, [80, 443], true)) {
-			throw new \RuntimeException('address');
-		}
-
-		$ips = $this->ips[$host] ??= filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: array_column(@dns_get_record($host, DNS_AAAA) ?: [], 'ipv6'));
-
-		if (!$ips) {
-			throw new \RuntimeException('answer');
-		}
-
-		foreach ($own ? [] : $ips as $ip) {
-			if (!self::isPublic($ip)) {
-				throw new \RuntimeException('private');
-			}
-		}
-
-		// Written again from its parts, so that nobody reads another host in it
-		$url = $scheme . '://' . (str_contains($host, ':') ? '[' . $host . ']' : $host) . ':' . $port . ($part['path'] ?? '/') . (isset($part['query']) ? '?' . $part['query'] : '');
-
-		return [$url, $host . ':' . $port . ':' . (str_contains($ips[0], ':') ? '[' . $ips[0] . ']' : $ips[0])];
-	}
-
-	/**
-	 * An address that everybody on the internet can reach
-	 */
-	public static function isPublic(string $ip): bool {
-		return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE) !== false && !fc_ip_in($ip, self::CLOSED);
 	}
 }

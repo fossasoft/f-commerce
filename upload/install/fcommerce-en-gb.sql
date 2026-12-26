@@ -672,6 +672,7 @@ VALUES ('builder', 'Publishes pages of the Page Builder that have a date.', 'hou
        ('currency', 'Updates currency conversion values.', 'day', 'cron/currency', 1, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),
        ('gdpr', 'Deletes and send emails to customers who have requested their GPDR data to be deleted.', 'day', 'cron/gdpr', 1, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),
        ('import', 'Deletes files and lists of old product imports.', 'day', 'cron/import', 1, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),
+       ('import_auto', 'Fetches and imports the files of Catalog > Import that are due.', 'hour', 'cron/import_auto', 1, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),
        ('legal', 'Deletes old answers about cookies and texts that no order has any more.', 'day', 'cron/legal', 1, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),
        ('recall', 'Sends the emails about recalls that are still to be sent.', 'hour', 'cron/recall', 1, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),
        ('subscription', 'Processes subscriptions by creating new orders, charging customers and sending mails to customers telling them that their subscription has been processed.', 'day', 'cron/subscription', 0, '2014-09-25 14:40:00', '2014-09-25 14:40:00'),

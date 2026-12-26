@@ -4,6 +4,27 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.4.2: Imports by themselves
+
+Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.2) · [Changes since 3.4.1](https://github.com/fossasoft/f-commerce/compare/v3.4.1...v3.4.2)
+
+**The shop can fetch the price list of a supplier from a web address and import it by itself**, every night, on chosen days or every few hours. You find it in **Catalog > Import**. Nothing happens until you add one. See [automatic imports](docs/import.md#automatic-imports).
+
+- **It uses your profile**, so the file is read the way you did it by hand.
+- **When something looks strange it saves nothing**, sends an email and waits for you: many fewer rows, many errors, prices that change much, a price of 0, much stock that is gone, or a column that is missing. You choose the limits. The first file waits too.
+- **The same file is not imported twice**, and an import can be taken back for 30 days as always.
+- **A user name and password** for the server of the supplier are saved encrypted.
+- It has only the rights of the user who set it up.
+- **System > Shop health** says when one of them needs somebody.
+- On the command line: `php fc product schedules` and `php fc product fetch`.
+- **System > Features > Automatic imports** switches it off.
+- A list without any rows no longer ends in an error on the command line.
+
+### For developers
+
+- `Fcommerce\System\Library\BackOffice` gives a scheduled task the models, texts and events of the admin.
+- `Fcommerce\System\Library\Secret` saves a password encrypted.
+
 ## 3.4.1: Safer imports
 
 Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.1) · [Changes since 3.4.0](https://github.com/fossasoft/f-commerce/compare/v3.4.0...v3.4.1)

@@ -36,6 +36,16 @@ class ShopHealth extends \Fcommerce\System\Engine\Controller {
 		}
 		unset($task);
 
+		// Automatic imports that somebody has to look at
+		$data['import_count'] = 0;
+		$data['import_url'] = $this->user->hasPermission('access', 'catalog/import') ? $this->url->link('catalog/import', $token) : '';
+
+		if ($this->feature->on('product_import_auto') && $data['import_url']) {
+			$schedule = new \Fcommerce\System\Library\Import\Schedule($this->registry);
+
+			$data['import_count'] = count(array_filter($schedule->list(), $schedule->isProblem(...)));
+		}
+
 		$data['mail'] = $this->db->query("SELECT s.`store_id`, s.`name`, h.`state`, h.`date_modified` FROM (SELECT 0 AS `store_id`, '" . $this->db->escape((string)$this->config->get('config_name')) . "' AS `name` UNION ALL SELECT `store_id`, `name` FROM `" . DB_PREFIX . "store`) AS s LEFT JOIN `" . DB_PREFIX . "shop_health` AS h ON (h.`code` = 'order_mail' AND h.`subject_id` = s.`store_id`) ORDER BY s.`store_id`")->rows;
 
 		$latest = 0;

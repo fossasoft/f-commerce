@@ -20,6 +20,13 @@
     </ol>
     <div id="import-error" class="alert alert-danger" role="alert"{% if not message %} hidden{% endif %}>{{ message }}</div>
     {% if not modify %}<div class="alert alert-warning">{{ error_permission }}</div>{% endif %}
+    {% if auto_note %}
+      <div class="alert alert-{{ auto_reasons ? 'warning' : 'info' }}">
+        <p class="mb-0">{{ auto_note|e }}</p>
+        {% if auto_reasons %}<ul class="fc-import-reasons">{% for reason in auto_reasons %}<li>{{ reason|e }}</li>{% endfor %}</ul>{% endif %}
+        <p class="mb-0">{{ auto_then }}</p>
+      </div>
+    {% endif %}
     {% if running and step != 'columns' %}<div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ running }}</div>{% endif %}
 
     {% if busy %}
@@ -195,7 +202,7 @@
             <div class="fc-import-actions">
               {% if state == 'previewed' %}
                 <a href="{{ edit }}" class="btn btn-light">{{ button_back }}</a>
-                {% if not nothing %}<button type="button" class="btn btn-primary" data-send="run" data-ask="run">{{ button_run }}</button>{% endif %}
+                {% if not nothing or auto_note %}<button type="button" class="btn btn-primary" data-send="run" data-ask="run">{{ button_run }}</button>{% endif %}
               {% else %}
                 {% if can_undo %}<button type="button" class="btn btn-light" data-send="undo" data-ask="undo">{{ button_undo }}</button>{% endif %}
                 {% if can_begin %}<button type="button" class="btn btn-light" data-send="undo">{{ button_back }}</button>{% endif %}

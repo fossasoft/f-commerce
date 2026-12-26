@@ -35,6 +35,10 @@ class Reader {
 	 * Files that grow from piece to piece
 	 */
 	private const GROW = ['rows', 'strings', 'places'];
+	/**
+	 * How many columns the rows that were just written have, with the empty ones at their end
+	 */
+	private int $width = 0;
 	private const DELIMITERS = [';', ',', "\t", '|'];
 	private string $folder;
 
@@ -391,6 +395,7 @@ class Reader {
 
 		$position['offset'] = (int)ftell($in);
 		$position['rows'] = $this->write($rows, $position['rows']);
+		$position['width'] = max($position['width'] ?? 0, $this->width);
 		$position['part'] = min(1.0, $position['offset'] / $size);
 
 		fclose($in);
@@ -824,6 +829,7 @@ class Reader {
 
 		$position['last'] = $row;
 		$position['rows'] = $this->write($rows, $position['rows']);
+		$position['width'] = max($position['width'] ?? 0, $this->width);
 		$position['part'] = 1 / 3 + $part * 2 / 3;
 		$position['offset'] = $next;
 
@@ -1078,7 +1084,10 @@ class Reader {
 			$lines = '';
 		};
 
+		$this->width = 0;
+
 		foreach ($rows as [$number, $cells]) {
+			$this->width = $cells ? max($this->width, max(array_keys($cells)) + 1) : $this->width;
 			$cells = array_filter($cells, static fn (mixed $cell): bool => is_string($cell) ? trim($cell) !== '' : $cell !== null);
 
 			if (!$cells) {

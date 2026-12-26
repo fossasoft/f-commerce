@@ -9610,6 +9610,7 @@ function fc_db_schema() {
 			['name' => 'folder', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
 			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
 			['name' => 'username', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'import_schedule_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
 			['name' => 'state', 'type' => 'varchar(16)', 'not_null' => true, 'default' => 'upload'],
 			['name' => 'setting', 'type' => 'mediumtext', 'not_null' => true],
 			['name' => 'position', 'type' => 'mediumtext', 'not_null' => true],
@@ -9666,6 +9667,38 @@ function fc_db_schema() {
 		],
 		'primary' => ['import_profile_id'],
 		'index'   => [['name' => 'name', 'key' => ['name']]],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	// Files that the shop fetches and imports by itself
+	$tables[] = [
+		'name'  => 'import_schedule',
+		'field' => [
+			['name' => 'import_schedule_id', 'type' => 'int(11)', 'auto_increment' => true],
+			['name' => 'name', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'url', 'type' => 'text', 'not_null' => true],
+			['name' => 'username', 'type' => 'varchar(255)', 'not_null' => true, 'default' => ''],
+			['name' => 'password', 'type' => 'text', 'not_null' => true],
+			['name' => 'import_profile_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'status', 'type' => 'tinyint(1)', 'not_null' => true, 'default' => '0'],
+			['name' => 'setting', 'type' => 'text', 'not_null' => true],
+			['name' => 'state', 'type' => 'varchar(16)', 'not_null' => true, 'default' => ''],
+			['name' => 'message', 'type' => 'text', 'not_null' => true],
+			['name' => 'product_batch_id', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'hash', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'hash_batch', 'type' => 'varchar(64)', 'not_null' => true, 'default' => ''],
+			['name' => 'rows', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
+			['name' => 'date_next', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_run', 'type' => 'datetime'],
+			['name' => 'date_good', 'type' => 'datetime'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'date_modified', 'type' => 'datetime', 'not_null' => true]
+		],
+		'primary' => ['import_schedule_id'],
+		'index'   => [['name' => 'status_next', 'key' => ['status', 'date_next']]],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'

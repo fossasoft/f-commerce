@@ -69,7 +69,7 @@ class User {
 				$this->email = $user_query->row['email'];
 				$this->user_group_id = $user_query->row['user_group_id'];
 
-				if ($user_query->row['ip'] !== fc_get_ip()) {
+				if (empty($this->session->data['task']) && $user_query->row['ip'] !== fc_get_ip()) {
 					$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `ip` = '" . $this->db->escape(fc_get_ip()) . "' WHERE `user_id` = '" . (int)$this->session->data['user_id'] . "'");
 				}
 

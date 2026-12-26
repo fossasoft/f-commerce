@@ -27,6 +27,70 @@ $_['text_confirm_profile']  = 'Delete this profile?';
 $_['text_deleted']          = 'Deleted.';
 $_['text_saved']            = 'Saved.';
 
+// Automatic imports
+$_['auto_heading']        = 'Automatic imports';
+$_['auto_help']           = 'The shop fetches the price list of a supplier from a web address and imports it by itself. When something looks strange it saves nothing, sends an email and waits for you.';
+$_['auto_new']            = 'Add an automatic import';
+$_['auto_no_profile']     = 'First import a file of the supplier by hand and save its columns and rules as a profile. Then the shop can do it by itself.';
+$_['auto_file']           = 'The file';
+$_['auto_when']           = 'When';
+$_['auto_limits']         = 'When the shop waits for you';
+$_['auto_mail']           = 'Email';
+$_['auto_look']           = 'Look at it';
+$_['auto_fetch']          = 'Fetch now';
+$_['auto_fetching']       = 'Fetching the file…';
+$_['auto_next']           = 'next: %s';
+$_['auto_last']           = 'last: %s';
+$_['auto_confirm_delete'] = 'Delete this automatic import? What it imported stays, and can still be taken back.';
+$_['auto_password_saved'] = 'Saved. Type here to change it.';
+$_['auto_task_off']       = 'The scheduled task "import_auto" is off, so nothing is fetched. Turn it on in Extensions > Cron Jobs.';
+$_['auto_task_late']      = 'Nobody has called the scheduled tasks of the shop for more than two hours, so nothing is fetched on time. See System > Shop health.';
+$_['auto_note']           = 'This file belongs to the automatic import "%s".';
+$_['auto_then']           = 'After you import it, the shop imports the next ones by itself. If you change columns or rules here, save them in the profile "%s" too: the next files use that.';
+$_['auto_state_on']       = 'On';
+$_['auto_state_off']      = 'Off';
+$_['auto_state_work']     = 'Working';
+$_['auto_state_wait']     = 'Waits for you';
+$_['auto_state_look']     = 'You are looking at it';
+$_['auto_state_problem']  = 'Did not work';
+$_['auto_cycle_day']      = 'Once a day';
+$_['auto_cycle_hours']    = 'Every few hours';
+$_['auto_every_one']      = 'Every hour';
+$_['auto_every']          = 'Every %s hours';
+$_['auto_day_1']          = 'Monday';
+$_['auto_day_2']          = 'Tuesday';
+$_['auto_day_3']          = 'Wednesday';
+$_['auto_day_4']          = 'Thursday';
+$_['auto_day_5']          = 'Friday';
+$_['auto_day_6']          = 'Saturday';
+$_['auto_day_7']          = 'Sunday';
+$_['auto_mail_problem']   = 'Only when somebody has to look';
+$_['auto_mail_always']    = 'After every import too';
+$_['auto_mail_never']     = 'Never';
+
+// What an automatic import did the last time
+$_['auto_said_done']     = 'Imported.';
+$_['auto_said_same']     = 'The file is the same as the last time.';
+$_['auto_said_wait']     = 'Nothing is saved yet:';
+$_['auto_said_failed']   = 'Something went wrong. The error log says what.';
+$_['auto_said_gone']     = 'The import was deleted while it was working.';
+$_['auto_said_stopped']  = 'It is switched off, because its last import stopped in the middle. Open that one to go on or to take it back, then switch this on again.';
+$_['auto_said_owner']    = 'It is switched off: the user who set it up may not import products any more. Open it and save it to do it in your name.';
+$_['auto_said_profile']  = 'It is switched off: its profile is not there any more.';
+$_['auto_said_undone']   = 'It is switched off, because its last import was taken back. Switch it on when the next file may come.';
+$_['auto_said_declined'] = 'The file that waited was deleted. The next one that is different is looked at again.';
+$_['auto_said_looked']   = 'The file that you looked at was deleted.';
+$_['auto_said_other']    = 'It waits for more than three hours because another import is not finished: %s.';
+$_['auto_why_first']     = 'This is the first file. Look whether everything is right, then import it.';
+$_['auto_why_rows']      = 'The file has only %s rows. The last one had %s.';
+$_['auto_why_errors']    = 'Rows with an error: %s of %s.';
+$_['auto_why_zero']      = 'Products whose price becomes 0: %s.';
+$_['auto_why_price']     = 'Products whose price changes much: %s of %s, by more than %s%%.';
+$_['auto_why_stock']     = 'Products that would have no stock any more or be switched off: %s of %s.';
+$_['auto_why_columns']   = 'Columns of the profile that the file does not have: %s.';
+$_['auto_why_sheet']     = 'The file does not have the sheet "%s" of the profile.';
+$_['auto_why_problems']  = 'The columns or rules of the profile do not fit this file. Open it to see why.';
+
 // Steps
 $_['step_columns'] = 'Columns';
 $_['step_rules']   = 'Rules';
@@ -205,6 +269,34 @@ $_['entry_html']       = 'HTML in descriptions';
 $_['entry_rest']       = 'What to do with them';
 $_['entry_brands']     = 'In these brands';
 $_['entry_categories'] = 'In these categories';
+
+// Entry of an automatic import
+$_['entry_auto_name']     = 'Name';
+$_['entry_auto_url']      = 'Web address of the file';
+$_['entry_auto_username'] = 'User name';
+$_['entry_auto_password'] = 'Password';
+$_['entry_auto_status']   = 'Fetch and import it by itself';
+$_['entry_auto_cycle']    = 'How often';
+$_['entry_auto_hour']     = 'At';
+$_['entry_auto_every']    = 'Every';
+$_['entry_auto_days']     = 'On these days';
+$_['entry_auto_mail']     = 'Send an email';
+$_['entry_auto_email']    = 'To';
+$_['entry_limit_rows']    = 'The file has fewer rows than the last one, by more than';
+$_['entry_limit_errors']  = 'Rows with an error, more than';
+$_['entry_limit_price']   = 'A price goes up or down by more than';
+$_['entry_limit_prices']  = '... on more than so many of the products';
+$_['entry_limit_stock']   = 'Products that would have no stock any more or be switched off, more than';
+$_['entry_limit_zero']    = 'A price becomes 0';
+$_['help_auto_name']      = 'For you, such as the name of the supplier.';
+$_['help_auto_profile']   = 'The columns and rules that it uses.';
+$_['help_auto_url']       = 'An Excel (.xlsx) or CSV file, starting with https://';
+$_['help_auto_username']  = 'Only when the supplier gave you one.';
+$_['help_auto_password']  = 'It is saved encrypted and never shown again. When you change the server, type it again.';
+$_['help_auto_hour']      = 'In the time zone of the shop, where it is %s now. It starts when the scheduled tasks run after this hour.';
+$_['help_auto_same']      = 'When the file is the same as the last time, nothing is imported.';
+$_['help_auto_limits']    = 'Then nothing is saved. You get an email, look at the preview, and import it or delete it. Leave a field empty to import anyway. A few products, up to four, never stop it. The first file always waits for you.';
+$_['help_auto_email']     = 'Empty: the email address of the shop.';
 
 // Help
 $_['help_percent']   = 'For example 24 for a price list without your profit, or -10. It counts for prices, sale prices and discounts.';
@@ -457,6 +549,26 @@ $_['error_no_rest']      = 'Choose the brands or categories in which products th
 $_['error_failed']       = 'Something went wrong. The error log says what.';
 $_['error_sheet']        = 'The file has no sheet with this name. It has: %s.';
 $_['error_old_import']   = 'The import stopped more than two days ago, and its file is deleted. You can take back what was done.';
+
+// Automatic imports
+$_['error_auto_name']            = 'Give it a name with up to 64 letters.';
+$_['error_auto_twice']           = 'Another automatic import has this name.';
+$_['error_auto_address']         = 'This is not a web address. It starts with https:// or http://.';
+$_['error_auto_login']           = 'Take the user name and password out of the address and write them in their own fields.';
+$_['error_auto_profile']         = 'Choose a profile.';
+$_['error_auto_email']           = 'This is not an email address.';
+$_['error_profile_used']         = 'The automatic import "%s" uses this profile. Give it another one first.';
+$_['error_fetch_busy']           = 'The shop is working on this import right now. Try again in a few minutes.';
+$_['error_fetch_profile']        = 'Its profile is not there any more. Choose another one.';
+$_['error_fetch_password']       = 'The saved password cannot be read any more. Type it again.';
+$_['error_fetch_address']        = 'The web address was not found. Is it written right?';
+$_['error_fetch_private']        = 'The address is in a closed network. The shop only fetches files from public addresses.';
+$_['error_fetch_answer']         = 'The server of the supplier did not send the file. It answered with the error %s.';
+$_['error_fetch_answer_none']    = 'The server of the supplier did not send the whole file.';
+$_['error_fetch_login']          = 'The server of the supplier did not let the shop in. Are the user name and password right?';
+$_['error_fetch_empty']          = 'The supplier sent an empty file.';
+$_['error_fetch_page']           = 'The address gives a web page, not a file. Often it is the page to log in.';
+$_['error_fetch_xml']            = 'The address gives an XML file. The import reads Excel and CSV.';
 
 // The file cannot be read
 $_['error_old']      = 'This is an old Excel file (.xls), or it has a password. Open it in Excel and save it as .xlsx without a password.';

@@ -142,8 +142,10 @@ class Output {
 			}
 		})();
 
-		// The first row says which fields there are
-		$items->valid();
+		// The first row says which fields there are. Without one it is over already, and cannot be gone through.
+		if (!$items->valid()) {
+			$items = [];
+		}
 
 		switch ($this->format) {
 			case 'json':

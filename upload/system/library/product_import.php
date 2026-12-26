@@ -125,15 +125,16 @@ class ProductImport {
 	 * @param string $name     of the file
 	 * @param int    $user_id
 	 * @param string $username
+	 * @param int    $import_schedule_id when it starts by itself, see Import\Schedule
 	 *
 	 * @return int product_batch_id
 	 */
-	public function start(string $name, int $user_id = 0, string $username = ''): int {
+	public function start(string $name, int $user_id = 0, string $username = '', int $import_schedule_id = 0): int {
 		$this->clean();
 
 		$name = mb_substr(basename(str_replace('\\', '/', mb_scrub($name, 'UTF-8'))), 0, 255, 'UTF-8');
 
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "product_batch` SET `type` = 'import', `name` = '" . $this->db->escape($name) . "', `user_id` = '" . $user_id . "', `username` = '" . $this->db->escape($username) . "', `state` = 'upload', `setting` = '{}', `position` = '{}', `date_added` = NOW(), `date_modified` = NOW()");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "product_batch` SET `type` = 'import', `name` = '" . $this->db->escape($name) . "', `user_id` = '" . $user_id . "', `username` = '" . $this->db->escape($username) . "', `import_schedule_id` = '" . $import_schedule_id . "', `state` = 'upload', `setting` = '{}', `position` = '{}', `date_added` = NOW(), `date_modified` = NOW()");
 
 		$id = $this->db->getLastId();
 
@@ -316,7 +317,37 @@ class ProductImport {
 			}
 		}
 
+		// An automatic import keeps only how many rows were the same, see slim()
+		if (!$totals['same'] && ($row = $this->db->query("SELECT `position` FROM `" . DB_PREFIX . "product_batch` WHERE `product_batch_id` = '" . $id . "' AND `import_schedule_id` > '0'")->row)) {
+			$totals['same'] = (int)(json_decode($row['position'] ?: '[]', true)['same'] ?? 0);
+		}
+
 		return $totals;
+	}
+
+	/**
+	 * Forget the rows that changed nothing: taking it back does not need them, and a long list every night fills the database
+	 *
+	 * @param int $id of an import that is done
+	 *
+	 * @return void
+	 */
+	public function slim(int $id): void {
+		$this->alone($id, false, function () use ($id): bool {
+			$batch = $this->get($id);
+
+			if (!$batch || $batch['state'] != 'done') {
+				return false;
+			}
+
+			$batch['position']['same'] = $this->totals($id)['same'];
+
+			// The day it finished is not touched: new products that were changed later are known by it
+			$this->db->query("UPDATE `" . DB_PREFIX . "product_batch` SET `position` = '" . $this->db->escape(self::encode($batch['position'])) . "' WHERE `product_batch_id` = '" . $id . "'");
+			$this->db->query("DELETE FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $id . "' AND `result` = 'same'");
+
+			return true;
+		});
 	}
 
 	/**
@@ -497,21 +528,66 @@ class ProductImport {
 	 *
 	 * @param int                 $id
 	 * @param ?array<int, string> $create what who starts it may add: perhaps less than who made the preview
+	 * @param ?callable           $check  only when its preview is ready and this says yes to it, while nobody can change anything
 	 *
 	 * @return bool false when it cannot start now, or when another import is not finished: see running()
 	 */
-	public function run(int $id, ?array $create = null): bool {
-		return !$this->running($id) && $this->alone($id, true, fn (): bool => $this->launch($id, $create));
+	public function run(int $id, ?array $create = null, ?callable $check = null): bool {
+		return !$this->running($id) && $this->alone($id, true, fn (): bool => $this->launch($id, $create, $check));
+	}
+
+	/**
+	 * One that goes on may not add more than who it belongs to may add now
+	 *
+	 * @param array<int, string> $create
+	 */
+	public function narrow(int $id, array $create): bool {
+		if (!array_diff($this->get($id)['setting']['rules']['create'] ?? [], $create)) {
+			return true;
+		}
+
+		return $this->alone($id, true, function () use ($id, $create): bool {
+			$batch = $this->get($id);
+
+			if ($batch && array_diff($batch['setting']['rules']['create'] ?? [], $create)) {
+				$batch['setting']['rules']['create'] = array_values(array_intersect($batch['setting']['rules']['create'], $create));
+
+				$this->save($id, ['setting' => $batch['setting']]);
+			}
+
+			return true;
+		});
+	}
+
+	/**
+	 * Has something else changed the products since this preview began?
+	 *
+	 * @param array<string, mixed> $batch
+	 */
+	public function isStale(array $batch): bool {
+		$id = $batch['product_batch_id'];
+		$begun = $this->db->escape((string)($batch['setting']['begun'] ?? ''));
+
+		if ($begun === '' || $this->db->query("SELECT `product_batch_id` FROM `" . DB_PREFIX . "product_batch` WHERE `product_batch_id` != '" . $id . "' AND `state` IN ('run', 'stopped', 'done', 'undo', 'undone') AND `date_modified` >= '" . $begun . "' LIMIT 1")->num_rows) {
+			return true;
+		}
+
+		// One that somebody edits does not matter: each product is looked at again before it is saved
+		return $this->db->query("SELECT `r`.`product_id` FROM `" . DB_PREFIX . "product_batch_row` `r` INNER JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `r`.`product_id`) WHERE `r`.`product_batch_id` = '" . $id . "' AND `r`.`result` != 'error' AND `p`.`date_modified` >= '" . $begun . "' LIMIT 5")->num_rows == 5;
 	}
 
 	/**
 	 * @param ?array<int, string> $create
 	 */
-	private function launch(int $id, ?array $create): bool {
+	private function launch(int $id, ?array $create, ?callable $check = null): bool {
 		$batch = $this->get($id);
 
 		// Two may have started at the same moment
 		if (!$batch || !isset($batch['setting']['rules']) || $this->running($id)) {
+			return false;
+		}
+
+		if ($check && ($batch['state'] != 'previewed' || !$check($batch))) {
 			return false;
 		}
 
@@ -587,6 +663,11 @@ class ProductImport {
 			// New products that somebody changed since then are not deleted
 			if (!$this->isUndo($batch)) {
 				$this->db->query("UPDATE `" . DB_PREFIX . "product_batch_row` `r` INNER JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `r`.`product_id`) SET `r`.`before` = '{\"edited\":1}' WHERE `r`.`product_batch_id` = '" . $batch['product_batch_id'] . "' AND `r`.`result` = 'new' AND `p`.`date_modified` > '" . $this->db->escape($batch['date_modified']) . "'");
+			}
+
+			// An automatic import would do the same again with the next file
+			if ($batch['import_schedule_id']) {
+				$this->db->query("UPDATE `" . DB_PREFIX . "import_schedule` SET `status` = '0', `message` = IF(`state` = 'wait', `message`, '{\"code\":\"undone\"}'), `date_modified` = NOW() WHERE `import_schedule_id` = '" . $batch['import_schedule_id'] . "'");
 			}
 
 			// What it does is kept apart from where it is: it may break off after its last product
@@ -788,7 +869,7 @@ class ProductImport {
 	 */
 	public function clean(): void {
 		$old = "(`date_modified` < DATE_SUB(NOW(), INTERVAL " . self::DAYS . " DAY)";
-		$sql = "SELECT *, " . $old . ") AS `old` FROM `" . DB_PREFIX . "product_batch` WHERE (" . $old . ") OR (`date_modified` < DATE_SUB(NOW(), INTERVAL 2 DAY) AND `state` NOT IN ('done', 'undone') AND `message` != 'old:import'))";
+		$sql = "SELECT *, " . $old . ") AS `old` FROM `" . DB_PREFIX . "product_batch` WHERE `product_batch_id` NOT IN (SELECT `product_batch_id` FROM `" . DB_PREFIX . "import_schedule` WHERE `state` = 'wait') AND ((" . $old . ") OR (`date_modified` < DATE_SUB(NOW(), INTERVAL 2 DAY) AND `state` NOT IN ('done', 'undone') AND `message` != 'old:import')))";
 
 		foreach ($this->db->query($sql . " LIMIT 100")->rows as $row) {
 			// Somebody may go on with it right now: then it is not old any more. One that is busy waits until the next time.
@@ -878,7 +959,7 @@ class ProductImport {
 		}
 
 		$data = [
-			'reading' => array_intersect_key($setting['reading'], ['charset' => 1, 'delimiter' => 1]) + (isset($setting['reading']['sheets']) ? ['sheet_name' => $setting['reading']['sheets'][$setting['reading']['sheet']] ?? ''] : []),
+			'reading' => array_intersect_key($setting['reading'], ['charset' => 1, 'delimiter' => 1]) + (isset($setting['reading']['sheets']) ? ['sheet_name' => $setting['reading']['sheets'][$setting['reading']['sheet']] ?? '', 'sheet_only' => count($setting['reading']['sheets']) == 1] : []),
 			'header'  => $setting['header'],
 			'names'   => $setting['header'] ? array_values(array_filter($setting['names'], static fn (string $name): bool => $name !== '')) : [],
 			'columns' => $columns,
@@ -977,7 +1058,7 @@ class ProductImport {
 			return;
 		}
 
-		$setting = ['rows' => $position['rows'], 'size' => (int)filesize(self::folder($batch['folder']) . 'rows')] + $batch['setting'];
+		$setting = ['rows' => $position['rows'], 'width' => $position['width'] ?? 0, 'size' => (int)filesize(self::folder($batch['folder']) . 'rows')] + $batch['setting'];
 
 		$profile = $setting['profile'] === '' ? [] : $this->profile($setting['profile']);
 
@@ -1046,7 +1127,7 @@ class ProductImport {
 			return false;
 		}
 
-		$this->save($id, ['state' => $state, 'position' => ['phase' => 'clear'], 'message' => '']);
+		$this->save($id, ['state' => $state, 'position' => ['phase' => 'clear'], 'message' => ''] + ($state == 'preview' ? ['setting' => ['begun' => date('Y-m-d H:i:s')] + $batch['setting']] : []));
 
 		return true;
 	}
@@ -1450,7 +1531,7 @@ class ProductImport {
 			$row[$key] = (array)json_decode($row[$key] ?: '[]', true);
 		}
 
-		return ['product_batch_id' => (int)$row['product_batch_id'], 'user_id' => (int)$row['user_id']] + $row;
+		return ['product_batch_id' => (int)$row['product_batch_id'], 'user_id' => (int)$row['user_id'], 'import_schedule_id' => (int)($row['import_schedule_id'] ?? 0)] + $row;
 	}
 
 	private static function folder(string $name): string {

@@ -104,6 +104,46 @@ When the main product does not have the option or the value yet, it gets it.
 
 A profile keeps the columns and rules for the files of one supplier. Save it under the rules, before you look at the preview. The next file with the same columns uses it by itself. A file that has more columns the shop knows does not, so that nothing is left out: choose the profile yourself, or choose the columns.
 
+## Automatic imports
+
+From version 3.4.2 the shop can fetch the price list of a supplier from a web address and import it by itself, every night or every few hours.
+
+1. Import a file of the supplier by hand once, and save its columns and rules as a [profile](#profiles).
+2. Under **Automatic imports** choose **Add an automatic import**. Give it the address of the file, the profile, and when it runs. When the supplier gave you a user name and password, write them in their own fields.
+3. The first file waits for you. Look at the preview and press **Import**. From then on it goes by itself. When the shop already has everything that is in the first file, there is nothing to look at and it does not wait.
+
+The file has to be Excel (`.xlsx`) or text (`.csv`, `.tsv`, `.txt`), at an address that starts with `https://` or `http://`. When it is the same as the last time, nothing happens. So a price that you change by hand stays until the supplier sends another file with that product.
+
+**Fetch now** gets the file at once, so that you can look at it and import it by hand.
+
+### When it waits for you
+
+Before anything is saved, the shop compares the file with what is there. It saves nothing, sends an email and waits when:
+
+| What | At first |
+|---|---|
+| The file has fewer rows than the last one | more than 20% fewer |
+| Rows have an error | more than 10% |
+| Prices go up or down much | by more than 30%, on more than 5% of the products |
+| A price becomes 0 | always |
+| Products would have no stock any more, or be switched off | more than 20% |
+| The file does not have all columns of the profile, or not its sheet | always |
+
+You can change these for each automatic import, or leave a field empty to import anyway. Up to four products never stop it, apart from a price of 0. Open the preview to import it all the same, or delete it. The next file that is different takes its place.
+
+It also sends an email when the file cannot be fetched or read. The same problem is not sent twice in a row.
+
+### Good to know
+
+- It works in the name of the user who saved it last, with the rights that this user has at that moment. When the user may not import any more, it switches itself off and sends an email.
+- It can be [taken back](#take-it-back) for 30 days like every other import. Then it switches itself off, so that the next file does not do the same again.
+- When somebody is importing by hand, it waits until that is finished and compares the file again.
+- When an import stops in the middle, it switches itself off until you have gone on with that one or taken it back.
+- The password is saved encrypted. It is never shown again, and never sent to another server. When you move the shop, copy the storage folder too: the key is in it.
+- It needs the [scheduled tasks](install.md) of the server. The task is called `import_auto`. A large file can take several minutes, and the other tasks wait for up to ten of them. Give it a line of its own when that is too long: `php cron.php --task=import_auto`.
+- The address has to be public. For a server in your own network, name it in `config.php` and `admin/config.php`: `define('IMPORT_HOSTS', ['stock.example.lan']);`
+- **System > Features > Automatic imports** switches all of them off.
+
 ## Pictures from the web
 
 Pictures with a web address are fetched after the products are saved, so a slow server does not hold up the rest. A picture that is in many rows is fetched and kept once. When one cannot be fetched, the product keeps the pictures it has and the result says which address did not work.
@@ -141,6 +181,8 @@ php fc product import new.csv --percent=24 --round=.90 --status=on
 php fc product import supplier.csv --profile="My supplier"
 php fc product import supplier.csv --rest=stock --brands=8,11
 php fc product imports                                      # the last ones
+php fc product schedules                                    # the automatic imports
+php fc product fetch "My supplier"                          # one of them now
 php fc product undo 12
 php fc product export products.xlsx
 php fc product export prices.csv --groups=price,stock

@@ -4,6 +4,7 @@ namespace Fcommerce\Admin\Controller\Catalog;
 use Fcommerce\System\Library\Import\Charset;
 use Fcommerce\System\Library\Import\Fields;
 use Fcommerce\System\Library\Import\Reader;
+use Fcommerce\System\Library\Import\Schedule;
 use Fcommerce\System\Library\Import\Show;
 use Fcommerce\System\Library\Import\Writer;
 use Fcommerce\System\Library\ProductExport;
@@ -39,20 +40,22 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		$data['text_start_help'] = sprintf($this->language->get('text_start_help'), ProductImport::DAYS);
 		$data['text_kinds'] = sprintf($this->language->get('text_kinds'), Reader::BYTES / 1048576, number_format(Reader::ROWS, 0, '', $this->language->get('thousand_point')));
 
-		foreach (['delete', 'forget', 'example', 'export'] as $name) {
+		foreach (['delete', 'forget', 'example', 'export', 'auto', 'autoDelete'] as $name) {
 			$data[$name] = $this->link($name);
 		}
 
 		$data['script'] = $this->encode([
 			'start'  => $this->link('start', '', true),
+			'fetch'  => $this->link('autoFetch', '', true),
 			'upload' => $this->link('upload', '', true),
 			'piece'  => $this->piece(),
 			'most'   => Reader::BYTES,
-			'texts'  => $this->texts(['uploading' => 'text_uploading', 'send' => 'error_send', 'large' => 'error_large', 'empty' => 'error_empty'])
+			'texts'  => $this->texts(['uploading' => 'text_uploading', 'send' => 'error_send', 'large' => 'error_large', 'empty' => 'error_empty', 'fetching' => 'auto_fetching'])
 		]);
 
 		$data['running'] = $this->running($import->running());
 		$data['profiles'] = $import->profiles();
+		$data += $this->automatic();
 
 		$page = max(1, (int)($this->request->get['page'] ?? 1));
 		$limit = max(1, (int)$this->config->get('config_pagination_admin'));
@@ -125,7 +128,7 @@ class Import extends \Fcommerce\System\Engine\Controller {
 			'edit'             => $this->link('form', '&product_batch_id=' . $id . '&edit=1'),
 			'list'             => $this->link(''),
 			'running'          => $this->running($import->running($id))
-		];
+		] + $this->fetched($batch);
 
 		$script = ['urls' => [], 'busy' => $data['busy'], 'texts' => $this->texts(['none' => 'text_column_none', 'always' => 'text_when_always', 'new' => 'text_when_new', 'empty' => 'text_sample_empty', 'field' => 'entry_field', 'language' => 'entry_language', 'attribute' => 'entry_attribute', 'attribute_help' => 'help_attribute', 'when' => 'column_when', 'value' => 'entry_value', 'remove' => 'button_remove', 'run' => 'text_confirm_run', 'undo' => 'text_confirm_undo', 'send' => 'error_connection'])];
 
@@ -242,7 +245,19 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			set_time_limit(120);
 
-			$progress = (new ProductImport($this->registry))->step((int)($this->request->get['product_batch_id'] ?? 0));
+			$import = new ProductImport($this->registry);
+			$id = (int)($this->request->get['product_batch_id'] ?? 0);
+			$schedule = new Schedule($this->registry);
+			$row = $this->works($import, $id) ? $schedule->get($import->get($id)['import_schedule_id']) : [];
+
+			// The scheduled task switches it off, and says why
+			if ($row && !$schedule->mayGoOn($row)) {
+				$this->json(['error' => $this->language->get('error_now')]);
+
+				return;
+			}
+
+			$progress = $import->step($id);
 
 			$json = ['busy' => $progress['busy'], 'part' => round(100 * $progress['part']), 'text' => $this->phase($progress)];
 		}
@@ -267,7 +282,9 @@ class Import extends \Fcommerce\System\Engine\Controller {
 				$setting['rules']['create'] = $this->kinds();
 			}
 
-			if (!$import->set($id, $setting)) {
+			if ($this->works($import, $id)) {
+				$json['error'] = $this->language->get('error_fetch_busy');
+			} elseif (!$import->set($id, $setting)) {
 				$json['error'] = $this->language->get('error_now');
 			} elseif (!empty($setting['preview'])) {
 				$problems = $import->problems($import->get($id)['setting']);
@@ -358,6 +375,8 @@ class Import extends \Fcommerce\System\Engine\Controller {
 
 			if ($name === '') {
 				$json['error'] = $this->language->get('error_name');
+			} elseif ($this->works($import, $id)) {
+				$json['error'] = $this->language->get('error_fetch_busy');
 			} elseif (($setting && !$import->set($id, ['rules' => ['create' => $this->kinds()] + (array)($setting['rules'] ?? [])] + $setting)) || !$import->keep($id, $name)) {
 				$json['error'] = $this->language->get('error_now');
 			} else {
@@ -379,7 +398,9 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			$id = (int)($this->request->get['product_batch_id'] ?? 0);
 
-			$json = (new ProductImport($this->registry))->useProfile($id, (int)($this->request->post['import_profile_id'] ?? 0)) ? ['redirect' => $this->link('form', '&product_batch_id=' . $id . '&edit=1', true)] : ['error' => $this->language->get('error_now')];
+			$import = new ProductImport($this->registry);
+
+			$json = !$this->works($import, $id) && $import->useProfile($id, (int)($this->request->post['import_profile_id'] ?? 0)) ? ['redirect' => $this->link('form', '&product_batch_id=' . $id . '&edit=1', true)] : ['error' => $this->language->get('error_now')];
 		}
 
 		$this->json($json);
@@ -394,9 +415,131 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		$json = $this->begin();
 
 		if (!$json) {
-			(new ProductImport($this->registry))->deleteProfile((int)($this->request->post['import_profile_id'] ?? 0));
+			$id = (int)($this->request->post['import_profile_id'] ?? 0);
+			$name = (new Schedule($this->registry))->uses($id);
 
-			$json['success'] = $this->language->get('text_deleted');
+			if ($name !== '') {
+				$json['error'] = sprintf($this->language->get('error_profile_used'), htmlspecialchars($name, ENT_QUOTES, 'UTF-8'));
+			} else {
+				(new ProductImport($this->registry))->deleteProfile($id);
+
+				$json['success'] = $this->language->get('text_deleted');
+			}
+		}
+
+		$this->json($json);
+	}
+
+	/**
+	 * An automatic import: which file, when, and when somebody has to look
+	 *
+	 * @return void
+	 */
+	public function auto(): void {
+		$this->load->language('catalog/import');
+
+		$id = (int)($this->request->get['import_schedule_id'] ?? 0);
+		$row = $id ? (new Schedule($this->registry))->get($id) : ['import_schedule_id' => 0, 'name' => '', 'url' => '', 'username' => '', 'password' => '', 'import_profile_id' => 0, 'status' => 1, 'setting' => Schedule::SETTING];
+
+		// The address may have a secret in it, so it is not for those who can only look
+		if (!$row || !$this->can()) {
+			$this->response->redirect($this->link('', '', true));
+
+			return;
+		}
+
+		$option = static fn (int|string $value, string $name): array => ['value' => $value, 'name' => $name];
+
+		$data = [
+			'row'            => array_diff_key($row, ['password' => 1]),
+			'saved'          => $row['password'] !== '',
+			'profiles'       => (new ProductImport($this->registry))->profiles(),
+			'limits'         => array_map(static fn (float $limit): string => $limit ? Schedule::number($limit) : '', $row['setting']['limits']),
+			'hours'          => array_map(fn (int $every): array => $option($every, $every == 1 ? $this->language->get('auto_every_one') : sprintf($this->language->get('auto_every'), $every)), Schedule::EVERY),
+			'days'           => array_combine(Schedule::SETTING['days'], array_map(fn (int $day): string => $this->language->get('auto_day_' . $day), Schedule::SETTING['days'])),
+			'mails'          => array_map(fn (string $mail): array => $option($mail, $this->language->get('auto_mail_' . $mail)), Schedule::MAILS),
+			'email'          => html_entity_decode((string)$this->config->get('config_email'), ENT_QUOTES, 'UTF-8'),
+			'help_auto_hour' => sprintf($this->language->get('help_auto_hour'), date('H:i')),
+			'list'           => $this->link(''),
+			'script'         => $this->encode(['urls' => ['save' => $this->link('autoSave', '&import_schedule_id=' . $id, true)], 'texts' => $this->texts(['send' => 'error_connection'])])
+		];
+
+		$this->document->addScript('view/javascript/import.js');
+
+		$this->page('catalog/import_auto', $data);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function autoSave(): void {
+		$json = $this->begin();
+
+		if (!$json) {
+			$schedule = new Schedule($this->registry);
+			$id = (int)($this->request->get['import_schedule_id'] ?? 0);
+			$post = $this->input('auto');
+			$data = ['setting' => (array)($post['setting'] ?? [])];
+
+			foreach (['name', 'url', 'username', 'password', 'import_profile_id', 'status'] as $name) {
+				if (is_scalar($post[$name] ?? null)) {
+					$data[$name] = $post[$name];
+				}
+			}
+
+			$data += ['name' => '', 'url' => '', 'import_profile_id' => 0];
+
+			if ($id && !$schedule->get($id)) {
+				$json['error'] = $this->language->get('error_gone');
+			} elseif ($problems = $schedule->problems($id, $data)) {
+				$json['errors'] = array_map(fn (string $code): string => $this->language->get('error_' . $code), $problems);
+			} else {
+				try {
+					$schedule->save($id, $data, (int)$this->user->getId());
+
+					$json['redirect'] = $this->link('', '', true);
+				} catch (\RuntimeException $e) {
+					$json['error'] = $schedule->error($e->getMessage());
+				}
+			}
+		}
+
+		$this->json($json);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function autoDelete(): void {
+		$json = $this->begin();
+
+		if (!$json) {
+			$schedule = new Schedule($this->registry);
+
+			$json = $schedule->delete((int)($this->request->post['import_schedule_id'] ?? 0)) ? ['success' => $this->language->get('text_deleted')] : ['error' => $schedule->error('busy')];
+		}
+
+		$this->json($json);
+	}
+
+	/**
+	 * Fetch the file now, to look at it and import it by hand
+	 *
+	 * @return void
+	 */
+	public function autoFetch(): void {
+		$json = $this->begin();
+
+		if (!$json) {
+			set_time_limit(300);
+
+			$schedule = new Schedule($this->registry);
+
+			try {
+				$json['redirect'] = $this->link('form', '&product_batch_id=' . $schedule->look((int)($this->request->post['import_schedule_id'] ?? 0), (int)$this->user->getId()), true);
+			} catch (\RuntimeException $e) {
+				$json['error'] = htmlspecialchars($schedule->error($e->getMessage()), ENT_QUOTES, 'UTF-8');
+			}
 		}
 
 		$this->json($json);
@@ -502,6 +645,95 @@ class Import extends \Fcommerce\System\Engine\Controller {
 	/*
 	 * Parts of the page
 	 */
+
+	/**
+	 * The automatic imports
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function automatic(): array {
+		$data = ['automatic' => $this->feature->on('product_import_auto'), 'schedules' => [], 'auto_late' => ''];
+
+		if (!$data['automatic']) {
+			return $data;
+		}
+
+		$schedule = new Schedule($this->registry);
+		$date = fn (?string $date): string => date($this->language->get('date_format_short') . ' H:i', strtotime((string)$date));
+		$on = false;
+
+		foreach ($schedule->list() as $row) {
+			$words = $schedule->words($row['message']);
+			$problem = $schedule->isProblem($row);
+			$state = $row['state'] ?: ($row['status'] ? ($problem ? 'problem' : 'on') : 'off');
+			$on = $on || $row['status'];
+
+			$data['schedules'][] = [
+				'id'      => $row['import_schedule_id'],
+				'name'    => $row['name'],
+				'host'    => (string)parse_url($row['url'], PHP_URL_HOST),
+				'state'   => $this->language->get('auto_state_' . $state),
+				'tone'    => ['on' => 'success', 'work' => 'info', 'wait' => 'warning', 'problem' => 'danger'][$state] ?? 'secondary',
+				'waits'   => $row['state'] == 'wait',
+				'next'    => $row['status'] && $row['state'] != 'work' ? sprintf($this->language->get('auto_next'), $date($row['date_next'])) : '',
+				'last'    => $row['date_run'] ? sprintf($this->language->get('auto_last'), $date($row['date_run'])) : '',
+				'said'    => $words['text'],
+				'reasons' => $words['reasons'],
+				'open'    => $row['product_batch_id'] ? $this->link('form', '&product_batch_id=' . $row['product_batch_id']) : '',
+				'fetch'   => $row['state'] != 'work',
+				'href'    => $this->link('auto', '&import_schedule_id=' . $row['import_schedule_id'])
+			];
+		}
+
+		// Nothing happens by itself when nobody calls the scheduled tasks
+		if ($on) {
+			$last = strtotime((string)($this->db->query("SELECT `date_modified` FROM `" . DB_PREFIX . "shop_health` WHERE `code` = 'cron' AND `subject_id` = '0'")->row['date_modified'] ?? '2000-01-01'));
+			$task = $this->db->query("SELECT `status`, `date_modified` FROM `" . DB_PREFIX . "cron` WHERE `code` = 'import_auto' LIMIT 1")->row;
+
+			if (empty($task['status'])) {
+				$data['auto_late'] = $this->language->get('auto_task_off');
+			} elseif (max($last, strtotime($task['date_modified'])) < time() - 7200) {
+				$data['auto_late'] = $this->language->get('auto_task_late');
+			}
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Is the shop itself at this import? Then nobody changes its columns and rules.
+	 */
+	private function works(ProductImport $import, int $id): bool {
+		$schedule_id = $import->get($id)['import_schedule_id'] ?? 0;
+		$row = $schedule_id ? (new Schedule($this->registry))->get($schedule_id) : [];
+
+		return $row && $row['state'] == 'work' && $row['product_batch_id'] == $id;
+	}
+
+	/**
+	 * What an import has to do with an automatic one
+	 *
+	 * @param array<string, mixed> $batch
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function fetched(array $batch): array {
+		$schedule = new Schedule($this->registry);
+		$row = $batch['import_schedule_id'] ? $schedule->get($batch['import_schedule_id']) : [];
+
+		if (!$row || $row['product_batch_id'] != $batch['product_batch_id'] || !in_array($row['state'], ['wait', 'look'], true)) {
+			// Empty and not left out: the page would show the texts with these names
+			return ['auto_note' => '', 'auto_reasons' => [], 'auto_then' => ''];
+		}
+
+		$profile = (new ProductImport($this->registry))->profile($row['import_profile_id'])['name'] ?? '';
+
+		return [
+			'auto_note'    => sprintf($this->language->get('auto_note'), $row['name']),
+			'auto_reasons' => $schedule->words($row['message'])['reasons'],
+			'auto_then'    => sprintf($this->language->get('auto_then'), htmlspecialchars($profile, ENT_QUOTES, 'UTF-8'))
+		];
+	}
 
 	/**
 	 * What the script needs to show the columns

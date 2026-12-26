@@ -47,6 +47,39 @@
         </ul>
       </div>
     </div>
+    {% if automatic %}
+      <div class="card mb-3" id="import-automatic">
+        <div class="card-header"><h2>{{ auto_heading }}</h2></div>
+        <div class="card-body">
+          <p>{{ auto_help }}</p>
+          {% if auto_late %}<div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ auto_late }}</div>{% endif %}
+          {% if schedules %}
+            <ul class="fc-import-list">
+              {% for schedule in schedules %}
+                <li>
+                  <div class="fc-import-what">
+                    {% if modify %}<a href="{{ schedule.href }}">{{ schedule.name|e }}</a>{% else %}<strong>{{ schedule.name|e }}</strong>{% endif %} <span class="badge bg-{{ schedule.tone }}">{{ schedule.state }}</span>
+                    <p>{{ schedule.host|e }}{% if schedule.next %} · {{ schedule.next }}{% endif %}{% if schedule.last %} · {{ schedule.last }}{% endif %}</p>
+                    {% if schedule.said %}<p>{{ schedule.said|e }}</p>{% endif %}
+                    {% if schedule.reasons %}<ul class="fc-import-reasons">{% for reason in schedule.reasons %}<li>{{ reason|e }}</li>{% endfor %}</ul>{% endif %}
+                  </div>
+                  <span class="fc-import-buttons">
+                    {% if schedule.open %}<a href="{{ schedule.open }}" class="btn {{ schedule.waits ? 'btn-primary' : 'btn-light' }} btn-sm">{{ schedule.waits ? auto_look : text_open }}<span class="visually-hidden">: {{ schedule.name|e }}</span></a>{% endif %}
+                    {% if modify %}
+                      {% if schedule.fetch %}<button type="button" class="btn btn-light btn-sm" data-fetch="{{ schedule.id }}">{{ auto_fetch }}<span class="visually-hidden">: {{ schedule.name|e }}</span></button>{% endif %}
+                      <form action="{{ autoDelete }}" method="post" data-ask="{{ auto_confirm_delete|e('html_attr') }}"><input type="hidden" name="import_schedule_id" value="{{ schedule.id }}"/><button type="submit" class="btn btn-light btn-sm" aria-label="{{ button_delete }}: {{ schedule.name|e('html_attr') }}"><i class="fa-regular fa-trash-can"></i></button></form>
+                    {% endif %}
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if modify %}
+            {% if profiles %}<a href="{{ auto }}" class="btn btn-light{% if schedules %} mt-3{% endif %}"><i class="fa-solid fa-plus"></i> {{ auto_new }}</a>{% else %}<p class="form-text mb-0">{{ auto_no_profile }}</p>{% endif %}
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
     {% if profiles %}
       <div class="card mb-3">
         <div class="card-header"><h2>{{ text_profiles }}</h2></div>

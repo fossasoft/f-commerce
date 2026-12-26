@@ -107,6 +107,8 @@ $_['feature_campaign']         = 'Sale campaigns';
 $_['help_campaign']            = 'A discount for categories, brands or products between two dates. Off: their prices are gone too.';
 $_['feature_product_import']   = 'Import products';
 $_['help_product_import']      = 'Add and change many products with an Excel or CSV file, and export them for that.';
+$_['feature_product_import_auto'] = 'Automatic imports';
+$_['help_product_import_auto']    = 'Fetch the price list of a supplier from a web address and import it, every night or every few hours.';
 
 // Orders
 $_['feature_guest']            = 'Checkout without an account';

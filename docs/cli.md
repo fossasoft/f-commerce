@@ -203,6 +203,8 @@ php fc product import prices.xlsx --dry-run                 # say what would cha
 php fc product import prices.xlsx --match=SKU --mode=change
 php fc product undo 12                                      # take an import back
 php fc product imports
+php fc product schedules                                    # the automatic imports
+php fc product fetch "My supplier"                          # one of them now
 php fc product export products.xlsx                         # all products, for the import
 
 php fc order list --status=1 --from=2026-12-01

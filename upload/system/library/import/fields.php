@@ -110,11 +110,11 @@ class Fields {
 
 		foreach ($this->db->query("SELECT `language_id`, `code`, `extension` FROM `" . DB_PREFIX . "language` ORDER BY `sort_order`, `name`")->rows as $row) {
 			$this->languages[$row['code']] = (int)$row['language_id'];
-			$this->texts[$row['code']] = self::load($row['code'], (string)$row['extension']);
+			$this->texts[$row['code']] = $this->load($row['code'], (string)$row['extension']);
 		}
 
 		// English is always there
-		$this->texts += ['en-gb' => self::load('en-gb', '')];
+		$this->texts += ['en-gb' => $this->load('en-gb', '')];
 
 		$default = (string)$registry->get('config')->get('config_language_catalog');
 
@@ -390,8 +390,9 @@ class Fields {
 	/**
 	 * @return array<string, string>
 	 */
-	private static function load(string $code, string $extension): array {
-		$file = ($extension === '' ? DIR_APPLICATION . 'language/' : DIR_EXTENSION . basename($extension) . '/admin/language/') . basename($code) . '/catalog/import.php';
+	private function load(string $code, string $extension): array {
+		// A scheduled task runs in the shop, and these are texts of the admin
+		$file = ($extension === '' ? ($this->registry->get('config')->get('directory_language') ?: DIR_APPLICATION . 'language/') : DIR_EXTENSION . basename($extension) . '/admin/language/') . basename($code) . '/catalog/import.php';
 
 		return is_file($file) ? (static function () use ($file): array {
 			$_ = [];

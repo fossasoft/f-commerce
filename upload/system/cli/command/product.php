@@ -2,6 +2,7 @@
 namespace Fcommerce\System\Cli\Command;
 use Fcommerce\System\Cli\Error;
 use Fcommerce\System\Library\Import\Fields;
+use Fcommerce\System\Library\Import\Schedule;
 use Fcommerce\System\Library\Import\Show;
 use Fcommerce\System\Library\ProductExport;
 use Fcommerce\System\Library\ProductImport;
@@ -9,7 +10,7 @@ use Fcommerce\System\Library\ProductNames;
 /**
  * Class Product
  *
- * php fc product list | get | create | update | delete | batch | stock | import | imports | undo | export
+ * php fc product list | get | create | update | delete | batch | stock | import | imports | schedules | fetch | undo | export
  *
  * @package Fcommerce\System\Cli\Command
  */
@@ -54,6 +55,8 @@ class Product extends \Fcommerce\System\Cli\Resource {
 					'--categories=<ids>' => 'With --rest: in these categories, with commas.'
 				]],
 				'imports' => ['List the last imports.', '', ['--limit=<n>' => 'How many. Default: 20.']],
+				'schedules' => ['List the automatic imports, see Catalog > Import.'],
+				'fetch'   => ['Fetch the file of an automatic import now and import it. It waits for you when something looks strange.', '<name>'],
 				'undo'    => ['Take an import back.', '<id>', ['--yes' => 'Do not ask first.']],
 				'export'  => ['Write all products to a file that can be imported again.', '<file>', ['--groups=<groups>' => 'Only some of: text, price, stock, place, picture, detail, size, safety.', '--ids=<ids>' => 'Only these products, with commas.', '--example' => 'Two example products instead of those of the shop.']]
 			]
@@ -269,6 +272,56 @@ class Product extends \Fcommerce\System\Cli\Resource {
 		}, $import->list(0, max(1, (int)$this->option('limit', 20)))));
 	}
 
+	public function schedules(): void {
+		$this->can('access', 'catalog/import');
+		$this->feature('product_import_auto');
+
+		$schedule = new Schedule($this->kernel()->registry);
+
+		$this->out()->rows(array_map(static function (array $row) use ($schedule): array {
+			$words = $schedule->words($row['message']);
+
+			return ['id' => $row['import_schedule_id'], 'name' => $row['name'], 'status' => $row['status'] ? 'on' : 'off', 'state' => $row['state'], 'next' => $row['status'] ? $row['date_next'] : '', 'last' => (string)$row['date_run'], 'import' => $row['product_batch_id'] ?: '', 'message' => implode(' ', [$words['text'], ...$words['reasons']])];
+		}, $schedule->list()), $this->fields());
+	}
+
+	public function fetch(): int {
+		$this->can('modify', 'catalog/import');
+		$this->can('modify', 'catalog/product');
+		$this->feature('product_import_auto');
+
+		$schedule = new Schedule($this->kernel()->registry);
+		$row = $schedule->get($this->arg(0, 'name'));
+
+		if (!$row) {
+			throw new Error('There is no automatic import ' . $this->arg(0, 'name') . '. See: php fc product schedules');
+		}
+
+		$finished = $schedule->go($row['import_schedule_id'], microtime(true) + 3600, true);
+		$row = $schedule->get($row['import_schedule_id']);
+
+		if (!$finished) {
+			throw new Error('Another import is not finished. This one goes on with the scheduled tasks.');
+		}
+
+		$words = $schedule->words($row['message']);
+		$text = implode(' ', [$words['text'], ...$words['reasons']]);
+
+		if ($row['state'] == 'wait') {
+			$this->out()->warning($text . ' Look at it in Catalog > Import.');
+
+			return 1;
+		}
+
+		if ($schedule->isProblem($row)) {
+			throw new Error($text);
+		}
+
+		$this->out()->success($text);
+
+		return 0;
+	}
+
 	public function undo(): int {
 		$this->can('modify', 'catalog/import');
 		$this->can('modify', 'catalog/product');
@@ -341,9 +394,9 @@ class Product extends \Fcommerce\System\Cli\Resource {
 	/**
 	 * Stop when the feature is switched off
 	 */
-	private function feature(): void {
-		if (!$this->kernel()->registry->get('feature')->on('product_import')) {
-			throw new Error('Importing products is switched off in System > Features.');
+	private function feature(string $code = 'product_import'): void {
+		if (!$this->kernel()->registry->get('feature')->on($code)) {
+			throw new Error(($code == 'product_import' ? 'Importing products' : 'Automatic import') . ' is switched off in System > Features.');
 		}
 	}
 
