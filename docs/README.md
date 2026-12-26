@@ -25,7 +25,7 @@ f-commerce is free, open source shop software that you install on your own hosti
 
 ## For developers
 
-- [REST API](rest-api.md): keys, scopes, endpoints, errors, the explorer and the OpenAPI file
+- [REST API](rest-api.md): keys, scopes, every endpoint, fields, filters, errors, the explorer and the OpenAPI file
 - [Make a theme](themes.md#make-a-theme): files, templates, the stylesheet and design tokens, packaging
 - [Build an extension](extensions.md#build-an-extension): the package format, `install.json` and update sources
 - [Development](development.md): the code layout, the design system, building a release and writing upgrade scripts
