@@ -549,6 +549,15 @@ class Row {
 		return $text === Cells::FORMULA ? 'formula' : 'fault';
 	}
 
+	/**
+	 * Forget what was going to be added after the first ones, for a row that is left out
+	 */
+	public function cut(int $count): void {
+		while (count($this->missing) > $count) {
+			array_pop($this->missing);
+		}
+	}
+
 	private function error(string $title, string $code, string ...$words): void {
 		$this->errors[] = [$title, $code, array_map(static fn (string $word): string => mb_substr($word, 0, 200, 'UTF-8'), $words)];
 	}
@@ -588,6 +597,8 @@ class Row {
 			$this->error($title, 'number', Cells::text($raw));
 		} elseif ($kind == 'whole' && floor($number) != $number) {
 			$this->error($title, 'whole', Cells::text($raw));
+		} elseif ($kind == 'whole' && abs($number) > 2147483647) {
+			$this->error($title, 'high', Cells::text($raw));
 		} else {
 			$data[$field] = $kind == 'whole' ? (int)$number : $number;
 		}
@@ -907,7 +918,7 @@ class Row {
 
 			$amount = $price === null ? null : Cells::amount($price, $this->rules['decimal']);
 
-			if (!ctype_digit($quantity) || (int)$quantity < 1 || $amount === null) {
+			if (!ctype_digit($quantity) || (int)$quantity < 1 || (int)$quantity > 2147483647 || $amount === null) {
 				$this->error($title, 'discount', $part);
 
 				return null;
@@ -941,7 +952,7 @@ class Row {
 				return null;
 			}
 
-			$rows[] = ['customer_group_id' => $group, 'quantity' => (int)$quantity, 'priority' => max(1, (int)($words['priority'] ?? 1)), 'price' => $amount[0], 'type' => $amount[1], 'special' => (int)isset($words['sale']), 'date_start' => $dates['from'], 'date_end' => $dates['to']];
+			$rows[] = ['customer_group_id' => $group, 'quantity' => (int)$quantity, 'priority' => max(0, min(2147483647, (int)($words['priority'] ?? 1))), 'price' => $amount[0], 'type' => $amount[1], 'special' => (int)isset($words['sale']), 'date_start' => $dates['from'], 'date_end' => $dates['to']];
 		}
 
 		return $rows;
@@ -1022,6 +1033,12 @@ class Row {
 
 			if (in_array($word, ['stock', 'points'], true) && floor($number) != $number) {
 				$this->error($title, 'whole', $text);
+
+				continue;
+			}
+
+			if (abs($number) > 2147483647) {
+				$this->error($title, 'high', $text);
 
 				continue;
 			}

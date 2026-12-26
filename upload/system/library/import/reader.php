@@ -100,11 +100,26 @@ class Reader {
 		$position += ['phase' => 'start', 'offset' => 0, 'rows' => 0, 'last' => 0, 'part' => 0.0, 'sizes' => []];
 
 		// A step that broke off wrote more than anybody knows of
-		foreach ($position['sizes'] as $name => $size) {
-			if (in_array($name, self::GROW, true) && is_file($this->folder . $name) && filesize($this->folder . $name) > $size) {
-				$handle = fopen($this->folder . $name, 'r+b');
+		clearstatcache();
 
-				ftruncate($handle, $size);
+		foreach ($position['sizes'] as $name => $size) {
+			if (!in_array($name, self::GROW, true)) {
+				continue;
+			}
+
+			$file = $this->folder . $name;
+
+			if (!is_file($file) || ($length = filesize($file)) === false || $length < $size) {
+				throw new \RuntimeException('broken');
+			}
+
+			if ($length > $size) {
+				$handle = fopen($file, 'r+b');
+
+				if (!$handle || !ftruncate($handle, $size)) {
+					throw new \RuntimeException('write');
+				}
+
 				fclose($handle);
 			}
 		}
@@ -152,16 +167,20 @@ class Reader {
 			throw new \RuntimeException('empty');
 		}
 
-		fseek($handle, $offset);
+		if (fseek($handle, $offset) || $offset > fstat($handle)['size']) {
+			throw new \RuntimeException('broken');
+		}
 
 		$rows = [];
 
 		while (count($rows) < $limit && ftell($handle) - $offset < self::MEMORY && ($line = fgets($handle)) !== false) {
 			$row = json_decode($line, true);
 
-			if (is_array($row)) {
-				$rows[] = $row;
+			if (!is_array($row) || !str_ends_with($line, "\n")) {
+				throw new \RuntimeException('broken');
 			}
+
+			$rows[] = $row;
 		}
 
 		$offset = (int)ftell($handle);
@@ -194,7 +213,7 @@ class Reader {
 	private function start(array $setting, array $position): array {
 		$this->clean();
 
-		file_put_contents($this->folder . 'rows', '');
+		$this->put('rows', '');
 
 		if ($setting['kind'] != 'xlsx') {
 			Charset::convert($this->folder . 'source', $this->folder . 'text', in_array($setting['charset'] ?? '', Charset::all(), true) ? $setting['charset'] : 'utf-8');
@@ -207,7 +226,7 @@ class Reader {
 
 		$this->unpack($sheet['path'], 'sheet', self::PARTS['sheet']);
 
-		file_put_contents($this->folder . 'styles', json_encode(['from1904' => $book['from1904'], 'styles' => $this->styles($book['styles'])]));
+		$this->put('styles', (string)json_encode(['from1904' => $book['from1904'], 'styles' => $this->styles($book['styles'])]));
 
 		if ($book['strings'] === '') {
 			return ['phase' => 'sheet'] + $position;
@@ -215,10 +234,19 @@ class Reader {
 
 		$this->unpack($book['strings'], 'shared', self::PARTS['strings']);
 
-		file_put_contents($this->folder . 'strings', '');
-		file_put_contents($this->folder . 'places', pack('P', 0));
+		$this->put('strings', '');
+		$this->put('places', pack('P', 0));
 
 		return ['phase' => 'strings'] + $position;
+	}
+
+	/**
+	 * @param string $name of a file
+	 */
+	private function put(string $name, string $text): void {
+		if (file_put_contents($this->folder . $name, $text) !== strlen($text)) {
+			throw new \RuntimeException('write');
+		}
 	}
 
 	/*
@@ -236,7 +264,7 @@ class Reader {
 		$start = (string)fread($from, 65536);
 		fclose($from);
 
-		file_put_contents($file . '.raw', $start);
+		$this->put('look.raw', $start);
 		Charset::convert($file . '.raw', $file, $charset);
 		unlink($file . '.raw');
 
@@ -300,21 +328,47 @@ class Reader {
 		$in = fopen($this->folder . 'text', 'rb');
 		$size = max(1, (int)filesize($this->folder . 'text'));
 
-		fseek($in, $position['offset']);
+		if (!$in || fseek($in, $position['offset']) || $position['offset'] > $size) {
+			throw new \RuntimeException('broken');
+		}
 
 		$rows = [];
 		$end = false;
+		$at = $position['offset'];
 
-		for ($i = 0; $i < 500; $i++) {
+		// Not more in the memory than it takes
+		for ($i = 0; $i < 500 && $at - $position['offset'] < self::MEMORY / 2; $i++) {
+			$from = $at;
 			$cells = fgetcsv($in, null, $delimiter, '"', '');
 
 			if ($cells === false) {
+				if (!feof($in)) {
+					throw new \RuntimeException('broken');
+				}
+
 				$end = true;
 
 				break;
 			}
 
+			$at = (int)ftell($in);
 			$position['last']++;
+
+			// A quote that was never closed takes the rest of the file with it
+			if (array_any($cells, static fn (mixed $cell): bool => strlen((string)$cell) > self::CELL)) {
+				throw new \RuntimeException('cell:' . $position['last']);
+			}
+
+			// fgetcsv also accepts an open quote on the last line, even without a newline in the cell.
+			if (feof($in) || array_filter($cells, static fn (mixed $cell): bool => str_contains((string)$cell, "\n"))) {
+				$record = stream_get_contents($in, $at - $from, $from);
+
+				if ($record === false || strlen($record) !== $at - $from || !self::closed($record, $delimiter)) {
+					throw new \RuntimeException('cell:' . $position['last']);
+				}
+
+				unset($record);
+			}
 
 			if ($position['last'] == 1 && count($cells) <= 2 && preg_match('/^sep=.?$/i', (string)$cells[0])) {
 				// Not a row for who looks at it in Excel
@@ -323,15 +377,8 @@ class Reader {
 				continue;
 			}
 
-			$rows[] = [$position['last'], array_map(static function (mixed $cell) use ($position): string {
-				$cell = (string)$cell;
-
-				// A quote that was never closed takes the rest of the file with it
-				if (strlen($cell) > self::CELL) {
-					throw new \RuntimeException('cell:' . $position['last']);
-				}
-
-				$cell = mb_scrub($cell, 'UTF-8');
+			$rows[] = [$position['last'], array_map(static function (mixed $cell): string {
+				$cell = mb_scrub((string)$cell, 'UTF-8');
 
 				// ="00123" is how a number keeps its zeros in Excel, and '=1+1 how a text is no formula
 				if (preg_match('/^="([^"]*)"$/', $cell, $match) || preg_match('/^\'([=+\-@\t\r].*)$/s', $cell, $match)) {
@@ -353,6 +400,47 @@ class Reader {
 		}
 
 		return $position;
+	}
+
+	/**
+	 * Does each cell of this row that begins with a quote end with one? When one is missing, the cell goes on until the next quote in the
+	 * file, and the products in between are gone.
+	 */
+	private static function closed(string $row, string $delimiter): bool {
+		$blank = str_replace($delimiter, '', " \t\r\n");
+		$length = strlen($row);
+
+		for ($at = 0; $at < $length; $at++) {
+			$at += strspn($row, $blank, $at);
+
+			if (($row[$at] ?? '') === '"') {
+				$from = $at++;
+
+				while (($at = strpos($row, '"', $at)) !== false && ($row[$at + 1] ?? '') === '"') {
+					$at += 2;
+
+					if ($at >= $length) {
+						return false;
+					}
+				}
+
+				if ($at === false) {
+					return false;
+				}
+
+				$rest = strcspn($row, $delimiter . "\n", ++$at);
+
+				if (trim(substr($row, $at, $rest)) !== '' && str_contains(substr($row, $from, $at - $from), "\n")) {
+					return false;
+				}
+
+				$at += $rest;
+			} elseif ($at < $length) {
+				$at += strcspn($row, $delimiter . "\n", $at);
+			}
+		}
+
+		return true;
 	}
 
 	/*
@@ -527,8 +615,16 @@ class Reader {
 		}
 
 		fclose($in);
-		fclose($out);
+
+		if (!fclose($out)) {
+			throw new \RuntimeException('write');
+		}
+
 		$zip->close();
+
+		if ($stat && $stat['size'] != $size) {
+			throw new \RuntimeException('broken');
+		}
 	}
 
 	/**
@@ -598,12 +694,21 @@ class Reader {
 
 		$texts = fopen($this->folder . 'strings', 'ab');
 		$places = fopen($this->folder . 'places', 'ab');
-		$at = (int)filesize($this->folder . 'strings');
+
+		if (!$texts || !$places || ($at = filesize($this->folder . 'strings')) === false) {
+			throw new \RuntimeException('write');
+		}
 
 		$text = '';
 		$inside = false;
 
-		$this->walk($xml, static function (\XMLReader $reader) use (&$text, &$at, &$inside, $texts, $places): void {
+		$save = static function (mixed $file, string $text): void {
+			if (fwrite($file, $text) !== strlen($text)) {
+				throw new \RuntimeException('write');
+			}
+		};
+
+		$this->walk($xml, static function (\XMLReader $reader) use (&$text, &$at, &$inside, $texts, $places, $save): void {
 			$name = $reader->localName;
 
 			if ($reader->nodeType == \XMLReader::ELEMENT) {
@@ -611,7 +716,7 @@ class Reader {
 					$text = '';
 
 					if ($reader->isEmptyElement) {
-						fwrite($places, pack('P', $at));
+						$save($places, pack('P', $at));
 					}
 				} elseif ($name == 'rPh') {
 					// How the word is said, in Japanese
@@ -626,14 +731,16 @@ class Reader {
 					$text = self::unescape($text);
 					$at += strlen($text);
 
-					fwrite($texts, $text);
-					fwrite($places, pack('P', $at));
+					$save($texts, $text);
+					$save($places, pack('P', $at));
 				}
 			}
 		});
 
-		fclose($texts);
-		fclose($places);
+		if (!fclose($texts) || !fclose($places)) {
+			throw new \RuntimeException('write');
+		}
+
 		clearstatcache();
 
 		$position['part'] = $part / 3;
@@ -663,9 +770,9 @@ class Reader {
 		$row = $position['last'];
 		$column = -1;
 		$type = $style = $value = $inline = '';
-		$formula = false;
+		$formula = $said = false;
 
-		$this->walk($xml, static function (\XMLReader $reader) use (&$rows, &$shared, &$row, &$column, &$type, &$style, &$value, &$inline, &$formula, $styles, $from1904): void {
+		$this->walk($xml, static function (\XMLReader $reader) use (&$rows, &$shared, &$row, &$column, &$type, &$style, &$value, &$inline, &$formula, &$said, $styles, $from1904): void {
 			$name = $reader->localName;
 
 			if ($reader->nodeType == \XMLReader::ELEMENT) {
@@ -679,28 +786,35 @@ class Reader {
 					$type = (string)$reader->getAttribute('t');
 					$style = $styles[(int)$reader->getAttribute('s')] ?? '';
 					$value = $inline = '';
-					$formula = false;
+					$formula = $said = false;
 				} elseif ($name == 'f') {
 					$formula = true;
 				} elseif ($name == 'v') {
 					$value = $reader->readString();
+					$said = true;
 				} elseif ($name == 't') {
 					$inline .= $reader->readString();
 				}
 			} elseif ($reader->nodeType == \XMLReader::END_ELEMENT && $name == 'c' && $rows && $column < self::COLUMNS) {
 				$at = count($rows) - 1;
 
-				if ($type == 's' && $value !== '') {
+				if ($formula && !$said && $type != 'inlineStr') {
+					// A program wrote it and nobody worked it out. As an empty cell it would be wrong.
+					$rows[$at][1][$column] = Cells::FORMULA;
+				} elseif ($type == 's' && $value !== '') {
+					if (!preg_match('/^\d+$/D', $value) || (int)$value > self::PARTS['strings']) {
+						throw new \RuntimeException('broken');
+					}
+
 					$shared[(int)$value][] = [$at, $column];
 					$rows[$at][1][$column] = '';
 				} elseif ($type == 'inlineStr' || $type == 'str') {
 					$rows[$at][1][$column] = self::unescape($type == 'str' ? $value : $inline);
-				} elseif ($type == 'b') {
+				} elseif ($type == 'b' && $value !== '') {
 					$rows[$at][1][$column] = $value === '1' ? '1' : '0';
 				} elseif ($value !== '') {
 					$rows[$at][1][$column] = $type == '' || $type == 'n' ? self::number($value, $style, (bool)$from1904) : $value;
 				} elseif ($formula) {
-					// A program wrote it and nobody worked it out. As an empty cell it would be wrong.
 					$rows[$at][1][$column] = Cells::FORMULA;
 				}
 			}
@@ -727,8 +841,13 @@ class Reader {
 	 * @param array<int, array<int, array{0: int, 1: int}>>   $shared number of the text => cells
 	 */
 	private function share(array &$rows, array $shared): void {
-		if (!$shared || !is_file($this->folder . 'places')) {
+		if (!$shared) {
 			return;
+		}
+
+		// A text that is not there is no empty cell
+		if (!is_file($this->folder . 'places') || !is_file($this->folder . 'strings')) {
+			throw new \RuntimeException('broken');
 		}
 
 		ksort($shared);
@@ -736,20 +855,32 @@ class Reader {
 		$places = fopen($this->folder . 'places', 'rb');
 		$texts = fopen($this->folder . 'strings', 'rb');
 
+		if (!$places || !$texts) {
+			throw new \RuntimeException('broken');
+		}
+
+		$size = fstat($texts)['size'];
+
 		foreach ($shared as $number => $cells) {
 			if ($number < 0 || fseek($places, $number * 8) || strlen($place = (string)fread($places, 16)) != 16) {
-				continue;
+				throw new \RuntimeException('broken');
 			}
 
 			['from' => $from, 'to' => $to] = unpack('Pfrom/Pto', $place);
+
+			if ($from < 0 || $to < $from || $to > $size || fseek($texts, $from)) {
+				throw new \RuntimeException('broken');
+			}
 
 			if ($to - $from > self::CELL) {
 				throw new \RuntimeException('cell:' . $rows[$cells[0][0]][0]);
 			}
 
-			fseek($texts, $from);
-
 			$text = $to > $from ? (string)stream_get_contents($texts, $to - $from) : '';
+
+			if (strlen($text) != $to - $from) {
+				throw new \RuntimeException('broken');
+			}
 
 			foreach ($cells as [$row, $column]) {
 				$rows[$row][1][$column] = $text;
@@ -803,12 +934,17 @@ class Reader {
 
 		fclose($handle);
 
-		if ($cut === false) {
-			// No more of them, or only empty ones
+		if ($cut !== false) {
+			$cut += strlen($end);
+		} elseif ($tag == 'si' && preg_match_all('/<' . $prefix . 'si\s*\/>/', $text, $empty, PREG_OFFSET_CAPTURE)) {
+			// Empty texts at the end have a number too, and cells that use it
+			[$last, $cut] = end($empty[0]);
+			$cut += strlen($last);
+		} else {
+			// No more of them, or only empty rows
 			return ['', -1, 1.0];
 		}
 
-		$cut += strlen($end);
 		$text = substr($text, 0, $cut);
 
 		// The first piece still has what is before the rows

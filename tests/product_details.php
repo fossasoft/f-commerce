@@ -220,6 +220,7 @@ $document = $send("%PDF-1.4\nTest", '../../Manual "one".PDF');
 check('the name of the file is made safe', (bool)preg_match('/^[a-zA-Z0-9_-]+\.pdf\.[a-f0-9]{32}$/', $document['filename'] ?? ''), true);
 $library = (static function () use ($registry): object {
 	require_once DIR_SYSTEM . 'library/product_safety.php';
+	require_once DIR_SYSTEM . 'library/product_change.php';
 
 	return new \Fcommerce\System\Library\ProductSafety($registry);
 })();

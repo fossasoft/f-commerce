@@ -116,6 +116,11 @@ class ProductNames {
 	 * @return int
 	 */
 	public function add(string $kind, array|string $name, int $parent = 0): int {
+		// Who changes this option at the same moment writes all of its values
+		if ($kind == 'option_value') {
+			$this->db->query("SELECT `option_id` FROM `" . DB_PREFIX . "option` WHERE `option_id` = '" . $parent . "' FOR UPDATE");
+		}
+
 		$id = $this->find($kind, $name, $parent);
 
 		if ($id) {

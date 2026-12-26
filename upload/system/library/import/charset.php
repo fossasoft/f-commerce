@@ -194,7 +194,13 @@ class Charset {
 		$lines = null;
 
 		while (!feof($in)) {
-			$piece = $rest . fread($in, self::PIECE);
+			$chunk = fread($in, self::PIECE);
+
+			if ($chunk === false || ($chunk === '' && !feof($in))) {
+				throw new \RuntimeException('broken');
+			}
+
+			$piece = $rest . $chunk;
 			$rest = '';
 
 			if ($wide) {
@@ -219,11 +225,19 @@ class Charset {
 			// Files of an old Mac have only the other half of a line end
 			$lines ??= str_contains($piece, "\n") || !str_contains($piece, "\r") ? '' : "\r";
 
-			fwrite($out, $lines ? str_replace("\r", "\n", $piece) : $piece);
+			$piece = $lines ? str_replace("\r", "\n", $piece) : $piece;
+
+			// A disk that is full: half a file would look like one with fewer products
+			if (fwrite($out, $piece) !== strlen($piece)) {
+				throw new \RuntimeException('write');
+			}
 		}
 
 		fclose($in);
-		fclose($out);
+
+		if (!fclose($out)) {
+			throw new \RuntimeException('write');
+		}
 	}
 
 	/**

@@ -176,7 +176,11 @@ class Product extends \Fcommerce\System\Cli\Resource {
 			}
 		};
 
-		$this->out()->rows($rows(), $this->fields($this->out()->format == 'table' ? ['id', 'model', 'sku', 'quantity', 'price'] : []));
+		$this->out()->rows($rows(), $this->fields(match ($this->out()->format) {
+			'table' => ['id', 'model', 'sku', 'quantity', 'price'],
+			'ids'   => ['id'],
+			default => []
+		}));
 
 		if (!$this->flag('all')) {
 			$this->footer($result['meta'], count($result['data']));
@@ -243,7 +247,9 @@ class Product extends \Fcommerce\System\Cli\Resource {
 		$this->out()->info(count($batch['setting']['columns']) . ' columns are known. Products are found by ' . $batch['setting']['rules']['match'] . '.' . ($left ? ' Not used: ' . implode(', ', $left) . '.' : ''));
 
 		if ($this->flag('dry-run')) {
-			$import->preview($id);
+			if (!$import->preview($id)) {
+				throw new Error('Could not start the preview of import ' . $id . '.');
+			}
 		} elseif (!$import->run($id)) {
 			throw new Error('Another import is not finished: ' . ($import->running($id)['name'] ?? '') . '.');
 		}
@@ -381,8 +387,24 @@ class Product extends \Fcommerce\System\Cli\Resource {
 		$totals = $import->totals($id);
 		$show = new Show($this->kernel()->registry, $import->fields(), $batch['position']['missing'] ?? []);
 
-		if ($this->out()->format != 'table' || $batch['state'] == 'previewed') {
+		if ($this->out()->format != 'table') {
 			$this->out()->rows($this->lines($import, $id, $show), $this->fields());
+		} elseif ($batch['state'] == 'previewed') {
+			// A table needs every row to measure the columns. Print one page at a time before deleting the preview.
+			$page = [];
+
+			foreach ($this->lines($import, $id, $show) as $line) {
+				$page[] = $line;
+
+				if (count($page) == 200) {
+					$this->out()->rows($page, $this->fields());
+					$page = [];
+				}
+			}
+
+			if ($page) {
+				$this->out()->rows($page, $this->fields());
+			}
 		} else {
 			foreach ($import->rows($id, 'error', 0, 50) as $row) {
 				$this->out()->warning(sprintf((string)$language->get('text_row'), $row['row']) . ': ' . implode(' ', $show->messages($row['message'])['errors']));
@@ -411,9 +433,8 @@ class Product extends \Fcommerce\System\Cli\Resource {
 	 */
 	private function lines(ProductImport $import, int $id, Show $show): \Generator {
 		$json = $this->out()->format == 'json';
-		$most = $this->out()->format == 'table' ? 200 : PHP_INT_MAX;
 
-		for ($start = 0; $start < $most && ($rows = $import->rows($id, '', $start, 200)); $start += 200) {
+		for ($start = 0; $rows = $import->rows($id, '', $start, 200); $start += 200) {
 			foreach ($rows as $row) {
 				$messages = $show->messages($row['message']);
 				$changes = $show->changes($row);

@@ -344,7 +344,11 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$file = $_FILES['file']['tmp_name'] ?? '';
-		$content = $this->raw . json_encode([$path, $_GET, $_POST]) . (is_string($file) && is_uploaded_file($file) ? hash_file('sha256', $file) : '');
+		$content = $this->raw . json_encode([$path, $_GET, $_POST]);
+
+		if (is_string($file) && is_uploaded_file($file)) {
+			$content .= hash('sha256', (string)$_FILES['file']['name']) . hash_file('sha256', $file);
+		}
 
 		$claim = hash('sha256', $rest_key_id . "\n" . $name);
 		$request = $this->model_rest_key->addRequest($claim, hash('sha256', $content), $owner);

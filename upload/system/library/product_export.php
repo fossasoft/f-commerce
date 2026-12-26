@@ -2,6 +2,7 @@
 namespace Fcommerce\System\Library;
 
 use Fcommerce\System\Library\Import\Fields;
+use Fcommerce\System\Library\Import\Row;
 use Fcommerce\System\Library\Import\Writer;
 
 /**
@@ -82,7 +83,9 @@ class ProductExport {
 	 * @return string path of a temporary file
 	 */
 	public function write(array $product_ids, string $kind = 'xlsx', array $groups = []): string {
-		return $this->save($this->rows($product_ids, $this->columns($groups)), $this->columns($groups), $kind);
+		$columns = $this->columns($groups);
+
+		return $this->save($this->rows($product_ids, $columns), $columns, $kind);
 	}
 
 	/**
@@ -189,10 +192,19 @@ class ProductExport {
 	private function rows(array $product_ids, array $columns): \Generator {
 		$change = new ProductChange($this->registry);
 		$languages = $this->fields->languages();
-		$parts = ['product_description', 'product_code', 'product_seo_url', 'product_discount', 'product_category', 'product_store', 'product_related', 'product_filter', 'product_image', 'product_option', 'product_attribute', 'product_safety'];
+		$parts = [];
+
+		foreach ($columns as $column) {
+			$field = $column['field'];
+			$part = $field == 'related' ? 'product_related' : explode('.', Row::key($field), 2)[0];
+
+			if (str_starts_with($part, 'product_')) {
+				$parts[$part] = $part;
+			}
+		}
 
 		foreach (array_chunk($product_ids, self::PIECE) as $piece) {
-			$states = $change->read($piece, $parts);
+			$states = $change->read($piece, array_values($parts));
 
 			// How others name them: by model, or by number when it is not clear which one a model means
 			$masters = array_unique(array_filter(array_column($states, 'master_id')));
@@ -308,7 +320,7 @@ class ProductExport {
 			return true;
 		}
 
-		$key = explode('.', \Fcommerce\System\Library\Import\Row::key($field, $arg, $language_id));
+		$key = explode('.', Row::key($field, $arg, $language_id));
 
 		// The form copies the codes of the main product
 		if ($field == 'code') {

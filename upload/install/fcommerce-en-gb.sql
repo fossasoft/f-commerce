@@ -2317,7 +2317,8 @@ VALUES (1, 1, 'Pending'),
 --
 
 INSERT INTO `fc_setting` (`store_id`, `code`, `key`, `value`, `serialized`)
-VALUES (0, 'config', 'config_shared', '0', 0),
+VALUES (0, 'upgrade', 'upgrade_import_permissions', '1', 0),
+       (0, 'config', 'config_shared', '0', 0),
        (0, 'config', 'config_fraud_detection', '0', 0),
        (0, 'config', 'config_description', '{"1":{"meta_title":"Your Store","meta_description":"","meta_keyword":""}}', 1),
        (0, 'config', 'config_session_expire', '86400', 0),

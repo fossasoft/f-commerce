@@ -405,6 +405,183 @@ for ($place = [], $step = 0; ($place['phase'] ?? '') != 'done' && $step < 20; $s
 check('a step of reading that breaks off is not read twice', [$place['rows'] ?? 0, count(file('/tmp/reading/rows')), count(array_unique(file('/tmp/reading/rows')))], [1201, 1201, 1201]);
 exec('rm -rf /tmp/reading');
 
+echo "\nImport: taken back after somebody went on with the products\n";
+/** Send something, do the task while it waits, and give back the answer */
+$meanwhile = static function (CurlHandle $curl, callable $task): string {
+	$all = curl_multi_init();
+	curl_multi_add_handle($all, $curl);
+
+	for ($end = microtime(true) + 1; microtime(true) < $end; usleep(20000)) {
+		curl_multi_exec($all, $busy);
+	}
+
+	$task();
+
+	do {
+		curl_multi_exec($all, $busy);
+		curl_multi_select($all, 0.1);
+	} while ($busy);
+
+	return (string)curl_multi_getcontent($curl);
+};
+$send = static function (string $route, array $post = []) use ($session): CurlHandle {
+	$curl = curl_init('http://127.0.0.1/admin/index.php?route=' . $route . $session);
+	curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_USERAGENT => 'Mozilla/5.0 admin operations test', CURLOPT_COOKIE => 'FCSESSID=' . value("SELECT session_id FROM fc_session WHERE data LIKE '%user_token%' ORDER BY expire DESC LIMIT 1"), CURLOPT_POSTFIELDS => $post ? http_build_query($post) : '']);
+
+	return $curl;
+};
+$back = static function (int $id): array {
+	importPage('undo', $id);
+
+	return [importWork($id), importRows($id, 'undo')];
+};
+$got = import(csv(['SKU', 'Name', 'Price'], ['IZ-1', 'Untouched', 1], ['IZ-2', 'Edited', 1], ['IZ-3', 'Edited too', 1]), ['status' => 'on']);
+sleep(1);
+change($named('IZ-2'), ['price' => 2]);
+sql("UPDATE fc_product_batch SET state = 'stopped' WHERE product_batch_id = " . $got['id']);
+sql("UPDATE fc_product SET date_modified = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE product_id = " . $named('IZ-3'));
+api('PATCH', '/products/' . $named('IZ-3'), ['price' => 3]);
+sql("UPDATE fc_product SET date_modified = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE product_id = " . $named('IZ-3'));
+check('new products that somebody changed since then are switched off, also when it was not finished', [$back($got['id']), $named('IZ-1'), $column('IZ-2', 'status'), $column('IZ-2', 'price'), $column('IZ-3', 'status')], [['undone', ['undone', 'off', 'off']], 0, '0', '2.0000', '0']);
+
+$got = import(csv(['SKU', 'Name', 'Price'], ['IZ-5', 'Edited at once', 1]), ['status' => 'on']);
+api('PATCH', '/products/' . $named('IZ-5'), ['price' => 4]);
+sql('UPDATE fc_product_batch SET date_modified = (SELECT date_modified FROM fc_product WHERE product_id = ' . $named('IZ-5') . ') WHERE product_batch_id = ' . $got['id']);
+check('also one that was changed in the second in which the import finished', [$back($got['id']), $column('IZ-5', 'price')], [['undone', ['off']], '4.0000']);
+
+$got = import(csv(['SKU', 'Name', 'Price'], ['IM-1', '', 77], ['IZ-4', 'With a document', 1]));
+$paper = 'manual.pdf.' . str_repeat('a', 32);
+@mkdir('/var/www/html/system/storage/download/product', 0755, true);
+file_put_contents('/var/www/html/system/storage/download/product/' . $paper, '%PDF');
+sql('INSERT INTO fc_product_document SET product_id = ' . $named('IZ-4') . ", language_id = 0, name = 'Manual', filename = '" . $paper . "', sort_order = 0");
+sql('CREATE TRIGGER fc_stop BEFORE UPDATE ON fc_product FOR EACH ROW IF NEW.product_id = ' . $table . " THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'test'; END IF");
+$first = $back($got['id'])[0];
+$there = [is_file('/var/www/html/system/storage/download/product/' . $paper), $named('IZ-4') > 0];
+sql('DROP TRIGGER fc_stop');
+importPage('run', $got['id']);
+clearstatcache();
+check('a document stays when the product is not deleted after all, and goes with it', [$first, $there, importWork($got['id']), is_file('/var/www/html/system/storage/download/product/' . $paper), $named('IZ-4')], ['stopped', [true, true], 'undone', false, 0]);
+
+$got = import(csv(['SKU', 'Price'], ['IM-1', '7']))['id'];
+sql("UPDATE fc_product_batch SET state = 'stopped', position = '{\"undo\":1,\"phase\":\"done\"}' WHERE product_batch_id = " . $got);
+importPage('run', $got);
+check('taking it back broke off after the last product: it is not an import again', [$state($got)[0], importWork($got), $column('IM-1', 'price')], ['undo', 'undone', '1249.5000']);
+
+$got = import(csv(['SKU', 'Price'], ['IM-3-S', '15']))['id'];
+change($shirt, ['price' => 25]);
+$first = $back($got);
+check('a variant that follows its main product again gets the price that has now', [$first, $column('IM-3-S', 'price'), isset(json_decode($column('IM-3-S', 'override') ?: '[]', true)['price'])], [['undone', ['undone']], '25.0000', false]);
+change($shirt, ['price' => 20]);
+
+$wide = api('POST', '/attributes', ['name' => 'Import cloth', 'group_id' => (int)value('SELECT attribute_group_id FROM fc_attribute_group LIMIT 1')])[1]['data']['id'] ?? 0;
+$cloth = static fn (string $text): array => ['attributes' => [['attribute_id' => $wide, 'text' => $text]]];
+change($shirt, $cloth('Wool'));
+$got = import(csv(['SKU', 'Width'], ['IM-3-S', '5 cm']), [], true, ['columns' => ['0' => $columns['0'], '1' => ['field' => 'attribute', 'arg' => 'Import sizes > Width']]])['id'];
+change($small, ['attributes' => [['attribute' => 'Import sizes > Width', 'text' => '5 cm'], ...$cloth('Silk')['attributes']]]);
+$back($got);
+change($shirt, $cloth('Cotton'));
+check('an attribute that somebody gave a variant since then stays its own', value('SELECT text FROM fc_product_attribute WHERE language_id = 1 AND attribute_id = ' . $wide . ' AND product_id = ' . $small), 'Silk');
+api('PATCH', '/products/' . $small, ['follow' => ['attributes']]);
+change($shirt, ['attributes' => []]);
+api('DELETE', '/attributes/' . $wide);
+
+$got = import(csv(['SKU', 'Name', 'Options'], ['IZ-5', 'Lamp', 'Import lamp: Red; Blue']))['id'];
+$next = import(csv(['SKU', 'Options'], ['IZ-5', 'Import lamp: Red']))['id'];
+sql("DELETE ov, ovd FROM fc_option_value ov INNER JOIN fc_option_value_description ovd ON (ovd.option_value_id = ov.option_value_id) WHERE ov.option_value_id IN (SELECT option_value_id FROM (SELECT option_value_id FROM fc_option_value_description WHERE name = 'Blue' AND option_id = (SELECT MAX(option_id) FROM fc_option_description WHERE name = 'Import lamp')) x)");
+check('a value that is not in the shop any more does not come back', [$back($next), value('SELECT COUNT(*) FROM fc_product_option_value pov LEFT JOIN fc_option_value ov ON (ov.option_value_id = pov.option_value_id) WHERE ov.option_value_id IS NULL AND pov.product_id = ' . $named('IZ-5')), value('SELECT COUNT(*) FROM fc_product_option_value WHERE product_id = ' . $named('IZ-5'))], [['undone', ['kept']], '0', '1']);
+$back($got);
+
+$got = import(csv(['SKU', 'Stock'], ['IM-1', 30]))['id'];
+sql('UPDATE fc_product SET quantity = -1 WHERE product_id = ' . $table);
+check('a stock below 0 does not get lower', [$back($got), $column('IM-1', 'quantity')], [['undone', ['kept']], '-1']);
+sql('UPDATE fc_product SET quantity = 12 WHERE product_id = ' . $table);
+
+change($table, ['safety' => ['descriptions' => ['en-gb' => ['warning' => 'Hot']]]]);
+$got = import(csv(['SKU', 'Warning'], ['IM-1', '']), ['empty' => 'clear'], true, ['columns' => ['0' => $columns['0'], '1' => ['field' => 'warning_text', 'language' => 'en-gb']]])['id'];
+$none = value('SELECT COUNT(*) FROM fc_product_safety_description WHERE product_id = ' . $table);
+check('a warning that was emptied comes back', [$none, $back($got), value('SELECT warning FROM fc_product_safety_description WHERE product_id = ' . $table)], ['0', ['undone', ['undone']], 'Hot']);
+change($table, ['safety' => ['descriptions' => ['en-gb' => ['warning' => '']]]]);
+
+echo "\nImport: several at the same moment\n";
+$got = import(csv(['SKU', 'Name', 'Options'], ['IZ-6', 'Cup', 'Import cup: S; M; L']), ['status' => 'on'])['id'];
+$cup = $named('IZ-6');
+$cups = array_column(sql("SELECT pov.product_option_value_id AS id, ovd.name FROM fc_product_option_value pov INNER JOIN fc_option_value_description ovd ON (ovd.option_value_id = pov.option_value_id AND ovd.language_id = 1) WHERE pov.product_id = " . $cup), 'id', 'name');
+$option_id = value('SELECT product_option_id FROM fc_product_option WHERE product_id = ' . $cup);
+$add = static function (string $size) use ($cup, $cups, $option_id): void {
+	sql("INSERT INTO fc_product (master_id, model, variant, override, date_added, date_modified, date_available, contents_unit, location, image) VALUES (" . $cup . ", 'IZ-6-" . $size . "', '{\"" . $option_id . "\":\"" . $cups[$size] . "\"}', '', NOW(), NOW(), NOW(), '', '', '')");
+	sql('COMMIT');
+};
+$names = static fn (): string => value('SELECT GROUP_CONCAT(ovd.name ORDER BY ovd.name) FROM fc_product_option_value pov INNER JOIN fc_option_value_description ovd ON (ovd.option_value_id = pov.option_value_id AND ovd.language_id = 1) WHERE pov.product_id = ' . $cup);
+$next = import(csv(['SKU', 'Options'], ['IZ-6', 'Import cup: S; M']), [], false)['id'];
+importPage('run', $next);
+importPage('step', $next);
+importPage('undo', $next);
+importWork($next);
+$next = import(csv(['SKU', 'Options'], ['IZ-6', 'Import cup: S; M']), [], false)['id'];
+importPage('run', $next);
+sql('START TRANSACTION');
+sql('SELECT * FROM fc_product WHERE product_id = ' . $cup . ' FOR UPDATE');
+$meanwhile($send('catalog/import.step&product_batch_id=' . $next), static fn () => $add('L'));
+importWork($next);
+check('a variant that is added while the import waits for the product keeps its size', $names(), 'L,M,S');
+$row = sql('SELECT * FROM fc_product WHERE product_id = ' . $cup)[0];
+$rows = sql('SELECT * FROM fc_product_option_value WHERE product_id = ' . $cup . ' AND product_option_value_id != ' . $cups['M']);
+$form = ['product_id' => $cup, 'image' => '', 'product_store' => [0], 'product_description' => [1 => ['name' => 'Cup', 'description' => '', 'tag' => '', 'meta_title' => 'Cup', 'meta_description' => '', 'meta_keyword' => '']], 'product_seo_url' => [0 => [1 => 'cup-form']], 'product_option' => [['product_option_id' => $option_id, 'option_id' => $rows[0]['option_id'], 'name' => 'Import cup', 'type' => 'select', 'required' => 0, 'product_option_value' => $rows]]] + array_diff_key($row, ['variant' => 1, 'override' => 1]);
+sql('START TRANSACTION');
+sql('SELECT * FROM fc_product WHERE product_id = ' . $cup . ' FOR UPDATE');
+$answer = $meanwhile($send('catalog/product.save', $form), static fn () => $add('M'));
+check('and the product form does not take it away either', [str_contains($answer, 'IZ-6-M'), $names()], [true, 'L,M,S']);
+
+foreach (sql('SELECT product_id FROM fc_product WHERE master_id = ' . $cup) as $row) {
+	api('DELETE', '/products/' . $row['product_id']);
+}
+
+$name = static fn (int $id): string => 'fc_import_' . substr(hash('sha256', DB_DATABASE . DB_PREFIX), 0, 16) . ($id ? '_' . $id : '');
+$id = (int)importPage('start', 0, ['name' => 'twice.csv'])['product_batch_id'];
+$folder = '/var/www/html/system/storage/import/' . value('SELECT folder FROM fc_product_batch WHERE product_batch_id = ' . $id) . '/source';
+file_put_contents('/tmp/piece', str_repeat('x', 900000));
+together(array_map(static function () use ($session, $id): CurlHandle {
+	$curl = curl_init('http://127.0.0.1/admin/index.php?route=catalog/import.upload' . $session);
+	curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_USERAGENT => 'Mozilla/5.0 admin operations test', CURLOPT_COOKIE => 'FCSESSID=' . value("SELECT session_id FROM fc_session WHERE data LIKE '%user_token%' ORDER BY expire DESC LIMIT 1"), CURLOPT_POSTFIELDS => ['product_batch_id' => $id, 'offset' => 0, 'total' => 1800000, 'file' => new CURLFile('/tmp/piece')]]);
+
+	return $curl;
+}, range(1, 8)));
+clearstatcache();
+check('the same piece of a file that comes eight times is there once', is_file($folder) ? filesize($folder) : 0, 900000);
+importPage('delete', 0, ['product_batch_id' => $id]);
+
+$id = import(csv(['SKU', 'Price'], ['IM-1', '7']), [], false)['id'];
+sql("UPDATE fc_product_batch SET date_modified = DATE_SUB(NOW(), INTERVAL 3 DAY) WHERE product_batch_id = " . $id);
+sql("SELECT GET_LOCK('" . $name($id) . "', 5)");
+shop('cron', 'run', 'import');
+$there = $state($id)[0] ?? '';
+sql("SELECT RELEASE_LOCK('" . $name($id) . "')");
+check('what somebody goes on with right now is not old', $there, 'previewed');
+
+echo "\nImport: more that a file says\n";
+$got = import(csv(['SKU', 'Stock', 'Options'], ['IM-1', '3000000000', ''], ['IM-2', '5', 'Import cap: S {stock 3000000000}']), [], false);
+check('numbers that the shop cannot keep', $got['preview'] ?? $got, ['high', 'high']);
+change($table, ['discounts' => [['quantity' => 5, 'priority' => 0, 'price' => 3, 'customer_group_id' => (int)value('SELECT MAX(customer_group_id) FROM fc_customer_group')]]]);
+check('a discount with priority 0 keeps it', [array_unique(import(importPage('export', 0, null, '&kind=csv&filter_name=' . rawurlencode('Oak')))['rows'] ?? []), value('SELECT priority FROM fc_product_discount WHERE product_id = ' . $table)], [['same'], '0']);
+change($table, ['discounts' => []]);
+$got = import(csv(['Model', 'SKU', 'Name', 'Related'], ['BLUE-I', 'IZ-7', 'Blue', ''], ['GREEN-I', 'IZ-8', 'Green', 'iz-7']), ['match' => 'model'], false);
+check('the preview finds a product that comes with the file by its SKU too', [$got['preview'] ?? $got, str_contains(implode('', importRows($got['id'], 'message')), 'no_related'), str_contains(importRows($got['id'], 'after')[1] ?? '', 'related_new')], [['new', 'new'], false, true]);
+$tie = static function (int $between) use ($table, $chair, $ties): array {
+	api('PATCH', '/products/' . $table, ['related' => []]);
+	$got = import(csv(['SKU', 'Related'], ['IM-1', 'IM-2'], ...array_map(static fn (int $i): array => ['Nothing ' . $i, ''], $between ? range(1, $between) : []), ...[['IM-2', '']]), ['empty' => 'clear', 'match' => 'SKU']);
+	$after = $ties();
+	importPage('undo', $got['id']);
+	importWork($got['id']);
+
+	return [$after, $got['rows'] === $got['preview'], $ties()];
+};
+check('a link that one of two rows wants is there, however the file is cut', [$tie(0), $tie(1100)], [[(string)$chair, true, ''], [(string)$chair, true, '']]);
+api('PATCH', '/products/' . $table, ['related' => [$chair, $shirt]]);
+$got = import(csv(['SKU', 'Related'], ['IM-1', 'IM-3'], ['IM-2', '']), ['empty' => 'clear']);
+check('and one that nobody wants goes', [$got['rows'] ?? $got, $ties()], [['change', 'change'], (string)$shirt]);
+$back($got['id']);
+check('until it is taken back', $ties(), $chair . ',' . $shirt);
+
 echo "\nImport: profiles\n";
 $id = importFile('supplier.csv', csv(['Code', 'What', 'How much'], ['IM-1', 'Oak table', '1249.5'], ['IM-2', 'Chair', '60']));
 $answer = importPage('keep', $id, ['name' => 'Supplier <A>', 'setting' => json_encode(['columns' => ['0' => $columns['0'], '1' => ['field' => 'name', 'when' => 'new'], '2' => $columns['5']], 'rules' => ['match' => 'SKU', 'percent' => 5]])]);
@@ -422,6 +599,25 @@ importPage('keep', $bare, ['name' => 'Bare', 'setting' => json_encode(['header' 
 file_put_contents('/tmp/bare.csv', csv(['IM-2', 'Price'], ['IM-1', '1.5']));
 check('a profile knows that its files have no names of columns', [str_contains(shop('product', 'import', '/tmp/bare.csv', '--profile=Bare', '--dry-run', '--format=json'), '"Price\" is not a number')], [true]);
 check('the command line does the same with nobody there', [str_contains(shop('product', 'import', '/tmp/supplier.csv', '--profile=Supplier <A>'), '1'), $column('IM-2', 'price')], [true, '73.5000']);
+$id = importFile('export.csv', importPage('export', 0, null, '&kind=csv'));
+$places = array_column(array_map(static fn (string $place, array $column): array => [$column['field'], $place], array_keys($setting = json_decode(value('SELECT setting FROM fc_product_batch WHERE product_batch_id = ' . $id), true)['columns']), $setting), 1, 0);
+importPage('keep', $id, ['name' => 'Whole export', 'setting' => json_encode(['columns' => [$places['id'] => ['field' => 'id'], $places['price'] => ['field' => 'price']], 'rules' => ['match' => 'id', 'percent' => 24]])]);
+$id = importFile('export 2.csv', importPage('export', 0, null, '&kind=csv'));
+check('a profile that changes prices is not used by itself for a file of the shop', json_decode(value('SELECT setting FROM fc_product_batch WHERE product_batch_id = ' . $id), true)['profile'], '');
+$sheet = [['Code', 'What', 'How much', 'Extra'], ['', 'Some words', '', ''], ['Code', 'What', 'How much', 'Extra'], ['IM-1', 'Oak table', '1', '']];
+$id = importFile('third.csv', csv(...$sheet));
+importPage('keep', $id, ['name' => 'Third row', 'setting' => json_encode(['header' => 3, 'columns' => ['0' => $columns['0'], '1' => $columns['3'], '2' => $columns['5'], '3' => ['field' => 'location']], 'rules' => ['match' => 'SKU']])]);
+$third = (int)value("SELECT import_profile_id FROM fc_import_profile WHERE name = 'Third row'");
+$id = importFile('third again.csv', csv(...$sheet));
+importPage('use', $id, ['import_profile_id' => $third]);
+check('the row with the names is the one that was chosen, also when another one has the same words', json_decode(value('SELECT setting FROM fc_product_batch WHERE product_batch_id = ' . $id), true)['header'], 3);
+sql("SELECT GET_LOCK('" . $name($id) . "', 5)");
+$answer = $meanwhile($send('catalog/import.use&product_batch_id=' . $id, ['import_profile_id' => $third]), static function () use ($id, $name): void {
+	sql("UPDATE fc_product_batch SET state = 'run', position = '{\"phase\":\"products\",\"offset\":5}' WHERE product_batch_id = " . $id);
+	sql("SELECT RELEASE_LOCK('" . $name($id) . "')");
+});
+check('a profile does not change an import that has just started', [isset(json_decode($answer, true)['error']), $state($id)[0], str_contains(value('SELECT position FROM fc_product_batch WHERE product_batch_id = ' . $id), 'products')], [true, 'run', true]);
+sql("UPDATE fc_product_batch SET state = 'ready' WHERE product_batch_id = " . $id);
 
 echo "\nImport: stopped, two at once, and who may\n";
 $many = [['SKU', 'Name', 'Price', 'Stock']];
@@ -434,7 +630,7 @@ for ($i = 1; $i <= 3000; $i++) {
 file_put_contents('/var/www/html/extension/listen/admin/controller/event/listen.php', '<?php namespace Fcommerce\Admin\Controller\Extension\Listen\Event; class Listen extends \Fcommerce\System\Engine\Controller {
 	public function saved(string &$route, array &$args): void { if (is_file("/tmp/die")) { unlink("/tmp/die"); posix_kill(getmypid(), 9); } }
 	public function fields(string &$route, array &$args): void { $args[0]["shelf"] = ["group" => "other", "label" => "Shelf of the shop"]; }
-	public function check(string &$route, array &$args): void { file_put_contents("/tmp/checked.txt", json_encode(array_map(static fn(mixed $arg): string => gettype($arg), $args)) . "\n", FILE_APPEND); }
+	public function check(string &$route, array &$args): void { file_put_contents("/tmp/checked.txt", json_encode(array_map(static fn(mixed $arg): string => gettype($arg), $args)) . "\n", FILE_APPEND); foreach ($args[0] as $number => $row) { if (($row["values"]["shelf"] ?? "") == "none") { $args[1][$number] = "No such shelf"; } } }
 	public function kinds(string &$route, array &$args): void { $args[0][] = "xml"; }
 	public function file(string &$route, array &$args): void { if (str_ends_with($args[1], ".xml")) { $rows = ["SKU;Price"]; foreach (simplexml_load_file($args[0])->item as $item) { $rows[] = $item["code"] . ";" . $item; } file_put_contents($args[0], implode("\n", $rows)); } }
 }');
@@ -465,6 +661,10 @@ together([$step(), $step(), $step()]);
 check('two windows do not import twice', [importWork($big), $count(), value("SELECT COUNT(DISTINCT model) FROM fc_product WHERE model LIKE 'IB-%'"), value("SELECT ROUND(SUM(price), 2) FROM fc_product WHERE model LIKE 'IB-%'"), value("SELECT SUM(quantity) FROM fc_product WHERE model LIKE 'IB-%'")], ['done', 3000, '3000', '45015.00', '73500']);
 check('extensions hear of each part', str_contains((string)@file_get_contents('/tmp/checked.txt'), 'array'), true);
 check('and can add fields and kinds of files', [str_contains(importPage('form', $other, null, '&edit=1'), 'Shelf of the shop'), importRows(import('<list><item code="IM-1">1250</item><item code="IB-1">2</item></list>', [], false, [], 'list.xml')['id'])], [true, ['change', 'change']]);
+$got = import(csv(['SKU', 'Main', 'Variant', 'Shelf'], ['IO-1-Z', 'IO-1', 'Import cap: XXXL', 'none'], ['IO-1-M3', 'IO-1', 'Import cap: XS', 'B4']), [], true, ['columns' => ['0' => $columns['0'], '1' => ['field' => 'main'], '2' => ['field' => 'variant'], '3' => ['field' => 'shelf']]]);
+check('a variant that an extension does not want gives its main product no size', [$got['rows'] ?? $got, $sizes()], [['text', 'follow', 'new'], 'L,M,S,XS']);
+importPage('undo', $got['id']);
+importWork($got['id']);
 importPage('undo', $big);
 check('3000 are taken back', [importWork($big), $count()], ['undone', 0]);
 $twins = [import(csv(['SKU', 'Price'], ['IM-1', '6']), [], false)['id'], import(csv(['SKU', 'Price'], ['IM-1', '6.5']), [], false)['id']];

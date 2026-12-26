@@ -10,7 +10,7 @@ use Fcommerce\System\Library\ProductImport;
  * Takes an import back, the last row first. What somebody changed since then stays the way it is now. Of the stock the difference is taken
  * back, so that what was sold since then stays sold. It never goes below 0: then somebody changed it by hand, and has to look at it.
  *
- * A new product is deleted, or switched off when somebody ordered it. Brands, categories and pictures that the import added stay.
+ * A new product is deleted, or switched off when somebody ordered or changed it. Brands, categories and pictures that the import added stay.
  *
  * What becomes of a row: undone, kept (all or a part of it was changed since) or off.
  *
@@ -54,6 +54,8 @@ class Undo {
 		$start = $end = microtime(true);
 		$until = Runner::until($until, $this->position);
 
+		ProductChange::$batch = $this->id;
+
 		$this->change->hold(function () use ($until, &$end): void {
 			// The one before this broke off: prices of campaigns and all that follows from a change are looked at again
 			if (!empty($this->position['open'])) {
@@ -73,6 +75,8 @@ class Undo {
 			$end = microtime(true);
 		});
 
+		ProductChange::$batch = 0;
+
 		$this->position['open'] = null;
 		$this->position['after'] = Runner::after($start, $end);
 
@@ -82,7 +86,7 @@ class Undo {
 	}
 
 	private function some(): void {
-		$rows = $this->db->query("SELECT `product_batch_row_id`, `product_id`, `result`, `before`, `after` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "'" . ($this->position['last'] ? " AND `product_batch_row_id` < '" . (int)$this->position['last'] . "'" : "") . " AND `result` IN ('new', 'change', 'follow', 'missing') AND `undo` = '' ORDER BY `product_batch_row_id` DESC LIMIT 100")->rows;
+		$rows = $this->db->query("SELECT `product_batch_row_id`, `product_id`, `result`, `before`, `after`, (SELECT `p`.`master_id` FROM `" . DB_PREFIX . "product` `p` WHERE `p`.`product_id` = `r`.`product_id`) AS `master_id` FROM `" . DB_PREFIX . "product_batch_row` `r` WHERE `product_batch_id` = '" . $this->id . "'" . ($this->position['last'] ? " AND `product_batch_row_id` < '" . (int)$this->position['last'] . "'" : "") . " AND `result` IN ('new', 'change', 'follow', 'missing') AND `undo` = '' ORDER BY `product_batch_row_id` DESC LIMIT 100")->rows;
 
 		if (!$rows) {
 			$this->position['phase'] = 'done';
@@ -104,15 +108,15 @@ class Undo {
 
 				$after = (array)json_decode($row['after'] ?: '[]', true);
 
-				// The same product again, or what a variant is made of: what came later has to be back first
-				if (isset($changes[$product_id]) || $row['result'] == 'new' || isset($after['product_option']) || isset($after['variant'])) {
+				// The same product again, the main product of a variant, or what a variant is made of: what came later has to be back first
+				if (isset($changes[$product_id]) || isset($changes[(int)$row['master_id']]) || $row['result'] == 'new' || isset($after['product_option']) || isset($after['variant'])) {
 					$this->change->change($changes, ['raw' => true]);
 
 					$changes = [];
 				}
 
 				if ($row['result'] == 'new') {
-					$results[$this->remove($product_id)][] = $id;
+					$results[$this->remove($product_id, $id)][] = $id;
 				} else {
 					[$changes[$product_id], $all] = $this->back($product_id, (array)json_decode($row['before'] ?: '[]', true), $after);
 
@@ -139,19 +143,25 @@ class Undo {
 	/**
 	 * A product that the import added
 	 *
+	 * @param int $product_id
+	 * @param int $product_batch_row_id
+	 *
 	 * @return string what became of it
 	 */
-	private function remove(int $product_id): string {
+	private function remove(int $product_id, int $product_batch_row_id): string {
 		$model = $this->registry->get('model_catalog_product');
 
-		if (!$model->getProduct($product_id)) {
+		if (!$this->change->read([$product_id], [], true)) {
 			return 'undone';
 		}
 
-		$ordered = $this->db->query("SELECT `order_product_id` FROM `" . DB_PREFIX . "order_product` WHERE `product_id` = '" . $product_id . "' OR `master_id` = '" . $product_id . "' LIMIT 1")->num_rows || $this->db->query("SELECT `subscription_product_id` FROM `" . DB_PREFIX . "subscription_product` WHERE `product_id` = '" . $product_id . "' LIMIT 1")->num_rows;
+		// Who changed it a moment ago is finished now, and has left a mark
+		$edited = str_contains($this->db->query("SELECT `before` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_row_id` = '" . $product_batch_row_id . "' FOR UPDATE")->row['before'] ?? '', '"edited"');
+
+		$needed = $edited || $this->db->query("SELECT `order_product_id` FROM `" . DB_PREFIX . "order_product` WHERE `product_id` = '" . $product_id . "' OR `master_id` = '" . $product_id . "' LIMIT 1")->num_rows || $this->db->query("SELECT `subscription_product_id` FROM `" . DB_PREFIX . "subscription_product` WHERE `product_id` = '" . $product_id . "' LIMIT 1")->num_rows;
 
 		// Its variants of this import are gone already: these are others, or they were ordered
-		if ($ordered || $this->db->query("SELECT `product_id` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . $product_id . "' LIMIT 1")->num_rows) {
+		if ($needed || $this->db->query("SELECT `product_id` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . $product_id . "' LIMIT 1")->num_rows) {
 			$this->change->change([$product_id => ['status' => 0]], ['raw' => true]);
 
 			return 'off';
@@ -210,7 +220,14 @@ class Undo {
 				}
 			} elseif (in_array($key, ['product_code', 'product_attribute', 'product_safety'], true)) {
 				foreach ((array)$value as $name => $entry) {
-					if (self::same($state[$key][$name] ?? null, $entry)) {
+					$now = $state[$key][$name] ?? null;
+
+					// A language without any text is not kept
+					if ($key == 'product_safety' && $name == 'description') {
+						[$now, $entry] = array_map(static fn (mixed $texts): array => array_filter((array)$texts, static fn (mixed $row): bool => (bool)array_filter((array)$row, static fn (mixed $text): bool => (string)$text !== '')), [$now, $entry]);
+					}
+
+					if (self::same($now, $entry)) {
 						$back[$key][$name] = $was[$name] ?? ($key == 'product_attribute' ? null : '');
 					} else {
 						$all = false;
@@ -250,9 +267,76 @@ class Undo {
 
 		if (isset($after['override'])) {
 			$back['override'] = self::own((array)($before['override'] ?? []), $after, $back, $state['override']);
+
+			if ($state['master_id']) {
+				[$back, $whole] = $this->follow($state, $after, $back);
+
+				$all = $all && $whole;
+			}
 		}
 
 		return [$back, $all];
+	}
+
+	/**
+	 * A variant that follows its main product again gets what that has now, not what it had before the import
+	 *
+	 * @param array<string, mixed> $state
+	 * @param array<string, mixed> $after
+	 * @param array<string, mixed> $back
+	 *
+	 * @return array{0: array<string, mixed>, 1: bool} what it gets back, and whether it follows in all of it
+	 */
+	private function follow(array $state, array $after, array $back): array {
+		$fields = [];
+
+		foreach (array_keys(array_diff_key(self::paths($state['override']), self::paths($back['override']))) as $path) {
+			$parts = explode('.', $path);
+
+			if (count($parts) == 1) {
+				$fields[$path] = 1;
+			} elseif (count($parts) == 3) {
+				$fields[$parts[0]][$parts[1]][$parts[2]] = 1;
+			}
+		}
+
+		if (!$fields) {
+			return [$back, true];
+		}
+
+		[$inherited, $master] = $this->change->inherited($state, $fields);
+
+		if (!$master) {
+			return [$back, true];
+		}
+
+		$whole = true;
+
+		// Attributes and codes have one word for all of them. When somebody gave the variant another one since then, they stay its own.
+		foreach (array_intersect(['product_attribute', 'product_code'], array_keys(array_intersect_key($fields, $after))) as $key) {
+			$others = array_diff_key($state[$key], $after[$key]);
+
+			if (!self::same($others, $key == 'product_code' ? array_intersect_key($master[$key], $others) : array_diff_key($master[$key], $after[$key]))) {
+				$back['override'][$key] = 1;
+
+				unset($inherited[$key]);
+
+				$whole = false;
+			}
+		}
+
+		foreach (array_intersect_key($inherited, $back) as $key => $value) {
+			if ($key == 'product_description') {
+				foreach ($value as $language_id => $texts) {
+					$back[$key][$language_id] = array_intersect_key($texts, $back[$key][$language_id] ?? []) + ($back[$key][$language_id] ?? []);
+				}
+			} else {
+				// One that was off by itself stays off
+				$back[$key] = $key == 'status' ? min((int)$back[$key], (int)$value) : $value;
+			}
+		}
+
+		return [$back, $whole];
 	}
 
 	/**
@@ -364,7 +448,7 @@ class Undo {
 	private static function stock(int $was, int $given, int $now): array {
 		$left = $now - ($given - $was);
 
-		return $left < 0 && $was >= 0 && $now >= 0 ? [0, false] : [$left, true];
+		return $left < 0 && $was >= 0 ? [min(0, $now), false] : [$left, true];
 	}
 
 	/**
@@ -406,6 +490,23 @@ class Undo {
 		$all = true;
 
 		foreach ($before as $key => $option) {
+			// Somebody deleted it from the options of the shop
+			$type = $this->change->optionTypes()[(int)$option['option_id']] ?? '';
+			$values = array_filter($option['product_option_value'] ?? [], fn (array $value): bool => ($this->change->optionValues()[(int)$value['option_value_id']] ?? 0) == $option['option_id']);
+
+			if (count($values) != count($option['product_option_value'] ?? [])) {
+				$option['product_option_value'] = $before[$key]['product_option_value'] = array_values($values);
+				$all = false;
+			}
+
+			if ($type === '' || (!$values && in_array($type, ['select', 'radio', 'checkbox'], true))) {
+				unset($before[$key]);
+
+				$all = false;
+
+				continue;
+			}
+
 			foreach ($option['product_option_value'] ?? [] as $value_key => $value) {
 				$id = (int)$value['product_option_value_id'];
 
@@ -417,7 +518,7 @@ class Undo {
 			}
 		}
 
-		return [$before, $all];
+		return [array_values($before), $all];
 	}
 
 	/**

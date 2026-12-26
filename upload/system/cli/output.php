@@ -21,13 +21,17 @@ class Output {
 	 * A line of data
 	 */
 	public function line(string $text = ''): void {
+		$this->write($text . "\n");
+	}
+
+	private function write(string $text): void {
 		if ($this->pending) {
 			fwrite(STDERR, "\r\033[K");
 
 			$this->pending = false;
 		}
 
-		fwrite(STDOUT, $text . "\n");
+		fwrite(STDOUT, $text);
 	}
 
 	/**
@@ -176,7 +180,14 @@ class Output {
 				}
 				break;
 			case 'ids':
-				$this->line(implode(' ', array_map(fn (array $item) => $this->scalar(reset($item)), iterator_to_array($items, false))));
+				$separator = '';
+
+				foreach ($items as $item) {
+					$this->write($separator . $this->scalar(reset($item)));
+					$separator = ' ';
+				}
+
+				$this->line();
 				break;
 			case 'count':
 				$this->line((string)iterator_count($items));

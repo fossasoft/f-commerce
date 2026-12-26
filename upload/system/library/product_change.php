@@ -93,6 +93,18 @@ class ProductChange {
 	private static array $saved = [];
 	private static int $held = 0;
 	private static bool $busy = false;
+	/**
+	 * @var array<int, callable> what is done when these changes are saved for good, see later()
+	 */
+	private static array $later = [];
+	/**
+	 * The import that saves now: what it does itself is no change by somebody else
+	 */
+	public static int $batch = 0;
+	/**
+	 * What starts a transaction on this database
+	 */
+	private static ?string $level = null;
 	private \Fcommerce\System\Engine\Registry $registry;
 	private object $db;
 	/**
@@ -340,12 +352,20 @@ class ProductChange {
 		for ($try = 1; ; $try++) {
 			$saved = self::$saved;
 
-			self::$busy = true;
+			// Who waited for a product sees what the one before did to it, also in the other tables
+			if ($this->level() !== '') {
+				$this->db->query($this->level());
+			}
 
 			$this->db->query("START TRANSACTION");
 
+			self::$busy = true;
+			self::$later = [];
+
 			try {
 				$result = $task();
+
+				$this->touched(array_filter(self::$saved, static fn (array $row, int $product_id): bool => ($saved[$product_id] ?? null) !== $row, ARRAY_FILTER_USE_BOTH));
 
 				$this->db->query("COMMIT");
 
@@ -355,6 +375,7 @@ class ProductChange {
 			} catch (\Throwable $e) {
 				self::$busy = false;
 				self::$saved = $saved;
+				self::$later = [];
 
 				$this->known = [];
 
@@ -369,11 +390,63 @@ class ProductChange {
 			}
 		}
 
+		$tasks = self::$later;
+
+		self::$later = [];
+
+		foreach ($tasks as $task) {
+			$this->attempt($task);
+		}
+
 		if (!self::$held) {
 			$this->finish();
 		}
 
 		return $result;
+	}
+
+	/**
+	 * A database that writes its log as statements refuses changes with this level. It keeps its own.
+	 */
+	private function level(): string {
+		if (self::$level === null) {
+			try {
+				$row = $this->db->query("SELECT @@GLOBAL.log_bin AS `log`, @@SESSION.binlog_format AS `format`")->row;
+			} catch (\Throwable) {
+				$row = [];
+			}
+
+			self::$level = !empty($row['log']) && strtoupper((string)($row['format'] ?? '')) == 'STATEMENT' ? '' : 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED';
+		}
+
+		return self::$level;
+	}
+
+	/**
+	 * Do something that cannot be taken back, such as deleting a file, when the changes are saved for good. When they are not saved, it is
+	 * not done.
+	 *
+	 * @param callable $task
+	 *
+	 * @return void
+	 */
+	public static function later(callable $task): void {
+		if (self::$busy) {
+			self::$later[] = $task;
+		} else {
+			$task();
+		}
+	}
+
+	/**
+	 * The products are saved. An error in here, such as one of an extension, must not look as if they were not.
+	 */
+	private function attempt(callable $task): void {
+		try {
+			$task();
+		} catch (\Throwable $e) {
+			$this->registry->get('log')->write('After saving products: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine());
+		}
 	}
 
 	/**
@@ -414,6 +487,10 @@ class ProductChange {
 			'fields' => array_values(array_unique([...$have['fields'], ...$fields]))
 		];
 
+		if (!self::$busy) {
+			$this->touched([$product_id => self::$saved[$product_id]]);
+		}
+
 		if (!self::$held && !self::$busy) {
 			$this->finish();
 		}
@@ -444,13 +521,25 @@ class ProductChange {
 			fn () => $this->tell($saved)
 		];
 
-		// The products are saved. An error in here, such as one of an extension, must not look as if they were not.
 		foreach ($tasks as $task) {
-			try {
-				$task();
-			} catch (\Throwable $e) {
-				$this->registry->get('log')->write('After saving products: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine());
-			}
+			$this->attempt($task);
+		}
+	}
+
+	/**
+	 * Somebody changed products that an import added, and that import is not finished or finished just now: taking it back must not delete
+	 * them. Later their dates say it.
+	 *
+	 * @param array<int, array<string, mixed>> $saved
+	 *
+	 * @return void
+	 */
+	private function touched(array $saved): void {
+		$product_ids = array_keys(array_filter($saved, static fn (array $row): bool => $row['action'] == 'edit' || ($row['action'] == 'change' && $row['fields'] != ['product_related'])));
+		$batches = !$product_ids ? [] : array_column($this->db->query("SELECT `product_batch_id` FROM `" . DB_PREFIX . "product_batch` WHERE (`state` IN ('run', 'stopped', 'undo') OR (`state` = 'done' AND `date_modified` > DATE_SUB(NOW(), INTERVAL 1 MINUTE))) AND `product_batch_id` != '" . self::$batch . "'")->rows, 'product_batch_id');
+
+		if ($batches) {
+			$this->db->query("UPDATE `" . DB_PREFIX . "product_batch_row` SET `before` = '{\"edited\":1}' WHERE `product_batch_id` IN (" . implode(',', array_map('intval', $batches)) . ") AND `product_id` IN (" . implode(',', $product_ids) . ") AND `result` = 'new'");
 		}
 	}
 
@@ -580,11 +669,7 @@ class ProductChange {
 					$found[$row['value']][(int)$row['store_id']][(int)$row['language_id']] = (string)$row['keyword'];
 				}
 			} elseif ($part == 'product_safety') {
-				$library = new ProductSafety($this->registry);
-
-				foreach ($product_ids as $product_id) {
-					$found[$product_id] = $library->get($product_id);
-				}
+				$found = (new ProductSafety($this->registry))->getAll($product_ids);
 			} else {
 				continue;
 			}
@@ -755,7 +840,7 @@ class ProductChange {
 			}
 		}
 
-		$related = array_diff(array_map('intval', $data['product_related'] ?? []), [0]);
+		$related = array_diff(array_map('intval', $data['product_related'] ?? []), $state['product_related'] ?? []);
 
 		if ($related) {
 			$unknown = array_diff($related, array_map('intval', array_column($this->db->query("SELECT `product_id` FROM `" . DB_PREFIX . "product` WHERE `product_id` IN (" . implode(',', $related) . ")")->rows, 'product_id')));
@@ -774,7 +859,7 @@ class ProductChange {
 		foreach (self::discounts($data['product_discount'] ?? []) as $row) {
 			if (!$this->exists('customer_group', $row['customer_group_id'])) {
 				$errors['product_discount'] = ['group', (string)$row['customer_group_id']];
-			} elseif ((float)$row['price'] < 0 || ($row['type'] == 'P' && (float)$row['price'] > 100) || $row['quantity'] < 1) {
+			} elseif ((float)$row['price'] < 0 || (float)$row['price'] >= 10 ** 11 || ($row['type'] == 'P' && (float)$row['price'] > 100) || $row['quantity'] < 1 || $row['quantity'] > 2147483647 || abs($row['priority']) > 2147483647) {
 				$errors['product_discount'] = ['number'];
 			}
 		}
@@ -810,7 +895,9 @@ class ProductChange {
 					continue;
 				}
 
-				if (!fc_validate_length($keyword, 1, 64) || !fc_validate_path($keyword)) {
+				if ($store_id && !$this->exists('store', (int)$store_id)) {
+					$errors[$field] = ['unknown', (string)$store_id];
+				} elseif (!fc_validate_length($keyword, 1, 64) || !fc_validate_path($keyword)) {
 					$errors[$field] = ['address'];
 				} elseif (($state['product_seo_url'][$store_id][$language_id] ?? '') !== $keyword && $this->addressUsed($keyword, (int)$store_id, (int)($state['product_id'] ?? 0))) {
 					$errors[$field] = ['used', $keyword];
@@ -829,6 +916,7 @@ class ProductChange {
 	 */
 	private function checkOptions(array $state, array $options): array {
 		$numbers = [];
+		$have = array_merge([], ...array_column($state['product_option'] ?? [], 'product_option_value'));
 
 		foreach ($options as $option) {
 			$option_id = (int)($option['option_id'] ?? 0);
@@ -857,14 +945,27 @@ class ProductChange {
 
 				$numbers[] = 'v' . (int)($value['product_option_value_id'] ?? 0);
 
-				foreach (['price', 'weight', 'contents'] as $key) {
-					if (isset($value[$key]) && (!is_numeric($value[$key]) || (float)$value[$key] < 0)) {
+				foreach (['price' => 10 ** 11, 'weight' => 10 ** 7, 'contents' => 10 ** 11] as $key => $most) {
+					if (isset($value[$key]) && (!is_numeric($value[$key]) || (float)$value[$key] < 0 || (float)$value[$key] >= $most)) {
 						return ['product_option' => ['number']];
 					}
 				}
 
-				if ((float)($value['contents'] ?? 0) > 0 && !isset(UnitPrice::UNITS[$value['contents_unit'] ?? ''])) {
-					return ['product_option' => ['unit', implode(', ', array_keys(UnitPrice::UNITS))]];
+				foreach (['quantity', 'points'] as $key) {
+					if (isset($value[$key]) && (!is_numeric($value[$key]) || abs((float)$value[$key]) > 2147483647 || floor((float)$value[$key]) != (float)$value[$key])) {
+						return ['product_option' => ['whole']];
+					}
+				}
+
+				// An amount and its unit, with the one of them that is there already
+				if (isset($value['contents']) || isset($value['contents_unit'])) {
+					$number = (int)($value['product_option_value_id'] ?? 0);
+					$old = array_filter($have, static fn (array $row): bool => $number ? $row['product_option_value_id'] == $number : $row['option_value_id'] == $value['option_value_id']);
+					$value += reset($old) ?: self::OPTION_VALUE;
+
+					if ($value['contents_unit'] !== '' ? !isset(UnitPrice::UNITS[$value['contents_unit']]) : (float)$value['contents'] > 0) {
+						return ['product_option' => ['unit', implode(', ', array_keys(UnitPrice::UNITS))]];
+					}
 				}
 			}
 		}
@@ -907,7 +1008,7 @@ class ProductChange {
 		$needed = [];
 
 		if ($gone) {
-			foreach ($this->db->query("SELECT `model`, `variant` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . $product_id . "' ORDER BY `product_id`")->rows as $row) {
+			foreach ($this->db->query("SELECT `model`, `variant` FROM `" . DB_PREFIX . "product` WHERE `master_id` = '" . $product_id . "' ORDER BY `product_id` LOCK IN SHARE MODE")->rows as $row) {
 				foreach ((array)json_decode($row['variant'] ?: '[]', true) as $product_option_id => $values) {
 					foreach (['o' . $product_option_id, ...array_map(static fn (mixed $value): string => 'v' . (is_scalar($value) ? $value : ''), (array)$values)] as $number) {
 						if (in_array($number, $gone, true)) {
@@ -1290,6 +1391,22 @@ class ProductChange {
 		$data['override'] = self::without($state['override'], $fields);
 
 		return $data;
+	}
+
+	/**
+	 * What a variant has when these fields are not its own any more
+	 *
+	 * @param array<string, mixed> $state  the variant, from read()
+	 * @param array<string, mixed> $fields such as ['price' => 1]
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} the fields, and the main product
+	 */
+	public function inherited(array $state, array $fields): array {
+		$fields = isset($fields['manufacturer']) ? $fields + ['manufacturer_id' => 1] : $fields;
+		$need = array_keys($fields);
+		$master = $this->read([$state['master_id']], [...$need, 'product_option'], true)[$state['master_id']] ?? [];
+
+		return [$master ? array_diff_key($this->back($master, $this->load([$state['product_id'] => $state], $need)[$state['product_id']], $fields), ['override' => 1]) : [], $master];
 	}
 
 	/**
@@ -2263,7 +2380,7 @@ class ProductChange {
 	/**
 	 * @return array<int, int> option_value_id => option_id
 	 */
-	private function optionValues(): array {
+	public function optionValues(): array {
 		return $this->known['value'] ??= array_map('intval', array_column($this->db->query("SELECT `option_value_id`, `option_id` FROM `" . DB_PREFIX . "option_value`")->rows, 'option_id', 'option_value_id'));
 	}
 

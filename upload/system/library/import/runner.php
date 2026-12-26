@@ -15,6 +15,7 @@ use Fcommerce\System\Library\ProductImport;
  *   products   products that are no variants
  *   variants   their main products are there now
  *   related    all products are there now
+ *   links      related products that no row wants any more
  *   pictures   from the web, only when it is not a preview
  *   missing    products that are not in the file
  *
@@ -146,20 +147,27 @@ class Runner {
 			$until = self::until($until, $this->position);
 		}
 
-		$this->change->hold(function () use ($until, &$end): void {
-			do {
-				match ($this->position['phase']) {
-					'clear'    => $this->clear(),
-					'pictures' => $this->pictures($until),
-					'missing'  => $this->missing(),
-					// The step before this one broke off after the last of it
-					'done'     => null,
-					default    => $this->pass()
-				};
-			} while ($this->position['phase'] != 'done' && microtime(true) < $until && $this->import->state($this->id) == $this->state);
+		ProductChange::$batch = $this->live ? $this->id : 0;
 
-			$end = microtime(true);
-		});
+		try {
+			$this->change->hold(function () use ($until, &$end): void {
+				do {
+					match ($this->position['phase']) {
+						'clear'    => $this->clear(),
+						'links'    => $this->links(),
+						'pictures' => $this->pictures($until),
+						'missing'  => $this->missing(),
+						// The step before this one broke off after the last of it
+						'done'     => null,
+						default    => $this->pass()
+					};
+				} while ($this->position['phase'] != 'done' && microtime(true) < $until && $this->import->state($this->id) == $this->state);
+
+				$end = microtime(true);
+			});
+		} finally {
+			ProductChange::$batch = 0;
+		}
 
 		// Prices of campaigns and all that is finished too
 		$this->position['open'] = null;
@@ -213,6 +221,7 @@ class Runner {
 			'products' => true,
 			'variants' => $this->position['variants'] > 0 || isset($this->has['main']),
 			'related'  => isset($this->has['related']),
+			'links'    => isset($this->has['related']),
 			'pictures' => $this->live && (isset($this->has['image']) || isset($this->has['images'])),
 			'missing'  => $this->rules['rest'] != 'nothing',
 			'done'     => true
@@ -663,7 +672,7 @@ class Runner {
 				continue;
 			}
 
-			$missing = $this->row->missing;
+			$missing = count($this->row->missing);
 
 			[$data, $errors, $notes, $from] = $this->row->build($item['cells'], $state);
 
@@ -683,7 +692,7 @@ class Runner {
 				$records[$number] = $this->no($record, 'error', $errors, $item);
 
 				// Nothing is added for a row that is left out
-				$this->row->missing = $missing;
+				$this->row->cut($missing);
 
 				continue;
 			}
@@ -766,7 +775,7 @@ class Runner {
 
 			// One that is not saved yet, in a preview
 			$master = $main_states[$main['id']] ?? $main['state'];
-			$missing = $this->row->missing;
+			$missing = count($this->row->missing);
 
 			[$data, $errors, $notes, $from] = $this->row->build($item['cells'], $state, $master);
 
@@ -809,7 +818,7 @@ class Runner {
 
 			if ($errors) {
 				$records[$number] = $this->no($record, 'error', $errors, $item);
-				$this->row->missing = $missing;
+				$this->row->cut($missing);
 
 				continue;
 			}
@@ -818,15 +827,29 @@ class Runner {
 				$same[$key] = $number;
 			}
 
+			$ready[$number] = ['item' => $item, 'record' => $record, 'state' => $state, 'main' => $main['id'], 'data' => $data, 'pairs' => $pairs, 'from' => $from, 'notes' => $notes];
+		}
+
+		// Extensions too say what is wrong before that
+		$told = array_map(static fn (array $entry): array => $entry['item'], $ready);
+		$about = array_map(static fn (array $entry): array => $entry['record'], $ready);
+		$none = [];
+
+		$this->tell($told, $about, $none, $none);
+
+		$records += array_diff_key($about, $told);
+		$ready = array_intersect_key($ready, $told);
+
+		foreach ($ready as $number => $entry) {
+			$pairs = $entry['pairs'];
+
 			if ($this->live) {
-				$pairs = array_map(fn (array $pair): array => ['option_id' => $this->row->make($pair['option_id']), 'option_value_id' => $this->row->make($pair['option_value_id'])] + $pair, $pairs);
+				$pairs = $ready[$number]['pairs'] = array_map(fn (array $pair): array => ['option_id' => $this->row->make($pair['option_id']), 'option_value_id' => $this->row->make($pair['option_value_id'])] + $pair, $pairs);
 			}
 
-			$ready[$number] = ['item' => $item, 'record' => $record, 'state' => $state, 'main' => $main['id'], 'data' => $data, 'pairs' => $pairs, 'from' => $from, 'notes' => $notes];
-
-			if ($pairs && $main['id']) {
-				$wanted[$main['id']] = [...$wanted[$main['id']] ?? [], ...$pairs];
-				$first[$main['id']] ??= $number;
+			if ($pairs && $entry['main']) {
+				$wanted[$entry['main']] = [...$wanted[$entry['main']] ?? [], ...$pairs];
+				$first[$entry['main']] ??= $number;
 			}
 		}
 
@@ -872,7 +895,7 @@ class Runner {
 		}
 
 		// The main products first: when this is taken back, the variants go before their sizes do
-		return [...$follow, ...$this->finish($records, $changes, $new, $others)];
+		return [...$follow, ...$this->finish($records, $changes, $new, $others, true)];
 	}
 
 	/**
@@ -936,7 +959,8 @@ class Runner {
 	}
 
 	/**
-	 * Related products: all of them are there now
+	 * Related products: all of them are there now. A link belongs to both products, and the row of the other one may come later. So this only
+	 * adds links and keeps in mind what each row wants, and links() takes away what neither of them does.
 	 *
 	 * @param array<int, array{0: int, 1: array<int, mixed>}> $rows
 	 *
@@ -974,7 +998,7 @@ class Runner {
 
 		$places = $this->places(array_values(array_unique($values)));
 		$states = $this->now(array_filter(array_map('intval', array_column($have, 'product_id'))), ['product_related']);
-		$changes = $rows = $coming = $notes = [];
+		$changes = $rows = $coming = $notes = $lists = [];
 
 		foreach ($have as $number => $row) {
 			['texts' => $texts, 'title' => $title, 'when' => $when, 'fixed' => $fixed] = $wanted[$number];
@@ -1012,9 +1036,9 @@ class Runner {
 			}
 
 			// When one of them is not clear, nobody knows which one is not wanted any more
-			if (isset($notes[$number])) {
-				$ids = array_values(array_unique([...$state['product_related'] ?? [], ...$ids]));
-			}
+			$lists[$number] = ['related' => $ids] + (isset($notes[$number]) ? ['keep' => 1] : []);
+
+			$ids = array_values(array_unique([...$state['product_related'] ?? [], ...$ids]));
 
 			if ($product_id) {
 				$changes[$product_id] = ['product_related' => $ids];
@@ -1042,11 +1066,71 @@ class Runner {
 			$this->more((int)$have[$number]['product_batch_row_id'], ['product_related' => $states[(int)$have[$number]['product_id']]['product_related'] ?? []], $after);
 		}
 
-		foreach ($notes as $number => $list) {
-			$this->note((int)$have[$number]['product_batch_row_id'], $list);
+		foreach ($lists + $notes as $number => $list) {
+			$this->note((int)$have[$number]['product_batch_row_id'], $notes[$number] ?? [], $lists[$number] ?? []);
 		}
 
 		return $records;
+	}
+
+	/**
+	 * Take away links to related products that a row does not want any more, unless the row of the other product does
+	 */
+	private function links(): void {
+		$rows = $this->db->query("SELECT `product_batch_row_id`, `product_id`, `message` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "' AND `product_batch_row_id` > '" . (int)$this->position['last'] . "' AND `product_id` > '0' AND `result` IN ('new', 'change', 'same') AND `message` LIKE '%\"related\":%' ORDER BY `product_batch_row_id` LIMIT 200")->rows;
+
+		if (!$rows) {
+			$this->next();
+			$this->import->mark($this->id, $this->position);
+
+			return;
+		}
+
+		$this->together(function () use ($rows): array {
+			$wanted = $numbers = $changes = $records = $others = [];
+
+			foreach ($rows as $row) {
+				$message = (array)json_decode($row['message'], true);
+
+				$this->position['last'] = (int)$row['product_batch_row_id'];
+
+				if (empty($message['keep'])) {
+					$wanted[(int)$row['product_id']] = array_map('intval', $message['related'] ?? []);
+					$numbers[(int)$row['product_id']] = (int)$row['product_batch_row_id'];
+				}
+			}
+
+			$states = $this->now(array_keys($wanted), ['product_related']);
+			$gone = array_filter(array_map(static fn (array $state): array => array_diff($state['product_related'], $wanted[$state['product_id']]), $states));
+
+			if ($gone) {
+				foreach ($this->db->query("SELECT `product_id`, `message` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "' AND `product_id` IN (" . implode(', ', array_unique(array_merge(...array_values($gone)))) . ") AND `result` IN ('new', 'change', 'same') AND `message` LIKE '%\"related\":%'")->rows as $row) {
+					$others[(int)$row['product_id']] = array_map('intval', ((array)json_decode($row['message'], true))['related'] ?? []);
+				}
+			}
+
+			foreach ($gone as $product_id => $ids) {
+				$ids = array_filter($ids, static fn (int $id): bool => !in_array($product_id, $others[$id] ?? [], true));
+
+				if ($ids) {
+					$changes[$product_id] = ['product_related' => array_values(array_diff($states[$product_id]['product_related'], $ids))];
+				}
+			}
+
+			foreach ($this->save($changes) as $product_id => $result) {
+				if (!$result['follow'] && isset($numbers[$product_id])) {
+					$this->more($numbers[$product_id], $result['before'], $result['after']);
+				} else {
+					$records[] = $this->followed($product_id, $result);
+				}
+			}
+
+			$ends = $this->db->query("SELECT MIN(`product_batch_row_id`) AS `first`, MAX(`product_batch_row_id`) AS `last` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "'")->row;
+
+			$this->part(($this->position['last'] - $ends['first']) / max(1, $ends['last'] - $ends['first']));
+
+			return $records;
+		});
 	}
 
 	/*
@@ -1245,11 +1329,14 @@ class Runner {
 	 * @param array<int, array<string, mixed>> $changes by product_id
 	 * @param array<int, array<string, mixed>> $new     by number of the row
 	 * @param array<int, array<string, mixed>> $items   those that are saved, for extensions
+	 * @param bool                             $told    the extensions have looked at them already
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function finish(array $records, array $changes, array $new, array $items): array {
-		$this->tell($items, $records, $changes, $new);
+	private function finish(array $records, array $changes, array $new, array $items, bool $told = false): array {
+		if (!$told) {
+			$this->tell($items, $records, $changes, $new);
+		}
 
 		$done = $this->save($changes);
 		$rows = [];
@@ -1470,6 +1557,20 @@ class Runner {
 					}
 				}
 			}
+
+			// By its SKU, when the file has that too and finds the products by something else
+			if ($this->rules['match'] != 'SKU' && ($rest = array_diff_key($rest, $places)) && array_filter($this->columns, static fn (array $column): bool => $column['field'] == 'code' && $column['arg'] == 'SKU')) {
+				$texts = array_unique(array_merge(...array_map(static fn (string $text): array => [mb_strtolower(Row::html($text), 'UTF-8'), mb_strtolower(htmlspecialchars($text, ENT_COMPAT, 'UTF-8'), 'UTF-8')], array_values($rest))));
+
+				foreach ($this->db->query("SELECT `after` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "' AND `result` = 'new' AND LOWER(JSON_UNQUOTE(JSON_EXTRACT(`after`, '$.product_code.SKU'))) IN (" . implode(', ', array_map(fn (string $text): string => "'" . $this->db->escape($text) . "'", $texts)) . ") ORDER BY `row` DESC")->rows as $row) {
+					$after = (array)json_decode($row['after'], true);
+					$key = mb_strtolower(Writer::plain((string)$after['product_code']['SKU']), 'UTF-8');
+
+					if (isset($rest[$key])) {
+						$places[$key] ??= ['id' => 0, 'state' => $after, 'master' => (int)isset($after['master_id'])];
+					}
+				}
+			}
 		}
 
 		return $places;
@@ -1597,11 +1698,16 @@ class Runner {
 
 	/**
 	 * @param array<int, array<int, mixed>> $notes
+	 * @param array<string, mixed>          $more  what else to keep in mind about the row
 	 */
-	private function note(int $product_batch_row_id, array $notes): void {
+	private function note(int $product_batch_row_id, array $notes, array $more = []): void {
 		$message = (array)json_decode($this->db->query("SELECT `message` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_row_id` = '" . $product_batch_row_id . "'")->row['message'] ?? '' ?: '[]', true);
 
-		$message['notes'] = array_slice([...$message['notes'] ?? [], ...$notes], 0, 20);
+		$message = $more + $message;
+
+		if ($notes) {
+			$message['notes'] = array_slice([...$message['notes'] ?? [], ...$notes], 0, 20);
+		}
 
 		$this->db->query("UPDATE `" . DB_PREFIX . "product_batch_row` SET `message` = '" . $this->db->escape(ProductImport::encode($message)) . "' WHERE `product_batch_row_id` = '" . $product_batch_row_id . "'");
 	}
@@ -1703,10 +1809,11 @@ class Runner {
 				}
 			}
 
-			$done = (int)$this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "' AND `product_batch_row_id` <= '" . $this->position['last'] . "' AND `pictures` != ''")->row['total'];
-			$all = (int)$this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "' AND `pictures` != ''")->row['total'];
+			// Counted once: there can be tens of thousands
+			$this->position['fetch'] ??= (int)$this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` = '" . $this->id . "' AND `product_batch_row_id` >= '" . array_key_first($wanted) . "' AND `pictures` != ''")->row['total'];
+			$this->position['fetched'] = ($this->position['fetched'] ?? 0) + count($wanted);
 
-			$this->part($done / max(1, $all));
+			$this->part($this->position['fetched'] / max(1, $this->position['fetch']));
 
 			unset($this->position['failed']);
 

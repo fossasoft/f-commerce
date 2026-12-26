@@ -1438,28 +1438,45 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			if (!$post_info['product_id']) {
-				if (!$post_info['master_id']) {
-					// Normal product add
-					$json['product_id'] = $this->model_catalog_product->addProduct($post_info);
-				} else {
-					// Variant product add
-					$json['product_id'] = $this->model_catalog_product->addVariant($post_info['master_id'], $post_info);
+			$change = new \Fcommerce\System\Library\ProductChange($this->registry);
+
+			$json = $change->transaction(function () use ($change, $post_info): array {
+				$product_id = (int)$post_info['product_id'];
+				$master_id = (int)$post_info['master_id'];
+
+				// Nobody else changes it, or gives it another variant, until it is saved
+				$change->read(array_filter([$product_id, $master_id]), [], true);
+
+				if (!$product_id) {
+					return ['product_id' => $master_id ? $this->model_catalog_product->addVariant($master_id, $post_info) : $this->model_catalog_product->addProduct($post_info)];
 				}
-			} else {
-				if (!$post_info['master_id']) {
-					// Normal product edit
-					$this->model_catalog_product->editProduct($post_info['product_id'], $post_info);
+
+				if (!$master_id) {
+					// Somebody may have added a variant since this was checked above
+					[$product_option, $models] = $change->numbered($product_id, (array)($post_info['product_option'] ?? []));
+
+					if ($models) {
+						return ['error' => ['warning' => sprintf($this->language->get('error_option_variant'), htmlspecialchars(implode(', ', $models), ENT_QUOTES, 'UTF-8'))]];
+					}
+
+					if ($product_option) {
+						$post_info['product_option'] = $product_option;
+					}
+
+					$this->model_catalog_product->editProduct($product_id, $post_info);
 				} else {
-					// Variant product edit
-					$this->model_catalog_product->editVariant($post_info['master_id'], $post_info['product_id'], $post_info);
+					$this->model_catalog_product->editVariant($master_id, $product_id, $post_info);
 				}
 
 				// Variant products edit if master product is edited
-				$this->model_catalog_product->editVariants($post_info['product_id'], $post_info);
-			}
+				$this->model_catalog_product->editVariants($product_id, $post_info);
 
-			$json['success'] = $this->language->get('text_success');
+				return [];
+			});
+
+			if (!isset($json['error'])) {
+				$json['success'] = $this->language->get('text_success');
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

@@ -4,6 +4,51 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.4.1: Safer imports
+
+Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.1) · [Changes since 3.4.0](https://github.com/fossasoft/f-commerce/compare/v3.4.0...v3.4.1)
+
+**A second full check of 3.4.0 found cases in which an import, taking it back, or two people working at the same moment could change more than they should.** They are corrected here. If you use the import, please update.
+
+### Taking an import back
+
+- **New products that somebody changed after the import are switched off**, not deleted.
+- **A variant that follows its main product again** gets the price which that has now, not the one from before the import.
+- An attribute that somebody gave a variant since then stays.
+- An option value that was deleted from the shop does not come back.
+- A stock that is below 0 does not get lower.
+- A safety warning that the import emptied comes back.
+- Documents are deleted only when their product is really gone.
+- When it stops at the very end, going on finishes it. Before, it could turn into an import again.
+
+### Files
+
+- **A CSV with a quote that is never closed is refused**, with the number of the row. Before, the rows after it were missing without a word, and could count as "not in the file".
+- **A file that could not be saved whole is refused**, for example when the disk is full.
+- **An export of the shop never uses a profile that changes prices** by itself.
+- Formulas in Excel files without a saved result are an error, not an empty cell or "no".
+- Related products come out the same whatever the size of the file: a link stays when one of the two rows wants it.
+- Numbers that are too high for the shop are said to be wrong, and priority 0 of a discount stays 0.
+- A profile uses the row with the names that you chose, also when another row has the same words.
+- The preview finds related products that come with the same file by their SKU too.
+
+### Several at the same moment
+
+- **A variant that is added while its main product is being saved keeps its size**, with the import, the product form and the REST API.
+- A profile, a second upload of the same piece or the nightly cleaning cannot disturb an import that has just started.
+- **Stop** waits until the last products are saved, and says so when that takes longer.
+
+### REST API and command line
+
+- What the shop cannot work with is refused in more places: contents below 0, a store that does not exist in `seo_urls`, ids that are not whole numbers, and numbers that are too high.
+- Changing only the unit or only the amount of the contents of an option value works, and a wrong unit does not empty them.
+- Two pictures with the same content and another name are two requests for an `Idempotency-Key`.
+- `php fc product stock --format=ids` prints ids, not SKUs. A dry run in a table shows every row. Before, it stopped at 200 without a word.
+
+### Faster
+
+- Exports, imports with many pictures, and many new products with the REST API need far fewer database queries.
+
 ## 3.4.0: Many products at once
 
 Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.0) · [Changes since 3.3.2](https://github.com/fossasoft/f-commerce/compare/v3.3.2...v3.4.0)

@@ -60,25 +60,30 @@ class Option extends Resource {
 	 * @return array<string, mixed>
 	 */
 	public function update(int $option_id, array $body): array {
-		$data = $this->data($body, $this->row($option_id));
+		return $this->engine()->transaction(function () use ($option_id, $body): array {
+			// A partial update carries forward values from the same locked version that it rewrites.
+			$data = $this->data($body, $this->row($option_id, true));
 
-		$this->model_catalog_option->editOption($option_id, $data);
+			$this->model_catalog_option->editOption($option_id, $data);
 
-		return $this->get($option_id);
+			return $this->get($option_id);
+		});
 	}
 
 	public function delete(int $option_id): void {
-		$this->row($option_id);
+		$this->engine()->transaction(function () use ($option_id): void {
+			$this->row($option_id, true);
 
-		$total = (int)$this->db->query("SELECT COUNT(DISTINCT `product_id`) AS `total` FROM `" . DB_PREFIX . "product_option` WHERE `option_id` = '" . $option_id . "'")->row['total'];
+			$total = (int)$this->db->query("SELECT COUNT(DISTINCT `product_id`) AS `total` FROM `" . DB_PREFIX . "product_option` WHERE `option_id` = '" . $option_id . "'")->row['total'];
 
-		if ($total) {
-			$this->fail(409, 'in_use', 'Option is still used by ' . $total . ' products.');
-		}
+			if ($total) {
+				$this->fail(409, 'in_use', 'Option is still used by ' . $total . ' products.');
+			}
 
-		$this->load->model('catalog/option');
+			$this->load->model('catalog/option');
 
-		$this->model_catalog_option->deleteOption($option_id);
+			$this->model_catalog_option->deleteOption($option_id);
+		});
 	}
 
 	/**
@@ -161,8 +166,8 @@ class Option extends Resource {
 	/**
 	 * @return array<string, mixed>
 	 */
-	private function row(int $option_id): array {
-		$row = $this->db->query("SELECT * FROM `" . DB_PREFIX . "option` WHERE `option_id` = '" . $option_id . "'")->row;
+	private function row(int $option_id, bool $lock = false): array {
+		$row = $this->db->query("SELECT * FROM `" . DB_PREFIX . "option` WHERE `option_id` = '" . $option_id . "'" . ($lock ? " FOR UPDATE" : ""))->row;
 
 		if (!$row) {
 			$this->notFound('Option');

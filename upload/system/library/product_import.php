@@ -159,6 +159,19 @@ class ProductImport {
 	 * @return int how much of the file is here: where the next piece belongs. The same as before when this piece did not fit.
 	 */
 	public function upload(int $id, string $data, int $offset): int {
+		$size = -1;
+
+		// The same piece may come twice at the same moment
+		$this->alone($id, false, function () use ($id, $data, $offset, &$size): bool {
+			$size = $this->append($id, $data, $offset);
+
+			return true;
+		});
+
+		return $size;
+	}
+
+	private function append(int $id, string $data, int $offset): int {
 		$batch = $this->get($id);
 
 		if (!$batch || $batch['state'] != 'upload') {
@@ -166,6 +179,9 @@ class ProductImport {
 		}
 
 		$file = self::folder($batch['folder']) . 'source';
+
+		clearstatcache();
+
 		$size = is_file($file) ? (int)filesize($file) : 0;
 
 		if ($offset != $size) {
@@ -221,6 +237,14 @@ class ProductImport {
 	 * @return void
 	 */
 	public function uploaded(int $id, string $profile = '', string $sheet = ''): void {
+		$this->alone($id, false, function () use ($id, $profile, $sheet): bool {
+			$this->arrived($id, $profile, $sheet);
+
+			return true;
+		});
+	}
+
+	private function arrived(int $id, string $profile, string $sheet): void {
 		$batch = $this->get($id);
 
 		if (!$batch || $batch['state'] != 'upload') {
@@ -465,7 +489,7 @@ class ProductImport {
 	 * Find out what would change
 	 */
 	public function preview(int $id): bool {
-		return $this->begin($id, 'preview', ['ready', 'previewed']);
+		return $this->alone($id, false, fn (): bool => $this->begin($id, 'preview', ['ready', 'previewed']));
 	}
 
 	/**
@@ -492,7 +516,7 @@ class ProductImport {
 		}
 
 		// It stopped while it was being taken back
-		if ($batch['state'] == 'stopped' && ($batch['position']['phase'] ?? '') == 'undo') {
+		if ($batch['state'] == 'stopped' && $this->isUndo($batch)) {
 			return $this->back($batch);
 		}
 
@@ -519,6 +543,15 @@ class ProductImport {
 	 */
 	public function canGoOn(array $batch): bool {
 		return $batch['state'] == 'stopped' && !empty($batch['position']['phase']);
+	}
+
+	/**
+	 * Was it being taken back when it stopped?
+	 *
+	 * @param array<string, mixed> $batch
+	 */
+	public function isUndo(array $batch): bool {
+		return !empty($batch['position']['undo']) || ($batch['position']['phase'] ?? '') == 'undo';
 	}
 
 	/**
@@ -551,7 +584,13 @@ class ProductImport {
 		if (($position['phase'] ?? '') == 'clear') {
 			$this->save($batch['product_batch_id'], ['state' => 'ready', 'position' => [], 'message' => '']);
 		} else {
-			$this->save($batch['product_batch_id'], ['state' => 'undo', 'position' => ['phase' => 'undo', 'last' => 0, 'open' => $position['open'] ?? null, 'added' => $position['added'] ?? []], 'message' => '']);
+			// New products that somebody changed since then are not deleted
+			if (!$this->isUndo($batch)) {
+				$this->db->query("UPDATE `" . DB_PREFIX . "product_batch_row` `r` INNER JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `r`.`product_id`) SET `r`.`before` = '{\"edited\":1}' WHERE `r`.`product_batch_id` = '" . $batch['product_batch_id'] . "' AND `r`.`result` = 'new' AND `p`.`date_modified` > '" . $this->db->escape($batch['date_modified']) . "'");
+			}
+
+			// What it does is kept apart from where it is: it may break off after its last product
+			$this->save($batch['product_batch_id'], ['state' => 'undo', 'position' => ['undo' => 1, 'phase' => 'undo', 'last' => 0, 'open' => $position['open'] ?? null, 'added' => $position['added'] ?? []], 'message' => '']);
 		}
 
 		return true;
@@ -570,23 +609,27 @@ class ProductImport {
 	 * @param int    $id
 	 * @param string $state only when it is doing this: run or preview
 	 *
-	 * @return void
+	 * @return bool false when the last step of it is still saving
 	 */
-	public function stop(int $id, string $state = ''): void {
+	public function stop(int $id, string $state = ''): bool {
 		// A preview that is not wanted any more is nothing
 		$this->db->query("UPDATE `" . DB_PREFIX . "product_batch` SET `state` = IF(`state` = 'run', 'stopped', 'ready'), `date_finished` = IF(`state` = 'stopped', NOW(), NULL), `date_modified` = NOW() WHERE `product_batch_id` = '" . $id . "' AND `state` IN (" . (in_array($state, ['run', 'preview'], true) ? "'" . $state . "'" : "'run', 'preview'") . ")");
 
 		// Who asks for one state waits by itself, see alone()
 		if ($state != '') {
-			return;
+			return true;
 		}
 
 		// The step that goes on saves its last products first. Who looks now has to see them too.
 		$lock = self::lock(($this->get($id)['state'] ?? '') == 'stopped' ? 0 : $id);
 
-		if ($this->take($lock, 20)) {
-			$this->db->query("SELECT RELEASE_LOCK('" . $lock . "')");
+		if (!$this->take($lock, 50)) {
+			return false;
 		}
+
+		$this->db->query("SELECT RELEASE_LOCK('" . $lock . "')");
+
+		return true;
 	}
 
 	/**
@@ -653,15 +696,16 @@ class ProductImport {
 	 * @param int      $id
 	 * @param bool     $all  and no step of another one that saves products
 	 * @param callable $task
+	 * @param int      $seconds how long to wait for others
 	 *
 	 * @return bool what the task says, or false when somebody else is at it for too long
 	 */
-	private function alone(int $id, bool $all, callable $task): bool {
+	private function alone(int $id, bool $all, callable $task, int $seconds = 20): bool {
 		$locks = [];
 
 		try {
 			foreach ($all ? [self::lock(), self::lock($id)] : [self::lock($id)] as $lock) {
-				if (!$this->take($lock, 20)) {
+				if (!$this->take($lock, $seconds)) {
 					return false;
 				}
 
@@ -697,7 +741,7 @@ class ProductImport {
 			'state'   => $batch['state'] ?? '',
 			'busy'    => in_array($batch['state'] ?? '', self::BUSY, true),
 			'part'    => round((float)($batch['position']['part'] ?? 0), 4),
-			'phase'   => $batch['position']['phase'] ?? '',
+			'phase'   => ($batch['position']['phase'] ?? '') == 'links' ? 'related' : $batch['position']['phase'] ?? '',
 			'message' => $batch['message'] ?? ''
 		];
 	}
@@ -743,28 +787,21 @@ class ProductImport {
 	 * @return void
 	 */
 	public function clean(): void {
-		foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_batch` WHERE (`date_modified` < DATE_SUB(NOW(), INTERVAL " . self::DAYS . " DAY)) OR (`date_modified` < DATE_SUB(NOW(), INTERVAL 2 DAY) AND `state` NOT IN ('done', 'undone') AND `message` != 'old:import') LIMIT 100")->rows as $row) {
-			$batch = self::decode($row);
-			$id = $batch['product_batch_id'];
-			$phase = $batch['position']['phase'] ?? '';
+		$old = "(`date_modified` < DATE_SUB(NOW(), INTERVAL " . self::DAYS . " DAY)";
+		$sql = "SELECT *, " . $old . ") AS `old` FROM `" . DB_PREFIX . "product_batch` WHERE (" . $old . ") OR (`date_modified` < DATE_SUB(NOW(), INTERVAL 2 DAY) AND `state` NOT IN ('done', 'undone') AND `message` != 'old:import'))";
 
-			// One that was just starting has not saved anything
-			if (!in_array($batch['state'], ['run', 'undo', 'stopped'], true) || ($batch['state'] != 'undo' && $phase == 'clear')) {
-				$this->remove($id, $batch['folder']);
+		foreach ($this->db->query($sql . " LIMIT 100")->rows as $row) {
+			// Somebody may go on with it right now: then it is not old any more. One that is busy waits until the next time.
+			$this->alone((int)$row['product_batch_id'], in_array($row['state'], ['run', 'undo', 'stopped'], true), function () use ($sql, $row): bool {
+				$row = $this->db->query($sql . " AND `product_batch_id` = '" . (int)$row['product_batch_id'] . "'")->row;
 
-				continue;
-			}
+				if ($row) {
+					$this->expire(self::decode($row));
+				}
 
-			$this->drop($batch['folder']);
-
-			// It cannot go on without its file, but it can still be taken back. Taking it back needs no file.
-			$position = $phase == 'undo' ? $batch['position'] : ['open' => $batch['position']['open'] ?? null, 'added' => $batch['position']['added'] ?? []];
-
-			$this->db->query("UPDATE `" . DB_PREFIX . "product_batch` SET `state` = 'stopped', `message` = 'old:import', `position` = '" . $this->db->escape(self::encode($position)) . "', `date_finished` = COALESCE(`date_finished`, `date_modified`) WHERE `product_batch_id` = '" . $id . "'");
+				return true;
+			}, 0);
 		}
-
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "product_batch_row` WHERE `product_batch_id` IN (SELECT `product_batch_id` FROM `" . DB_PREFIX . "product_batch` WHERE `state` = 'stopped' AND `date_modified` < DATE_SUB(NOW(), INTERVAL " . self::DAYS . " DAY))");
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "product_batch` WHERE `state` = 'stopped' AND `date_modified` < DATE_SUB(NOW(), INTERVAL " . self::DAYS . " DAY)");
 
 		// Folders of imports that are not in the list any more
 		foreach (glob(self::folder('') . '*-*', GLOB_ONLYDIR) ?: [] as $folder) {
@@ -772,6 +809,27 @@ class ProductImport {
 				$this->drop(basename($folder));
 			}
 		}
+	}
+
+	/**
+	 * @param array<string, mixed> $batch that nobody goes on with
+	 */
+	private function expire(array $batch): void {
+		$id = $batch['product_batch_id'];
+
+		// One that was just starting has not saved anything
+		if ($batch['old'] || !in_array($batch['state'], ['run', 'undo', 'stopped'], true) || ($batch['state'] != 'undo' && ($batch['position']['phase'] ?? '') == 'clear')) {
+			$this->remove($id, $batch['folder']);
+
+			return;
+		}
+
+		$this->drop($batch['folder']);
+
+		// It cannot go on without its file, but it can still be taken back. Taking it back needs no file.
+		$position = $this->isUndo($batch) ? $batch['position'] : ['open' => $batch['position']['open'] ?? null, 'added' => $batch['position']['added'] ?? []];
+
+		$this->db->query("UPDATE `" . DB_PREFIX . "product_batch` SET `state` = 'stopped', `message` = 'old:import', `position` = '" . $this->db->escape(self::encode($position)) . "', `date_finished` = COALESCE(`date_finished`, `date_modified`) WHERE `product_batch_id` = '" . $id . "'");
 	}
 
 	/*
@@ -848,6 +906,12 @@ class ProductImport {
 	 * Use a profile for a file that was read
 	 */
 	public function useProfile(int $id, int|string $which): bool {
+		$this->stop($id, 'preview');
+
+		return $this->alone($id, false, fn (): bool => $this->apply($id, $which));
+	}
+
+	private function apply(int $id, int|string $which): bool {
 		$batch = $this->get($id);
 		$profile = $this->profile($which);
 
@@ -1115,7 +1179,8 @@ class ProductImport {
 		foreach (array_slice($rows, 0, 20) as [$number, $cells]) {
 			$found = count(array_intersect($wanted, array_map($small, $cells)));
 
-			if ($found > $most) {
+			// Another row may have the same words: then it is the one that was chosen
+			if ($found > $most || ($found && $found == $most && $number == $setting['header'])) {
 				$header = $number;
 				$most = $found;
 			}
@@ -1126,7 +1191,8 @@ class ProductImport {
 
 	/**
 	 * The profile for files like this one: all its columns are there, and none that would be known and was not there when it was made. So
-	 * the prices of a supplier are not worked out again for a file of the shop itself.
+	 * the prices of a supplier are not worked out again for a file of the shop itself. That one has the numbers of the products and no
+	 * column that is not known.
 	 *
 	 * @param array<int, string>                $names
 	 * @param array<int, array<string, string>> $columns those that are known by their names
@@ -1134,6 +1200,7 @@ class ProductImport {
 	 * @return array<string, mixed>
 	 */
 	private function fits(array $names, array $columns): array {
+		$own = in_array('id', array_column($columns, 'field'), true) && !array_filter(array_diff_key($names, $columns), static fn (string $name): bool => $name !== '');
 		$small = static fn (array $names): array => array_filter(array_map(static fn (mixed $name): string => mb_strtolower((string)$name, 'UTF-8'), $names), static fn (string $name): bool => $name !== '');
 		$known = $small(array_intersect_key($names, $columns));
 		$names = $small($names);
@@ -1141,6 +1208,12 @@ class ProductImport {
 		$most = 1;
 
 		foreach ($names ? $this->profiles() : [] as $profile) {
+			$rules = (array)($profile['setting']['rules'] ?? []) + self::RULES;
+
+			if ($own && ((float)$rules['percent'] || $rules['round'] !== '' || $rules['tax'] != 'without')) {
+				continue;
+			}
+
 			$wanted = $small(array_column($profile['setting']['columns'] ?? [], 'name'));
 
 			if (count($wanted) > $most && count($wanted) == count($profile['setting']['columns']) && !array_diff($wanted, $names) && !array_diff($known, $wanted, $small($profile['setting']['names'] ?? []))) {

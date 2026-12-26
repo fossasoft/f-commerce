@@ -115,8 +115,8 @@ They have to be JPG, PNG, WebP or GIF, up to 15 MB each, on a public address.
 **Take back** gives the products their old values again and deletes the new ones. Until 30 days after the import.
 
 - What somebody changed after the import stays the way it is.
-- Stock goes back by what the import added or took, so sales since then still count. It never goes below 0.
-- A new product that was ordered is switched off instead of deleted.
+- Stock goes back by what the import added or took, so sales since then still count. It never takes a stock below 0.
+- A new product that somebody ordered, or changed after the import, is switched off instead of deleted.
 - Brands, categories, options and pictures that the import added stay.
 - Prices that were in the shop, even for a short time, still count for the [lowest price of 30 days](legal.md#the-lowest-price-of-30-days).
 

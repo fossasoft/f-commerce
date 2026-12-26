@@ -55,7 +55,6 @@ class Product extends Resource {
 	 */
 	private const DISCOUNTS = ['fixed' => 'F', 'subtract' => 'S', 'percent' => 'P'];
 
-	private ?\Fcommerce\System\Library\ProductChange $engine = null;
 	private ?\Fcommerce\System\Library\ProductNames $found = null;
 
 	/**
@@ -332,8 +331,8 @@ class Product extends Resource {
 					$this->fail(422, 'invalid', 'Some fields are not valid.', ['quantity' => 'send quantity, add or price']);
 				}
 
-				if (isset($fields['price']) && $fields['price'] < 0) {
-					$this->fail(422, 'invalid', 'Some fields are not valid.', ['price' => 'must not be below 0']);
+				if (isset($fields['price']) && ($fields['price'] < 0 || $fields['price'] > 99999999999.9999)) {
+					$this->fail(422, 'invalid', 'Some fields are not valid.', ['price' => 'must be between 0 and 99999999999.9999']);
 				}
 
 				$product_id = $this->match($match, $item);
@@ -549,6 +548,8 @@ class Product extends Resource {
 
 			$this->needUnit($contents);
 
+			$this->sure($state, $contents);
+
 			[$data['contents'], $data['contents_unit']] = \Fcommerce\System\Library\UnitPrice::clean((float)$contents['contents'], (string)$contents['contents_unit']);
 		}
 
@@ -761,7 +762,7 @@ class Product extends Resource {
 					}
 
 					if (in_array($key, ['price', 'points', 'weight'], true)) {
-						$row[$key] = abs((float)$value[$key]);
+						$row[$key] = abs($key == 'points' ? $this->number($value[$key], $place . 'points', -2147483647) : (float)$value[$key]);
 						$row[$key . '_prefix'] = (float)$value[$key] < 0 ? '-' : '+';
 					} else {
 						$row[$key] = $key == 'quantity' ? $this->number($value[$key], $field . 'values.' . $j . '.quantity', -2147483647) : (float)$value[$key];
@@ -801,12 +802,13 @@ class Product extends Resource {
 
 		foreach ($values as $key => $value) {
 			$item = is_array($value) && !array_is_list($value) ? $value : ['option' => $key, 'value' => $value];
-			$option_id = $this->number($item['option_id'] ?? 0, 'values.' . $key . '.option_id') ?: (empty($item['product_option_id']) ? $this->named('option', $item['option'] ?? '', 'values.' . $key) : 0);
+			$product_option_id = $this->number($item['product_option_id'] ?? 0, 'values.' . $key . '.product_option_id');
+			$option_id = $this->number($item['option_id'] ?? 0, 'values.' . $key . '.option_id') ?: ($product_option_id ? 0 : $this->named('option', $item['option'] ?? '', 'values.' . $key));
 
 			$found = [];
 
 			foreach ($options as $option) {
-				if (!empty($item['product_option_id']) ? $option['product_option_id'] == $item['product_option_id'] : $option['option_id'] == $option_id) {
+				if ($product_option_id ? $option['product_option_id'] == $product_option_id : $option['option_id'] == $option_id) {
 					$found = $option;
 				}
 			}
@@ -824,9 +826,11 @@ class Product extends Resource {
 			// Several of a checkbox come as a list, or one after the other as in the answers
 			$ids = (array)($variant[$found['product_option_id']] ?? []);
 
-			foreach (is_array($item['value'] ?? '') && empty($item['option_value_id']) && empty($item['product_option_value_id']) ? $item['value'] : [$item['value'] ?? ''] as $name) {
-				$option_value_id = $this->number($item['option_value_id'] ?? 0, 'values.' . $key . '.option_value_id') ?: (empty($item['product_option_value_id']) ? $this->named('option_value', $name, 'values.' . $key, $found['option_id']) : 0);
-				$row = array_find($found['product_option_value'], static fn (array $row): bool => !empty($item['product_option_value_id']) ? $row['product_option_value_id'] == $item['product_option_value_id'] : $row['option_value_id'] == $option_value_id);
+			$product_option_value_id = $this->number($item['product_option_value_id'] ?? 0, 'values.' . $key . '.product_option_value_id');
+
+			foreach (is_array($item['value'] ?? '') && empty($item['option_value_id']) && !$product_option_value_id ? $item['value'] : [$item['value'] ?? ''] as $name) {
+				$option_value_id = $this->number($item['option_value_id'] ?? 0, 'values.' . $key . '.option_value_id') ?: ($product_option_value_id ? 0 : $this->named('option_value', $name, 'values.' . $key, $found['option_id']));
+				$row = array_find($found['product_option_value'], static fn (array $row): bool => $product_option_value_id ? $row['product_option_value_id'] == $product_option_value_id : $row['option_value_id'] == $option_value_id);
 
 				if (!$row) {
 					$this->fail(422, 'invalid', 'Some fields are not valid.', ['values.' . $key => 'the main product does not have this value']);
@@ -999,7 +1003,7 @@ class Product extends Resource {
 
 		$value = $match == 'model' ? $item['model'] ?? '' : $this->short($match, $item);
 
-		if (!is_scalar($value) || (string)$value === '') {
+		if (!is_scalar($value) || trim((string)$value) === '') {
 			$this->fail(422, 'invalid', 'Some fields are not valid.', [$match => 'is needed to find the product']);
 		}
 
@@ -1066,10 +1070,6 @@ class Product extends Resource {
 		}
 
 		return $id;
-	}
-
-	private function engine(): \Fcommerce\System\Library\ProductChange {
-		return $this->engine ??= new \Fcommerce\System\Library\ProductChange($this->registry);
 	}
 
 	/**
@@ -1281,6 +1281,11 @@ class Product extends Resource {
 			}
 
 			$store_id = $this->number($item['store_id'] ?? 0, 'seo_urls.' . $i . '.store_id');
+
+			if ($store_id && !isset($seo[$store_id]) && !$this->db->query("SELECT 1 FROM `" . DB_PREFIX . "store` WHERE `store_id` = '" . $store_id . "'")->num_rows) {
+				$this->fail(422, 'invalid', 'Some fields are not valid.', ['seo_urls.' . $i . '.store_id' => 'unknown store']);
+			}
+
 			$seo[$store_id][$languages[$code]] = $this->keyword(is_scalar($item['keyword'] ?? '') ? (string)($item['keyword'] ?? '') : '', $store_id, 'seo_urls.' . $i . '.keyword', 'product_id', $product_id);
 		}
 

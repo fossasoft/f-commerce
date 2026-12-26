@@ -316,9 +316,12 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			$id = (int)($this->request->get['product_batch_id'] ?? 0);
 
-			(new ProductImport($this->registry))->stop($id);
-
-			$json['redirect'] = $this->link('form', '&product_batch_id=' . $id, true);
+			// Only when its last products are saved too: the page after this shows how many there are
+			if ((new ProductImport($this->registry))->stop($id)) {
+				$json['redirect'] = $this->link('form', '&product_batch_id=' . $id, true);
+			} else {
+				$json['error'] = $this->language->get('error_stop');
+			}
 		}
 
 		$this->json($json);
@@ -653,7 +656,7 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		}
 
 		$totals = $import->totals($id);
-		$back = $batch['state'] == 'stopped' && ($position['phase'] ?? '') == 'undo';
+		$back = $batch['state'] == 'stopped' && $import->isUndo($batch);
 
 		$data['text_state'] = $this->language->get($back ? 'text_result_undo' : ['previewed' => 'text_preview_ready', 'done' => 'text_result_done', 'stopped' => 'text_result_stopped'][$batch['state']] ?? 'text_result_undone');
 

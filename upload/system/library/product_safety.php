@@ -45,26 +45,49 @@ class ProductSafety {
 	 * @return array<string, mixed>
 	 */
 	public function get(int $product_id): array {
-		$row = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_safety` WHERE `product_id` = '" . (int)$product_id . "'")->row;
+		return $this->getAll([$product_id])[$product_id];
+	}
 
-		$safety = [
-			'maker_id'        => (int)($row['maker_id'] ?? 0),
-			'responsible_id'  => (int)($row['responsible_id'] ?? 0),
-			'batch'           => $row['batch'] ?? '',
-			'warnings'        => array_values(array_intersect(self::WARNINGS, explode(',', $row['warnings'] ?? ''))),
-			'exempt'          => (int)($row['exempt'] ?? 0),
-			'guarantee_years' => (int)($row['guarantee_years'] ?? 0),
-			'guarantee_brand' => $row['guarantee_brand'] ?? '',
-			'guarantee_model' => $row['guarantee_model'] ?? '',
-			'description'     => [],
-			'document'        => []
-		];
-
-		foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_safety_description` WHERE `product_id` = '" . (int)$product_id . "'")->rows as $row) {
-			$safety['description'][(int)$row['language_id']] = ['warning' => $row['warning'], 'repair' => $row['repair'], 'updates' => $row['updates']];
+	/**
+	 * The same for many products at once
+	 *
+	 * @param array<int, int> $product_ids
+	 *
+	 * @return array<int, array<string, mixed>> by product_id, also those of which nothing was saved
+	 */
+	public function getAll(array $product_ids): array {
+		if (!$product_ids) {
+			return [];
 		}
 
-		$safety['document'] = $this->documents($product_id);
+		$where = " WHERE `product_id` IN (" . implode(',', array_map('intval', $product_ids)) . ")";
+		$rows = array_column($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_safety`" . $where)->rows, null, 'product_id');
+		$safety = [];
+
+		foreach ($product_ids as $product_id) {
+			$row = $rows[$product_id] ?? [];
+
+			$safety[$product_id] = [
+				'maker_id'        => (int)($row['maker_id'] ?? 0),
+				'responsible_id'  => (int)($row['responsible_id'] ?? 0),
+				'batch'           => $row['batch'] ?? '',
+				'warnings'        => array_values(array_intersect(self::WARNINGS, explode(',', $row['warnings'] ?? ''))),
+				'exempt'          => (int)($row['exempt'] ?? 0),
+				'guarantee_years' => (int)($row['guarantee_years'] ?? 0),
+				'guarantee_brand' => $row['guarantee_brand'] ?? '',
+				'guarantee_model' => $row['guarantee_model'] ?? '',
+				'description'     => [],
+				'document'        => []
+			];
+		}
+
+		foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_safety_description`" . $where)->rows as $row) {
+			$safety[(int)$row['product_id']]['description'][(int)$row['language_id']] = ['warning' => $row['warning'], 'repair' => $row['repair'], 'updates' => $row['updates']];
+		}
+
+		foreach ($this->db->query("SELECT `product_id`, `product_document_id`, `language_id`, `name`, `filename`, `sort_order` FROM `" . DB_PREFIX . "product_document`" . $where . " ORDER BY `sort_order`, `product_document_id`")->rows as $row) {
+			$safety[(int)$row['product_id']]['document'][] = array_diff_key($row, ['product_id' => 1]);
+		}
 
 		return $safety;
 	}
@@ -352,21 +375,28 @@ class ProductSafety {
 	}
 
 	/**
-	 * Delete files that no product has any more. A copy of a product shares them.
+	 * Delete files that no product has any more. A copy of a product shares them. When the change of the product is not saved after all,
+	 * they stay.
 	 *
 	 * @param array<int, string> $filenames
 	 *
 	 * @return void
 	 */
 	private function clean(array $filenames): void {
-		foreach (array_unique($filenames) as $filename) {
-			if (!$this->db->query("SELECT `product_document_id` FROM `" . DB_PREFIX . "product_document` WHERE `filename` = '" . $this->db->escape($filename) . "' LIMIT 1")->num_rows) {
-				$file = self::file($filename);
+		if (!$filenames) {
+			return;
+		}
 
-				if ($file) {
-					@unlink($file);
+		ProductChange::later(function () use ($filenames): void {
+			foreach (array_unique($filenames) as $filename) {
+				if (!$this->db->query("SELECT `product_document_id` FROM `" . DB_PREFIX . "product_document` WHERE `filename` = '" . $this->db->escape($filename) . "' LIMIT 1")->num_rows) {
+					$file = self::file($filename);
+
+					if ($file) {
+						@unlink($file);
+					}
 				}
 			}
-		}
+		});
 	}
 }

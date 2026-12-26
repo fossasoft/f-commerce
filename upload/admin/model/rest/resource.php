@@ -9,6 +9,12 @@ use Fcommerce\System\Library\Rest\Problem;
  * @package Fcommerce\Admin\Model\Rest
  */
 abstract class Resource extends \Fcommerce\System\Engine\Model {
+	private ?\Fcommerce\System\Library\ProductChange $engine = null;
+
+	protected function engine(): \Fcommerce\System\Library\ProductChange {
+		return $this->engine ??= new \Fcommerce\System\Library\ProductChange($this->registry);
+	}
+
 	/**
 	 * @var array<string, int>|null language code => language_id
 	 */
@@ -209,7 +215,7 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 	protected function slug(string $name, int $store_id, int $language_id, string $key = '', string $value = ''): string {
 		$slug = mb_strtolower(trim(preg_replace('/[^\p{Latin}\p{Cyrillic}\p{Greek}0-9]+/u', '-', $this->plain($name)), '-'));
 
-		return (new \Fcommerce\System\Library\ProductChange($this->registry))->free(mb_substr($slug !== '' ? $slug : 'item', 0, 56), $store_id, $key, $value);
+		return $this->engine()->free(mb_substr($slug !== '' ? $slug : 'item', 0, 56), $store_id, $key, $value);
 	}
 
 	/**
@@ -250,7 +256,7 @@ abstract class Resource extends \Fcommerce\System\Engine\Model {
 	 * The id of a safety contact that exists, or 0
 	 */
 	protected function contact(mixed $value, string $field): int {
-		$safety_contact_id = is_numeric($value) ? (int)$value : -1;
+		$safety_contact_id = $this->number($value, $field);
 
 		if ($safety_contact_id && !$this->db->query("SELECT `safety_contact_id` FROM `" . DB_PREFIX . "safety_contact` WHERE `safety_contact_id` = '" . $safety_contact_id . "'")->num_rows) {
 			$this->fail(422, 'invalid', 'Some fields are not valid.', [$field => 'unknown safety contact, see /v1/safety-contacts']);
