@@ -87,5 +87,8 @@ class Language extends \Fcommerce\System\Engine\Controller {
 			// Use $this->language->load so it's not triggering infinite loops
 			$this->language->load($path . $route, $prefix, $code);
 		}
+
+		// What load->language() gives back is in this language too
+		$output = $this->language->all();
 	}
 }

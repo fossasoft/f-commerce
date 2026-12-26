@@ -49,6 +49,9 @@ $put = static function (string $file, string $text) use ($root): void {
 $pack = 'extension/test_it/';
 $put($pack . 'admin/language/it-it/default.php', "<?php\n\$_['code'] = 'it';\n\$_['ckeditor'] = 'it';\n");
 $put($pack . 'catalog/language/it-it/default.php', "<?php\n\$_['code'] = 'it';\n");
+$put($pack . 'admin/language/it-it/tool/shop_health.php', "<?php\n\$_['heading_title'] = 'Salute del negozio';\n");
+$put($pack . 'admin/language/it-it/sale/payment_exception.php', "<?php\n\$_['heading_title'] = 'Pagamenti da controllare';\n");
+$put($pack . 'admin/language/it-it/tool/record_list.php', "<?php\n\$_['heading_title'] = 'Elenchi';\n");
 $put('admin/language/nl-nl/default.php', "<?php\n\$_['code'] = 'nl';\n\$_['ckeditor'] = 'nl';\n");
 $put('catalog/language/nl-nl/default.php', "<?php\n\$_['code'] = 'nl';\n");
 
@@ -70,6 +73,17 @@ $editor = static function (string $language) use ($session): array {
 	return preg_match('/editorLanguage\((\{.*?\})\);/', $page, $match) ? json_decode($match[1], true) : [];
 };
 check('and the English editor', $editor('it-it'), ['code' => 'it', 'path' => '']);
+
+// These pages take their texts from what load->language() gives back
+$titles = static function (string $language) use ($session): array {
+	setting('config_language_admin', $language);
+	$titles = array_map(static fn (string $route): string => preg_match('#<title>(?:[^<|]*\| )?(.*?)</title>#s', adminRequest($route . $session), $match) ? trim($match[1]) : '', ['tool/shop_health', 'sale/payment_exception', 'tool/record_list']);
+	setting('config_language_admin', 'en-gb');
+
+	return $titles;
+};
+check('the texts a page asks for are in the language of the admin', $titles('it-it'), ['Salute del negozio', 'Pagamenti da controllare', 'Elenchi']);
+check('and in English when the language does not have them', $titles('nl-nl'), $titles('en-gb'));
 
 $old = 'admin/view/javascript/ckeditor/';
 $put('catalog/view/image/guarantee/notice-it.webp', 'Italian notice');
