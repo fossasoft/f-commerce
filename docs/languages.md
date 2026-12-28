@@ -21,8 +21,9 @@ A new shop starts with English only. Download a pack from this page, then instal
 
 **French**
 
-- [french.fcmod.zip](https://github.com/fossasoft/f-commerce-french/releases/latest/download/french.fcmod.zip)
-- [SHA-256 checksum](https://github.com/fossasoft/f-commerce-french/releases/latest/download/french.fcmod.zip.sha256)
+- [french.fcmod.zip](https://docs.f-commerce.io/packs/french.fcmod.zip)
+- [SHA-256 checksum](https://docs.f-commerce.io/packs/french.fcmod.zip.sha256)
+- Update file: [french.json](https://docs.f-commerce.io/packs/french.json)
 - GitHub: [fossasoft/f-commerce-french](https://github.com/fossasoft/f-commerce-french), with its texts
 
 ## Add a language

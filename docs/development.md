@@ -128,7 +128,7 @@ Publish a new version on GitHub after each completed f-commerce change. Use a pa
    - `dist/f-commerce-x.y.z.zip.sig`, the Ed25519 signature of `f-commerce`, the version and the SHA-256, one per line
    - `dist/<theme>.fcmod.zip` and `.sha256` for each example theme in `themes/`
 4. Run `./tests/run.sh` and `./tests/nginx.sh`. Stop if one fails.
-5. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Then clone the Greek and French packs next to this repository, `check` and `build` them with `tools/language-pack/pack.mjs`, and publish each zip and checksum in a release of its own repository, with the same version. A text that a pack still lacks shows in English. Put the Greek files on the docs site under `/packs/` too. Shops update a pack from its repository, the same way as an extension:
+5. Commit, tag `vx.y.z` and publish a GitHub release with the zip, checksum, signature and Starter theme. Then clone the Greek and French packs next to this repository, `check` and `build` them with `tools/language-pack/pack.mjs`, and publish each zip and checksum in a release of its own repository, with the same version. A text that a pack still lacks shows in English. Put the Greek and French files on the docs site under `/packs/` too. Shops update a pack from its repository, the same way as an extension:
 
 ```sh
 gh release create vX.Y.Z dist/f-commerce-X.Y.Z.zip dist/f-commerce-X.Y.Z.zip.sha256 dist/f-commerce-X.Y.Z.zip.sig \
