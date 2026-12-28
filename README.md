@@ -17,6 +17,7 @@ Free, open source online shop software. Install it on your own hosting in a few 
   <a href="#what-you-need"><img src="https://img.shields.io/badge/PHP-8.5%20or%20newer-171717?style=flat-square&labelColor=52525b" alt="PHP: 8.5 or newer"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/licence-GPL--3.0-171717?style=flat-square&labelColor=52525b" alt="Licence: GPL-3.0"></a>
   <a href="https://discord.gg/4hR8AMYH6"><img src="https://img.shields.io/badge/chat-Discord-171717?style=flat-square&labelColor=52525b" alt="Chat: Discord"></a>
+  <a href="https://opensourcealternative.dev/"><img src="https://opensourcealternative.dev/badges/listed.svg" alt="Listed on Open Source Alternative"></a>
 </p>
 
 <p align="center">
