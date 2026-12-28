@@ -209,6 +209,7 @@ $few = importPage('export', 0, null, '&kind=csv&filter_manufacturer_id=' . value
 check('only the products of the list', [substr_count($some, 'IM-'), str_contains($few, 'IM-1'), str_contains($few, 'IM-3-M'), str_contains($few, 'IM-8')], [0, true, true, false]);
 $got = import(importPage('example', 0, null), ['status' => 'off'], true, [], 'example.xlsx');
 check('the example file can be imported', [$got['state'] ?? $got, $got['rows'] ?? []], ['done', ['new', 'new', 'new', 'new']]);
+check('its main product has the stock of its variants', (int)value("SELECT quantity FROM fc_product WHERE model = 'SHIRT'"), (int)value("SELECT SUM(quantity) FROM fc_product WHERE model IN ('SHIRT-S', 'SHIRT-M')"));
 importPage('undo', $got['id']);
 importWork($got['id']);
 sql("UPDATE fc_product_description SET name = 'Oak table' WHERE product_id = " . $table);

@@ -61,7 +61,7 @@ class Import extends \Fcommerce\System\Engine\Model {
 				'name'        => $text('shirt'),
 				'description' => '<p>' . $text('shirt_text') . '</p>',
 				'price'       => 15,
-				'quantity'    => 0,
+				'quantity'    => 20, // The total of its variants: the checkout looks at both
 				'brand'       => $text('brand'),
 				'categories'  => $text('clothes') . ' > ' . $text('shirts') . '; ' . $text('new'),
 				'options'     => $text('size') . '*: S; M',

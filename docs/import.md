@@ -78,11 +78,13 @@ A variant is a row of its own. **Main product of the variant** is the SKU or mod
 
 | SKU | Name | Price | Stock | Options | Main product of the variant | What the variant is |
 |---|---|---|---|---|---|---|
-| SHIRT | Cotton shirt | 15 | | `Size*: S; M` | | |
+| SHIRT | Cotton shirt | 15 | 20 | `Size*: S; M` | | |
 | SHIRT-S | | | 12 | | SHIRT | `Size: S` |
 | SHIRT-M | | 16 | 8 | | SHIRT | `Size: M` |
 
 An empty cell of a new variant follows the main product, also when that changes later. SHIRT-S costs 15, and SHIRT-M has a price of its own.
+
+Always fill in the stock. Give the main product the total of its variants, here 12 + 8 = 20. The checkout looks at both numbers, and with 0 on the main product an order for a size is held for review.
 
 When the main product does not have the option or the value yet, it gets it.
 
