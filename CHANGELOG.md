@@ -4,6 +4,20 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.4.4: Old category links
+
+Released 28 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.4) · [Changes since 3.4.3](https://github.com/fossasoft/f-commerce/compare/v3.4.3...v3.4.4)
+
+**An old link to a subcategory opens the category again.** In a shop with clean addresses, a link that named the category without the one above it, such as `index.php?route=product/category&path=26`, ended at "403 Forbidden". The links of the shop itself were right. Old links from other sites and from extensions could be wrong.
+
+- **The visitor goes to the address of the category**, also when the link has a category above it that is not the right one, for example after you moved it.
+- **A category that is gone shows "page not found"** and no longer "403 Forbidden".
+- **The example file of the import** has stock on its main product. Before, an order for one of its sizes was held for review. See [import products](docs/import.md).
+
+### For developers
+
+- `$this->url->link('product/category', 'path=26')` gives the clean address of the category too. The full path, such as `20_26`, is still better: it needs no extra query.
+
 ## 3.4.3: Every page in your language
 
 Released 26 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.3) · [Changes since 3.4.2](https://github.com/fossasoft/f-commerce/compare/v3.4.2...v3.4.3)

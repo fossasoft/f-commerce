@@ -45,6 +45,10 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 	 * @var array<int, array<string, int>> how many addresses were looked up one by one, per language and kind
 	 */
 	private array $asked = [];
+	/**
+	 * @var array<int, string> the full path of categories that a link named without it
+	 */
+	private array $paths = [];
 
 	/**
 	 * Index
@@ -257,6 +261,26 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
+	 * Path
+	 *
+	 * @param string $path of a category, such as 26 or 99_26
+	 *
+	 * @return string the path of that category from the top, such as 20_26
+	 */
+	private function path(string $path): string {
+		$parts = explode('_', $path);
+		$category_id = (int)end($parts);
+
+		if (!isset($this->paths[$category_id])) {
+			$this->load->model('design/seo_url');
+
+			$this->paths[$category_id] = $this->model_design_seo_url->getCategoryPath($category_id);
+		}
+
+		return $this->paths[$category_id];
+	}
+
+	/**
 	 * Rewrite
 	 *
 	 * @param string $link
@@ -300,6 +324,16 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 			parse_str($url_info['query'], $query);
 		}
 
+		// "path" can be the category alone, or its place in the menu before it was moved. Only the full path has an address.
+		if (($query['route'] ?? '') === 'product/category' && isset($query['path']) && is_string($query['path']) && !$this->find('path', $query['path'])) {
+			$path = $this->path($query['path']);
+
+			if ($path !== '' && $this->find('path', $path)) {
+				$url_info['query'] = (string)preg_replace('/(^|&)path=[^&]*/', '${1}path=' . $path, $url_info['query']);
+				$query['path'] = $path;
+			}
+		}
+
 		// Start changing the URL query into a path
 		$paths = [];
 
@@ -320,6 +354,11 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 			}
 
 			$found = $this->find((string)$key, $value);
+
+			// The word for categories is no page by itself, and "catalog" is also a folder of the shop
+			if ($key === 'route' && $value === 'product/category' && !$this->find('path', is_string($query['path'] ?? null) ? $query['path'] : '')) {
+				continue;
+			}
 
 			if ($found) {
 				$paths[] = $found;

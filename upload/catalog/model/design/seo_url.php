@@ -120,6 +120,19 @@ class SeoUrl extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Get Category Path
+	 *
+	 * @param int $category_id
+	 *
+	 * @return string all categories from the top down to this one, such as 20_26; empty when there is no such category
+	 */
+	public function getCategoryPath(int $category_id): string {
+		$query = $this->db->query("SELECT `path_id` FROM `" . DB_PREFIX . "category_path` WHERE `category_id` = '" . (int)$category_id . "' ORDER BY `level` ASC");
+
+		return implode('_', array_column($query->rows, 'path_id'));
+	}
+
+	/**
 	 * Has Key
 	 *
 	 * @param string $key

@@ -546,6 +546,7 @@ require __DIR__ . '/product_import_fixes.php';
 require __DIR__ . '/product_import_auto.php';
 require __DIR__ . '/features.php';
 require __DIR__ . '/languages.php';
+require __DIR__ . '/addresses.php';
 
 echo "\n" . ($failed ? $failed . ' checks failed.' : 'All checks passed.') . "\n";
 exit($failed ? 1 : 0);
