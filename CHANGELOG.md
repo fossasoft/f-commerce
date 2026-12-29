@@ -4,6 +4,18 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.6.1: Emails in the look of your theme
+
+Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.6.1) · [Changes since 3.6.0](https://github.com/fossasoft/f-commerce/compare/v3.6.0...v3.6.1)
+
+**Your own emails use the tables of your theme.** When a theme, or Design > Theme Editor, has its own copy of an order email, values such as `{products_table}` in [Design > Emails](docs/emails.md) now look like that copy. In 3.6.0 they always had the standard look.
+
+- **The details of your company and the terms of the order are inside the frame** of the email, and no longer under it.
+
+### For developers
+
+- A copy of an email template can keep the comments `{# edit #}` and `{# block: … #}` of the standard one. A block that the copy does not have comes from the standard one. A copy without the comments still draws the standard email, as before. See [emails](docs/emails.md#for-developers).
+
 ## 3.6.0: Edit every email
 
 Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.6.0) · [Changes since 3.5.0](https://github.com/fossasoft/f-commerce/compare/v3.5.0...v3.6.0)

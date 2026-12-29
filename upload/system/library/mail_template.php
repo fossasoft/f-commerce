@@ -38,6 +38,14 @@ class MailTemplate {
 	 * @var array<string, array<string, string>>
 	 */
 	private array $texts = [];
+	/**
+	 * The store whose theme draws the emails
+	 */
+	private int $store_id = 0;
+	/**
+	 * @var array<string, string>
+	 */
+	private array $sources = [];
 
 	/**
 	 * Constructor
@@ -176,12 +184,13 @@ class MailTemplate {
 	public function render(string $code, string $subject, string $message, array $data, array $option = []): array {
 		$mail = $this->mails[$code] ?? [];
 		$language = $this->language((int)($option['language_id'] ?? 0));
+		$this->store_id = (int)($option['store_id'] ?? $this->config->get('config_store_id'));
 
 		foreach ($mail['alias'] ?? [] as $name => $key) {
 			$data[$name] ??= $data[$key] ?? '';
 		}
 
-		$data = $this->common($data, (int)($option['store_id'] ?? $this->config->get('config_store_id')), $language) + $data;
+		$data = $this->common($data, $this->store_id, $language) + $data;
 		$framed = !empty($option['frame']) && $code != self::FRAME;
 
 		// The logo is in the frame
@@ -202,6 +211,11 @@ class MailTemplate {
 		$html = $this->fill($message, $blocks + $data, $escape);
 
 		if ($framed) {
+			// What the law asks for with an order belongs to the email, not under its frame
+			if (str_contains((string)($data['legal'] ?? ''), 'data-fc-legal')) {
+				$html .= "\n" . $data['legal'];
+			}
+
 			$frame = $this->saved(self::FRAME, '', (int)$language['language_id'])['message'] ?? $this->starter(self::FRAME, '', (int)$language['language_id'])['message'];
 
 			$html = $this->fill($frame, ['content' => $html, 'shop_logo' => $logo] + $data, self::ESCAPE);
@@ -602,7 +616,7 @@ class MailTemplate {
 	 * @return array<string, string> the email with the table, by name
 	 */
 	private function blocks(string $code): array {
-		preg_match_all('/\{# block: ([a-z_]+) #\}/', $this->source($code), $match);
+		preg_match_all('/\{# block: ([a-z_]+) #\}/', $this->source($code) . $this->standard($code), $match);
 
 		return array_fill_keys($match[1], $code) + ($this->mails[$code]['blocks'] ?? []);
 	}
@@ -619,7 +633,10 @@ class MailTemplate {
 	 * @return string
 	 */
 	private function block(string $code, string $name, array $data, array $language, bool $other): string {
-		if (!preg_match('/\{# block: ' . $name . ' #\}(.*?)\{# \/block #\}/s', $this->source($code), $match)) {
+		$pattern = '/\{# block: ' . $name . ' #\}(.*?)\{# \/block #\}/s';
+
+		// A theme can have only some of them
+		if (!preg_match($pattern, $this->source($code), $match) && !preg_match($pattern, $this->standard($code), $match)) {
 			return '';
 		}
 
@@ -646,19 +663,71 @@ class MailTemplate {
 	}
 
 	/**
-	 * The template of an email. The one of f-commerce, also when the theme has another one.
+	 * The template of an email as the store sends it: edited in Design > Theme Editor, from its theme, or the standard one
 	 *
 	 * @param string $code
 	 *
 	 * @return string
 	 */
 	private function source(string $code): string {
+		$key = $this->store_id . ':' . $code;
+
+		if (isset($this->sources[$key])) {
+			return $this->sources[$key];
+		}
+
+		$standard = $this->standard($code);
+		$own = str_starts_with($code, 'catalog/') ? $this->own(substr($code, 8)) : '';
+
+		// A copy from before 3.6.0 does not say which part can be edited
+		if ($own !== '' && str_contains($standard, '{# edit #}') && !str_contains($own, '{# edit #}')) {
+			$own = '';
+		}
+
+		return $this->sources[$key] = $own !== '' ? $own : $standard;
+	}
+
+	/**
+	 * The same places, in the same order, as catalog/controller/event/theme.php. The admin needs them too.
+	 *
+	 * @param string $route
+	 *
+	 * @return string empty when the store has no copy of its own
+	 */
+	private function own(string $route): string {
+		$edited = $this->db->query("SELECT `code` FROM `" . DB_PREFIX . "theme` WHERE `store_id` = '" . $this->store_id . "' AND `route` = '" . $this->db->escape($route) . "' AND `status` = '1'")->row;
+
+		if ($edited) {
+			return html_entity_decode((string)$edited['code'], ENT_QUOTES, 'UTF-8');
+		}
+
+		$theme = (string)($this->db->query("SELECT `value` FROM `" . DB_PREFIX . "setting` WHERE `store_id` IN ('0', '" . $this->store_id . "') AND `key` = 'config_theme' ORDER BY `store_id` DESC LIMIT 1")->row['value'] ?? '');
+
+		if ($theme === '' || $theme === 'basic' || !preg_match('/^[a-z0-9_]+$/D', $theme)) {
+			return '';
+		}
+
+		$package = (string)($this->db->query("SELECT `extension` FROM `" . DB_PREFIX . "extension` WHERE `type` = 'theme' AND `code` = '" . $this->db->escape($theme) . "'")->row['extension'] ?? '');
+		$file = DIR_EXTENSION . $package . '/catalog/view/theme/' . $theme . '/template/' . $route . '.twig';
+
+		return $package !== '' && is_file($file) ? (string)file_get_contents($file) : '';
+	}
+
+	/**
+	 * The template of f-commerce or of the extension
+	 *
+	 * @param string $code
+	 *
+	 * @return string
+	 */
+	private function standard(string $code): string {
 		[$side, $route] = explode('/', $code, 2);
 
 		$file = $this->directory($side, $route, 'view/template/') . '.twig';
 
 		return is_file($file) ? (string)file_get_contents($file) : '';
 	}
+
 
 	/**
 	 * Where a file of the shop, the admin or an extension is

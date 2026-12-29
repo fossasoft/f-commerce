@@ -133,6 +133,14 @@ curl_exec($second->pay('cod'));
 $mail = letter($second->email, $after);
 check('the order confirmation has the text of the shop, and what the law asks for', [$mail['subject'], str_contains($mail['html'], 'We have it!'), str_contains($mail['html'], 'data-fc-legal')], ['Thank you, Test', true, str_contains($first['html'], 'data-fc-legal')]);
 
+check('and that is inside the frame', (int)strpos($mail['html'], 'data-fc-legal') < (int)strrpos($mail['html'], '</table>'), true);
+
+// A template of the shop itself: its table is used, and what it does not have comes from the standard one
+sql("INSERT INTO fc_theme (store_id, route, code, status, date_added) VALUES (0, 'mail/order_add', '" . $db->real_escape_string(htmlspecialchars('<body>{# edit #}{# block: products_table #}<p>My table: {% for product in products %}{{ product.quantity }}{% endfor %}</p>{# /block #}{# /edit #}</body>')) . "', 1, NOW())");
+$answer = $ask('preview', $post('catalog/mail/order_add', 'A', '<p>{products_table}</p><p>{addresses_table}</p>'));
+check('a template of the theme gives the email its tables', [str_contains($answer['html'] ?? '', 'My table: 2'), str_contains($answer['html'] ?? '', 'Main Street 1')], [true, true]);
+sql("DELETE FROM fc_theme WHERE route = 'mail/order_add'");
+
 // Something in the database that cannot be used
 sql("UPDATE fc_mail_template SET subject = '', message = '' WHERE code = '" . $history . "'");
 check('an empty text gives the standard email', words($update(2, "One\nTwo")['html']), words($standard['html']));

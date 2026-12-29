@@ -74,3 +74,5 @@ return ['catalog/extension/gift_wrap/mail/wrapped' => [
 Their names are `mail_wrapped` and `help_wrapped` in `extension/<code>/admin/language/en-gb/mail.php`. The keys are explained at the top of `system/config/mail.php`.
 
 In a template, `{# edit #}` … `{# /edit #}` is the part that the merchant starts from, and `{# block: products_table #}` … `{# /block #}` is a ready part. The text of a merchant never runs as Twig.
+
+A theme can have its own copy of an email of the shop, as of any other [template](themes.md#templates). Keep the comments in it: the ready parts then come from the copy, and those it does not have from the standard template.
