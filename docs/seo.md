@@ -38,6 +38,14 @@ Each page can also have, in each language:
 
 They are in the same window, in the CSV file (`heading`, `image_alt`, `share_title`, `share_description`, `ai_text`), and in the **SEO** tab of each product, category, brand, information page, article and topic. Empty ones use the name, the title and the description. The home page is under **Other pages**.
 
+## Empty categories
+
+A category without products is a page with nothing on it, so search engines are asked to skip it (`noindex`). It is also left out of `sitemap.xml` and `llms.txt`. Visitors still see it in the menu and can open it.
+
+It is back by itself with the first product that the shop shows. A category counts as empty only when the categories below it are empty too. Products that are out of stock count as products.
+
+Turn this off with **Hide empty categories** in Marketing > SEO > Settings.
+
 ## Redirects
 
 Use **Marketing > SEO > Redirects** when you move from another shop system. Add them one at a time, or import a CSV file with the old and the new address on each line:
@@ -57,6 +65,7 @@ The third column is the kind: 301 (the default), 302, or 410 for a page that is 
 | Canonical address | On every page that search engines may keep |
 | `hreflang` | Links between the same page in each language, with `x-default` |
 | Robots | The cart, checkout, account, search, comparison and filtered lists are kept out of search engines |
+| Empty categories | Kept out of search engines, the sitemap and `llms.txt` until they have a product |
 | Open Graph and X cards | Title, description, picture, price and stock when someone shares the page |
 | Structured data | See below |
 

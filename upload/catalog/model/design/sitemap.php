@@ -124,7 +124,31 @@ class Sitemap extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
-	 * The pages of one kind that this store shows, without those marked "noindex"
+	 * Has Products
+	 *
+	 * Whether this store shows a product in the category or in one below it
+	 *
+	 * @param int $category_id
+	 *
+	 * @return bool
+	 */
+	public function hasProducts(int $category_id): bool {
+		return (bool)$this->db->query($this->filled() . " WHERE `cp`.`path_id` = '" . (int)$category_id . "' LIMIT 1")->num_rows;
+	}
+
+	/**
+	 * The categories with products of this store, their own or those of a category below them
+	 *
+	 * @return string
+	 */
+	private function filled(): string {
+		$store_id = (int)$this->config->get('config_store_id');
+
+		return "SELECT `cp`.`path_id` FROM `" . DB_PREFIX . "category_path` `cp` INNER JOIN `" . DB_PREFIX . "category_to_store` `c2s` ON (`c2s`.`category_id` = `cp`.`category_id` AND `c2s`.`store_id` = '" . $store_id . "') INNER JOIN `" . DB_PREFIX . "product_to_category` `p2c` ON (`p2c`.`category_id` = `cp`.`category_id`) INNER JOIN `" . DB_PREFIX . "product_to_store` `p2s` ON (`p2s`.`product_id` = `p2c`.`product_id` AND `p2s`.`store_id` = '" . $store_id . "') INNER JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `p2s`.`product_id` AND `p`.`status` = '1' AND `p`.`date_available` <= NOW())";
+	}
+
+	/**
+	 * The pages of one kind that this store shows, without those marked "noindex" and without empty categories
 	 *
 	 * @param string $type
 	 *
@@ -146,6 +170,10 @@ class Sitemap extends \Fcommerce\System\Engine\Model {
 
 		if ($type != 'manufacturer') {
 			$sql .= " AND `t`.`status` = '1'";
+		}
+
+		if ($type == 'category' && $this->config->get('seo_noindex_empty')) {
+			$sql .= " AND `t`.`category_id` IN (" . $this->filled() . ")";
 		}
 
 		if ($type == 'product') {

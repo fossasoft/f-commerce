@@ -74,7 +74,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 				}
 			}
 
-			if (!empty($override['noindex']) || preg_match(self::NOINDEX, $route) || ($known && $filtered)) {
+			if (!empty($override['noindex']) || preg_match(self::NOINDEX, $route) || ($known && $filtered) || ($route == 'product/category' && $this->isEmpty($value))) {
 				$robots = 'noindex, follow';
 			} else {
 				$robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -164,6 +164,27 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		}
 
 		return $this->load->view('common/seo', $data);
+	}
+
+	/**
+	 * Is Empty
+	 *
+	 * Whether the page is a category without products that the shop keeps out of search engines
+	 *
+	 * @param string $path
+	 *
+	 * @return bool
+	 */
+	private function isEmpty(string $path): bool {
+		if (!$this->config->get('seo_noindex_empty')) {
+			return false;
+		}
+
+		$parts = explode('_', $path);
+
+		$this->load->model('design/sitemap');
+
+		return !$this->model_design_sitemap->hasProducts((int)end($parts));
 	}
 
 	/**

@@ -4,6 +4,18 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.8.0: Empty categories stay out of search engines
+
+Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.8.0) · [Changes since 3.7.1](https://github.com/fossasoft/f-commerce/compare/v3.7.1...v3.8.0)
+
+**Search engines skip a category while it has no products.** The page asks them not to keep it (`noindex`), and it is not in `sitemap.xml` or `llms.txt`. With its first product it is back by itself.
+
+- A category counts as empty only when the categories below it are empty too.
+- Visitors still see the category in the menu and can open it.
+- The new switch **Hide empty categories** is in Marketing > SEO > Settings. It is on by default, also for shops that update.
+
+**After the update:** update your language pack. If you want empty categories in search engines, turn the switch off. [Guide](docs/seo.md#empty-categories).
+
 ## 3.7.1: Sales with their currency
 
 Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.7.1) · [Changes since 3.7.0](https://github.com/fossasoft/f-commerce/compare/v3.7.0...v3.7.1)

@@ -20,6 +20,7 @@ class Seo {
 		'seo_title_suffix'        => 0,
 		'seo_title_separator'     => '|',
 		'seo_noindex_filter'      => 1,
+		'seo_noindex_empty'       => 1,
 		// Sharing
 		'seo_image'               => '',
 		'seo_twitter'             => '',

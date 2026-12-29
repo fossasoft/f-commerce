@@ -46,6 +46,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 				'seo_title_suffix'    => ['type' => 'switch'],
 				'seo_title_separator' => ['type' => 'text'],
 				'seo_noindex_filter'  => ['type' => 'switch'],
+				'seo_noindex_empty'   => ['type' => 'switch'],
 				'seo_image'           => ['type' => 'image'],
 				'seo_twitter'         => ['type' => 'text', 'placeholder' => '@shop']
 			],
