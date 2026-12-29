@@ -41,6 +41,8 @@ class Storefront {
 		'storefront_badge_cod'         => '',
 		'storefront_badge_low'         => 0,
 		'storefront_badge_sold_out'    => 1,
+		// Checkout
+		'storefront_checkout_guarantee' => 'full',
 		// Pictures
 		'storefront_webp'              => 1
 	];

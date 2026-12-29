@@ -4,6 +4,22 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.7.0: Pictures for delivery and payment
+
+Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.7.0) · [Changes since 3.6.1](https://github.com/fossasoft/f-commerce/compare/v3.6.1...v3.7.0)
+
+**Give each delivery and payment method its own picture and text.** They are in the new tab **Design > Storefront > Checkout**, for every method that is installed, with a text for each language.
+
+- **A payment with a fee shows it** next to its name, before the customer chooses it.
+- **The EU guarantee notice can be a line in the checkout** that opens the whole notice, as on the product page. The whole notice stays the standard.
+- A WebP picture no longer breaks the page on a server that cannot read WebP. It goes out as it is.
+
+**After the update:** update your language pack. Nothing changes in the checkout until you add a picture or a text, apart from the fee. [Guide](docs/storefront.md#checkout).
+
+### For developers
+
+- The answers with the delivery and payment methods have `image` and `help`, and a payment has `cost`, `text` and `instruction`. See [storefront](docs/storefront.md#for-theme-developers).
+
 ## 3.6.1: Emails in the look of your theme
 
 Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.6.1) · [Changes since 3.6.0](https://github.com/fossasoft/f-commerce/compare/v3.6.0...v3.6.1)

@@ -84,7 +84,7 @@ var paymentMethods = function() {
 
                         html += '<div class="form-check checkout-method">';
                         html += '  <input type="radio" name="payment_method" value="' + option['code'] + '" id="' + id + '" class="form-check-input"' + (checked ? ' checked' : '') + '/>';
-                        html += '  <label for="' + id + '" class="form-check-label"><span>' + option['name'] + '</span></label>';
+                        html += '  <label for="' + id + '" class="form-check-label">' + (option['image'] ? '<img src="' + option['image'] + '" alt="" width="28" height="28" class="checkout-method-image"/>' : '') + '<span>' + option['name'] + '</span>' + (option['cost'] > 0 ? '<span class="checkout-method-price">' + option['text'] + '</span>' : '') + (option['help'] ? '<small class="checkout-method-help">' + option['help'] + '</small>' : '') + '</label>';
                         html += '</div>';
 
                         first = false;

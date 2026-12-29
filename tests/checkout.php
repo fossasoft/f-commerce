@@ -508,6 +508,33 @@ if (is_file('/var/www/html/extension/piraeus_bank/system/library/piraeus_client.
 	check('sold out before the page of the bank: the buyer does not get to pay', str_contains($answer, 'checkout/cart') || str_contains($answer, '/cart'), true);
 }
 
+echo "\nPictures and texts of the methods\n";
+
+setting('storefront_method_shipping_flat_image', 'catalog/f-commerce.png');
+setting('storefront_method_payment_cod_image', 'catalog/f-commerce.png');
+setting('storefront_method_payment_cod_text', '{"1":"Pay at the door"}');
+sql("UPDATE `fc_setting` SET `serialized` = 1 WHERE `key` = 'storefront_method_payment_cod_text'");
+setting('payment_cod_fee', '2');
+stock(10);
+$buyer = (new Buyer([], 1))->checkout('cod.cod');
+$delivery = $buyer->post('checkout/shipping_method.quote')['shipping_methods']['flat']['quote']['flat'] ?? [];
+$paying = $buyer->post('checkout/payment_method.getMethods')['payment_methods']['cod']['option']['cod'] ?? [];
+check('the delivery has its picture', [str_contains($delivery['image'] ?? '', 'f-commerce-112x112'), $delivery['help'] ?? null], [true, '']);
+check('the payment has its picture, text and cost', [str_contains($paying['image'] ?? '', 'f-commerce-112x112'), $paying['help'] ?? null, (float)($paying['cost'] ?? 0)], [true, 'Pay at the door', 2.0]);
+check('the order keeps the method without them', array_keys((array)json_decode(value('SELECT payment_method FROM fc_order WHERE order_id = ' . (int)$buyer->order_id), true)), ['code', 'name']);
+setting('config_guarantee_notice', '1');
+$long = (string)curl_exec(request('checkout/confirm.confirm', null, $buyer->jar));
+setting('storefront_checkout_guarantee', 'small');
+$short = (string)curl_exec(request('checkout/confirm.confirm', null, $buyer->jar));
+check('the notice about the guarantee is whole, or a line when the shop wants that', [str_contains($long, 'class="guarantee-notice"'), str_contains($short, 'class="guarantee-link"'), str_contains($short, 'class="guarantee-notice"')], [true, true, false]);
+setting('storefront_checkout_guarantee', 'full');
+// The PHP of this container cannot read WebP
+file_put_contents('/var/www/html/image/catalog/test.webp', base64_decode('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'));
+setting('storefront_method_payment_cod_image', 'catalog/test.webp');
+$paying = $buyer->post('checkout/payment_method.getMethods')['payment_methods']['cod']['option']['cod'] ?? [];
+check('a WebP picture does not break the page', str_contains($paying['image'] ?? '', 'catalog/test'), true);
+setting('payment_cod_fee', '0');
+
 echo "\nWrong input\n";
 
 $buyer = new Buyer();

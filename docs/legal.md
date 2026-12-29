@@ -126,7 +126,7 @@ Food, medicine, plants, animals, antiques and services do not need it. Turn on *
 
 ## The guarantee notice and the label
 
-From 27 September 2026 every shop in the EU shows [an official notice](https://eur-lex.europa.eu/eli/reg_impl/2025/1960/oj) that says that goods have a legal guarantee of at least two years. The shop shows it on the product page and above the order button, in the language of the page: English is built in, and a [language pack](languages.md) brings the official one of its own language. A business that asks for an [invoice](invoices.md) does not see it at the checkout.
+From 27 September 2026 every shop in the EU shows [an official notice](https://eur-lex.europa.eu/eli/reg_impl/2025/1960/oj) that says that goods have a legal guarantee of at least two years. The shop shows it on the product page and above the order button, in the language of the page: English is built in, and a [language pack](languages.md) brings the official one of its own language. A business that asks for an [invoice](invoices.md) does not see it at the checkout. In [Design > Storefront > Checkout](storefront.md#checkout) you choose between the whole notice and a line that opens it.
 
 Some makers give a longer guarantee of durability, free and for the whole product. Then the law asks for the label **GARAN** too. Write the years in the tab **Safety** of the product, and the shop shows the label with the brand and the model.
 

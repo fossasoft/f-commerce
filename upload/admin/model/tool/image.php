@@ -46,7 +46,8 @@ class Image extends \Fcommerce\System\Engine\Model {
 
 			[$width_orig, $height_orig, $image_type] = $info;
 
-			if (!in_array($image_type, [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_GIF, IMAGETYPE_WEBP])) {
+			// Some servers cannot read WebP: then the picture goes out as it is
+			if (!in_array($image_type, [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_GIF, IMAGETYPE_WEBP]) || ($image_type == IMAGETYPE_WEBP && !function_exists('imagecreatefromwebp'))) {
 				return HTTP_CATALOG . 'image/' . $image_old;
 			}
 

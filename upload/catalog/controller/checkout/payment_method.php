@@ -104,7 +104,11 @@ class PaymentMethod extends \Fcommerce\System\Engine\Controller {
 			$payment_methods = $this->model_checkout_payment_method->getMethods($payment_address);
 
 			if ($payment_methods) {
-				$json['payment_methods'] = $this->session->data['payment_methods'] = $payment_methods;
+				$this->session->data['payment_methods'] = $payment_methods;
+
+				$this->load->model('checkout/method');
+
+				$json['payment_methods'] = $this->model_checkout_method->getPayment($payment_methods);
 			} else {
 				$json['error'] = sprintf($this->language->get('error_no_payment'), $this->url->link('information/contact', 'language=' . $this->config->get('config_language')) ?: 'mailto:' . $this->config->get('config_email'));
 			}

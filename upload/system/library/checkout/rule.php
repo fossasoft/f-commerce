@@ -46,10 +46,12 @@ class Rule {
 	}
 
 	/**
-	 * Fee for the chosen payment method, after payment rules.
+	 * Fee for a payment method, after payment rules.
+	 *
+	 * @param string $code of the method. Without it: the one the customer chose.
 	 */
-	public function paymentFee(): float {
-		$code = (string)($this->session->data['payment_method']['code'] ?? '');
+	public function paymentFee(string $code = ''): float {
+		$code = $code !== '' ? $code : (string)($this->session->data['payment_method']['code'] ?? '');
 
 		if ($code === '') {
 			return 0.0;

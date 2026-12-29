@@ -285,7 +285,10 @@ a.list-group-item:hover,.list-group-item.active{background:var(--accent);color:v
 .checkout-method:hover{border-color:var(--ring)}
 .checkout-method:has(.form-check-input:checked){border-color:var(--primary);background:var(--accent)}
 .checkout-method .form-check-label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;width:100%;cursor:pointer}
-.checkout-method-price{font-weight:500;white-space:nowrap}
+.checkout-method-price{margin-inline-start:auto;font-weight:500;white-space:nowrap}
+.checkout-method-image{flex:none;width:1.75rem;height:1.75rem;margin-block:-.125rem;object-fit:contain}
+.checkout-method-image+span{flex:1 1 8rem}
+.checkout-method-help{flex-basis:100%;color:var(--muted-foreground)}
 .checkout-method + .alert,.checkout-methods > .alert{margin:0}
 
 /* Language flags: one size and shape everywhere */

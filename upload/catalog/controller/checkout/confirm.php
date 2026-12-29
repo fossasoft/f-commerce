@@ -437,7 +437,7 @@ class Confirm extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if ($this->feature->on('guarantee_notice', 'checkout')) {
-			$output .= $this->load->controller('product/guarantee.notice');
+			$output .= $this->load->controller('product/guarantee.notice', $this->config->get('storefront_checkout_guarantee') == 'small');
 		}
 
 		return $output ? '<div class="checkout-guarantees" data-fc-guarantees>' . $output . '</div>' : '';

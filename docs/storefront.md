@@ -32,6 +32,11 @@ The **Filter** module shows price, brand, "In stock", "On sale", and the filters
 
 Small labels on products: sale percentage, new, free shipping, free cash on delivery, few left and sold out.
 
+## Checkout
+
+- **A picture and a text for each method.** Every delivery and payment method that is installed has a small square picture and a short text in each language, such as "Delivery in 1 to 3 days". They show next to its name in the checkout. A payment with a fee shows the fee too.
+- **EU guarantee notice**: the whole notice before the order button, or a line that opens it, as on the product page. The law wants customers to see this notice, and only names a small form for the GARAN label, so the whole notice is the safest choice. [More about the notice](legal.md#the-guarantee-notice-and-the-label).
+
 ## Pictures
 
 With **WebP pictures** the shop sends product pictures as WebP, usually less than half the size. Your own files stay as they are.
@@ -49,6 +54,8 @@ The templates carry the settings in `data-fc-*` attributes and `common.js` does 
 | `data-fc-filter-open` | A button that opens the filters as a panel |
 
 The new templates are `common/cart_panel.twig`, `common/cart_added.twig`, `common/suggest.twig`, `common/free_shipping.twig` and `common/search_suggest.twig`. A product card gets `badges`, each with a `code` and a `text`.
+
+The answers of `checkout/shipping_method.quote` and `checkout/payment_method.getMethods` have `image` and `help` for each choice. A payment also has `cost`, `text` with the cost as a price, and `instruction` with the bank details of a bank transfer. An extension can give its own `image` and `help`: what the admin sets comes first.
 
 ### Events
 

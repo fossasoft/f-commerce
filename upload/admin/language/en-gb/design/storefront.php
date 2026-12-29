@@ -15,6 +15,8 @@ $_['text_source_amount']     = 'An amount I set here';
 $_['text_list_pages']        = 'Page numbers';
 $_['text_list_button']       = 'A "Load more" button';
 $_['text_list_scroll']       = 'Loads more while scrolling';
+$_['text_guarantee_full']    = 'The whole notice';
+$_['text_guarantee_small']   = 'A line that opens the notice, as on the product page';
 
 // Tab
 $_['tab_cart']               = 'Cart';
@@ -22,6 +24,7 @@ $_['tab_shipping']           = 'Free shipping';
 $_['tab_search']             = 'Search';
 $_['tab_list']               = 'Product lists';
 $_['tab_badge']              = 'Badges';
+$_['tab_checkout']           = 'Checkout';
 
 // Entry
 $_['entry_store']            = 'Store';
@@ -52,6 +55,9 @@ $_['entry_badge_sold_out']   = 'Sold out';
 $_['entry_badge_new']        = 'New';
 $_['entry_badge_low']        = 'Few left';
 $_['entry_badge_cod']        = 'Free cash on delivery';
+$_['entry_checkout_guarantee'] = 'EU guarantee notice';
+$_['entry_method_image']     = '%s: picture';
+$_['entry_method_text']      = '%s: text';
 
 // Help
 $_['help_after_add']         = 'The panel opens only when the cart is a panel.';
@@ -70,6 +76,9 @@ $_['help_badge_free']        = 'On products that cost enough for free shipping o
 $_['help_badge_new']         = 'Days after a product was added. 0 turns it off.';
 $_['help_badge_low']         = 'Shows when this many or fewer are left. 0 turns it off.';
 $_['help_badge_cod']         = 'On products that cost this much or more, with tax. Leave it empty to turn it off.';
+$_['help_checkout_guarantee'] = 'The official notice of the EU about the two years of legal guarantee, before the order button. The whole notice is the safest choice. Switch it on or off in System > Features.';
+$_['help_method_image']      = 'A small square picture next to the name, such as 100 × 100. Without one there is only the name.';
+$_['help_method_text']       = 'A short text for the customer, such as "Delivery in 1 to 3 days". It can stay empty.';
 
 // Error
 $_['error_permission']       = 'Warning: You do not have permission to change the storefront settings!';

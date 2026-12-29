@@ -74,7 +74,7 @@ var shippingMethods = function() {
 
                         html += '<div class="form-check checkout-method">';
                         html += '  <input type="radio" name="shipping_method" value="' + quote['code'] + '" id="' + id + '" class="form-check-input"' + (checked ? ' checked' : '') + '/>';
-                        html += '  <label for="' + id + '" class="form-check-label"><span>' + quote['name'] + '</span><span class="checkout-method-price">' + quote['text'] + '</span></label>';
+                        html += '  <label for="' + id + '" class="form-check-label">' + (quote['image'] ? '<img src="' + quote['image'] + '" alt="" width="28" height="28" class="checkout-method-image"/>' : '') + '<span>' + quote['name'] + '</span><span class="checkout-method-price">' + quote['text'] + '</span>' + (quote['help'] ? '<small class="checkout-method-help">' + quote['help'] + '</small>' : '') + '</label>';
                         html += '</div>';
 
                         first = false;
