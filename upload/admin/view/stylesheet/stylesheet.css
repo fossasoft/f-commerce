@@ -102,11 +102,11 @@ td.required::after{content:" *";color:var(--destructive)}
 #chart-sale{flex:1 1 auto;width:100%;min-height:260px;overflow:hidden}
 .fc-chart-empty{margin:.75rem 0 0;color:var(--muted-foreground);font-size:.8125rem}
 .dashboard-widgets .card:has(#chart-sale) .card-body{overflow:hidden}
-.tile{display:flex;flex-direction:column;gap:.5rem;height:100%;padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-xs)}
+.tile{container-type:inline-size;display:flex;flex-direction:column;gap:.5rem;height:100%;padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-xs)}
 .tile-heading{display:flex;justify-content:space-between;align-items:start;gap:.5rem;color:var(--muted-foreground);font-size:.8125rem;font-weight:500}
 .tile-heading .float-end{white-space:nowrap}
 .tile-body{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:.5rem}
-.tile-body h2{float:none!important;margin:0;font-size:clamp(1.5rem,2.6vw,2.25rem);font-weight:600;line-height:1.11;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile-body h2{float:none!important;margin:0;font-size:clamp(.75rem,(100cqi - 2rem)/(var(--characters,1)*.6),clamp(1.5rem,2.6vw,2.25rem));font-weight:600;line-height:1.11;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tile-body i{flex:none;font-size:1.125rem;color:var(--muted-foreground)}
 .tile-footer{margin-top:auto}
 .tile-footer a{color:var(--muted-foreground);font-size:.8125rem;text-decoration:none}

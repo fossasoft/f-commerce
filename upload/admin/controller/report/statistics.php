@@ -65,7 +65,7 @@ class Statistics extends \Fcommerce\System\Engine\Controller {
 		foreach ($results as $result) {
 			$data['statistics'][] = [
 				'name'  => $this->language->get('text_' . $result['code']),
-				'value' => $result['value'],
+				'value' => $result['code'] == 'order_sale' ? $this->currency->format((float)$result['value'], $this->config->get('config_currency')) : $result['value'],
 				'href'  => $this->url->link('report/statistics.' . str_replace('_', '', $result['code']), 'user_token=' . $this->session->data['user_token'])
 			];
 		}

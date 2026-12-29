@@ -4,6 +4,16 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.7.1: Sales with their currency
+
+Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.7.1) · [Changes since 3.7.0](https://github.com/fossasoft/f-commerce/compare/v3.7.0...v3.7.1)
+
+**Total Sales on the dashboard is an amount of money.** It has the symbol, the decimals and the separators of your currency, as in the list of orders, and no longer a rounded number such as `54` or `1.2K`.
+
+- The sales in **Reports > Statistics** and the amounts in the history of a coupon have the currency too.
+
+**After the update:** there is nothing to do.
+
 ## 3.7.0: Pictures for delivery and payment
 
 Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.7.0) · [Changes since 3.6.1](https://github.com/fossasoft/f-commerce/compare/v3.6.1...v3.7.0)

@@ -36,6 +36,14 @@ check('health shows backup state', str_contains($health, 'No SQL backup files fo
 $dashboard = adminRequest('common/dashboard' . $session);
 check('dashboard links to shop health', str_contains($dashboard, 'route=tool/shop_health'), true);
 
+// Amounts have the currency of the shop
+$currency = sql("SELECT * FROM fc_currency WHERE code = (SELECT value FROM fc_setting WHERE store_id = 0 AND `key` = 'config_currency')")[0];
+$money = static fn (float $amount): string => $currency['symbol_left'] . number_format($amount, (int)$currency['decimal_place'], '.', ',') . $currency['symbol_right'];
+$sales = (float)sql("SELECT SUM(total) AS total FROM fc_order WHERE order_status_id > 0")[0]['total'];
+check('the sales on the dashboard are an amount of money', [$sales > 0, str_contains($dashboard, '<h2 class="float-end">' . $money($sales) . '</h2>')], [true, true]);
+sql("UPDATE fc_statistics SET value = 1234567.5 WHERE code = 'order_sale'");
+check('so are the sales in the statistics', str_contains(adminRequest('report/statistics' . $session), $money(1234567.5)), true);
+
 // A bad task must leave evidence and still allow the next due task to run.
 sql("UPDATE fc_cron SET status = 0");
 sql("INSERT INTO fc_cron (code, description, cycle, action, status, date_added, date_modified) VALUES ('bad_test_task', '', 'hour', 'cron/no_such_test_task', 1, NOW(), '2000-01-01 00:00:00'), ('good_test_task', '', 'hour', 'cron/campaign', 1, NOW(), '2000-01-02 00:00:00')");

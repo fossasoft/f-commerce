@@ -102,19 +102,7 @@ class Sale extends \Fcommerce\System\Engine\Controller {
 			$data['percentage'] = 0;
 		}
 
-		$sale_total = $this->model_extension_fcommerce_report_sale->getTotalSales();
-
-		if ($sale_total > 1000000000000) {
-			$data['total'] = round($sale_total / 1000000000000, 1) . 'T';
-		} elseif ($sale_total > 1000000000) {
-			$data['total'] = round($sale_total / 1000000000, 1) . 'B';
-		} elseif ($sale_total > 1000000) {
-			$data['total'] = round($sale_total / 1000000, 1) . 'M';
-		} elseif ($sale_total > 1000) {
-			$data['total'] = round($sale_total / 1000, 1) . 'K';
-		} else {
-			$data['total'] = round($sale_total);
-		}
+		$data['total'] = $this->currency->format($this->model_extension_fcommerce_report_sale->getTotalSales(), $this->config->get('config_currency'));
 
 		$data['sale'] = $this->url->link('sale/order', 'user_token=' . $this->session->data['user_token']);
 
