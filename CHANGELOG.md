@@ -4,6 +4,16 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.5.0: Connect AI assistants with MCP
+
+Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.5.0) · [Changes since 3.4.4](https://github.com/fossasoft/f-commerce/compare/v3.4.4...v3.5.0)
+
+**Connect Claude Code, Codex or Grok Build to your shop.** Copy the MCP address in **System > REST API**, enable the API and make a key for each assistant. Start with read access to products.
+
+- The HTTPS server offers each operation the key can use, including product batches, stock, pictures and order status changes. The same IP restrictions, expiry dates, rate limits and request log apply.
+- Trusted server operators can use the separate stdio server for the full f-commerce command line, including database and core updates.
+- Both servers update with the shop. Reconnect after an update to refresh the tools. [Connection guide](docs/mcp.md).
+
 ## 3.4.4: Old category links
 
 Released 28 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.4.4) · [Changes since 3.4.3](https://github.com/fossasoft/f-commerce/compare/v3.4.3...v3.4.4)

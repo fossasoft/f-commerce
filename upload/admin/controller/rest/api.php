@@ -1,6 +1,7 @@
 <?php
 namespace Fcommerce\Admin\Controller\Rest;
 use Fcommerce\System\Library\Rest\Problem;
+use Fcommerce\System\Library\Rest\Mcp;
 /**
  * Class Api
  *
@@ -39,7 +40,12 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		$owner = bin2hex(random_bytes(16));
 		$whole = false;
 
-		$this->cors();
+		$mcp = $path === '/mcp' ? new Mcp() : null;
+		$token = '';
+
+		if (!$mcp) {
+			$this->cors();
+		}
 
 		if ($method == 'OPTIONS') {
 			$this->send(204, null);
@@ -54,7 +60,57 @@ class Api extends \Fcommerce\System\Engine\Controller {
 				throw new Problem(503, 'disabled', 'The REST API is turned off. Turn it on in the admin under System > REST API.');
 			}
 
-			if ($path == '/' || $path == '/v1') {
+			if ($mcp) {
+				$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+				$server = parse_url(HTTP_SERVER);
+				$expected = $server['scheme'] . '://' . $server['host'] . (isset($server['port']) ? ':' . $server['port'] : '');
+
+				if ($origin !== '' && $origin !== $expected) {
+					throw new Problem(403, 'forbidden', 'Invalid origin.');
+				}
+
+				if ($method !== 'POST') {
+					header('Allow: POST, OPTIONS');
+					throw new Problem(405, 'method_not_allowed', 'MCP accepts POST requests.');
+				}
+
+				$key = $this->authenticate($ip);
+
+				if (isset($_SERVER['HTTP_MCP_PROTOCOL_VERSION']) && !in_array($_SERVER['HTTP_MCP_PROTOCOL_VERSION'], Mcp::VERSIONS, true)) {
+					throw new Problem(400, 'bad_version', 'Unsupported MCP protocol version.');
+				}
+
+				if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
+					throw new Problem(415, 'content_type', 'Send application/json.');
+				}
+
+				$raw = (string)file_get_contents('php://input', false, null, 0, self::BYTES + 1);
+
+				if (strlen($raw) > self::BYTES) {
+					throw new Problem(413, 'too_large', 'MCP requests must fit in 2 MB.');
+				}
+
+				$this->load->model('rest/spec');
+				$body = $mcp->receive($raw, fn () => $this->model_rest_spec->tools($key['scope']));
+
+				if ($body === []) {
+					$status = 202;
+					$body = null;
+				} elseif ($body === null) {
+					$request = $this->model_rest_spec->toolRequest($mcp->name, $mcp->arguments, $key['scope']);
+
+					if (!$request) {
+						$body = $mcp->error(-32602, 'Unknown tool, insufficient scope or invalid arguments.');
+					} else {
+						[$method, $path, $query, $input, $token] = $request;
+						$this->raw = json_encode($input);
+					}
+				}
+			}
+
+			if ($path === '/mcp') {
+				// Protocol message handled above. A tool call follows the normal REST path below.
+			} elseif ($path == '/' || $path == '/v1') {
 				$body = $this->index_page();
 			} elseif ($path == '/v1/openapi.json') {
 				$this->load->model('rest/spec');
@@ -70,33 +126,30 @@ class Api extends \Fcommerce\System\Engine\Controller {
 					throw $exists ? new Problem(405, 'method_not_allowed', 'This address does not take ' . $method . ' requests.') : new Problem(404, 'not_found', 'Unknown address, see /v1/openapi.json.');
 				}
 
-				$key = $this->authenticate($ip);
-
-				$scope = $key['scope'][$endpoint['scope']] ?? 'none';
-
-				// Who may change products may change their stock
-				if ($endpoint['scope'] == 'stock' && $scope != 'write' && ($key['scope']['products'] ?? 'none') != 'none') {
-					$scope = $key['scope']['products'];
+				if (!$mcp) {
+					$key = $this->authenticate($ip);
 				}
 
-				if ($scope == 'none' || ($endpoint['access'] == 'write' && $scope != 'write')) {
+				if (!$this->model_rest_spec->allowed($endpoint, $key['scope'])) {
 					throw new Problem(403, 'forbidden', 'This key cannot ' . $endpoint['access'] . ' ' . $endpoint['scope'] . '. Change its scope in System > REST API.');
 				}
 
 				$this->load->model('rest/' . $endpoint['model']);
 				$model = $this->{'model_rest_' . $endpoint['model']};
 
-				$query = $_GET;
-				unset($query['route'], $query['path']);
+				if (!$mcp) {
+					$query = $_GET;
+					unset($query['route'], $query['path']);
 
-				if ($lists = array_filter($query, 'is_array')) {
-					throw new Problem(422, 'invalid', 'Some fields are not valid.', array_fill_keys(array_keys($lists), 'takes one value, not a list'));
+					if ($lists = array_filter($query, 'is_array')) {
+						throw new Problem(422, 'invalid', 'Some fields are not valid.', array_fill_keys(array_keys($lists), 'takes one value, not a list'));
+					}
+
+					$input = $method == 'POST' || $method == 'PATCH' ? $this->input($endpoint['path'] == '/images') : [];
 				}
 
-				$input = $method == 'POST' || $method == 'PATCH' ? $this->input($endpoint['path'] == '/images') : [];
-
 				if ($method == 'POST') {
-					$claim = $this->claim((int)$key['rest_key_id'], $path, $owner);
+					$claim = $this->claim((int)$key['rest_key_id'], $path, $owner, $token);
 				}
 
 				$done = is_array($claim) ? $claim : null;
@@ -153,7 +206,7 @@ class Api extends \Fcommerce\System\Engine\Controller {
 
 				$created = $status == 201 ? ((object)((array)$body)['data'])->id ?? 0 : 0;
 
-				if ($created) {
+				if ($created && !$mcp) {
 					header('Location: ' . $this->base() . '/v1' . ($endpoint['call'] == 'addVariant' ? '/products' : $endpoint['path']) . '/' . $created);
 				}
 			}
@@ -181,10 +234,15 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		// Log only while the API is on. Calls without a valid key are capped, so a script cannot fill the database.
 		if ($this->config->get('rest_status') && $this->setting('rest_log', '1') && $path != '/v1/openapi.json' && $method != 'OPTIONS' && (!empty($key['rest_key_id']) || (fc_rate_limit($this->cache, 'rest.log.' . $ip, 20, 60) && fc_rate_limit($this->cache, 'rest.log.anonymous', 300, 60)))) {
 			try {
-				$this->model_rest_key->addLog((int)($key['rest_key_id'] ?? 0), $method, $path . ($_GET ? '?' . http_build_query(array_diff_key($_GET, ['route' => 1, 'path' => 1])) : ''), $status, $ip, (int)round((microtime(true) - $start) * 1000));
+				$this->model_rest_key->addLog((int)($key['rest_key_id'] ?? 0), $method, ($mcp ? '/mcp' . ($path === '/mcp' ? '' : $path) : $path) . ($_GET && !$mcp ? '?' . http_build_query(array_diff_key($_GET, ['route' => 1, 'path' => 1])) : ''), $status, $ip, (int)round((microtime(true) - $start) * 1000));
 			} catch (\Throwable $e) {
 				// The answer matters more than the log
 			}
+		}
+
+		if ($mcp && $path !== '/mcp') {
+			$body = $mcp->result(json_encode($body ?? ['success' => true], JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE), $status >= 400);
+			$status = 200;
 		}
 
 		$this->send($status, $body);
@@ -332,8 +390,8 @@ class Api extends \Fcommerce\System\Engine\Controller {
 	 *
 	 * @return array<string, mixed>|string the answer of before, or what to finish afterwards ('' without a key)
 	 */
-	private function claim(int $rest_key_id, string $path, string $owner): array|string {
-		$name = trim((string)($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''));
+	private function claim(int $rest_key_id, string $path, string $owner, string $token): array|string {
+		$name = trim($token !== '' ? $token : (string)($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''));
 
 		if ($name === '') {
 			return '';
@@ -429,7 +487,7 @@ class Api extends \Fcommerce\System\Engine\Controller {
 		header('X-Content-Type-Options: nosniff');
 
 		if ($body !== null) {
-			header('Content-Type: application/json; charset=utf-8');
+			$this->response->addHeader('Content-Type: application/json; charset=utf-8');
 			$this->response->setOutput(json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_PRETTY_PRINT));
 		}
 	}

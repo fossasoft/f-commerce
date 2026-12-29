@@ -56,6 +56,7 @@ setting('rest_rate_limit', '0');
 shop('cache', 'flush');
 
 $api_key = apiKey(['store' => 'read', 'products' => 'write', 'options' => 'write', 'images' => 'write', 'categories' => 'write', 'manufacturers' => 'write', 'customers' => 'none', 'orders' => 'none']);
+require __DIR__ . '/mcp.php';
 
 echo "\nREST API: options, attributes and filters\n";
 $name = static fn (string $name): array => ['descriptions' => ['en-gb' => ['name' => $name]]];

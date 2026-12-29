@@ -93,6 +93,7 @@ The details are under [Install](#install). To look around first, open the [live 
 </p>
 
 - **Products.** Options, sizes and colours with their own stock, sale prices, campaigns and downloads.
+- **[MCP server](docs/mcp.md).** Connect Claude Code, Codex or Grok Build with scoped keys, or use the command line over stdio. Both update with the shop.
 - **REST API.** Products, categories, manufacturers, customers and orders, with keys, scopes, IP lists, rate limits, a request log, an explorer and an OpenAPI file. [More](docs/rest-api.md)
 - **Languages.** The shop and admin start in English. Add the [Greek](https://github.com/fossasoft/f-commerce-greek) or [French](https://github.com/fossasoft/f-commerce-french) pack, or make your own. Visitors switch with the flag menu. [More](docs/languages.md)
 

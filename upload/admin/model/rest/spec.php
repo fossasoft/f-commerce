@@ -143,6 +143,129 @@ class Spec extends \Fcommerce\System\Engine\Model {
 		return [null, null, $other];
 	}
 
+	/** One permission check for REST, MCP discovery and MCP execution. */
+	public function allowed(array $endpoint, array $scopes): bool {
+		$scope = $scopes[$endpoint['scope']] ?? 'none';
+
+		if ($endpoint['scope'] === 'stock' && $scope !== 'write' && ($scopes['products'] ?? 'none') !== 'none') {
+			$scope = $scopes['products'];
+		}
+
+		return $scope === 'write' || ($scope === 'read' && $endpoint['access'] === 'read');
+	}
+
+	private function toolName(array $endpoint): string {
+		return strtolower($endpoint['method']) . '_' . str_replace(['/', '-', '{id}'], ['_', '_', 'id'], trim($endpoint['path'], '/'));
+	}
+
+	/** Inline the OpenAPI references so every tool schema stands on its own. */
+	private function expand(array $schema, array $schemas): array {
+		if (isset($schema['$ref'])) {
+			return $this->expand($schemas[basename($schema['$ref'])], $schemas);
+		}
+
+		foreach ($schema as $name => $value) {
+			if (is_array($value)) {
+				$schema[$name] = $this->expand($value, $schemas);
+			}
+		}
+
+		return $schema;
+	}
+
+	public function tools(array $scopes): array {
+		$schemas = $this->schemas();
+		$tools = [];
+
+		foreach ($this->endpoints() as $endpoint) {
+			if (!$this->allowed($endpoint, $scopes)) {
+				continue;
+			}
+
+			$fields = [];
+			$required = [];
+
+			if (str_contains($endpoint['path'], '{id}')) {
+				$fields['id'] = ['type' => 'integer', 'minimum' => 1];
+				$required[] = 'id';
+			}
+
+			foreach ($endpoint['query'] as $name => [$type, $description]) {
+				$fields[$name] = compact('type', 'description');
+			}
+
+			if ($endpoint['body']) {
+				$fields['body'] = $this->expand($schemas[$endpoint['body']], $schemas);
+				$required[] = 'body';
+			}
+
+			if ($endpoint['method'] === 'POST') {
+				$fields['idempotency_key'] = ['type' => 'string', 'description' => 'Unique per operation. Reuse for retries of the same request.'];
+			}
+
+			$tools[] = [
+				'name' => $this->toolName($endpoint),
+				'description' => $endpoint['summary'],
+				'inputSchema' => ['type' => 'object', 'properties' => (object)$fields, 'required' => $required, 'additionalProperties' => false],
+				'annotations' => ['readOnlyHint' => $endpoint['access'] === 'read', 'destructiveHint' => $endpoint['access'] === 'write']
+			];
+		}
+
+		return $tools;
+	}
+
+	/** Map only registered tools to REST requests. Never accept a caller-supplied route. */
+	public function toolRequest(string $name, array $args, array $scopes): array {
+		foreach ($this->endpoints() as $endpoint) {
+			if ($name !== $this->toolName($endpoint) || !$this->allowed($endpoint, $scopes)) {
+				continue;
+			}
+
+			$path = $endpoint['path'];
+			$input = [];
+			$token = '';
+
+			if (str_contains($path, '{id}')) {
+				if (!is_int($args['id'] ?? null) || $args['id'] < 1) {
+					return [];
+				}
+
+				$path = str_replace('{id}', (string)$args['id'], $path);
+				unset($args['id']);
+			}
+
+			if ($endpoint['body']) {
+				if (!is_object($args['body'] ?? null)) {
+					return [];
+				}
+
+				$input = json_decode(json_encode($args['body']), true);
+				unset($args['body']);
+			}
+
+			if ($endpoint['method'] === 'POST' && array_key_exists('idempotency_key', $args)) {
+				$token = $args['idempotency_key'];
+				unset($args['idempotency_key']);
+
+				if (!is_string($token) || trim($token) === '') {
+					return [];
+				}
+			}
+
+			foreach ($args as $field => $value) {
+				if (gettype($value) !== ($endpoint['query'][$field][0] ?? '')) {
+					return [];
+				}
+
+				$args[$field] = is_bool($value) ? (string)(int)$value : (string)$value;
+			}
+
+			return [$endpoint['method'], '/v1' . $path, $args, $input, $token];
+		}
+
+		return [];
+	}
+
 	/**
 	 * OpenAPI 3.1 document
 	 *

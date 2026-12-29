@@ -35,6 +35,7 @@ class Rest extends \Fcommerce\System\Engine\Controller {
 		$data['rest_rate_limit'] = (int)($setting['rest_rate_limit'] ?? 120);
 		$data['rest_cors'] = (string)($setting['rest_cors'] ?? '');
 
+		$data['mcp'] = rtrim(HTTP_SERVER, '/') . '/rest.php/mcp';
 		$data['base'] = rtrim(HTTP_SERVER, '/') . '/rest.php/v1';
 		$data['scopes'] = \Fcommerce\Admin\Model\Rest\Key::SCOPES;
 

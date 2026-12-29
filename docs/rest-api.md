@@ -11,6 +11,8 @@ curl https://shop.example/admin/rest.php/v1/products?limit=5 \
 
 The public site documents the same API at [f-commerce.io/api](https://f-commerce.io/api).
 
+Connect Claude Code, Codex or Grok Build with the same keys through the [MCP server](mcp.md).
+
 ## What you can do
 
 | Resource | Read | Write |
