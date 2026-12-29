@@ -11,6 +11,7 @@
   {% else %}
     <h2><a href="{{ store_url }}" title="{{ store_name }}">{{ store_name }}</a></h2>
   {% endif %}
+  {# edit #}
   <p style="margin-top: 0px; margin-bottom: 20px;">{{ text_greeting }}</p>
   {% if customer_id %}
     <p style="margin-top: 0px; margin-bottom: 20px;">{{ text_link }}</p>
@@ -20,6 +21,7 @@
     <p style="margin-top: 0px; margin-bottom: 20px;">{{ text_download }}</p>
     <p style="margin-top: 0px; margin-bottom: 20px;"><a href="{{ download }}">{{ download }}</a></p>
     {% endif %}
+  {# block: order_table #}
   <table style="border-collapse: collapse; width: 100%; border-top: 1px solid #DDDDDD; border-left: 1px solid #DDDDDD; margin-bottom: 20px;">
     <thead>
       <tr>
@@ -47,6 +49,8 @@
       </tr>
     </tbody>
   </table>
+  {# /block #}
+  {# block: instruction_table #}
   {% if instruction %}
     <table style="border-collapse: collapse; width: 100%; border-top: 1px solid #DDDDDD; border-left: 1px solid #DDDDDD; margin-bottom: 20px;">
       <thead>
@@ -61,6 +65,8 @@
       </tbody>
     </table>
   {% endif %}
+  {# /block #}
+  {# block: addresses_table #}
   <table style="border-collapse: collapse; width: 100%; border-top: 1px solid #DDDDDD; border-left: 1px solid #DDDDDD; margin-bottom: 20px;">
     <thead>
       <tr>
@@ -79,6 +85,8 @@
       </tr>
     </tbody>
   </table>
+  {# /block #}
+  {# block: business_table #}
   {% if business %}
     <table style="border-collapse: collapse; width: 100%; border-top: 1px solid #DDDDDD; border-left: 1px solid #DDDDDD; margin-bottom: 20px;">
       <thead>
@@ -93,6 +101,8 @@
       </tbody>
     </table>
   {% endif %}
+  {# /block #}
+  {# block: products_table #}
   <table style="border-collapse: collapse; width: 100%; border-top: 1px solid #DDDDDD; border-left: 1px solid #DDDDDD; margin-bottom: 20px;">
     <thead>
       <tr>
@@ -127,6 +137,8 @@
       {% endfor %}
     </tfoot>
   </table>
+  {# /block #}
+  {# block: comment_table #}
   {% if comment %}
   <table style="border-collapse: collapse; width: 100%; border-top: 1px solid #DDDDDD; border-left: 1px solid #DDDDDD; margin-bottom: 20px;">
     <thead>
@@ -141,10 +153,12 @@
     </tbody>
   </table>
   {% endif %}
+  {# /block #}
   {% if withdrawal %}
     <p style="margin-top: 0px; margin-bottom: 20px;">{{ text_withdrawal_help }} <a href="{{ withdrawal }}">{{ text_withdrawal }}</a></p>
   {% endif %}
   <p style="margin-top: 0px; margin-bottom: 20px;">{{ text_footer }}</p>
+  {# /edit #}
   {{ legal }}
 </div>
 </body>

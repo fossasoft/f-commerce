@@ -84,6 +84,12 @@ class Reward extends \Fcommerce\System\Engine\Controller {
 			$data['text_received'] = sprintf($this->language->get('mail_text_received'), $points);
 			$data['text_total'] = sprintf($this->language->get('mail_text_total'), $this->model_customer_customer->getRewardTotal($customer_id));
 
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
+			$data['description'] = $description;
+			$data['points'] = $points;
+			$data['total'] = $this->model_customer_customer->getRewardTotal($customer_id);
 			$data['store'] = $store_name;
 			$data['store_url'] = $store_url;
 
@@ -101,8 +107,7 @@ class Reward extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($customer_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/reward', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/reward', $data, $subject, ['language_id' => (int)$customer_info['language_id'], 'store_id' => (int)$customer_info['store_id']]);
 				$mail->send();
 			}
 		}

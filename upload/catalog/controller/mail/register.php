@@ -47,6 +47,9 @@ class Register extends \Fcommerce\System\Engine\Controller {
 
 		$data['login'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
 
+		$data['firstname'] = $args[0]['firstname'];
+		$data['lastname'] = $args[0]['lastname'];
+		$data['email'] = $args[0]['email'];
 		$data['store'] = $store_name;
 		$data['store_url'] = $this->config->get('config_url');
 
@@ -64,8 +67,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 			$mail->setTo($args[0]['email']);
 			$mail->setFrom($this->config->get('config_email'));
 			$mail->setSender($store_name);
-			$mail->setSubject($subject);
-			$mail->setHtml($this->load->view('mail/register', $data));
+			(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/register', $data, $subject);
 			$mail->sendLater();
 		}
 	}
@@ -134,8 +136,7 @@ class Register extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($this->config->get('config_email'));
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/register_alert', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/register_alert', $data, $subject);
 				$mail->sendLater();
 
 				// Send to additional alert emails if new account email is enabled

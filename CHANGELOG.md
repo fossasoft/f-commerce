@@ -4,6 +4,30 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.6.0: Edit every email
+
+Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.6.0) · [Changes since 3.5.0](https://github.com/fossasoft/f-commerce/compare/v3.5.0...v3.6.0)
+
+**Change the subject and the text of every email in Design > Emails.** Orders, returns, withdrawals, accounts, passwords, credit, affiliates, personal data, and the messages to the shop and to admin users. Emails that you do not change stay as they are.
+
+- **A text for each status.** "Shipped" can say something else than "Refunded". The same goes for returns and withdrawals.
+- **A text for each language**, in the same editor as your information pages.
+- **Values with one click**: the name of the customer, the order number, the tracking comment, or a whole table with the products.
+- **Preview, and a test to yourself**, before a customer gets it.
+- **A frame** with your logo and details around the emails you change.
+- **The shop looks after the rest.** A password email cannot lose its link, the terms that the law asks for still come with an order, and when a text cannot be used the standard email goes out.
+- A comment with more than one line in an order update keeps its lines.
+- The emails about returns have the status in the language of the customer.
+- What a visitor writes in a review or in an affiliate application can no longer put HTML in the email to the shop.
+
+**After the update:** update your language pack. Groups that could change the settings or the translations can open the new page. [Guide](docs/emails.md).
+
+### For developers
+
+- `MailTemplate->write()` gives an email the text of the shop, or the template of the theme. `system/config/mail.php` lists the emails, and an extension adds its own with the same file.
+- New table `mail_template` and new permission `design/mail`.
+- The templates of the emails have comments that say which part can be edited. Copies in your theme work as before.
+
 ## 3.5.0: Connect AI assistants with MCP
 
 Released 29 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.5.0) · [Changes since 3.4.4](https://github.com/fossasoft/f-commerce/compare/v3.4.4...v3.5.0)

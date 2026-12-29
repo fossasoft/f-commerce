@@ -6,11 +6,13 @@
 </head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #000000;">
 <div style="max-width: 680px;">
+  {# edit #}
   <p style="margin: 0 0 20px;"><strong>{{ text_title|format(name)|e }}</strong></p>
   <p style="margin: 0 0 20px;">{{ said|e }}</p>
-  {% if reasons %}<ul style="margin: 0 0 20px; padding-left: 20px;">{% for reason in reasons %}<li>{{ reason|e }}</li>{% endfor %}</ul>{% endif %}
+  {# block: reasons_list #}{% if reasons %}<ul style="margin: 0 0 20px; padding-left: 20px;">{% for reason in reasons %}<li>{{ reason|e }}</li>{% endfor %}</ul>{% endif %}{# /block #}
   <p style="margin: 0 0 20px;">{{ text_where }}</p>
   <p style="margin: 0;">{{ store|e }}</p>
+  {# /edit #}
 </div>
 </body>
 </html>

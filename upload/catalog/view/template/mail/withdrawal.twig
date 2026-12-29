@@ -6,8 +6,10 @@
 </head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #000000;">
 <div style="max-width: 680px;">
+  {# edit #}
   <p style="margin: 0 0 20px;">{{ text_greeting|format(name) }}</p>
   <p style="margin: 0 0 20px;">{{ text_received|format(store) }}</p>
+  {# block: withdrawal_table #}
   <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
     {% set cell = 'border: 1px solid #DDDDDD; padding: 8px; text-align: left; vertical-align: top;' %}
     <tr><th style="{{ cell }} width: 40%;">{{ text_number }}</th><td style="{{ cell }}">{{ withdrawal_id }}</td></tr>
@@ -25,9 +27,13 @@
     </td></tr>
     <tr><th style="{{ cell }}">{{ text_email }}</th><td style="{{ cell }}">{{ email }}</td></tr>
   </table>
+  {# /block #}
   <p style="margin: 0 0 20px;"><strong>{{ text_statement_heading }}</strong><br/>{{ text_statement }}</p>
   <p style="margin: 0 0 20px;">{{ text_next }}</p>
+  {# block: shop_details #}
   <p style="margin: 0;">{{ store }}<br/>{% if store_owner and store_owner != store %}{{ store_owner }}<br/>{% endif %}{{ store_address }}<br/>{{ store_email }}{% if store_telephone %}<br/>{{ store_telephone }}{% endif %}</p>
+  {# /block #}
+  {# /edit #}
 </div>
 </body>
 </html>

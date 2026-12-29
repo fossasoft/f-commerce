@@ -53,8 +53,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($this->user->getEmail());
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($this->config->get('config_name'));
-				$mail->setSubject($this->language->get('text_subject'));
-				$mail->setHtml($this->load->view('mail/authorize', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/authorize', $data, $this->language->get('text_subject'));
 				$mail->send();
 			}
 		}
@@ -119,8 +118,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($user_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($this->config->get('config_name'));
-				$mail->setSubject($this->language->get('text_subject'));
-				$mail->setHtml($this->load->view('mail/authorize_reset', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/authorize_reset', $data, $this->language->get('text_subject'));
 				$mail->send();
 			}
 		}

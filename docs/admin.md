@@ -8,7 +8,7 @@ Open `https://your-shop/admin/` and sign in. The menu on the left has:
 | Catalog | Products, categories, options, filters, attributes, manufacturers, **[Safety Contacts](legal.md#product-safety)** for the makers of your products, **[Recalls](legal.md#recalls)**, downloads, reviews and information pages |
 | CMS | Blog: topics, articles and comments |
 | Extensions | Payment, shipping, modules, order totals and more. [Shipping and payment rules](extensions.md#cash-on-delivery-and-checkout-rules), under the shipping and the payment methods, change a method's cost from the cart, coupon or address. **Installer** adds plugins and themes from a file and updates them. **Modifications** and **Events** change how other code behaves. **Cron Jobs** lists scheduled tasks. |
-| Design | **Themes** to install and switch store themes, **[Page Builder](page-builder.md)** for the home page, information pages, campaign pages and product pages, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, **[Custom Code](shop-tools.md#custom-code)**, layouts, the theme editor for single templates, translations, banners and SEO URLs |
+| Design | **Themes** to install and switch store themes, **[Page Builder](page-builder.md)** for the home page, information pages, campaign pages and product pages, **Theme Builder** for the shop's look, **[Storefront](storefront.md)** for the cart, search, filters and badges, **[Custom Code](shop-tools.md#custom-code)**, layouts, the theme editor for single templates, **[Emails](emails.md)** for the text of every email, translations, banners and SEO URLs |
 | File Manager | The shop's images: upload, make folders, open them and delete. The same images you pick from in product, category and banner forms. |
 | Sales | Orders, subscriptions and returns |
 | Customers | Customers, groups, **[Flags](shop-tools.md#orders)**, approvals, custom fields and **[Cookie answers](legal.md#cookies)** |
@@ -43,6 +43,7 @@ Shapes come from [Natural Earth](https://www.naturalearthdata.com) (public domai
 
 - [Design > Themes](themes.md)
 - [Design > Theme Builder](theme-builder.md)
+- [Design > Emails](emails.md): the subject and the text of every email
 - [Catalog > Import](import.md): many products with one file
 - File Manager: the image manager as a page of its own
 - [Extensions > Installer](extensions.md): update sources for plugins and themes

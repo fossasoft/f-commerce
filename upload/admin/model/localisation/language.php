@@ -426,6 +426,11 @@ class Language extends \Fcommerce\System\Engine\Model {
 
 		$this->model_localisation_length_class->deleteDescriptionsByLanguageId($language_id);
 
+		// Emails
+		$this->load->model('design/mail');
+
+		$this->model_design_mail->deleteTemplatesByLanguageId($language_id);
+
 		// Option
 		$this->load->model('catalog/option');
 

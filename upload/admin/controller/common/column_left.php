@@ -355,6 +355,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'design/mail')) {
+				$design[] = [
+					'name'     => $this->language->get('text_emails'),
+					'href'     => $this->url->link('design/mail', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'design/translation')) {
 				$design[] = [
 					'name'     => $this->language->get('text_language_editor'),

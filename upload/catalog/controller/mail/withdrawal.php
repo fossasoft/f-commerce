@@ -35,8 +35,7 @@ class Withdrawal extends \Fcommerce\System\Engine\Controller {
 			$mail = $this->mail($data['store']);
 			$mail->setTo($withdrawal_info['email']);
 			$mail->setFrom($data['store_email']);
-			$mail->setSubject(sprintf($data['text_subject'], $data['store'], $data['order_number']));
-			$mail->setHtml($this->load->view('mail/withdrawal', $data));
+			(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/withdrawal', $data, sprintf($data['text_subject'], $data['store'], $data['order_number']), ['language_id' => (int)$withdrawal_info['language_id'], 'store_id' => (int)$withdrawal_info['store_id']]);
 
 			if (!$mail->send()) {
 				throw new \RuntimeException('The mail server of this computer did not take the message');
@@ -91,8 +90,7 @@ class Withdrawal extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($email);
 				$mail->setFrom($data['store_email']);
 				$mail->setReplyTo($withdrawal_info['email']);
-				$mail->setSubject($data['store'] . ': ' . $title);
-				$mail->setHtml($this->load->view('mail/withdrawal_alert', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/withdrawal_alert', $data, $data['store'] . ': ' . $title, ['store_id' => (int)$withdrawal_info['store_id']]);
 				$mail->sendLater();
 			} catch (\Throwable $e) {
 				$this->log->write('The shop was not told about withdrawal ' . $withdrawal_id . ': ' . $e->getMessage());

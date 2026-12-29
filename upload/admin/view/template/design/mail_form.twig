@@ -1,0 +1,325 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" id="button-preview" class="btn btn-light"><i class="fa-solid fa-eye"></i> {{ button_preview }}</button>
+        <button type="button" id="button-test" class="btn btn-light"><i class="fa-solid fa-envelope"></i> {{ button_test }}</button>
+        <button type="submit" form="form-mail" data-bs-toggle="tooltip" title="{{ button_save }}" aria-label="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" aria-label="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ name }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <p class="text-muted">{% if to %}<span class="badge bg-secondary">{{ to }}</span> {% endif %}{{ help }}</p>
+    {% if is_shop %}<p class="text-muted">{{ text_shop_language }}</p>{% endif %}
+    {% if variants %}
+      <nav class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="{{ text_status }}">
+        {% for item in variants %}
+          <a href="{{ item.href }}" class="btn btn-sm {% if item.selected %}btn-primary{% else %}btn-light{% endif %}"{% if item.selected %} aria-current="page"{% endif %}>{{ item.name }}{% if item.own %} <i class="fa-solid fa-pencil" title="{{ text_own }}"></i>{% endif %}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <div class="row">
+      <div class="col-xl-8 mb-3">
+        <div class="card">
+          <div class="card-body">
+            <form id="form-mail" action="{{ save }}" method="post">
+              <input type="hidden" name="code" value="{{ code }}"/>
+              <input type="hidden" name="variant" value="{{ variant }}"/>
+              <ul class="nav nav-tabs">
+                {% for language in languages %}
+                  <li class="nav-item"><a href="#language-{{ language.language_id }}" data-bs-toggle="tab" data-language="{{ language.language_id }}" class="nav-link{% if loop.first %} active{% endif %}"><img src="{{ language.image }}" alt=""/> {{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for language in languages %}
+                  <div id="language-{{ language.language_id }}" class="tab-pane{% if loop.first %} active{% endif %}">
+                    <input type="hidden" name="mail[{{ language.language_id }}][changed]" value="0" id="input-changed-{{ language.language_id }}"/>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" style="min-height: 40px;">
+                      <span class="badge {% if language.own %}bg-success{% else %}bg-secondary{% endif %}">{% if language.own %}{{ text_own }}{% elseif language.general %}{{ text_general }}{% else %}{{ text_standard }}{% endif %}</span>
+                      {% if language.own %}<button type="button" data-reset="{{ language.language_id }}" class="btn btn-light btn-sm"><i class="fa-solid fa-rotate-left"></i> {{ button_reset }}</button>{% endif %}
+                    </div>
+                    {% if has_subject %}
+                      <div class="mb-3">
+                        <label for="input-subject-{{ language.language_id }}" class="form-label">{{ entry_subject }}</label>
+                        <input type="text" name="mail[{{ language.language_id }}][subject]" value="{{ language.subject|e }}" maxlength="255" id="input-subject-{{ language.language_id }}" class="form-control" data-mail-subject/>
+                        <div id="error-subject-{{ language.language_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+                    <div class="mb-3">
+                      <label for="input-message-{{ language.language_id }}" class="form-label">{{ entry_message }}</label>
+                      <textarea name="mail[{{ language.language_id }}][message]" id="input-message-{{ language.language_id }}" class="form-control" data-mail-message data-language="{{ language.language_id }}">{{ language.message|e }}</textarea>
+                      <div id="error-message-{{ language.language_id }}" class="invalid-feedback"></div>
+                    </div>
+                    {% if not is_frame %}
+                      <div class="form-check form-switch">
+                        <input type="checkbox" name="mail[{{ language.language_id }}][frame]" value="1" id="input-frame-{{ language.language_id }}" class="form-check-input"{% if language.frame %} checked{% endif %}/>
+                        <label for="input-frame-{{ language.language_id }}" class="form-check-label">{{ entry_frame }}</label>
+                        <div class="form-text">{{ help_frame }} <a href="{{ frame_link }}">{{ text_frame_edit }}</a></div>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4 mb-3">
+        <div class="card">
+          <div class="card-header"><h2 class="h6 mb-0">{{ text_values }}</h2></div>
+          <div class="card-body">
+            {% if required %}<div class="alert alert-info">{{ text_required }} <strong>{{ required|join(', ') }}</strong></div>{% endif %}
+            {% if code == 'catalog/mail/order_add' %}<div class="alert alert-info">{{ text_legal }}</div>{% endif %}
+            <p class="text-muted">{{ text_values_help }}</p>
+            {% if tables %}
+              <h3 class="h6">{{ text_tables }}</h3>
+              <ul class="list-unstyled">
+                {% for value in tables %}
+                  <li class="mb-2"><button type="button" data-insert="{{ '{' ~ value.name ~ '}' }}" class="btn btn-light btn-sm"><code>{{ '{' ~ value.name ~ '}' }}</code></button>{% if value.help %} <small class="text-muted">{{ value.help }}</small>{% endif %}</li>
+                {% endfor %}
+              </ul>
+              <hr/>
+            {% endif %}
+            <ul class="list-unstyled">
+              {% for value in values %}
+                <li class="mb-1"><button type="button" data-insert="{{ '{' ~ value.name ~ '}' }}" class="btn btn-light btn-sm"><code>{{ '{' ~ value.name ~ '}' }}</code></button> <small class="text-muted">{{ value.help ?: value.example }}</small></li>
+              {% endfor %}
+            </ul>
+            <h3 class="h6 mt-4">{{ text_conditions }}</h3>
+            <p class="text-muted mb-0">{{ text_conditions_help }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modal-preview" class="modal" tabindex="-1" aria-labelledby="preview-title">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="preview-title" class="modal-title h5">{{ text_preview }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_close|default('Close') }}"></button>
+      </div>
+      <div class="modal-body">
+        <p id="preview-subject" class="fw-bold mb-1"></p>
+        <p class="text-muted">{{ text_preview_help }}</p>
+        <iframe id="preview-frame" sandbox="" title="{{ text_preview }}" style="width: 100%; height: 65vh; border: 1px solid var(--border, #ddd); border-radius: 8px; background: #fff;"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+    var form = $('#form-mail');
+    var saved = false;
+    // The field that had the cursor last
+    var field = null;
+
+    function current() {
+        return form.find('.nav-link.active').attr('data-language');
+    }
+
+    function editor(id) {
+        return CKEDITOR.instances['input-message-' + id];
+    }
+
+    function notice(type, text) {
+        $('#alert').prepend($('<div class="alert alert-' + type + ' alert-dismissible"></div>').append($('<i class="fa-solid ' + (type == 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i>'), ' ', document.createTextNode($('<div></div>').html(text).text()), ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button>'));
+    }
+
+    function changed(id) {
+        $('#input-changed-' + id).val(1);
+        saved = false;
+    }
+
+    // The email comes from the server as it is: the editor may not add or take away anything in it that matters
+    $('[data-mail-message]').each(function() {
+        var id = $(this).attr('data-language');
+
+        CKEDITOR.replace(this.id, {
+            language: '{{ ckeditor }}',
+            height: 460,
+            // Email programs know no style sheets
+            contentsCss: ['body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #18181b; margin: 16px; }'],
+            on: {
+                instanceReady: function() {
+                    this.resetDirty();
+                },
+                change: function() {
+                    if (this.checkDirty()) {
+                        changed(id);
+                    }
+                },
+                focus: function() {
+                    field = null;
+                }
+            }
+        });
+    });
+
+    form.on('focus', '[data-mail-subject]', function() {
+        field = this;
+    });
+
+    form.on('input change', '[data-mail-subject], [type=checkbox]', function() {
+        changed(this.id.split('-').pop());
+    });
+
+    $('[data-insert]').on('mousedown', function(e) {
+        // The cursor stays where it is
+        e.preventDefault();
+    }).on('click', function() {
+        var text = $(this).attr('data-insert');
+
+        if (field && $(field).is(':visible')) {
+            field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
+            $(field).trigger('input');
+        } else {
+            var instance = editor(current());
+
+            if (instance.mode == 'wysiwyg') {
+                instance.insertText(text);
+            } else {
+                instance.setData(instance.getData() + text);
+            }
+
+            changed(current());
+        }
+    });
+
+    // What was typed, also as source
+    function collect() {
+        for (var name in CKEDITOR.instances) {
+            if (CKEDITOR.instances[name].checkDirty()) {
+                changed(name.split('-').pop());
+            }
+
+            CKEDITOR.instances[name].updateElement();
+        }
+    }
+
+    function send(url, button, data, success) {
+        collect();
+
+        $.ajax({
+            url: url.replace(/&amp;/g, '&'),
+            type: 'post',
+            dataType: 'json',
+            data: form.serialize() + (data ? '&' + $.param(data) : ''),
+            beforeSend: function() {
+                $(button).button('loading');
+            },
+            complete: function() {
+                $(button).button('reset');
+            },
+            success: function(json) {
+                form.find('.is-invalid').removeClass('is-invalid');
+                form.find('.invalid-feedback').removeClass('d-block');
+
+                if (json['error']) {
+                    if (json['error']['warning']) {
+                        notice('danger', json['error']['warning']);
+                    }
+
+                    for (var key in json['error']) {
+                        $('#input-' + key).addClass('is-invalid');
+                        $('#error-' + key).html(json['error'][key]).addClass('d-block');
+                    }
+
+                    // To the language with the mistake
+                    var first = Object.keys(json['error']).filter(function(key) {
+                        return key != 'warning';
+                    })[0];
+
+                    if (first) {
+                        bootstrap.Tab.getOrCreateInstance(form.find('[data-language="' + first.split('-').pop() + '"].nav-link')[0]).show();
+                    }
+                } else {
+                    success(json);
+                }
+            },
+            error: function(xhr, status, error) {
+                notice('danger', error || status);
+            }
+        });
+    }
+
+    form.on('submit', function(e) {
+        e.preventDefault();
+
+        send('{{ save }}', $('button[form="form-mail"]'), null, function(json) {
+            saved = true;
+
+            // The page shows which texts are the merchant's own
+            if (json['saved'].length) {
+                try {
+                    sessionStorage.setItem('fc-mail', json['success']);
+                } catch (e) {}
+
+                location.reload();
+            } else {
+                notice('success', json['success']);
+            }
+        });
+    });
+
+    $('[data-reset]').on('click', function() {
+        if (confirm('{{ text_reset_confirm|e('js') }}')) {
+            send('{{ reset }}', this, {language_id: $(this).attr('data-reset')}, function(json) {
+                saved = true;
+
+                try {
+                    sessionStorage.setItem('fc-mail', json['success']);
+                } catch (e) {}
+
+                location.reload();
+            });
+        }
+    });
+
+    $('#button-preview').on('click', function() {
+        send('{{ preview }}', this, {language_id: current()}, function(json) {
+            $('#preview-subject').text(json['subject']);
+            $('#preview-frame').attr('srcdoc', json['html']);
+
+            bootstrap.Modal.getOrCreateInstance($('#modal-preview')[0]).show();
+        });
+    });
+
+    $('#button-test').on('click', function() {
+        if (confirm('{{ text_test_confirm|e('js') }}')) {
+            send('{{ test }}', this, {language_id: current()}, function(json) {
+                notice('success', json['success']);
+            });
+        }
+    });
+
+    try {
+        if (sessionStorage.getItem('fc-mail')) {
+            notice('success', sessionStorage.getItem('fc-mail'));
+            sessionStorage.removeItem('fc-mail');
+        }
+    } catch (e) {}
+
+    $(window).on('beforeunload', function() {
+        if (!saved) {
+            collect();
+        }
+
+        if (!saved && form.find('[id^="input-changed-"]').filter(function() {
+            return this.value == '1';
+        }).length) {
+            return '{{ text_leave|e('js') }}';
+        }
+    });
+})();
+//--></script>
+{{ footer }}

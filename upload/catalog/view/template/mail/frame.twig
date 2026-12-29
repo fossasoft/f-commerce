@@ -1,0 +1,22 @@
+{# What is around the emails of Design > Emails. The other emails have their own. #}
+<table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; border: 0; background-color: #f4f4f5;">
+  <tbody>
+    <tr>
+      <td style="padding: 24px 12px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 640px; margin: 0 auto; border: 0;">
+          <tbody>
+            <tr>
+              <td style="padding: 8px 0 20px; text-align: center;">{{ shop_logo }}</td>
+            </tr>
+            <tr>
+              <td style="padding: 28px; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px;">{{ content }}</td>
+            </tr>
+            <tr>
+              <td style="padding: 20px 0 8px; font-size: 12px; text-align: center; color: #52525b;"><a href="{{ store_url }}" style="color: #52525b;">{{ store }}</a><br/>{{ store_address }}<br/>{{ store_email }}{% if store_telephone %}, {{ store_telephone }}{% endif %}</td>
+            </tr>
+          </tbody>
+        </table>
+      </td>
+    </tr>
+  </tbody>
+</table>

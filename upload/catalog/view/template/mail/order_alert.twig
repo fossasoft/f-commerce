@@ -6,6 +6,7 @@
 <br/>
 {{ text_product }}<br/>
 <br/>
+{# block: products_list #}
 {% for product in products %}
 {{ product.quantity }}x {{ product.name }} ({{ product.model }}) {{ product.total }}<br/>
 {% if product.option %}
@@ -14,13 +15,17 @@
 {% endfor %}
 {% endif %}
 {% endfor %}
+{# /block #}
 <br/>
 {{ text_total }}<br/>
 <br/>
+{# block: totals_list #}
 {% for total in totals %}
 {{ total.title }}: {{ total.value }}<br/>
 {% endfor %}
+{# /block #}
 <br/>
+{# block: business_list #}
 {% if business %}
 {{ text_business }}<br/>
 <br/>
@@ -29,6 +34,7 @@
 {% endfor %}
 <br/>
 {% endif %}
+{# /block #}
 {% if comment %}
 {{ text_comment }}<br/>
 <br/>

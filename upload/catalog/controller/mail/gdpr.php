@@ -58,6 +58,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 
 		$data['confirm'] = $this->url->link('information/gdpr.success', 'language=' . $this->config->get('config_language') . '&code=' . $code, true);
 
+		$data['email'] = $email;
 		$data['ip'] = fc_get_ip();
 
 		$data['store_name'] = $store_name;
@@ -77,8 +78,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 			$mail->setTo($email);
 			$mail->setFrom($this->config->get('config_email'));
 			$mail->setSender($store_name);
-			$mail->setSubject(sprintf($this->language->get('text_subject'), $store_name));
-			$mail->setHtml($this->load->view('mail/gdpr', $data));
+			(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/gdpr', $data, sprintf($this->language->get('text_subject'), $store_name));
 			$mail->sendLater();
 		}
 	}
@@ -173,10 +173,13 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 
 			if ($customer_info) {
 				$data['text_hello'] = sprintf($this->language->get('mail_text_hello'), html_entity_decode($customer_info['firstname'], ENT_QUOTES, 'UTF-8'));
+				$data['customer'] = $customer_info['firstname'];
 			} else {
 				$data['text_hello'] = sprintf($this->language->get('mail_text_hello'), $this->language->get('mail_text_user'));
+				$data['customer'] = $this->language->get('mail_text_user');
 			}
 
+			$data['email'] = $gdpr_info['email'];
 			$data['store_name'] = $store_name;
 			$data['store_url'] = $store_url;
 			$data['contact'] = $store_url . 'index.php?route=information/contact';
@@ -195,8 +198,7 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($gdpr_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/gdpr_delete', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/gdpr_delete', $data, $subject, ['language_id' => (int)$gdpr_info['language_id'], 'store_id' => (int)$gdpr_info['store_id']]);
 				$mail->sendLater();
 			}
 		}

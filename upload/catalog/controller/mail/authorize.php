@@ -36,6 +36,9 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 			$data['code'] = $code;
 			$data['ip'] = fc_get_ip();
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
 			$data['store'] = html_entity_decode($this->config->get('config_name'), ENT_QUOTES, 'UTF-8');
 
 			if ($this->config->get('config_mail_engine')) {
@@ -52,8 +55,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($this->customer->getEmail());
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($this->config->get('config_name'));
-				$mail->setSubject($this->language->get('text_subject'));
-				$mail->setHtml($this->load->view('mail/authorize', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/authorize', $data, $this->language->get('text_subject'));
 				$mail->sendLater();
 			}
 		}
@@ -101,6 +103,9 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 
 			$data['reset'] = $this->url->link('account/authorize.unlock', 'email=' . $customer_info['email'] . '&code=' . $code, true);
 			$data['ip'] = fc_get_ip();
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
 			$data['store'] = html_entity_decode($this->config->get('config_name'), ENT_QUOTES, 'UTF-8');
 
 			if ($this->config->get('config_mail_engine')) {
@@ -117,8 +122,7 @@ class Authorize extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($customer_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($this->config->get('config_name'));
-				$mail->setSubject($this->language->get('text_subject'));
-				$mail->setHtml($this->load->view('mail/authorize_reset', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/authorize_reset', $data, $this->language->get('text_subject'));
 				$mail->sendLater();
 			}
 		}

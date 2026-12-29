@@ -1,0 +1,62 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <p class="text-muted">{{ text_intro }}</p>
+    {% if off %}
+      <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {% if setting %}<a href="{{ setting }}" class="alert-link">{{ text_off }}</a>{% else %}{{ text_off }}{% endif %}</div>
+    {% endif %}
+    {% for group in groups %}
+      <section id="mail-{{ group.code }}" class="card mb-3">
+        <div class="card-header"><h2 class="h6 mb-0">{{ group.name }}</h2></div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th>{{ column_mail }}</th>
+                  <th style="width: 12%;">{{ column_to }}</th>
+                  <th style="width: 20%;">{{ column_text }}</th>
+                  <th class="text-end" style="width: 1px;">{{ column_action }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for mail in group.mails %}
+                  <tr>
+                    <td>
+                      <a href="{{ mail.edit }}" class="fw-bold">{{ mail.name }}</a>
+                      {% if mail.help %}<div class="text-muted">{{ mail.help }}</div>{% endif %}
+                      {% if mail.variants %}
+                        <details class="mt-2"{% if mail.open %} open{% endif %}>
+                          <summary>{{ text_status }}</summary>
+                          <div class="d-flex flex-wrap gap-2 mt-2">
+                            {% for variant in mail.variants %}
+                              <a href="{{ variant.edit }}" class="btn btn-sm {% if variant.own %}btn-primary{% else %}btn-light{% endif %}"{% if variant.own %} title="{{ text_own }}: {{ variant.own }}"{% endif %}>{{ variant.name }}</a>
+                            {% endfor %}
+                          </div>
+                        </details>
+                      {% endif %}
+                    </td>
+                    <td>{{ mail.to }}</td>
+                    <td>{% if mail.own %}<span class="badge bg-success">{{ text_own }}</span> {{ mail.own }}{% else %}<span class="text-muted">{{ text_standard }}</span>{% endif %}</td>
+                    <td class="text-end"><a href="{{ mail.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" aria-label="{{ button_edit }}: {{ mail.name }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{{ footer }}

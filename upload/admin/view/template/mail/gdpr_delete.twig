@@ -12,10 +12,11 @@
     </thead>
     <tbody>
       <tr>
-        <td style="text-align: center; border-bottom: 1px solid #ddd;"><h1>{{ text_request }}</h1></td>
+        <td style="text-align: center; border-bottom: 1px solid #ddd;">{# edit #}<h1>{{ text_request }}</h1>{# /edit #}</td>
       </tr>
       <tr>
         <td style="line-height: 1.8;">
+          {# edit #}
           <p>{{ text_hello }}</p>
           <p>{{ text_delete }}</p>
           <p>{{ text_contact }}</p>
@@ -27,7 +28,8 @@
             {{ text_thanks }}
             <br/>
             <strong>{{ store_name }}</strong>
-          </p></td>
+          </p>
+          {# /edit #}</td>
       </tr>
     </tbody>
   </table>

@@ -4095,6 +4095,56 @@ function fc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'mail_template',
+		'field' => [
+			[
+				'name'           => 'mail_template_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name' => 'code',
+				'type' => 'varchar(128)'
+			],
+			[
+				'name'    => 'variant',
+				'type'    => 'varchar(32)',
+				'default' => ''
+			],
+			[
+				'name' => 'language_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'subject',
+				'type' => 'varchar(255)'
+			],
+			[
+				'name' => 'message',
+				'type' => 'mediumtext'
+			],
+			[
+				'name'    => 'frame',
+				'type'    => 'tinyint(1)',
+				'default' => '1'
+			],
+			[
+				'name' => 'date_modified',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'mail_template_id'
+		],
+		'index'   => [
+			['name' => 'code_variant_language', 'key' => ['code', 'variant', 'language_id'], 'unique' => true]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'manufacturer',
 		'field' => [
 			[

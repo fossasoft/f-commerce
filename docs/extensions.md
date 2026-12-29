@@ -153,6 +153,10 @@ For a custom icon, put `icon.png` or `icon.webp` next to `install.json`. Use a s
 | `update` | Where updates come from: `github:owner/repository` or an `https://` address of a JSON file |
 | `github` | Short for `"update": "github:..."`: just `owner/repository` |
 
+### Emails
+
+From f-commerce 3.6.0, an extension can put its emails in **Design > Emails**, so that the shop can change their text. [How](emails.md#for-developers)
+
 ### A settings page
 
 From f-commerce 2.5.0, `Fcommerce\System\Library\SettingForm` makes a settings page with tabs from a list of fields, so an extension needs no form template of its own:

@@ -45,6 +45,9 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 
 		$data['login'] = $this->url->link('account/affiliate', 'language=' . $this->config->get('config_language'), true);
 
+		$data['firstname'] = $this->customer->isLogged() ? $this->customer->getFirstName() : $args[1]['firstname'];
+		$data['lastname'] = $this->customer->isLogged() ? $this->customer->getLastName() : $args[1]['lastname'];
+		$data['email'] = $this->customer->isLogged() ? $this->customer->getEmail() : $args[1]['email'];
 		$data['store'] = $store_name;
 		$data['store_url'] = $this->config->get('config_url');
 
@@ -68,8 +71,7 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 
 			$mail->setFrom($this->config->get('config_email'));
 			$mail->setSender($store_name);
-			$mail->setSubject($subject);
-			$mail->setHtml($this->load->view('mail/affiliate', $data));
+			(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/affiliate', $data, $subject);
 			$mail->sendLater();
 		}
 	}
@@ -110,7 +112,7 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 				$data['telephone'] = $args[1]['telephone'];
 			}
 
-			$data['website'] = html_entity_decode($args[1]['website'], ENT_QUOTES, 'UTF-8');
+			$data['website'] = $args[1]['website'];
 			$data['company'] = $args[1]['company'];
 
 			// Customer Group
@@ -141,8 +143,7 @@ class Affiliate extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($this->config->get('config_email'));
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/affiliate_alert', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/affiliate_alert', $data, $subject);
 				$mail->sendLater();
 
 				// Send to additional alert emails if new affiliate email is enabled

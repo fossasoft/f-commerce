@@ -83,6 +83,12 @@ class Transaction extends \Fcommerce\System\Engine\Controller {
 			$data['text_received'] = sprintf($this->language->get('mail_text_received'), $this->currency->format($amount, $this->config->get('config_currency')));
 			$data['text_total'] = sprintf($this->language->get('mail_text_total'), $this->currency->format($this->model_customer_customer->getTransactionTotal($customer_id), $this->config->get('config_currency')));
 
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
+			$data['description'] = $description;
+			$data['amount'] = $this->currency->format($amount, $this->config->get('config_currency'));
+			$data['total'] = $this->currency->format($this->model_customer_customer->getTransactionTotal($customer_id), $this->config->get('config_currency'));
 			$data['store'] = $store_name;
 			$data['store_url'] = $store_url;
 
@@ -100,8 +106,7 @@ class Transaction extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($customer_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/transaction', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/transaction', $data, $subject, ['language_id' => (int)$customer_info['language_id'], 'store_id' => (int)$customer_info['store_id']]);
 				$mail->send();
 			}
 		}

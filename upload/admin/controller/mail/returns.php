@@ -66,7 +66,7 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 				// Send the email in the correct language
 				$this->load->model('localisation/language');
 
-				$language_info = $this->model_localisation_language->getLanguage($return_info['language_id']);
+				$language_info = $this->model_localisation_language->getLanguage((int)$return_info['language_id'] ?: (int)($order_info['language_id'] ?? 0));
 
 				if ($language_info) {
 					$language_code = $language_info['code'];
@@ -82,6 +82,20 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 				$data['return_id'] = $return_id;
 				$data['date_added'] = date($this->language->get('date_format_short'), strtotime($return_info['date_modified']));
 				$data['return_status'] = $return_info['return_status'];
+
+				// Its name in the language of the customer
+				if ($language_info) {
+					$return_status_query = $this->db->query("SELECT `name` FROM `" . DB_PREFIX . "return_status` WHERE `return_status_id` = '" . (int)$return_status_id . "' AND `language_id` = '" . (int)$language_info['language_id'] . "'");
+
+					if ($return_status_query->num_rows) {
+						$data['return_status'] = $return_status_query->row['name'];
+					}
+				}
+
+				foreach (['firstname', 'lastname', 'email', 'telephone', 'order_id', 'product', 'model', 'quantity', 'return_action'] as $key) {
+					$data[$key] = $return_info[$key] ?? '';
+				}
+
 				$data['comment'] = nl2br($comment);
 
 				$data['store'] = $store_name;
@@ -101,8 +115,7 @@ class Returns extends \Fcommerce\System\Engine\Controller {
 					$mail->setTo($return_info['email']);
 					$mail->setFrom($this->config->get('config_email'));
 					$mail->setSender($store_name);
-					$mail->setSubject($subject);
-					$mail->setHtml($this->load->view('mail/returns', $data));
+					(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/returns', $data, $subject, ['language_id' => (int)($language_info['language_id'] ?? 0), 'store_id' => (int)($order_info['store_id'] ?? 0), 'variant' => $return_status_id]);
 					$mail->send();
 				}
 			}

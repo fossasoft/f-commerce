@@ -180,6 +180,14 @@ class Contact extends \Fcommerce\System\Engine\Controller {
 				$mail->setSender(html_entity_decode($post_info['name'], ENT_QUOTES, 'UTF-8'));
 				$mail->setSubject(html_entity_decode(sprintf($this->language->get('email_subject'), $post_info['name']), ENT_QUOTES, 'UTF-8'));
 				$mail->setText($post_info['enquiry']);
+
+				$own = (new \Fcommerce\System\Library\MailTemplate($this->registry))->get('mail/contact', ['name' => $post_info['name'], 'email' => $post_info['email'], 'enquiry' => nl2br($post_info['enquiry'])]);
+
+				if ($own) {
+					$mail->setSubject($own['subject']);
+					$mail->setHtml($own['html']);
+				}
+
 				$mail->send();
 			}
 

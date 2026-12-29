@@ -56,6 +56,9 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 			$data['reset'] = '<a href="' . $reset_url . '">' . $reset_url . '</a>';
 			$data['ip'] = fc_get_ip();
 
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
 			$data['store'] = $store_name;
 			$store_url = $this->config->get('config_url');
 			$data['store_url'] = '<a href="' . $store_url . '">' . $store_url . '</a>';
@@ -74,8 +77,7 @@ class Forgotten extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($customer_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/forgotten', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/forgotten', $data, $subject);
 				// Sent after the page, so the answer takes as long whether or not the email address has an account
 				fc_defer(static function () use ($mail): void {
 					$mail->sendLater();

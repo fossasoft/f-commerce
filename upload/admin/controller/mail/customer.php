@@ -87,6 +87,9 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 
 			$data['login'] = $store_url . 'index.php?route=account/login';
 
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
 			$data['store'] = $store_name;
 			$data['store_url'] = $store_url;
 
@@ -104,8 +107,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($customer_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/customer_approve', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/customer_approve', $data, $subject, ['language_id' => (int)$customer_info['language_id'], 'store_id' => (int)$customer_info['store_id']]);
 				$mail->send();
 			}
 		}
@@ -192,6 +194,9 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 
 			$data['contact'] = $store_url . 'index.php?route=information/contact';
 
+			$data['firstname'] = $customer_info['firstname'];
+			$data['lastname'] = $customer_info['lastname'];
+			$data['email'] = $customer_info['email'];
 			$data['store'] = $store_name;
 			$data['store_url'] = $store_url;
 
@@ -209,8 +214,7 @@ class Customer extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($customer_info['email']);
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender($store_name);
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/customer_deny', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/customer_deny', $data, $subject, ['language_id' => (int)$customer_info['language_id'], 'store_id' => (int)$customer_info['store_id']]);
 				$mail->send();
 			}
 		}

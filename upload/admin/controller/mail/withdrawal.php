@@ -46,6 +46,7 @@ class Withdrawal extends \Fcommerce\System\Engine\Controller {
 
 		$data['store'] = $value('config_name');
 		$data['text_received'] = sprintf($data['text_received'], $withdrawal_info['order_number'], date($data['date_format_short'], strtotime($withdrawal_info['date_added'])));
+		$data['date_added'] = date($data['date_format_short'], strtotime($withdrawal_info['date_added']));
 		$data['text_status'] = $data['text_status_' . $withdrawal_info['status']] ?? '';
 		$data['comment'] = nl2br($withdrawal_info['comment']);
 
@@ -62,8 +63,7 @@ class Withdrawal extends \Fcommerce\System\Engine\Controller {
 			$mail->setTo($withdrawal_info['email']);
 			$mail->setFrom($value('config_email'));
 			$mail->setSender($data['store']);
-			$mail->setSubject(sprintf($data['text_subject'], $data['store'], $withdrawal_info['order_number']));
-			$mail->setHtml($this->load->view('mail/withdrawal', $data + $withdrawal_info));
+			(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/withdrawal', $data + $withdrawal_info, sprintf($data['text_subject'], $data['store'], $withdrawal_info['order_number']), ['language_id' => (int)$withdrawal_info['language_id'], 'store_id' => (int)$withdrawal_info['store_id'], 'variant' => $withdrawal_info['status']]);
 
 			return $mail->send();
 		} catch (\Throwable $e) {

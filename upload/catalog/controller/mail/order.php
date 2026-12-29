@@ -158,17 +158,11 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		// Consumers can withdraw, companies not
 		$data['withdrawal'] = $this->feature->in('withdrawal', (int)$order_info['store_id'], 'email') && !$order_info['business'] ? $order_info['store_url'] . 'index.php?route=account/withdrawal&language=' . $language_code . '&order_id=' . $order_info['order_id'] : '';
-		$data['text_withdrawal_help'] = sprintf($this->language->get('mail_text_withdrawal_help'), (int)$this->config->get('config_withdrawal_days') ?: 14);
+		$data['withdrawal_days'] = (int)$this->config->get('config_withdrawal_days') ?: 14;
+		$data['text_withdrawal_help'] = sprintf($this->language->get('mail_text_withdrawal_help'), $data['withdrawal_days']);
 
 		$data['order_id'] = $order_info['order_id'];
 		$data['date_added'] = date($this->language->get('date_format_short'), strtotime($order_info['date_added']));
-		$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language, $language_code);
-		$data['text_business'] = $this->language->get('business_text_invoice');
-		$data['payment_method'] = $order_info['payment_method']['name'] ?? '';
-		$data['shipping_method'] = $order_info['shipping_method']['name'] ?? '';
-		$data['email'] = $order_info['email'];
-		$data['telephone'] = $order_info['telephone'];
-		$data['ip'] = $order_info['ip'];
 
 		$order_status_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_status` WHERE `order_status_id` = '" . (int)$order_status_id . "' AND `language_id` = '" . (int)$order_info['language_id'] . "'");
 
@@ -185,6 +179,78 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		} else {
 			$data['instruction'] = '';
 		}
+
+		$data = $this->details($order_info, $order_products, $language_code) + $data;
+
+		// Setting
+		$this->load->model('setting/setting');
+
+		$from = $this->model_setting_setting->getValue('config_email', $order_info['store_id']);
+
+		if (!$from) {
+			$from = $this->config->get('config_email');
+		}
+
+		if ($this->config->get('config_mail_engine')) {
+			$mail_option = [
+				'parameter'     => $this->config->get('config_mail_parameter'),
+				'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
+				'smtp_username' => html_entity_decode($this->config->get('config_mail_smtp_username'), ENT_QUOTES, 'UTF-8'),
+				'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
+				'smtp_port'     => $this->config->get('config_mail_smtp_port'),
+				'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
+			];
+
+			$mail = new \Fcommerce\System\Library\Mail($this->config->get('config_mail_engine'), $mail_option);
+			$mail->setTo($order_info['email']);
+			$mail->setFrom($from);
+			$mail->setSender($store_name);
+			$data['legal'] = $this->legal($order_info, $language_code);
+
+			// Design > Emails, or the template of the theme
+			$own = (new \Fcommerce\System\Library\MailTemplate($this->registry))->get('mail/order_add', $data, ['language_id' => (int)$order_info['language_id'], 'store_id' => (int)$order_info['store_id'], 'variant' => $order_status_id]);
+
+			$mail->setSubject($own ? $own['subject'] : $subject);
+
+			$html = $own ? $own['html'] : $this->load->view('mail/order_add', $data);
+
+			// A theme with its own email from before does not have it, and a text of the merchant does not either
+			if ($data['legal'] !== '' && !str_contains($html, 'data-fc-legal')) {
+				$end = strripos($html, '</body>');
+
+				$html = $end === false ? $html . $data['legal'] : substr_replace($html, $data['legal'], $end, 0);
+			}
+
+			$mail->setHtml($html);
+			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
+			$store_id = (int)$order_info['store_id'];
+			$mail->sendLater(static fn (bool $sent) => $health->record('order_mail', $store_id, $sent ? 'ok' : 'failed'));
+		}
+	}
+
+	/**
+	 * What is in an order: who, how, where and which products
+	 *
+	 * @param array<string, mixed>             $order_info
+	 * @param array<int, array<string, mixed>> $order_products
+	 * @param string                           $language_code
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function details(array $order_info, array $order_products, string $language_code): array {
+		$this->load->language('mail/order_add', 'order_mail', $language_code);
+
+		$data = [];
+
+		foreach (['firstname', 'lastname', 'email', 'telephone', 'ip'] as $key) {
+			$data[$key] = $order_info[$key];
+		}
+
+		$data['payment_method'] = $order_info['payment_method']['name'] ?? '';
+		$data['shipping_method'] = $order_info['shipping_method']['name'] ?? '';
+		$data['order_total'] = $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value']);
+		$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language, $language_code);
+		$data['text_business'] = $this->language->get('business_text_invoice');
 
 		// Payment Address
 		if ($order_info['payment_address_format']) {
@@ -297,30 +363,27 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 			$description = '';
 
-			// Order
-			$this->load->model('checkout/order');
-
 			$subscription_info = $this->model_checkout_order->getSubscription($order_info['order_id'], $order_product['order_product_id']);
 
 			if ($subscription_info) {
 				if ($subscription_info['trial_status']) {
 					$trial_price = $this->currency->format($subscription_info['trial_price'] + ($this->config->get('config_tax') ? $subscription_info['trial_tax'] : 0), $order_info['currency_code'], $order_info['currency_value']);
 					$trial_cycle = $subscription_info['trial_cycle'];
-					$trial_frequency = $this->language->get('text_' . $subscription_info['trial_frequency']);
+					$trial_frequency = $this->language->get('order_mail_text_' . $subscription_info['trial_frequency']);
 					$trial_duration = $subscription_info['trial_duration'];
 
-					$description .= sprintf($this->language->get('text_subscription_trial'), $trial_price, $trial_cycle, $trial_frequency, $trial_duration);
+					$description .= sprintf($this->language->get('order_mail_text_subscription_trial'), $trial_price, $trial_cycle, $trial_frequency, $trial_duration);
 				}
 
 				$price = $this->currency->format($subscription_info['price'] + ($this->config->get('config_tax') ? $subscription_info['tax'] : 0), $order_info['currency_code'], $order_info['currency_value']);
 				$cycle = $subscription_info['cycle'];
-				$frequency = $this->language->get('text_' . $subscription_info['frequency']);
+				$frequency = $this->language->get('order_mail_text_' . $subscription_info['frequency']);
 				$duration = $subscription_info['duration'];
 
 				if ($duration) {
-					$description .= sprintf($this->language->get('text_subscription_duration'), $price, $cycle, $frequency, $duration);
+					$description .= sprintf($this->language->get('order_mail_text_subscription_duration'), $price, $cycle, $frequency, $duration);
 				} else {
-					$description .= sprintf($this->language->get('text_subscription_cancel'), $price, $cycle, $frequency);
+					$description .= sprintf($this->language->get('order_mail_text_subscription_cancel'), $price, $cycle, $frequency);
 				}
 			}
 
@@ -338,49 +401,12 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$order_totals = $this->model_checkout_order->getTotals($order_info['order_id']);
 
 		foreach ($order_totals as $order_total) {
-			$data['totals'][] = ['text' => $this->currency->format($order_total['value'], $order_info['currency_code'], $order_info['currency_value'])] + $order_total;
+			$text = $this->currency->format($order_total['value'], $order_info['currency_code'], $order_info['currency_value']);
+
+			$data['totals'][] = ['text' => $text] + $order_total;
 		}
 
-		// Setting
-		$this->load->model('setting/setting');
-
-		$from = $this->model_setting_setting->getValue('config_email', $order_info['store_id']);
-
-		if (!$from) {
-			$from = $this->config->get('config_email');
-		}
-
-		if ($this->config->get('config_mail_engine')) {
-			$mail_option = [
-				'parameter'     => $this->config->get('config_mail_parameter'),
-				'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
-				'smtp_username' => html_entity_decode($this->config->get('config_mail_smtp_username'), ENT_QUOTES, 'UTF-8'),
-				'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
-				'smtp_port'     => $this->config->get('config_mail_smtp_port'),
-				'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
-			];
-
-			$mail = new \Fcommerce\System\Library\Mail($this->config->get('config_mail_engine'), $mail_option);
-			$mail->setTo($order_info['email']);
-			$mail->setFrom($from);
-			$mail->setSender($store_name);
-			$mail->setSubject($subject);
-			$data['legal'] = $this->legal($order_info, $language_code);
-
-			$html = $this->load->view('mail/order_add', $data);
-
-			// A theme with its own email from before does not have it
-			if ($data['legal'] !== '' && !str_contains($html, 'data-fc-legal')) {
-				$end = strripos($html, '</body>');
-
-				$html = $end === false ? $html . $data['legal'] : substr_replace($html, $data['legal'], $end, 0);
-			}
-
-			$mail->setHtml($html);
-			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
-			$store_id = (int)$order_info['store_id'];
-			$mail->sendLater(static fn (bool $sent) => $health->record('order_mail', $store_id, $sent ? 'ok' : 'failed'));
-		}
+		return $data;
 	}
 
 	/**
@@ -485,7 +511,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$data['link'] = '';
 		}
 
-		$data['comment'] = strip_tags($comment);
+		$data['comment'] = nl2br(strip_tags($comment));
+
+		// For the texts of Design > Emails
+		$data += $this->details($order_info, $this->model_checkout_order->getProducts($order_info['order_id']), $language_code);
 
 		// Store
 		$data['store'] = $store_name;
@@ -514,8 +543,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$mail->setTo($order_info['email']);
 			$mail->setFrom($from);
 			$mail->setSender($store_name);
-			$mail->setSubject($subject);
-			$mail->setHtml($this->load->view('mail/order_history', $data));
+			(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/order_history', $data, $subject, ['language_id' => (int)$order_info['language_id'], 'store_id' => (int)$order_info['store_id'], 'variant' => $order_status_id]);
 			$health = new \Fcommerce\System\Library\ShopHealth($this->registry);
 			$store_id = (int)$order_info['store_id'];
 			$mail->sendLater(static fn (bool $sent) => $health->record('order_mail', $store_id, $sent ? 'ok' : 'failed'));
@@ -651,6 +679,9 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 			$data['comment'] = nl2br($order_info['comment']);
 
+			// For the texts of Design > Emails
+			$data += $this->details($order_info, $order_products, (string)$this->config->get('config_language'));
+
 			$data['store'] = html_entity_decode($order_info['store_name'], ENT_QUOTES, 'UTF-8');
 			$data['store_url'] = $order_info['store_url'];
 
@@ -668,8 +699,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				$mail->setTo($this->config->get('config_email'));
 				$mail->setFrom($this->config->get('config_email'));
 				$mail->setSender(html_entity_decode($order_info['store_name'], ENT_QUOTES, 'UTF-8'));
-				$mail->setSubject($subject);
-				$mail->setHtml($this->load->view('mail/order_alert', $data));
+				(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/order_alert', $data, $subject, ['store_id' => (int)$order_info['store_id']]);
 				$mail->sendLater();
 
 				// Send to additional alert emails

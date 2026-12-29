@@ -47,8 +47,7 @@ class Import extends \Fcommerce\System\Engine\Controller {
 		$mail->setTo($row['setting']['email'] ?: $text('config_email'));
 		$mail->setFrom($text('config_email'));
 		$mail->setSender($data['store']);
-		$mail->setSubject(sprintf($data[$data['problem'] ? 'text_subject_problem' : 'text_subject_done'], $data['store'], $row['name']));
-		$mail->setHtml($this->load->view('mail/import', $data));
+		(new \Fcommerce\System\Library\MailTemplate($this->registry))->write($mail, 'mail/import', $data, sprintf($data[$data['problem'] ? 'text_subject_problem' : 'text_subject_done'], $data['store'], $row['name']), ['variant' => $data['problem'] ? 'problem' : 'done']);
 
 		return $mail->send();
 	}
