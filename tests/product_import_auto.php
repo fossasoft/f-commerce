@@ -273,8 +273,9 @@ echo "\nAutomatic imports\n";
 		$other = (int)value('SELECT MAX(product_batch_id) FROM fc_product_batch');
 		$sales($head . "AU-1;Automatic 1;14;;1\nAU-2;Automatic 2;12;;1\n");
 		sql("UPDATE fc_product SET price = 0.01 WHERE model = 'AU-1'");
-		sql("UPDATE fc_product_batch SET state = 'done', date_modified = NOW() WHERE product_batch_id = " . $other);
 		$begun = json_decode(value('SELECT setting FROM fc_product_batch WHERE product_batch_id = ' . $row('Sales')['product_batch_id']), true)['begun'];
+		// The shop has its own time zone: NOW() of this test is another time
+		sql("UPDATE fc_product_batch SET state = 'done', date_modified = '" . $begun . "' WHERE product_batch_id = " . $other);
 		$batch = (int)$row('Sales')['product_batch_id'];
 		sleep(1);
 		$night(false);
