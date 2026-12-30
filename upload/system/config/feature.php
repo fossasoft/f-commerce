@@ -18,6 +18,9 @@
  * An extension adds its own with the same kind of file, extension/<code>/system/config/feature.php. See docs/features.md.
  */
 return [
+	'back_stock' => ['group' => 'product', 'default' => false],
+	'low_stock' => ['group' => 'product', 'default' => false, 'global' => true],
+	'shipment' => ['group' => 'order', 'default' => false],
 	// What EU law asks for when a shop sells to consumers
 	'withdrawal' => [
 		'group'   => 'eu',

@@ -650,7 +650,11 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				$order_info = $this->model_checkout_order->getOrder($order_id);
 
 				if ($order_info) {
-					$this->model_checkout_order->editOrder($order_id, $order_data);
+					try {
+						$this->model_checkout_order->editOrder($order_id, $order_data);
+					} catch (\DomainException $e) {
+						return ['error' => ['warning' => $this->language->get('error_order_records')]];
+					}
 				}
 			}
 

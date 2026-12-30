@@ -3,12 +3,13 @@
   <div class="page-header">
     <div class="container-fluid">
       <div class="float-end">
-        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-order').toggleClass('d-none');" class="btn btn-light d-lg-none"><i class="fa-solid fa-filter"></i></button>
-        <button type="submit" id="button-invoice" form="form-order" formaction="{{ invoice }}" formtarget="_blank" data-bs-toggle="tooltip" title="{{ button_invoice_print }}" class="btn btn-info"><i class="fa-solid fa-print"></i></button>
-        <button type="submit" id="button-shipping" form="form-order" formaction="{{ shipping }}" formtarget="_blank" data-bs-toggle="tooltip" title="{{ button_shipping_print }}" class="btn btn-info"><i class="fa-solid fa-truck"></i></button>
-        <button type="button" id="button-status" data-bs-toggle="tooltip" title="{{ button_status }}" class="btn btn-light"><i class="fa-solid fa-list-check"></i></button>
-        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
-        <button type="submit" data-fc-toggle="ajax" form="form-order" formaction="{{ delete }}"  data-bs-toggle="tooltip" title="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" aria-label="{{ button_filter }}" onclick="$('#filter-order').toggleClass('d-none');" class="btn btn-light {% if layout.position == 'right' %}d-lg-none{% elseif layout.position == 'top' %}d-none{% endif %}" ><i class="fa-solid fa-filter"></i></button>
+        <button type="submit" id="button-invoice" form="form-order" formaction="{{ invoice }}" formtarget="_blank" data-bs-toggle="tooltip" title="{{ button_invoice_print }}" aria-label="{{ button_invoice_print }}" class="btn btn-info"><i class="fa-solid fa-print"></i></button>
+        <button type="submit" id="button-shipping" form="form-order" formaction="{{ shipping }}" formtarget="_blank" data-bs-toggle="tooltip" title="{{ button_shipping_print }}" aria-label="{{ button_shipping_print }}" class="btn btn-info"><i class="fa-solid fa-truck"></i></button>
+        <button type="button" id="button-layout" data-bs-toggle="modal" data-bs-target="#modal-layout" title="{{ text_customise }}" aria-label="{{ text_customise }}" class="btn btn-light"><i class="fa-solid fa-table-list"></i></button>
+        <button type="button" id="button-status" data-bs-toggle="tooltip" title="{{ button_status }}" aria-label="{{ button_status }}" class="btn btn-light"><i class="fa-solid fa-list-check"></i></button>
+        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" aria-label="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <button type="submit" data-fc-toggle="ajax" form="form-order" formaction="{{ delete }}"  data-bs-toggle="tooltip" title="{{ button_delete }}" aria-label="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
       </div>
       <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
@@ -20,11 +21,11 @@
   </div>
   <div class="container-fluid">
     <div class="row">
-      <div id="filter-order" class="col-lg-3 col-md-12 order-lg-last d-none d-lg-block mb-3">
+      <div id="filter-order" class="{% if layout.position == 'right' %}col-lg-3 col-md-12 order-lg-last d-none d-lg-block{% elseif layout.position == 'hidden' %}col-12 d-none{% else %}col-12{% endif %} mb-3">
         <div class="card">
           <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
           <div class="card-body">
-            <form id="form-filter">
+            <form id="form-filter" {% if layout.position == 'top' %}class="row row-cols-1 row-cols-md-3 row-cols-xl-4"{% endif %}>
               <div class="mb-3">
                 <label for="input-order-id" class="form-label">{{ entry_order_id }}</label>
                 <input type="text" name="filter_order_id" value="{{ filter_order_id }}" placeholder="{{ entry_order_id }}" id="input-order-id" class="form-control"/>
@@ -77,13 +78,13 @@
               <div class="text-end">
                 {% if record_list_manager %}<a class="btn btn-outline-secondary" href="{{ record_list_manager }}">{{ record_list_manage }}</a>{% endif %}
                 <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
-                <button type="reset" data-bs-toggle="tooltip" title="{{ button_reset }}" class="btn btn-outline-secondary"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+                <button type="reset" data-bs-toggle="tooltip" title="{{ button_reset }}" aria-label="{{ button_reset }}" class="btn btn-outline-secondary"><i class="fa-solid fa-filter-circle-xmark"></i></button>
               </div>
             </form>
           </div>
         </div>
       </div>
-      <div class="col-lg-9 col-md-12">
+      <div class="{% if layout.position == 'right' %}col-lg-9 {% endif %}col-12" >
         <div class="card">
           <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
           <div id="order" class="card-body">{{ list }}</div>
@@ -281,4 +282,5 @@ $('input[name^=\'selected\']').on('change', function() {
 
 $('#button-shipping, #button-invoice').prop('disabled', true);
 //--></script>
+{% include '@application/sale/order_layout.twig' %}
 {{ footer }}

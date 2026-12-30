@@ -258,3 +258,6 @@ $_['text_price_sale'] = 'In the sale, customers see %s as the old price: the low
 $_['text_price_no_sale'] = 'The shop does not show this price as a sale, because the product cost %s in the 30 days before.';
 $_['text_price_unknown'] = 'The shop does not know what this product cost before the sale. Customers see the normal price as the old price: check that you really sold it at that price.';
 $_['help_price_history'] = 'What the default customer group paid. The shop keeps every price for two years, and uses it for the old price in a sale.';
+
+$_['text_low_stock'] = 'Low stock';
+$_['entry_low_threshold'] = 'Low stock threshold (0 uses shop setting)';

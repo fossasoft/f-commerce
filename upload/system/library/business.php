@@ -77,18 +77,16 @@ class Business {
 	}
 
 	/**
-	 * Lines to show in an order, an email or on paper
+	 * Lines to show in an order, an email or on paper. Load common/business with the prefix business before it, with
+	 * load->language(), so the texts of a language pack are used.
 	 *
 	 * @param array<string, mixed> $data
 	 * @param object               $language the language library
-	 * @param string               $code     another language than the page's, for an email
 	 *
 	 * @return array<int, array{name: string, value: string}>
 	 */
-	public static function lines(array $data, object $language, string $code = ''): array {
+	public static function lines(array $data, object $language): array {
 		$lines = [];
-
-		$language->load('common/business', 'business', $code);
 
 		foreach (self::FIELDS as $field) {
 			if (!empty($data[$field])) {

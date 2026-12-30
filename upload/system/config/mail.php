@@ -21,6 +21,22 @@
 $order = ['firstname', 'lastname', 'email', 'telephone', 'ip', 'order_id', 'date_added', 'order_status', 'order_total', 'payment_method', 'shipping_method', 'payment_address', 'shipping_address', 'comment'];
 
 return [
+	'catalog/mail/low_stock' => [
+		'group' => 'shop',
+		'to' => 'shop',
+		'subject' => ['text_subject', ['store']]
+	],
+	'catalog/mail/back_stock' => [
+		'group' => 'shop',
+		'to' => 'customer',
+		'subject' => ['text_subject', ['store']],
+		'required' => ['unsubscribe', 'link']
+	],
+	'admin/mail/shipment' => [
+		'group' => 'order',
+		'to' => 'customer',
+		'subject' => ['text_subject', ['store']]
+	],
 	// Orders
 	'catalog/mail/order_add' => [
 		'group'   => 'order',

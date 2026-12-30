@@ -52,6 +52,7 @@ $put($pack . 'catalog/language/it-it/default.php', "<?php\n\$_['code'] = 'it';\n
 $put($pack . 'admin/language/it-it/tool/shop_health.php', "<?php\n\$_['heading_title'] = 'Salute del negozio';\n");
 $put($pack . 'admin/language/it-it/sale/payment_exception.php', "<?php\n\$_['heading_title'] = 'Pagamenti da controllare';\n");
 $put($pack . 'admin/language/it-it/tool/record_list.php', "<?php\n\$_['heading_title'] = 'Elenchi';\n");
+$put($pack . 'admin/language/it-it/common/business.php', "<?php\n\$_['text_invoice'] = 'Dati per la fattura';\n\$_['entry_vat_id'] = 'Partita IVA';\n");
 $put('admin/language/nl-nl/default.php', "<?php\n\$_['code'] = 'nl';\n\$_['ckeditor'] = 'nl';\n");
 $put('catalog/language/nl-nl/default.php', "<?php\n\$_['code'] = 'nl';\n");
 
@@ -84,6 +85,15 @@ $titles = static function (string $language) use ($session): array {
 };
 check('the texts a page asks for are in the language of the admin', $titles('it-it'), ['Salute del negozio', 'Pagamenti da controllare', 'Elenchi']);
 check('and in English when the language does not have them', $titles('nl-nl'), $titles('en-gb'));
+
+$order_id = (int)value('SELECT MAX(order_id) FROM fc_order WHERE order_status_id > 0 AND order_id NOT IN (SELECT order_id FROM fc_order_business)');
+sql('INSERT INTO fc_order_business SET order_id = ' . $order_id . ", company = 'Rossi', vat_id = 'IT123', tax_office = '', activity = '', address = '', verified = 0, exempt = 0");
+setting('config_language_admin', 'it-it');
+$page = adminRequest('sale/order.info' . $session . '&order_id=' . $order_id);
+$paper = adminRequest('sale/order.invoice' . $session . '&order_id=' . $order_id);
+setting('config_language_admin', 'en-gb');
+check('the business details of an order too', [str_contains($page, 'Dati per la fattura'), substr_count($page, 'Partita IVA') > 1, str_contains($paper, 'Partita IVA')], [true, true, true]);
+sql('DELETE FROM fc_order_business WHERE order_id = ' . $order_id);
 
 $old = 'admin/view/javascript/ckeditor/';
 $put('catalog/view/image/guarantee/notice-it.webp', 'Italian notice');

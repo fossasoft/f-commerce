@@ -82,6 +82,7 @@ class PersonalData extends \Fcommerce\System\Engine\Model {
 		$data['subscriptions'] = $this->parts($this->rows("SELECT * FROM `" . DB_PREFIX . "subscription` WHERE `customer_id` IN (" . $ids . ")"), 'subscription_id', ['products' => 'subscription_product', 'options' => 'subscription_option', 'history' => 'subscription_history']);
 		$data['returns'] = $this->parts($this->rows("SELECT * FROM `" . DB_PREFIX . "return` WHERE `email` " . $same . " OR (`customer_id` > '0' AND `customer_id` IN (" . $ids . "))"), 'return_id', ['history' => 'return_history']);
 		$data['withdrawals'] = $this->rows("SELECT * FROM `" . DB_PREFIX . "withdrawal` WHERE `email` " . $same . " OR `order_id` IN (" . $orders . ")");
+		$data['stock_wait'] = $this->rows("SELECT product_id, store_id, date_added FROM `" . DB_PREFIX . "stock_wait` WHERE email " . $same);
 		$data['recalls'] = $this->rows("SELECT `rc`.`name`, `rc`.`orders`, `rc`.`date_added`, `rc`.`date_mailed`, `r`.`type` FROM `" . DB_PREFIX . "recall_customer` `rc` INNER JOIN `" . DB_PREFIX . "recall` `r` ON (`r`.`recall_id` = `rc`.`recall_id`) WHERE `rc`.`email` " . $same);
 		$data['flags'] = $this->rows("SELECT `type`, `comment`, `no_cod`, `date_added` FROM `" . DB_PREFIX . "customer_flag` WHERE `email` " . $same);
 		$data['requests'] = $this->rows("SELECT `action`, `status`, `date_added` FROM `" . DB_PREFIX . "gdpr` WHERE `email` " . $same);

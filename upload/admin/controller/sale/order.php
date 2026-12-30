@@ -157,6 +157,14 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['invoice'] = $this->url->link('sale/order.invoice', 'user_token=' . $this->session->data['user_token']);
 		$data['shipping'] = $this->url->link('sale/order.shipping', 'user_token=' . $this->session->data['user_token']);
 
+		$this->load->model('sale/order_layout');
+		$data['layout'] = $this->model_sale_order_layout->read();
+		$data['columns'] = $this->model_sale_order_layout->columns();
+		$data['choices'] = array_unique(array_merge($data['layout']['columns'], array_keys($data['columns'])));
+		$data['standard_limit'] = (int)$this->config->get('config_pagination_admin');
+		$data['colors'] = $this->model_sale_order_layout->colors($data['layout']);
+		$data['share'] = $this->user->hasPermission('modify', 'setting/setting');
+		$data['customise'] = $this->url->link('sale/order.customise', 'user_token=' . $this->session->data['user_token']);
 		$data['list'] = $this->getList();
 
 		// Stores
@@ -223,12 +231,27 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$this->response->setOutput($this->getList());
 	}
 
+	/** Preferences belong to the signed-in user. Only settings editors can change the default. */
+	public function customise(): void {
+		if ($this->request->post && $this->user->hasPermission('access', 'sale/order')) {
+			$this->load->model('sale/order_layout');
+			$this->model_sale_order_layout->save($this->request->post);
+		}
+
+		$this->response->redirect($this->url->link('sale/order', 'user_token=' . $this->session->data['user_token']));
+	}
+
 	/**
 	 * Get List
 	 *
 	 * @return string
 	 */
 	public function getList(): string {
+		$this->load->model('sale/order_layout');
+		$data['layout'] = $this->model_sale_order_layout->read();
+		$data['columns'] = $this->model_sale_order_layout->columns();
+		$limit = $data['layout']['limit'] ?: (int)$this->config->get('config_pagination_admin');
+
 		if (isset($this->request->get['filter_order_id'])) {
 			$filter_order_id = (int)$this->request->get['filter_order_id'];
 		} else {
@@ -394,24 +417,41 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			'filter_date_modified_to'   => $filter_date_modified_to,
 			'sort'                      => $sort,
 			'order'                     => $order,
-			'start'                     => ($page - 1) * (int)$this->config->get('config_pagination_admin'),
-			'limit'                     => (int)$this->config->get('config_pagination_admin')
+			'start'                     => ($page - 1) * (int)$limit,
+			'limit'                     => (int)$limit
 		];
 
 		$this->load->model('sale/order');
 
 		$results = $this->model_sale_order->getOrders($filter_data);
+		$results = $this->model_sale_order_layout->enrich($results, $data['layout']);
+
+		if ($data['layout']['tabs']) {
+			$this->load->model('localisation/order_status');
+			$counts = $this->model_sale_order->statusTotals($filter_data);
+			$data['quick'] = [['id' => '', 'name' => $this->language->get('text_all_orders'), 'count' => array_sum($counts)]];
+			$data['current_status'] = $filter_order_status_id;
+
+			foreach ($this->model_localisation_order_status->getOrderStatuses() as $status) {
+				$id = (int)$status['order_status_id'];
+
+				if (in_array($id, $data['layout']['tabs'])) {
+					$data['quick'][] = ['id' => $id, 'name' => $status['name'], 'count' => $counts[$id] ?? 0];
+				}
+			}
+		}
+
 
 		$order_lists = $customer_lists = [];
 
-		if ($can_use_lists) {
+		if ($can_use_lists && in_array('customer', $data['layout']['columns'], true)) {
 			$this->load->model('tool/record_list');
 			$order_lists = $this->model_tool_record_list->getMemberships('order', array_column($results, 'order_id'));
 			$customer_lists = $this->model_tool_record_list->getMemberships('customer', array_column($results, 'customer_id'));
 		}
 
 		// Customers > Flags
-		$flags = (new \Fcommerce\System\Library\CustomerFlag($this->registry))->findAll($results);
+		$flags = in_array('customer', $data['layout']['columns'], true) ? (new \Fcommerce\System\Library\CustomerFlag($this->registry))->findAll($results) : [];
 
 		foreach ($results as $key => $result) {
 			if (isset($result['shipping_method']['name'])) {
@@ -555,11 +595,11 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['pagination'] = $this->load->controller('common/pagination', [
 			'total' => $order_total,
 			'page'  => $page,
-			'limit' => $this->config->get('config_pagination_admin'),
+			'limit' => $limit,
 			'url'   => $this->url->link('sale/order.list', 'user_token=' . $this->session->data['user_token'] . $url . '&page={page}')
 		]);
 
-		$data['results'] = sprintf($this->language->get('text_pagination'), ($order_total) ? (($page - 1) * $this->config->get('config_pagination_admin')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination_admin')) > ($order_total - $this->config->get('config_pagination_admin'))) ? $order_total : ((($page - 1) * $this->config->get('config_pagination_admin')) + $this->config->get('config_pagination_admin')), $order_total, ceil($order_total / $this->config->get('config_pagination_admin')));
+		$data['results'] = sprintf($this->language->get('text_pagination'), ($order_total) ? (($page - 1) * $limit) + 1 : 0, ((($page - 1) * $limit) > ($order_total - $limit)) ? $order_total : ((($page - 1) * $limit) + $limit), $order_total, ceil($order_total / $limit));
 
 		$data['sort'] = $sort;
 		$data['order'] = $order;
@@ -810,6 +850,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		// Upload
 		$this->load->model('tool/upload');
+		$this->load->model('catalog/product');
+		$this->load->model('tool/image');
 
 		$products = $this->model_sale_order->getProducts($order_id);
 
@@ -871,7 +913,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				$subscription_edit = '';
 			}
 
+			$product_info = $this->model_catalog_product->getProduct($product['product_id']);
+
 			$data['order_products'][] = [
+				'thumb'                => !empty($product_info['image']) ? $this->model_tool_image->resize(html_entity_decode($product_info['image'], ENT_QUOTES, 'UTF-8'), 96, 96) : '',
 				'option'               => $option_data,
 				'subscription_plan'    => $subscription_plan,
 				'subscription_plan_id' => $subscription_plan_id,
@@ -1088,6 +1133,13 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$data['order_status_id'] = (int)$this->config->get('config_order_status_id');
 		}
 
+		// What the top of the page says
+		$this->load->model('sale/order_layout');
+
+		$data['status_name'] = array_column($data['order_statuses'], 'name', 'order_status_id')[$data['order_status_id']] ?? '';
+		$data['status_badge'] = $this->model_sale_order_layout->badge((int)$data['order_status_id']);
+		$data['order_sum'] = !empty($order_info) ? $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value']) : '';
+
 		$data['flag'] = $order_id && !empty($order_info) ? $this->load->controller('customer/flag.order', $order_info) : '';
 		$data['withdrawal'] = $order_id && !empty($order_info) ? $this->load->controller('sale/withdrawal.order', (int)$order_id) : '';
 		$data['business'] = $order_id && !empty($order_info) ? $this->businessForm($order_id, $order_info['business']) : '';
@@ -1174,6 +1226,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 		// Histories
 		$data['history'] = $this->getHistory();
+		$data['shipments'] = $this->load->controller('sale/shipment', $order_id);
+		$data['refunds'] = $this->load->controller('sale/refund', $order_id);
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -1441,11 +1495,13 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			// Order
 			$this->load->model('sale/order');
 
-			foreach ($selected as $order_id) {
-				$this->model_sale_order->deleteOrder($order_id);
-			}
+			$records = new \Fcommerce\System\Library\OrderRecords($this->registry);
 
-			$json['success'] = $this->language->get('text_success');
+			if ($records->deleteOrders(array_map('intval', $selected), fn(int $order_id) => $this->model_sale_order->deleteOrder($order_id))) {
+				$json['success'] = $this->language->get('text_success');
+			} else {
+				$json['error'] = $this->language->get('error_order_records');
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
@@ -1940,7 +1996,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			$data['histories'][] = [
 				'comment'    => nl2br($result['comment']),
 				'notify'     => $result['notify'] ? $this->language->get('text_yes') : $this->language->get('text_no'),
-				'date_added' => date($this->language->get('date_format_short'), strtotime($result['date_added']))
+				'notified'   => (bool)$result['notify'],
+				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added']))
 			] + $result;
 		}
 

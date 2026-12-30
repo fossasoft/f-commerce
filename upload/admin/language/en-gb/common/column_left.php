@@ -110,3 +110,5 @@ $_['text_shop_health'] = 'Shop health';
 $_['text_payment_exception'] = 'Payment exceptions';
 
 $_['text_record_lists'] = 'Lists';
+
+$_['text_stock_alerts'] = 'Stock alerts';

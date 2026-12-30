@@ -73,6 +73,9 @@ class ShopHealth extends \Fcommerce\System\Engine\Controller {
 
 		$product = $this->user->hasPermission('access', 'catalog/product');
 
+		$data['low_count'] = $product ? $this->model_catalog_product->getTotalProducts(['filter_low' => true, 'filter_status' => 1]) : 0;
+		$data['low_url'] = $product ? $this->url->link('catalog/product', $token . '&filter_status=1&filter_low=1') : '';
+
 		foreach (['safety', 'contents'] as $missing) {
 			$data[$missing . '_count'] = $this->model_catalog_product->getTotalProducts(['filter_missing' => $missing, 'filter_status' => 1]);
 			$data[$missing . '_url'] = $product ? $this->url->link('catalog/product', $token . '&filter_status=1&filter_missing=' . $missing) : '';

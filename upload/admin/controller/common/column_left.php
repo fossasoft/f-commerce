@@ -419,6 +419,14 @@ class ColumnLeft extends \Fcommerce\System\Engine\Controller {
 				];
 			}
 
+			if ($this->user->hasPermission('access', 'sale/stock')) {
+				$sale[] = [
+					'name' => $this->language->get('text_stock_alerts'),
+					'href' => $this->url->link('sale/stock', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
+			}
+
 			if ($this->user->hasPermission('access', 'sale/payment_exception')) {
 				$sale[] = [
 					'name'     => $this->language->get('text_payment_exception'),

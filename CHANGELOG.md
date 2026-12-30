@@ -4,6 +4,29 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.10.0: Orders, shipments and stock
+
+Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.10.0) · [Changes since 3.9.0](https://github.com/fossasoft/f-commerce/compare/v3.9.0...v3.10.0)
+
+**Choose what you see in Sales > Orders.** Move columns, add products and tracking, choose status colours and put the filters where you want them. Save a layout for yourself or a default for the team.
+
+**The page of an order is new.** Products with pictures, parcels, refunds and history are on the left, and the customer, addresses, methods and invoice on the right. Status and total are at the top. It fits a phone.
+
+- Send an order in parts and email the tracking number. Customers can see parcels in their account when you switch it on.
+- Record a refund you made and return items to stock. The record does not move money.
+- Get one email when stock runs low. Visitors can ask for one email when a product is back.
+
+**Fixed:** the invoice details of an order are in the language of the page and of the email, also with a language pack.
+
+**After the update:** update your language pack. Customer account shipments and both stock emails start off. Choose them in System > Features. If your theme has its own product page, add `{{ stock_wait }}` where the "tell me when it is back" form goes. [Guide](docs/orders.md).
+
+### For developers
+
+- The events `admin/sale/order/columns` and `admin/sale/order/rows` add columns to the orders list.
+- `OrderRecords` keeps parcels and refunds for couriers and payment methods. REST and MCP show them in the order.
+- The order page has new markup. An extension that changes `sale/order_info.twig` needs a check. The ids of its parts and the tabs of payment methods stay the same.
+- `Business::lines()` no longer loads its texts. Load `common/business` with the prefix `business` before it.
+
 ## 3.9.0: Your own text for AI assistants
 
 Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.9.0) · [Changes since 3.8.0](https://github.com/fossasoft/f-commerce/compare/v3.8.0...v3.9.0)

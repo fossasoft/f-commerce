@@ -14,3 +14,5 @@ $_['error_stock']            = 'Warning: Products marked with *** are not availa
 $_['error_minimum']          = 'Warning: Minimum order amount for %s is %s!';
 $_['error_affiliate']        = 'Warning: Affiliate details required!';
 $_['error_call']             = 'API call not found';
+
+$_['error_order_records'] = 'This order has shipments or refunds. Change its status through the history.';

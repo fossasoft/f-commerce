@@ -360,6 +360,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		$data['stock'] = $availability['name'];
 		$data['stock_color'] = $availability['color'];
+		$data['stock_wait'] = $this->load->controller('product/stock', $product_id);
 
 		$data['rating'] = $product_info['rating'];
 		$data['review_status'] = (int)$this->config->get('config_review_status');

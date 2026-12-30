@@ -113,6 +113,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (!empty($this->request->get['filter_low'])) {
+			$url .= '&filter_low=1';
+		}
+
 		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
 			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
 		}
@@ -160,6 +164,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 		$data['filter_quantity_to'] = $filter_quantity_to;
 		$data['filter_status'] = $filter_status;
 		$data['filter_missing'] = $filter_missing;
+		$data['filter_low'] = !empty($this->request->get['filter_low']);
 		$data['filter_category'] = '';
 		$data['filter_manufacturer'] = '';
 
@@ -318,6 +323,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (!empty($this->request->get['filter_low'])) {
+			$url .= '&filter_low=1';
+		}
+
 		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
 			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
 		}
@@ -342,6 +351,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			'filter_quantity_to'     => $filter_quantity_to,
 			'filter_status'          => $filter_status,
 			'filter_missing'         => $filter_missing,
+			'filter_low'             => !empty($this->request->get['filter_low']),
 			'sort'                   => $sort,
 			'order'                  => $order,
 			'start'                  => ($page - 1) * $this->config->get('config_pagination_admin'),
@@ -434,6 +444,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (!empty($this->request->get['filter_low'])) {
+			$url .= '&filter_low=1';
+		}
+
 		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
 			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
 		}
@@ -486,6 +500,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filter_status'])) {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
+		}
+
+		if (!empty($this->request->get['filter_low'])) {
+			$url .= '&filter_low=1';
 		}
 
 		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
@@ -588,6 +606,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
 		}
 
+		if (!empty($this->request->get['filter_low'])) {
+			$url .= '&filter_low=1';
+		}
+
 		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
 			$url .= '&filter_missing=' . urlencode($this->request->get['filter_missing']);
 		}
@@ -652,6 +674,10 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		if (isset($this->request->get['filter_status'])) {
 			$url .= '&filter_status=' . $this->request->get['filter_status'];
+		}
+
+		if (!empty($this->request->get['filter_low'])) {
+			$url .= '&filter_low=1';
 		}
 
 		if (isset($this->request->get['filter_missing']) && is_string($this->request->get['filter_missing'])) {
@@ -751,6 +777,7 @@ class Product extends \Fcommerce\System\Engine\Controller {
 
 		if (!empty($product_info)) {
 			$data['quantity'] = $product_info['quantity'];
+			$data['low_threshold'] = $product_info['low_threshold'];
 		} else {
 			$data['quantity'] = 1;
 		}

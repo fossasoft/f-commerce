@@ -279,3 +279,382 @@ html:not([data-bs-theme=dark]) .bg-danger.badge {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* Sales > Orders: one order. What was bought on the left, for whom and how on the right */
+.fc-order-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0 0 1.25rem;
+}
+.fc-order-facts > div {
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+}
+.fc-order dt {
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+.fc-order dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.fc-order-status {
+  padding: .1875rem .625rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: .8125rem;
+}
+.fc-order dd.fc-order-sum {
+  font-weight: 700;
+}
+.fc-order .fc-order-sum,
+.fc-order td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+.fc-order .card-header {
+  margin: 0;
+  letter-spacing: 0;
+}
+.fc-order h3 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.fc-order-edit {
+  margin-inline-start: auto;
+}
+.fc-order address {
+  margin: 0;
+  font-style: normal;
+}
+.fc-order-part,
+.fc-order-flat .form-control {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.fc-order-parts > * + * {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.fc-order-parts > .d-none + * {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.fc-order-part:has(.is-invalid),
+.fc-order-part.is-invalid {
+  box-shadow: inset 3px 0 var(--destructive);
+  padding-inline-start: .75rem;
+}
+#section-customer {
+  display: grid;
+  gap: .375rem;
+}
+#section-customer > div:empty {
+  display: none;
+}
+#section-customer a {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 1.75rem;
+}
+.fc-order-name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+#section-customer + .mb-3 {
+  margin: 1rem 0 0 !important;
+}
+#output-comment:empty::before,
+#output-affiliate:empty::before,
+#output-commission:empty::before,
+#output-payment-method:empty::before {
+  content: "–";
+  color: var(--muted-foreground);
+}
+/* The parts that come from other files and extensions look the same */
+.fc-order-flat .input-group {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: .5rem;
+}
+.fc-order-flat .input-group > .form-control {
+  height: auto;
+  min-height: 0 !important;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.fc-order-flat .lead {
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.fc-order-flat .lead > strong {
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+  font-weight: 500;
+}
+.fc-order-flat .input-group > .btn {
+  min-height: 2rem;
+  padding: .25rem .75rem;
+  border-color: var(--border);
+  border-radius: var(--radius-md) !important;
+  background: var(--background);
+  color: var(--foreground);
+}
+.fc-order-products > tbody > tr > * {
+  vertical-align: top;
+}
+.fc-order-products > :not(caption) > tr > :first-child,
+.fc-order-totals td:first-child {
+  padding-inline-start: 0;
+}
+.fc-order-products > :not(caption) > tr > :last-child,
+.fc-order-totals td:last-child {
+  padding-inline-end: 0;
+}
+.fc-order-product {
+  display: flex;
+  gap: .75rem;
+  min-width: 12rem;
+}
+.fc-order-product a {
+  font-weight: 500;
+}
+.fc-order-product ul,
+.fc-order-record ul {
+  margin: .125rem 0 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+  list-style: none;
+}
+.fc-order-thumb {
+  display: grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: #6b6b6b;
+}
+.fc-order-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.fc-order-totals {
+  width: min(100%, 24rem);
+  margin-inline-start: auto;
+}
+.fc-order-totals td {
+  padding-block: .375rem;
+  border: 0;
+}
+.fc-order-totals tr:last-child td {
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.fc-order-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.fc-order-save p {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .8125rem;
+}
+.fc-order summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+.fc-order summary::-webkit-details-marker {
+  display: none;
+}
+.fc-order-aside {
+  margin-top: 1rem;
+  font-size: .8125rem;
+}
+.fc-order-aside > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fc-order-form {
+  margin-top: .75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.fc-order-quantities {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-bottom: 1rem;
+}
+.fc-order-record {
+  display: grid;
+  gap: .5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.fc-order-record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+}
+.fc-order-note {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+.fc-order-switches {
+  display: grid;
+  align-content: center;
+  gap: .5rem;
+}
+.fc-order-history-form {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.fc-order-timeline {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.fc-order-timeline li {
+  position: relative;
+  padding: 0 0 1.25rem 1.5rem;
+}
+.fc-order-timeline li::before {
+  position: absolute;
+  top: .375rem;
+  inset-inline-start: 0;
+  width: .625rem;
+  height: .625rem;
+  border: 2px solid var(--muted-foreground);
+  border-radius: 50%;
+  content: "";
+}
+.fc-order-timeline li:first-child::before {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+.fc-order-timeline li:not(:last-child)::after {
+  position: absolute;
+  top: 1.25rem;
+  bottom: -.125rem;
+  inset-inline-start: calc(.3125rem - .5px);
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+.fc-order-browser > div {
+  margin-bottom: .75rem;
+}
+@media (pointer: coarse) {
+  .fc-order :is(.btn, summary),
+  .fc-order-flat .input-group > .btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+@media (max-width: 575.98px) {
+  .fc-order-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  /* A product takes the whole line, with its numbers under it */
+  .fc-order-products thead {
+    display: none;
+  }
+  .fc-order-products > tbody > tr:has(.fc-order-product) {
+    display: grid;
+    grid-template-columns: 3rem 1fr 1fr auto;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .fc-order-products > tbody > tr:has(.fc-order-product) > td {
+    padding: .375rem .25rem;
+    border: 0;
+  }
+  .fc-order-products > tbody > tr > td:first-child {
+    grid-column: 1 / -1;
+  }
+  .fc-order-products > tbody > tr > td:nth-child(2)::after {
+    content: " ×";
+  }
+}
+
+/* Sales > Orders: the window that arranges the list */
+.fc-order-columns {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-order-columns li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.fc-order-columns li[draggable] {
+  cursor: grab;
+}
+.fc-order-columns li.moving {
+  opacity: .5;
+}
+.fc-order-columns li > i {
+  color: var(--muted-foreground);
+}
+.fc-order-columns .form-check {
+  flex: 1 1 auto;
+  margin: 0;
+  cursor: pointer;
+}
+.fc-order-columns input[type=color] {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.fc-order-columns input[type=color]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.fc-order-columns input[type=color]::-webkit-color-swatch {
+  border: 0;
+}

@@ -182,6 +182,19 @@
           {% endfor %}
         </div>
       {% endif %}
+      {% if shipments %}
+        <h2>{{ text_shipments }}</h2>
+        {% for shipment in shipments %}
+          <p>{{ shipment.date_shipped|e }} {{ shipment.status|e }} {{ shipment.courier|e }}
+            {% if shipment.tracking_url %}<a href="{{ shipment.tracking_url|e }}">{{ shipment.tracking|default(text_track)|e }}</a>{% else %}{{ shipment.tracking|e }}{% endif %}
+            {{ shipment.comment|e }}</p>
+          <ul>
+            {% for item in products %}
+              {% if shipment.lines[item.order_product_id] %}<li>{{ item.name|e }} × {{ shipment.lines[item.order_product_id] }}</li>{% endif %}
+            {% endfor %}
+          </ul>
+        {% endfor %}
+      {% endif %}
       <h2>{{ text_history }}</h2>
       <div id="history">{{ history }}</div>
       <div class="text-end mt-3"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>

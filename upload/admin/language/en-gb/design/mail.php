@@ -166,3 +166,12 @@ $_['error_condition']              = 'An {if ...} has no {/if}, or the other way
 $_['error_preview']                = 'Warning: The preview could not be made. The error log has the reason.';
 $_['error_engine']                 = 'Warning: Email is off. Choose a mail server in System > Settings > Mail first!';
 $_['error_test']                   = 'Warning: The test email was not sent. The error log has the reason.';
+
+$_['mail_admin_shipment'] = 'Shipment update';
+$_['help_admin_shipment'] = 'When you tell a customer about a shipment.';
+
+$_['mail_catalog_back_stock'] = 'Back in stock';
+$_['help_catalog_back_stock'] = 'When the product a visitor asked about is available again.';
+
+$_['mail_catalog_low_stock'] = 'Low stock';
+$_['help_catalog_low_stock'] = 'A digest when products or options run low.';

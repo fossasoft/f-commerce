@@ -47,6 +47,7 @@
   {% endfor %}
   {% if not product.stopped %}
     </form>
+    {{ product.stock_wait }}
     <form id="form-wishlist" method="post" data-fc-toggle="ajax"><input type="hidden" name="product_id" value="{{ product.product_id }}"/></form>
     {% if bar and not is_edit %}
       <div class="fcb-bar" data-fc-bar hidden>

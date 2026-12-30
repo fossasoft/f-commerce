@@ -1,0 +1,23 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header"><div class="container-fluid"><h1>{{ heading_title }}</h1></div></div>
+  <div class="container-fluid">
+    <div class="card"><div class="card-body">
+      <p>{{ text_enable }}</p>
+      {% if edit %}
+        <form action="{{ action }}" method="post" class="mb-3">
+          <label>{{ entry_threshold }}<input class="form-control" type="number" min="0" name="threshold" value="{{ threshold }}" required/></label>
+          <button class="btn btn-primary">{{ button_save }}</button>
+        </form>
+      {% endif %}
+      <table class="table">
+        <thead><tr><th>{{ column_product }}</th><th>{{ column_waiting }}</th></tr></thead>
+        <tbody>
+          {% for item in waiting %}<tr><td>#{{ item.product_id }} {{ item.name|e }}</td><td>{{ item.waiting }}</td></tr>
+          {% else %}<tr><td colspan="2">{{ text_no_results }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{{ footer }}

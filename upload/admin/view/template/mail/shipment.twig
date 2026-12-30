@@ -1,0 +1,6 @@
+{{ text_intro }} #{{ order_id }}.<br/><br/>
+{% if products %}{{ products }}<br/><br/>{% endif %}
+{{ text_courier }}: {{ courier }}<br/>
+{% if tracking %}{{ text_tracking }}: {% if tracking_url %}<a href="{{ tracking_url }}">{{ tracking }}</a>{% else %}{{ tracking }}{% endif %}<br/>{% endif %}
+{% if status %}{{ text_status }}: {{ status }}<br/>{% endif %}
+{% if comment %}<br/>{{ comment }}{% endif %}

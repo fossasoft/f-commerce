@@ -191,3 +191,12 @@ $_['button_settings']          = 'Settings';
 $_['error_permission']         = 'Warning: You do not have permission to change the features!';
 $_['error_feature']            = 'Warning: This feature does not exist!';
 $_['error_failed']             = 'Warning: This was not saved. Check your connection and try again!';
+
+$_['feature_shipment'] = 'Show shipments in customer accounts';
+$_['help_shipment'] = 'Show courier and tracking details for each order.';
+
+$_['feature_low_stock'] = 'Low stock digest';
+$_['help_low_stock'] = 'Send one email when products or options run low.';
+
+$_['feature_back_stock'] = 'Email when back in stock';
+$_['help_back_stock'] = 'Let visitors ask for one email when a product is available.';

@@ -208,6 +208,10 @@ class Order extends \Fcommerce\System\Engine\Model {
 		$this->lock();
 
 		try {
+			if ((new \Fcommerce\System\Library\OrderRecords($this->registry))->hasRecords($order_id)) {
+				throw new \DomainException('Order lines are already in use.');
+			}
+
 			$this->replaceOrder($order_id, $data);
 		} catch (\Throwable $e) {
 			$this->releaseAll();
@@ -894,13 +898,15 @@ class Order extends \Fcommerce\System\Engine\Model {
 			try {
 				$current_status_id = (int)($this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'")->row['order_status_id'] ?? 0);
 
+				$stock_products = $this->keptProducts($order_id, $order_products);
+
 				// Decisions below use the status read inside the lock, not the one read before it
 				$order_info['order_status_id'] = $current_status_id;
 
 				$active = array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'));
 
 				// Not enough stock any more, and the shop does not sell out of stock: the order is held for review
-				if (!$override && !in_array($current_status_id, $active) && in_array($order_status_id, $active) && $this->stockShort($order_id, $order_products)) {
+				if (!$override && !in_array($current_status_id, $active) && in_array($order_status_id, $active) && $this->stockShort($order_id, $stock_products)) {
 					$order_status_id = (int)$this->config->get('config_fraud_status_id');
 				}
 
@@ -933,7 +939,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 							}
 						}
 					} else {
-						foreach ($order_products as $order_product) {
+						foreach ($stock_products as $order_product) {
 							// Stock subtraction
 							$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` - " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['product_id'] . "' AND `subtract` = '1'");
 
@@ -1012,7 +1018,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 				// If old order status is the processing or complete status but new status is not then commence restock, and remove coupon and reward history
 				if (in_array($order_info['order_status_id'], array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status'))) && !in_array($order_status_id, array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status')))) {
 					// Restock
-					foreach ($order_products as $order_product) {
+					foreach ($stock_products as $order_product) {
 						$this->db->query("UPDATE `" . DB_PREFIX . "product` SET `quantity` = (`quantity` + " . (int)$order_product['quantity'] . ") WHERE `product_id` = '" . (int)$order_product['product_id'] . "' AND `subtract` = '1'");
 
 						// Restock the master product stock level if product is a variant
@@ -1208,7 +1214,7 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		// Like addHistory: override skips the stock check, but coupons, points and credit are still redeemed and checked
-		if (!$override && $this->stockShort($order_id, $this->getProducts($order_id))) {
+		if (!$override && $this->stockShort($order_id, $this->keptProducts($order_id, $this->getProducts($order_id)))) {
 			return (int)$this->config->get('config_fraud_status_id');
 		}
 
@@ -1229,6 +1235,24 @@ class Order extends \Fcommerce\System\Engine\Model {
 		}
 
 		return $order_status_id;
+	}
+
+	/**
+	 * The lines of an order without the units that a refund already put back in stock
+	 *
+	 * @param int                              $order_id
+	 * @param array<int, array<string, mixed>> $order_products
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function keptProducts(int $order_id, array $order_products): array {
+		$returned = array_column($this->db->query("SELECT p.order_product_id, SUM(p.quantity) AS quantity FROM `" . DB_PREFIX . "order_refund` r JOIN `" . DB_PREFIX . "order_refund_product` p USING (refund_id) WHERE r.order_id = " . (int)$order_id . " AND r.restock = 1 GROUP BY p.order_product_id")->rows, 'quantity', 'order_product_id');
+
+		foreach ($order_products as $key => $line) {
+			$order_products[$key]['quantity'] = $line['quantity'] - ($returned[$line['order_product_id']] ?? 0);
+		}
+
+		return array_filter($order_products, static fn(array $line): bool => $line['quantity'] > 0);
 	}
 
 	/**

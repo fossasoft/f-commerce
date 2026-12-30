@@ -1,0 +1,97 @@
+<div id="modal-layout" class="modal" tabindex="-1" aria-labelledby="modal-layout-title">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form class="modal-content" method="post" action="{{ customise }}">
+      <div class="modal-header">
+        <h5 id="modal-layout-title" class="modal-title">{{ text_customise }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_close }}"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <h6>{{ text_columns }}</h6>
+            <p class="form-text mt-0">{{ help_columns }}</p>
+            <ul id="order-columns" class="fc-order-columns">
+              {% for code in choices %}
+                <li draggable="true">
+                  <i class="fa-solid fa-grip-vertical"></i>
+                  <label class="form-check"><input type="checkbox" name="columns[]" value="{{ code|e }}" class="form-check-input"{% if code in layout.columns %} checked{% endif %}/> <span class="form-check-label">{{ columns[code].label|e }}</span></label>
+                  <button type="button" class="btn btn-light btn-sm" data-move="up" title="{{ text_up }}" aria-label="{{ text_up }}: {{ columns[code].label|e }}"><i class="fa-solid fa-chevron-up"></i></button>
+                  <button type="button" class="btn btn-light btn-sm" data-move="down" title="{{ text_down }}" aria-label="{{ text_down }}: {{ columns[code].label|e }}"><i class="fa-solid fa-chevron-down"></i></button>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h6>{{ text_view }}</h6>
+            <div class="row">
+              <div class="col-6 mb-3">
+                <label for="input-layout-limit" class="form-label">{{ text_limit }}</label>
+                <input type="number" min="1" max="200" name="limit" value="{{ layout.limit ?: '' }}" placeholder="{{ standard_limit }}" id="input-layout-limit" class="form-control"/>
+              </div>
+              <div class="col-6 mb-3">
+                <label for="input-layout-position" class="form-label">{{ text_position }}</label>
+                <select name="position" id="input-layout-position" class="form-select">
+                  {% for code, label in {right: text_right, top: text_top, hidden: text_hidden} %}<option value="{{ code }}"{% if layout.position == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="form-check form-switch mb-2"><input type="checkbox" name="compact" value="1" id="input-layout-compact" class="form-check-input"{% if layout.compact %} checked{% endif %}/> <label for="input-layout-compact" class="form-check-label">{{ text_compact }}</label></div>
+            <div class="form-check form-switch mb-4"><input type="checkbox" name="badges" value="1" id="input-layout-badges" class="form-check-input"{% if layout.badges %} checked{% endif %}/> <label for="input-layout-badges" class="form-check-label">{{ text_badges }}</label></div>
+            <h6>{{ text_tabs }}</h6>
+            <p class="form-text mt-0">{{ help_tabs }}</p>
+            <ul class="fc-order-columns">
+              {% for status in order_statuses %}
+                {% set id = status.order_status_id %}
+                <li>
+                  <input type="color" name="colors[{{ id }}]" value="{{ colors[id] }}" title="{{ text_colour }}" aria-label="{{ text_colour }}: {{ status.name|e }}"/>
+                  <label class="form-check"><input type="checkbox" name="tabs[]" value="{{ id }}" class="form-check-input"{% if id in layout.tabs %} checked{% endif %}/> <span class="form-check-label">{{ status.name|e }}</span></label>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" name="reset" value="1" formnovalidate class="btn btn-light me-auto">{{ text_standard }}</button>
+        {% if share %}<div class="form-check form-switch"><input type="checkbox" name="shared" value="1" id="input-layout-shared" class="form-check-input"/> <label for="input-layout-shared" class="form-check-label">{{ text_share }}</label></div>{% endif %}
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> {{ button_save }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#order-columns').on('click', '[data-move]', function() {
+    var row = $(this).closest('li');
+
+    if ($(this).attr('data-move') == 'up') {
+        row.prev().before(row);
+    } else {
+        row.next().after(row);
+    }
+
+    this.focus();
+}).on('dragstart', 'li', function(e) {
+    $(this).addClass('moving');
+
+    e.originalEvent.dataTransfer.setData('text/plain', $(this).text());
+}).on('dragover', 'li', function(e) {
+    e.preventDefault();
+}).on('drop', 'li', function(e) {
+    e.preventDefault();
+
+    var row = $('#order-columns .moving');
+
+    if (row.index() < $(this).index()) {
+        $(this).after(row);
+    } else {
+        $(this).before(row);
+    }
+}).on('dragend', 'li', function() {
+    $(this).removeClass('moving');
+});
+
+$(document).on('click', '#order [data-order-status]', function() {
+    $('#input-order-status').val($(this).attr('data-order-status'));
+    $('#button-filter').trigger('click');
+});
+//--></script>

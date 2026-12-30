@@ -249,7 +249,9 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		$data['payment_method'] = $order_info['payment_method']['name'] ?? '';
 		$data['shipping_method'] = $order_info['shipping_method']['name'] ?? '';
 		$data['order_total'] = $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value']);
-		$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language, $language_code);
+		$this->load->language('common/business', 'business', $language_code);
+
+		$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language);
 		$data['text_business'] = $this->language->get('business_text_invoice');
 
 		// Payment Address
@@ -673,6 +675,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 			foreach ($order_totals as $order_total) {
 				$data['totals'][] = ['value' => html_entity_decode($this->currency->format($order_total['value'], $order_info['currency_code'], $order_info['currency_value']), ENT_NOQUOTES, 'UTF-8')] + $order_total;
 			}
+
+			$this->load->language('common/business', 'business');
 
 			$data['business'] = \Fcommerce\System\Library\Business::lines($order_info['business'], $this->language);
 			$data['text_business'] = $this->language->get('business_text_invoice');

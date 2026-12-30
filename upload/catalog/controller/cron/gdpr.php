@@ -29,6 +29,8 @@ class Gdpr extends \Fcommerce\System\Engine\Controller {
 		foreach ($results as $result) {
 			$this->model_account_gdpr->editStatus($result['gdpr_id'], 3);
 
+			$this->db->query("DELETE FROM `" . DB_PREFIX . "stock_wait` WHERE email = '" . $this->db->escape($result['email']) . "'");
+
 			$customer_info = $this->model_account_customer->getCustomerByEmail($result['email']);
 
 			if ($customer_info) {

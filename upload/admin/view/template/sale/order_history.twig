@@ -1,32 +1,15 @@
-<div class="table-responsive">
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>{{ column_date_added }}</th>
-        <th>{{ column_comment }}</th>
-        <th>{{ column_status }}</th>
-        <th>{{ column_notify }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% if histories %}
-        {% for history in histories %}
-          <tr>
-            <td>{{ history.date_added }}</td>
-            <td>{{ history.comment }}</td>
-            <td>{{ history.order_status }}</td>
-            <td>{{ history.notify }}</td>
-          </tr>
-        {% endfor %}
-      {% else %}
-        <tr>
-          <td class="text-center" colspan="4">{% include '@application/common/empty_state.twig' with {icon: 'fa-cart-shopping', compact: true} %}</td>
-        </tr>
-      {% endif %}
-    </tbody>
-  </table>
-</div>
-<div class="row">
-  <div class="col-sm-6 text-start">{{ pagination }}</div>
-  <div class="col-sm-6 text-end">{{ results }}</div>
-</div>
+{% if histories %}
+  <ol class="fc-order-timeline">
+    {% for history in histories %}
+      <li>
+        <div><strong>{{ history.order_status }}</strong> <span class="text-muted">{{ history.date_added }}</span>{% if history.notified %} <span class="badge"><i class="fa-solid fa-envelope"></i> {{ text_notified }}</span>{% endif %}</div>
+        {% if history.comment %}<div class="fc-order-note">{{ history.comment }}</div>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  {% if pagination %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">{{ pagination }} <span class="text-muted">{{ results }}</span></div>
+  {% endif %}
+{% else %}
+  {% include '@application/common/empty_state.twig' with {icon: 'fa-clock-rotate-left', compact: true} %}
+{% endif %}

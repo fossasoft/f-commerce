@@ -5444,6 +5444,7 @@ function fc_db_schema() {
 	$tables[] = [
 		'name'  => 'product',
 		'field' => [
+			['name' => 'low_threshold', 'type' => 'int(11)', 'not_null' => true, 'default' => '0'],
 			[
 				'name'           => 'product_id',
 				'type'           => 'int(11)',
@@ -9837,6 +9838,127 @@ function fc_db_schema() {
 		'primary' => ['import_schedule_id'],
 		'index'   => [['name' => 'status_next', 'key' => ['status', 'date_next']]],
 		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'order_shipment',
+		'field' => [
+			['name' => 'shipment_id', 'type' => 'int(11)', 'auto_increment' => true, 'not_null' => true],
+			['name' => 'order_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'source', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'external_id', 'type' => 'varchar(128)'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'courier', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'tracking', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'tracking_url', 'type' => 'varchar(1024)', 'not_null' => true],
+			['name' => 'comment', 'type' => 'text', 'not_null' => true],
+			['name' => 'status', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'date_shipped', 'type' => 'date']
+		],
+		'primary' => ['shipment_id'],
+		'index' => [
+			['name' => 'order_id', 'key' => ['order_id', 'source', 'external_id'], 'unique' => true]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'order_shipment_product',
+		'field' => [
+			['name' => 'shipment_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'order_product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'quantity', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['shipment_id', 'order_product_id'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'order_refund',
+		'field' => [
+			['name' => 'refund_id', 'type' => 'int(11)', 'auto_increment' => true, 'not_null' => true],
+			['name' => 'order_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'source', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'external_id', 'type' => 'varchar(128)'],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'amount', 'type' => 'decimal(19,4)', 'not_null' => true],
+			['name' => 'reason', 'type' => 'text', 'not_null' => true],
+			['name' => 'method', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'reference', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'restock', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['refund_id'],
+		'index' => [
+			['name' => 'order_id', 'key' => ['order_id', 'source', 'external_id'], 'unique' => true]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'order_refund_product',
+		'field' => [
+			['name' => 'refund_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'order_product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'quantity', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['refund_id', 'order_product_id'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'order_layout',
+		'field' => [
+			['name' => 'user_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'layout', 'type' => 'text', 'not_null' => true]
+		],
+		'primary' => ['user_id'],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'stock_wait',
+		'field' => [
+			['name' => 'wait_id', 'type' => 'int(11)', 'auto_increment' => true, 'not_null' => true],
+			['name' => 'store_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'language_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'email', 'type' => 'varchar(128)', 'not_null' => true],
+			['name' => 'token', 'type' => 'varchar(64)', 'not_null' => true],
+			['name' => 'date_added', 'type' => 'datetime', 'not_null' => true],
+			['name' => 'claimed', 'type' => 'datetime']
+		],
+		'primary' => ['wait_id'],
+		'index' => [
+			['name' => 'store_id', 'key' => ['store_id', 'product_id', 'email'], 'unique' => true],
+			['name' => 'date_added', 'key' => ['date_added']]
+		],
+		'engine' => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name' => 'stock_low',
+		'field' => [
+			['name' => 'product_id', 'type' => 'int(11)', 'not_null' => true],
+			['name' => 'product_option_value_id', 'type' => 'int(11)', 'not_null' => true]
+		],
+		'primary' => ['product_id', 'product_option_value_id'],
+		'engine' => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
 	];

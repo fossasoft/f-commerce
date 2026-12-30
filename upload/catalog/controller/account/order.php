@@ -228,6 +228,8 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				"/\n\n+/"
 			];
 
+			$this->load->language('common/business', 'business');
+
 			$data['business'] = \Fcommerce\System\Library\Business::lines((new \Fcommerce\System\Library\Business($this->registry))->getOrder($order_id), $this->language);
 			$data['text_business'] = $this->language->get('business_text_invoice');
 
@@ -355,6 +357,7 @@ class Order extends \Fcommerce\System\Engine\Controller {
 				}
 
 				$data['products'][] = [
+					'order_product_id' => $product['order_product_id'],
 					'option'               => $option_data,
 					'subscription_plan_id' => $subscription_plan_id,
 					'subscription_plan'    => $subscription_plan,
@@ -397,6 +400,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 
 			// History
 			$data['history'] = $this->getHistory();
+
+			if ($this->feature->on('shipment')) {
+				$data['shipments'] = (new \Fcommerce\System\Library\OrderRecords($this->registry))->records($order_id, 'shipment');
+			}
 
 			$data['continue'] = $this->url->link('account/order', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 

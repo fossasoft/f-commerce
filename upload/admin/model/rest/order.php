@@ -63,6 +63,7 @@ class Order extends Resource {
 			}
 
 			$item['products'][] = [
+				'order_product_id' => (int)$row['order_product_id'],
 				'product_id' => (int)$row['product_id'],
 				'name'       => $this->plain($row['name']),
 				'model'      => $this->plain($row['model']),
@@ -82,6 +83,9 @@ class Order extends Resource {
 		}
 
 		$item['history'] = $this->history($order_id)['data'];
+		$records = new \Fcommerce\System\Library\OrderRecords($this->registry);
+		$item['shipments'] = array_values($records->records($order_id, 'shipment'));
+		$item['refunds'] = array_values($records->records($order_id, 'refund'));
 
 		return ['data' => $item];
 	}

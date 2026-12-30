@@ -32,6 +32,7 @@
                 </tbody>
               </table>
             </div>
+            {% if low_url %}<p><a href="{{ low_url }}">{{ text_low_stock_count|format(low_count) }}</a></p>{% endif %}
             {% if import_count %}<p class="text-danger">{{ text_import_count|format(import_count) }} <a href="{{ import_url }}">{{ button_import }}</a></p>{% endif %}
             {% if cron_url %}<a class="btn btn-outline-secondary" href="{{ cron_url }}">{{ button_cron }}</a>{% endif %}
             {% if log_url %}<a class="btn btn-outline-secondary" href="{{ log_url }}">{{ button_log }}</a>{% endif %}

@@ -54,3 +54,6 @@ $_['column_action']              = 'Action';
 
 // Error
 $_['error_reorder']              = 'The product you are trying to purchase again has some issues. Please check the error messages shown below.';
+
+$_['text_shipments'] = 'Shipments';
+$_['text_track'] = 'Track shipment';

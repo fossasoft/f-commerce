@@ -254,6 +254,10 @@
               <fieldset>
                 <legend>{{ text_stock }}</legend>
                 <div class="row mb-3">
+                  <label for="input-low-threshold" class="col-sm-2 col-form-label">{{ entry_low_threshold }}</label>
+                  <div class="col-sm-10"><input class="form-control" type="number" name="low_threshold" id="input-low-threshold" min="0" value="{{ low_threshold|default(0) }}"/></div>
+                </div>
+                <div class="row mb-3">
                   <label for="input-quantity" class="col-sm-2 col-form-label">{{ entry_quantity }}</label>
                   <div class="col-sm-10">
                     <input type="text" name="quantity" value="{{ quantity }}" placeholder="{{ entry_quantity }}" id="input-quantity" class="form-control"/>

@@ -1,0 +1,63 @@
+<section id="refunds" class="card mb-3">
+  <h2 class="card-header"><i class="fa-solid fa-rotate-left"></i> {{ text_refunds }} {% if records %}<span class="badge">{{ records|length }}</span>{% endif %}</h2>
+  <div class="card-body">
+    {% for row in records %}
+      <article class="fc-order-record">
+        <div class="fc-order-record-head">
+          <strong>{{ row.sum }}</strong>
+          {% if row.method %}<span class="badge">{{ row.method|e }}</span>{% endif %}
+          {% if row.restock %}<span class="badge"><i class="fa-solid fa-box"></i> {{ text_restocked }}</span>{% endif %}
+          <span class="text-muted">{{ row.date }}</span>
+          {% if row.reference %}<span>{{ row.reference|e }}</span>{% endif %}
+        </div>
+        {% if row.lines %}
+          <ul>
+            {% for product in products %}{% if row.lines[product.order_product_id] %}<li>{{ row.lines[product.order_product_id] }} × {{ product.name }}</li>{% endif %}{% endfor %}
+          </ul>
+        {% endif %}
+        {% if row.reason %}<div class="fc-order-note">{{ row.reason|e }}</div>{% endif %}
+        {% if edit %}
+          <form action="{{ action }}" method="post">
+            <input type="hidden" name="id" value="{{ row.refund_id }}"/>
+            <div class="alert alert-danger d-none" role="alert"></div>
+            <button type="submit" name="remove" class="btn btn-light btn-sm"><i class="fa-solid fa-rotate-left"></i> {{ button_undo }}</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+    <p class="text-muted">{{ text_record_only }}</p>
+    {% if edit and balance > 0 %}
+      <details>
+        <summary class="btn btn-light"><i class="fa-solid fa-plus"></i> {{ button_record }}</summary>
+        <form action="{{ action }}" method="post" class="fc-order-form">
+          <div class="alert alert-danger d-none" role="alert"></div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="input-refund-amount" class="form-label">{{ entry_amount }} ({{ currency|e }})</label>
+              <input type="number" name="amount" step="any" min="0" max="{{ balance }}" id="input-refund-amount" aria-describedby="help-refund-amount" class="form-control" required/>
+              <div id="help-refund-amount" class="form-text">{{ text_remaining }}: {{ remaining }}</div>
+            </div>
+            {% for field, label in {method: entry_method, reference: entry_reference, reason: entry_reason} %}
+              <div class="col-md-6 mb-3">
+                <label for="input-refund-{{ field }}" class="form-label">{{ label }}</label>
+                <input type="text" name="{{ field }}" id="input-refund-{{ field }}" class="form-control"/>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="fc-order-quantities">
+            {% for product in products %}
+              {% set left = product.quantity %}
+              {% for row in records %}{% set left = left - row.lines[product.order_product_id]|default(0) %}{% endfor %}
+              {% if left > 0 %}
+                <label for="input-refund-line-{{ product.order_product_id }}">{{ product.name }} <small class="text-muted">{{ product.model }}</small></label>
+                <span class="input-group"><input type="number" name="lines[{{ product.order_product_id }}]" value="0" min="0" max="{{ left }}" id="input-refund-line-{{ product.order_product_id }}" class="form-control"/> <span class="input-group-text">/ {{ left }}</span></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <div class="form-check form-switch mb-3"><input type="checkbox" name="restock" value="1" id="input-refund-restock" class="form-check-input"/> <label for="input-refund-restock" class="form-check-label">{{ entry_restock }}</label></div>
+          <div class="text-end"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> {{ button_record }}</button></div>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</section>
