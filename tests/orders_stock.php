@@ -19,6 +19,35 @@ echo "\nOrders and stock\n";
 
 	check('the page says at the top how the order is, with its products in pictures', [(bool)preg_match('~id="output-status"[^>]*>[^<]+<~', $page), str_contains($page, 'fc-order-thumb'), str_contains($page, 'mailto:' . $buyer->email), str_contains($page, 'Everything in this order has been sent')], [true, true, true, false]);
 
+	// Confirm, with what the page itself would send
+	sql("UPDATE fc_order SET comment = 'Ring twice.\n&lt;Thanks&gt;' WHERE order_id = $id");
+	$status = value("SELECT order_status_id FROM fc_order WHERE order_id = $id");
+	$figures = sql("SELECT code, value FROM fc_statistics WHERE code IN ('order_sale', 'order_processing', 'order_complete')");
+	$histories = (int)value("SELECT COUNT(*) FROM fc_order_history WHERE order_id = $id AND notify = 1");
+	$document = new DOMDocument();
+	$page = adminRequest('sale/order.info' . $route);
+	@$document->loadHTML('<?xml encoding="utf-8"?>' . $page);
+	$xpath = new DOMXPath($document);
+	$fields = [];
+
+	foreach ($xpath->query('//*[self::input or self::select or self::textarea][@name][ancestor::form[@id="form-customer" or @id="form-cart" or @id="form-shipping-address" or @id="form-shipping-method" or @id="form-payment-address" or @id="form-payment-method" or @id="form-comment"] or ancestor::*[@id="collapse-order"] or @id="input-order-id"]') as $field) {
+		if (in_array($field->getAttribute('type'), ['checkbox', 'radio']) && !$field->hasAttribute('checked')) {
+			continue;
+		}
+
+		$selected = $field->nodeName == 'select' ? ($xpath->query('.//option[@selected]', $field)[0] ?? $xpath->query('.//option', $field)[0] ?? null) : null;
+		$fields[] = urlencode($field->getAttribute('name')) . '=' . urlencode($field->nodeName == 'textarea' ? $field->textContent : ($selected ?? $field)->getAttribute('value'));
+	}
+
+	parse_str(implode('&', $fields), $fields);
+	// DOMDocument reads tags in a text box, a browser does not
+	$fields['comment'] = html_entity_decode(preg_match('#id="input-comment"[^>]*>(.*?)</textarea>#s', $page, $match) ? $match[1] : '');
+	$answer = json_decode(adminRequest('sale/order.call' . $session . '&call=confirm&store_id=0&language=en-gb&currency=EUR', $fields), true);
+	check('confirm saves the order', [isset($answer['success']), $answer['error'] ?? null], [true, null]);
+	check('with the same status, stock and comment', [value("SELECT order_status_id FROM fc_order WHERE order_id = $id"), stock(), value("SELECT comment FROM fc_order WHERE order_id = $id")], [$status, $old, "Ring twice.\n&lt;Thanks&gt;"]);
+	check('the sale is counted once, and nothing says that the buyer was told of a cancellation', [sql("SELECT code, value FROM fc_statistics WHERE code IN ('order_sale', 'order_processing', 'order_complete')"), (int)value("SELECT COUNT(*) FROM fc_order_history WHERE order_id = $id AND notify = 1")], [$figures, $histories]);
+	$line = (int)value("SELECT order_product_id FROM fc_order_product WHERE order_id = $id LIMIT 1");
+
 	$save = static fn(string $kind, array $post): bool => json_decode(adminRequest('sale/' . $kind . '.save' . $route, $post), true) === [];
 	$shipment = ['courier' => 'Parcel', 'tracking' => 'ABC', 'lines' => [$line => 1]];
 	check('tracking URL cannot contain script', $save('shipment', $shipment + ['tracking_url' => 'javascript:alert(1)']), false);

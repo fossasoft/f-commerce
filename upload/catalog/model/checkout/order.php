@@ -237,7 +237,9 @@ class Order extends \Fcommerce\System\Engine\Model {
 
 			// 1. Void the order first if it has already been confirmed
 			if ($order_info['order_status_id']) {
-				$this->addHistory($order_id, (int)$this->config->get('config_void_status_id'), '', true);
+				// Through the loader, so the statistics follow. The buyer has nothing to read here: the order is not cancelled.
+				$this->load->model('checkout/order');
+				$this->model_checkout_order->addHistory($order_id, (int)$this->config->get('config_void_status_id'));
 			}
 
 			// 2. Merge the old order data with the new data

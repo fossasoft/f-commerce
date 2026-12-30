@@ -4,6 +4,16 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.10.1: Saving an order again
+
+Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.10.1) · [Changes since 3.10.0](https://github.com/fossasoft/f-commerce/compare/v3.10.0...v3.10.1)
+
+**Fixed**, when you press **Confirm** on an order that was already placed:
+
+- A comment of more than one line no longer gets `<br />` in its text.
+- The order is counted once in the sales statistics. It was added again each time. **To correct older figures**, press Refresh on each line of Reports > Statistics.
+- The history no longer says that the customer was notified of a cancellation. No email was sent.
+
 ## 3.10.0: Orders, shipments and stock
 
 Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.10.0) · [Changes since 3.9.0](https://github.com/fossasoft/f-commerce/compare/v3.9.0...v3.10.0)

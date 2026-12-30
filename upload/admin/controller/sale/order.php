@@ -1107,8 +1107,10 @@ class Order extends \Fcommerce\System\Engine\Controller {
 		// Comment
 		if (!empty($order_info)) {
 			$data['comment'] = nl2br($order_info['comment']);
+			$data['comment_text'] = $order_info['comment'];
 		} else {
 			$data['comment'] = '';
+			$data['comment_text'] = '';
 		}
 
 		// Totals
