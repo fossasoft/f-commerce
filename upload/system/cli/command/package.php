@@ -35,18 +35,22 @@ class Package extends \Fcommerce\System\Cli\Command {
 		$rows = [];
 
 		foreach ($this->kernel()->model('setting/extension')->getInstalls(['start' => 0, 'limit' => 10000]) as $install) {
+			$found = $install['code'] == 'fcommerce' ? ['min' => '', 'tested' => ''] : $this->kernel()->model('plugin/update')->compatibility((string)$install['code']);
+
 			$rows[] = [
 				'id'        => $install['extension_install_id'],
 				'code'      => $install['code'],
 				'name'      => Output::plain($install['name']),
 				'version'   => Output::plain($install['version']),
 				'installed' => $install['status'] ? 'yes' : 'no',
+				'needs'     => $found['min'],
+				'tested'    => $found['tested'],
 				'source'    => Output::plain($install['source'] ?? ''),
 				'author'    => Output::plain($install['author'])
 			];
 		}
 
-		$this->out()->rows($rows, $this->fields(['id', 'code', 'name', 'version', 'installed', 'source']));
+		$this->out()->rows($rows, $this->fields(['id', 'code', 'name', 'version', 'installed', 'needs', 'tested', 'source']));
 	}
 
 	public function add(): void {
@@ -176,7 +180,7 @@ class Package extends \Fcommerce\System\Cli\Command {
 
 				$update = !empty($json['version']);
 
-				$rows[] = ['code' => $install['code'], 'version' => Output::plain($install['version']), 'latest' => $update ? Output::plain($json['version']) : Output::plain($install['version']), 'update' => $update ? 'yes' : 'no', 'note' => $update && empty($json['verified']) ? 'no checksum' : ''];
+				$rows[] = ['code' => $install['code'], 'version' => Output::plain($install['version']), 'latest' => $update ? Output::plain($json['version']) : Output::plain($install['version']), 'update' => $update ? 'yes' : 'no', 'note' => !empty($json['needs']) ? Output::plain($json['text']) : ($update && empty($json['verified']) ? 'no checksum' : '')];
 
 				$updates += (int)$update;
 			} catch (Error $e) {
@@ -194,6 +198,10 @@ class Package extends \Fcommerce\System\Cli\Command {
 		$install = $this->find($this->arg(0, 'package'));
 
 		$check = $this->kernel()->controller('plugin/installer.check', ['extension_install_id' => (int)$install['extension_install_id']]);
+
+		if (!empty($check['needs'])) {
+			throw new Error(Output::plain($check['text']));
+		}
 
 		if (empty($check['version'])) {
 			$this->out()->success(Output::plain($check['text'] ?? 'No newer version.'));

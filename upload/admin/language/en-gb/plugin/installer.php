@@ -87,3 +87,12 @@ $_['error_github_private'] = 'GitHub has no such repository, or it has no publis
 $_['error_github_no_access'] = 'The connected GitHub account finds no such repository, or it has no published release. Check that the connection can read this repository.';
 $_['error_github_ended'] = 'GitHub no longer accepts the connection. Check it under Private repositories.';
 $_['error_github_limit'] = 'GitHub allows no more requests from this server for now. Try again in an hour, or connect GitHub.';
+
+// Compatibility
+$_['text_compatible'] = 'Works with';
+$_['text_compatible_min'] = 'Needs f-commerce %s or newer';
+$_['text_compatible_tested'] = 'Tested up to f-commerce %s';
+$_['text_compatible_old'] = 'This shop has a newer main version. Check the pages this extension works on, and look for an update of it.';
+$_['text_compatible_unknown'] = 'The extension does not say which f-commerce versions it was tested with.';
+$_['text_update_needs'] = 'Version %s is out, but it needs f-commerce %s or newer. Update the shop first.';
+$_['error_needs'] = 'This package needs f-commerce %s or newer. This shop has %s. Update the shop first.';

@@ -1,5 +1,6 @@
 <?php
 namespace Fcommerce\Admin\Model\Plugin;
+use Fcommerce\System\Library\Compatibility;
 /**
  * Class Update
  *
@@ -14,6 +15,82 @@ namespace Fcommerce\Admin\Model\Plugin;
  * @package Fcommerce\Admin\Model\Plugin
  */
 class Update extends \Fcommerce\System\Engine\Model {
+	/**
+	 * What a package or an installed extension says about the f-commerce it is made for
+	 *
+	 * @param string $code
+	 *
+	 * @return array{min: string, tested: string}
+	 */
+	public function compatibility(string $code): array {
+		if (!preg_match('/\A[\w.-]+\z/', $code) || $code === '.' || $code === '..') {
+			return Compatibility::read([]);
+		}
+
+		$file = DIR_EXTENSION . $code . '/install.json';
+
+		return is_file($file) ? Compatibility::read(json_decode((string)file_get_contents($file), true)) : $this->packageCompatibility(DIR_STORAGE . 'packages/' . $code . '.fcmod.zip');
+	}
+
+	/**
+	 * @param string $file a .fcmod.zip
+	 *
+	 * @return array{min: string, tested: string}
+	 */
+	public function packageCompatibility(string $file): array {
+		$zip = new \ZipArchive();
+
+		if (!is_file($file) || $zip->open($file, \ZipArchive::RDONLY) !== true) {
+			return Compatibility::read([]);
+		}
+
+		$info = json_decode((string)$zip->getFromName('install.json', 65536), true);
+
+		$zip->close();
+
+		return Compatibility::read($info);
+	}
+
+	/**
+	 * Why a package cannot be used in this shop, as text
+	 *
+	 * @param array{min: string, tested: string} $found
+	 *
+	 * @return string empty when it can
+	 */
+	public function needsText(array $found): string {
+		$needs = Compatibility::needs($found);
+
+		if ($needs === '') {
+			return '';
+		}
+
+		$this->load->language('plugin/installer', 'update');
+
+		return sprintf($this->language->get('update_error_needs'), $needs, VERSION);
+	}
+
+	/**
+	 * Installed extensions that were not tested with the first number of another f-commerce version
+	 *
+	 * @param string $version
+	 *
+	 * @return array<int, string> names
+	 */
+	public function untested(string $version): array {
+		$names = [];
+
+		$this->load->model('setting/extension');
+
+		foreach ($this->model_setting_extension->getInstalls(['start' => 0, 'limit' => 1000]) as $install) {
+			if ($install['status'] && $install['code'] != 'fcommerce' && Compatibility::untested($this->compatibility((string)$install['code']), $version)) {
+				$names[] = strip_tags(html_entity_decode((string)$install['name'], ENT_QUOTES, 'UTF-8'));
+			}
+		}
+
+		return $names;
+	}
+
 	/**
 	 * Is this a source updates can come from?
 	 */
@@ -199,6 +276,10 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 			$info = $this->inspectPackage($file, $code);
 
+			if (($needs = $this->needsText(Compatibility::read($info))) !== '') {
+				return ['error' => $needs];
+			}
+
 			if (!is_dir(DIR_STORAGE . 'packages') && !@mkdir(DIR_STORAGE . 'packages', 0755, true) && !is_dir(DIR_STORAGE . 'packages')) {
 				return ['error' => 'The package could not be stored.'];
 			}
@@ -347,7 +428,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 	/**
 	 * The newest release at the extension's source
 	 *
-	 * @return array<string, mixed> version, download, sha256, notes, url, update (bool); or error
+	 * @return array<string, mixed> version, download, sha256, notes, url, update (bool), needs (the f-commerce version to update to first); or error
 	 */
 	public function check(array $install): array {
 		$source = $this->normalizeSource((string)($install['source'] ?? ''));
@@ -376,6 +457,14 @@ class Update extends \Fcommerce\System\Engine\Model {
 
 				$release['version'] = $version['version'];
 				$release['update'] = version_compare($version['version'], (string)$install['version'], '>');
+				$release['fcommerce'] = $version['fcommerce'];
+			}
+
+			// A newer version that this shop is too old for is not an update yet
+			$release['needs'] = $release['update'] ? Compatibility::needs(Compatibility::read($release)) : '';
+
+			if ($release['needs'] !== '') {
+				$release['update'] = false;
 			}
 		}
 
@@ -388,7 +477,7 @@ class Update extends \Fcommerce\System\Engine\Model {
 	 * @return array<string, mixed>
 	 */
 	public function checkCached(array $install, bool $fresh = false): array {
-		$key = 'plugin.check.' . md5($install['code'] . '|' . $install['version'] . '|' . ($install['source'] ?? ''));
+		$key = 'plugin.check.' . md5(VERSION . '|' . $install['code'] . '|' . $install['version'] . '|' . ($install['source'] ?? ''));
 		$release = $fresh ? [] : $this->cache->get($key);
 
 		if (!is_array($release) || !$release) {
@@ -415,18 +504,19 @@ class Update extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
-	 * The version in the install.json of a published package. Remembered by checksum, so a package is read once.
+	 * The version in the install.json of a published package, and the f-commerce it is made for. Remembered by checksum, so
+	 * a package is read once.
 	 *
 	 * @param array<string, mixed> $release
 	 *
-	 * @return array{version: string}|array{error: string}
+	 * @return array{version: string, fcommerce: array{min: string, tested: string}}|array{error: string}
 	 */
 	private function publishedVersion(array $release, string $code): array {
-		$key = 'plugin.version.' . $release['sha256'];
-		$version = $this->cache->get($key);
+		$key = 'plugin.release.' . $release['sha256'];
+		$published = $this->cache->get($key);
 
-		if (is_string($version) && $version !== '') {
-			return ['version' => $version];
+		if (is_array($published) && !empty($published['version'])) {
+			return $published;
 		}
 
 		$work = DIR_STORAGE . 'update/extensions/';
@@ -448,16 +538,17 @@ class Update extends \Fcommerce\System\Engine\Model {
 				return ['error' => 'The download does not match its SHA-256 checksum. It was deleted.'];
 			}
 
-			$version = $this->inspectPackage($file, $code)['version'];
+			$info = $this->inspectPackage($file, $code);
+			$published = ['version' => $info['version'], 'fcommerce' => Compatibility::read($info)];
 		} catch (\RuntimeException $error) {
 			return ['error' => $error->getMessage()];
 		} finally {
 			@unlink($file);
 		}
 
-		$this->cache->set($key, $version, 2592000);
+		$this->cache->set($key, $published, 2592000);
 
-		return ['version' => $version];
+		return $published;
 	}
 
 	/**
@@ -581,6 +672,13 @@ class Update extends \Fcommerce\System\Engine\Model {
 			unlink($file);
 
 			throw new \RuntimeException('The download is for another extension (' . $info['code'] . ').');
+		}
+
+		if (($needs = $this->needsText(Compatibility::read($info))) !== '') {
+			$zip->close();
+			unlink($file);
+
+			throw new \RuntimeException($needs);
 		}
 
 		for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -902,11 +1000,12 @@ class Update extends \Fcommerce\System\Engine\Model {
 		}
 
 		return [
-			'version'  => ltrim((string)$data['version'], 'vV'),
-			'download' => (string)$data['download'],
-			'sha256'   => strtolower((string)($data['sha256'] ?? '')),
-			'notes'    => (string)($data['notes'] ?? ''),
-			'url'      => filter_var($data['url'] ?? '', FILTER_VALIDATE_URL) ? (string)$data['url'] : ''
+			'version'   => ltrim((string)$data['version'], 'vV'),
+			'download'  => (string)$data['download'],
+			'sha256'    => strtolower((string)($data['sha256'] ?? '')),
+			'notes'     => (string)($data['notes'] ?? ''),
+			'url'       => filter_var($data['url'] ?? '', FILTER_VALIDATE_URL) ? (string)$data['url'] : '',
+			'fcommerce' => Compatibility::read($data)
 		];
 	}
 

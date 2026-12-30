@@ -47,6 +47,7 @@ $_['error_other']            = 'The package also holds %s other installed extens
 $_['text_github'] = 'Add from GitHub';
 $_['text_check'] = 'Check for updates';
 $_['text_update'] = 'Update to %s';
+$_['text_update_needs'] = 'Version %s is out, but it needs f-commerce %s or newer. Update the shop first.';
 $_['text_no_updates'] = 'No newer versions were found.';
 $_['text_release_notes'] = 'Release notes';
 $_['text_confirm_update'] = 'Update this theme? Its files are backed up first and its settings are kept.';

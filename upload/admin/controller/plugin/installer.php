@@ -1,5 +1,6 @@
 <?php
 namespace Fcommerce\Admin\Controller\Plugin;
+use Fcommerce\System\Library\Compatibility;
 /**
  * Class Installer
  *
@@ -181,7 +182,13 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				$link = '';
 			}
 
+			$found = $this->model_plugin_update->compatibility((string)$result['code']);
+
 			$data['extensions'][] = [
+				'min'        => $found['min'],
+				'tested'     => $found['tested'],
+				'needs'      => Compatibility::needs($found),
+				'untested'   => $found['tested'] !== '' && Compatibility::untested($found),
 				'link'       => $link,
 				'date_added' => date($this->language->get('date_format_short'), strtotime($result['date_added'])),
 				'install'    => $this->url->link('plugin/installer.install', 'user_token=' . $this->session->data['user_token'] . '&extension_install_id=' . $result['extension_install_id']),
@@ -383,6 +390,19 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 			}
 		}
 
+		// A package that this shop is too old for does not stay behind
+		if (!$json) {
+			$this->load->model('plugin/update');
+
+			$needs = $this->model_plugin_update->needsText(Compatibility::read($install_info));
+
+			if ($needs !== '') {
+				$json['error'] = $needs;
+
+				unlink($file);
+			}
+		}
+
 		if (!$json) {
 			// Extension
 			$extension_data = [
@@ -436,6 +456,9 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 
 			if (!empty($release['error'])) {
 				$json['error'] = $this->model_plugin_update->errorText((string)$release['error']);
+			} elseif (!empty($release['needs'])) {
+				$json['needs'] = $release['needs'];
+				$json['text'] = sprintf($this->language->get('text_update_needs'), htmlspecialchars((string)$release['version'], ENT_QUOTES, 'UTF-8'), $release['needs']);
 			} elseif ($release['update']) {
 				$json['version'] = htmlspecialchars($release['version'], ENT_QUOTES, 'UTF-8');
 				$json['verified'] = (bool)preg_match('/^[0-9a-f]{64}$/', (string)$release['sha256']);
@@ -483,7 +506,7 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 				}
 
 				if (!$release['update']) {
-					$message = sprintf($this->language->get('text_update_none'), $install['version']);
+					$message = !empty($release['needs']) ? sprintf($this->language->get('text_update_needs'), $release['version'], $release['needs']) : sprintf($this->language->get('text_update_none'), $install['version']);
 
 					if (!$automatic) {
 						throw new \RuntimeException($message);
@@ -634,6 +657,16 @@ class Installer extends \Fcommerce\System\Engine\Controller {
 
 			if ($page > 1 && !is_dir(DIR_EXTENSION . $extension_install_info['code'] . '/')) {
 				$json['error'] = sprintf($this->language->get('error_directory'), $extension_install_info['code'] . '/');
+			}
+
+			if (!$json && $page == 1) {
+				$this->load->model('plugin/update');
+
+				$needs = $this->model_plugin_update->needsText($this->model_plugin_update->packageCompatibility($file));
+
+				if ($needs !== '') {
+					$json['error'] = $needs;
+				}
 			}
 		} else {
 			$json['error'] = $this->language->get('error_extension');

@@ -103,6 +103,17 @@ class Update extends \Fcommerce\System\Engine\Controller {
 				$json['update'] = $this->model_tool_update->hasUpdate($latest);
 				$json['checked'] = date($this->language->get('datetime_format'), (int)$latest['checked']);
 				$json['text'] = $json['update'] ? sprintf($this->language->get('text_available'), $json['version']) : sprintf($this->language->get('text_latest'), VERSION);
+
+				// Extensions keep working in versions with the same first number
+				if ($json['update'] && (int)$latest['version'] > (int)VERSION) {
+					$this->load->model('plugin/update');
+
+					$json['extensions'] = array_map(static fn (string $name): string => htmlspecialchars($name, ENT_QUOTES, 'UTF-8'), $this->model_plugin_update->untested((string)$latest['version']));
+
+					if ($json['extensions']) {
+						$json['extensions_text'] = sprintf($this->language->get('text_untested'), (int)$latest['version'], implode(', ', $json['extensions']));
+					}
+				}
 			}
 		}
 

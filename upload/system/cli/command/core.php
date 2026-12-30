@@ -59,6 +59,10 @@ class Core extends \Fcommerce\System\Cli\Command {
 			if (!empty($json['update']) && !empty($json['url'])) {
 				$this->out()->info('Release notes: ' . $json['url']);
 			}
+
+			if (!empty($json['extensions_text'])) {
+				$this->out()->warning(Output::plain($json['extensions_text']));
+			}
 		}
 
 		// Exit code 0 when up to date, 2 when an update is out, for scripts
@@ -72,6 +76,10 @@ class Core extends \Fcommerce\System\Cli\Command {
 			$this->out()->success(Output::plain($json['text'] ?? 'f-commerce is up to date.'));
 
 			return 0;
+		}
+
+		if (!empty($json['extensions_text'])) {
+			$this->out()->warning(Output::plain($json['extensions_text']));
 		}
 
 		$this->out()->confirm('Update f-commerce from ' . VERSION . ' to ' . Output::plain($json['version']) . '? Files are backed up first.', $this->yes());

@@ -26,6 +26,11 @@
               <span>{{ extension.version|e }}</span>
               <span class="fc-extension-status{% if extension.status %} is-installed{% endif %}">{{ extension.status ? text_package_installed : text_package_ready }}</span>
             </div>
+            {% if extension.needs %}
+              <div class="fc-extension-update-note text-danger">{{ text_compatible_min|format(extension.needs) }}</div>
+            {% elseif extension.tested and not extension.core %}
+              <div class="fc-extension-update-note{% if extension.untested %} text-warning-emphasis{% endif %}">{{ text_compatible_tested|format(extension.tested) }}</div>
+            {% endif %}
           </td>
           <td class="fc-col-updates" data-label="{{ column_updates }}" data-updates="{{ id }}">
             {% if extension.core %}
@@ -86,6 +91,18 @@
             {% endif %}
             <dt>{{ entry_code }}</dt>
             <dd><code>{{ extension.code|e }}</code></dd>
+            {% if not extension.core %}
+              <dt>{{ text_compatible }}</dt>
+              <dd>
+                {% if extension.min or extension.tested %}
+                  {% if extension.min %}<div>{{ text_compatible_min|format(extension.min) }}</div>{% endif %}
+                  {% if extension.tested %}<div>{{ text_compatible_tested|format(extension.tested) }}</div>{% endif %}
+                  {% if extension.untested %}<div class="text-warning-emphasis">{{ text_compatible_old }}</div>{% endif %}
+                {% else %}
+                  {{ text_compatible_unknown }}
+                {% endif %}
+              </dd>
+            {% endif %}
             <dt>{{ column_date_added }}</dt>
             <dd>{{ extension.date_added }}</dd>
             {% if extension.link starts with 'https://' %}

@@ -105,6 +105,10 @@ Only `https://` addresses are used.
 
 After an update, if the extension has modifications that are turned on, refresh them in Extensions > Modifications.
 
+### Which f-commerce an extension needs
+
+Extensions > Installer shows the newest f-commerce an extension was tested with, and **Details** also the oldest one it needs. A package that needs a newer f-commerce than yours is not installed. When an update of an extension needs one, **Check** says so: update the shop first, then the extension.
+
 ## Build an extension
 
 An extension is a zip with an `install.json` at the top, named `<code>.fcmod.zip`. The code is the folder name the extension gets under `extension/`. Use small letters, numbers and `_`.
@@ -141,7 +145,8 @@ For a custom icon, put `icon.png` or `icon.webp` next to `install.json`. Use a s
   "author": "Acme",
   "link": "https://acme.example/gift-wrap",
   "description": "Lets customers add gift wrapping at checkout.",
-  "update": "github:acme/f-commerce-gift-wrap"
+  "update": "github:acme/f-commerce-gift-wrap",
+  "fcommerce": {"min": "3.6.0", "tested": "3.11.0"}
 }
 ```
 
@@ -152,6 +157,18 @@ For a custom icon, put `icon.png` or `icon.webp` next to `install.json`. Use a s
 | `link` | Your website |
 | `update` | Where updates come from: `github:owner/repository` or an `https://` address of a JSON file |
 | `github` | Short for `"update": "github:..."`: just `owner/repository` |
+| `fcommerce` | Which f-commerce it is made for. See [compatibility](#compatibility). |
+
+### Compatibility
+
+From f-commerce 3.11.0, `fcommerce` in `install.json` says which shops the extension is for. Both parts are optional, and older shops ignore them.
+
+| Part | |
+|---|---|
+| `min` | The oldest f-commerce it works on. An older shop does not install it, and does not offer it as an update: it says which version it needs. |
+| `tested` | The newest f-commerce you tried it on. It is shown in Extensions > Installer and never stops anything. |
+
+Write versions as numbers: `3.6.0` or `3.6`. A new middle number of f-commerce only adds things, so an extension tested with 3.11 is fine on 3.12, and you do not need a new release of it each time. Only a new first number, such as 4.0, can ask for changes. Then the shop points out the extensions that were not tested with it, in Extensions > Installer and before it updates itself.
 
 ### Emails
 
@@ -442,12 +459,12 @@ Host the zip and a JSON file anywhere on `https://`:
 }
 ```
 
-Make the checksum with `sha256sum gift_wrap.fcmod.zip`.
+Make the checksum with `sha256sum gift_wrap.fcmod.zip`. Add the same [`fcommerce`](#compatibility) as in `install.json`, so that a shop that is too old does not offer the update.
 
 ### What an update does
 
 1. Downloads the package and checks its SHA-256.
-2. Checks that it holds an `install.json`, that the code matches, and that no path leaves its folder.
+2. Checks that it holds an `install.json`, that the code matches, that the shop is new enough for it, and that no path leaves its folder.
 3. Backs up `extension/<code>/` and the old package to `system/storage/update/extensions/`.
 4. Unpacks the new files next to the old folder, then swaps the two, so the shop never runs half an extension. Files the new version dropped are gone.
 5. Copies `image/` and `system/storage/` files, and records new ones so uninstall removes them.

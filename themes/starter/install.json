@@ -1,9 +1,10 @@
 {
   "name": "Starter theme",
   "code": "starter",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "f-commerce",
   "link": "https://docs.f-commerce.io/themes",
   "description": "A small example theme: warm colours, rounder corners and its own footer. Copy it to start your own theme.",
-  "update": "github:fossasoft/f-commerce"
+  "update": "github:fossasoft/f-commerce",
+  "fcommerce": {"min": "2.5.0", "tested": "3.11.0"}
 }

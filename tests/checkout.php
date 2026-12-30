@@ -574,6 +574,7 @@ require __DIR__ . '/product_import_auto.php';
 require __DIR__ . '/features.php';
 require __DIR__ . '/emails.php';
 require __DIR__ . '/orders_stock.php';
+require __DIR__ . '/compatibility.php';
 require __DIR__ . '/languages.php';
 require __DIR__ . '/addresses.php';
 require __DIR__ . '/empty_categories.php';

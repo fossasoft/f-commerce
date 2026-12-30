@@ -5,6 +5,7 @@ $_['text_core'] = 'f-commerce core';
 $_['text_installed'] = 'Installed version';
 $_['button_check'] = 'Check now';
 $_['text_available'] = 'Version %s is available';
+$_['text_untested'] = 'These extensions do not say that they were tested with f-commerce %s: %s. Look for newer versions of them first, or try the update on a copy of the shop.';
 $_['text_latest'] = 'You have the latest version (%s)';
 $_['text_verified'] = 'Signed and checksummed';
 $_['text_unverified'] = 'Not signed or no checksum: cannot install';

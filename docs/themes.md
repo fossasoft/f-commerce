@@ -61,11 +61,12 @@ The package code (the zip's name and the folder under `extension/`) and the them
   "author": "Acme",
   "link": "https://acme.example/night-market",
   "description": "A dark theme for late shoppers.",
-  "update": "github:acme/night-market"
+  "update": "github:acme/night-market",
+  "fcommerce": {"min": "3.6.0", "tested": "3.11.0"}
 }
 ```
 
-The keys are the same as for [any extension](extensions.md#installjson).
+The keys are the same as for [any extension](extensions.md#installjson). `fcommerce` says [which f-commerce it is made for](extensions.md#compatibility).
 
 ### The admin controller
 

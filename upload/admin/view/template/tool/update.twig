@@ -47,6 +47,7 @@
                 <span id="release-unverified" class="badge text-bg-danger d-none">{{ text_unverified }}</span>
               </div>
               <div class="text-muted small mb-3"><span id="release-meta"></span> · {{ text_checked }} <span id="release-checked"></span></div>
+              <div id="release-extensions" class="alert alert-warning d-none"></div>
               <div id="release-notes" class="border rounded p-3 mb-3 d-none" style="max-height:20rem;overflow:auto"></div>
               <div id="release-actions" class="d-none">
                 <div class="form-check mb-3">
@@ -168,6 +169,7 @@ $(function() {
             $('#release-verified').toggleClass('d-none', !json['update'] || !json['verified']);
             $('#release-unverified').toggleClass('d-none', !json['update'] || json['verified']);
             $('#release-notes').html(json['notes']).toggleClass('d-none', !json['update'] || !json['notes']);
+            $('#release-extensions').html(json['extensions_text'] || '').toggleClass('d-none', !json['extensions_text']);
             $('#release-actions').toggleClass('d-none', !json['update'] || !json['verified']);
             $('#button-update span').text(text.update.replace('%s', json['version']));
         }).fail(function(xhr) {

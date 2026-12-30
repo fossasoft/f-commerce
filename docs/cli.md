@@ -156,7 +156,7 @@ See [captcha](captcha.md).
 ### extension and package: extensions
 
 ```sh
-php fc package list
+php fc package list                              # with the f-commerce each one needs and was tested with
 php fc package add hello.fcmod.zip --install    # a newer version of an installed package updates it
 php fc package check                             # newer versions at each package's update source
 php fc package update hello

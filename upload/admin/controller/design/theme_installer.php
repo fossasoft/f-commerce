@@ -221,11 +221,15 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 			$info = $package['info'];
 			$install = $this->model_setting_extension->getInstallByCode($code);
 
+			$this->load->model('plugin/update');
+
 			try {
+				if (($needs = $this->model_plugin_update->needsText(\Fcommerce\System\Library\Compatibility::read($info))) !== '') {
+					throw new \RuntimeException($needs);
+				}
+
 				if ($install && $install['status']) {
 					// Installed already: replace it, keeping a backup
-					$this->load->model('plugin/update');
-
 					$result = $this->model_plugin_update->apply($install, $file);
 
 					$json['success'] = sprintf($this->language->get('text_updated'), htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8'));
@@ -235,8 +239,6 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 					}
 
 					if (!$install) {
-						$this->load->model('plugin/update');
-
 						$extension_install_id = $this->model_setting_extension->addInstall([
 							'extension_id'          => 0,
 							'extension_download_id' => 0,
@@ -383,6 +385,8 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 					'text' => sprintf($this->language->get('text_update'), htmlspecialchars((string)$release['version'], ENT_QUOTES, 'UTF-8')),
 					'url'  => str_starts_with((string)$release['url'], 'https://') ? (string)$release['url'] : ''
 				];
+			} elseif (!empty($release['needs'])) {
+				$json['errors'][] = htmlspecialchars(strip_tags((string)$install['name']), ENT_QUOTES, 'UTF-8') . ': ' . sprintf($this->language->get('text_update_needs'), htmlspecialchars((string)$release['version'], ENT_QUOTES, 'UTF-8'), $release['needs']);
 			}
 		}
 
@@ -439,6 +443,10 @@ class ThemeInstaller extends \Fcommerce\System\Engine\Controller {
 
 					$json['success'] = sprintf($this->language->get('text_updated'), htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8'));
 				} else {
+					if (!empty($release['needs'])) {
+						throw new \RuntimeException(sprintf($this->language->get('text_update_needs'), $release['version'], $release['needs']));
+					}
+
 					$json['success'] = $this->language->get('text_no_updates');
 				}
 			} catch (\Throwable $e) {

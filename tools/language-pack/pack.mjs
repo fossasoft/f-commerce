@@ -18,7 +18,7 @@
 //   data/<code>.json                   optional: translations of the shop's data (statuses, countries, zones...)
 //
 // The build adds admin/controller/language/<code>.php, which installs the language, and its name for the
-// Extensions > Languages list. The version is set to the f-commerce version.
+// Extensions > Languages list. The version is set to the f-commerce version, which is also the one the pack needs.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -305,6 +305,8 @@ function build(source) {
 
 		data.code = folder;
 		data.version = version();
+		// A text can have other numbers and names in it than an older shop gives, so a pack is not for older ones
+		data.fcommerce = { min: data.version.replace(/\.\d+$/, '.0'), tested: data.version };
 
 		fs.writeFileSync(path.join(stage, 'install.json'), JSON.stringify(data, null, 2) + '\n');
 

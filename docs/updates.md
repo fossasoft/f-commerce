@@ -10,7 +10,7 @@ f-commerce updates itself from its [GitHub releases](https://github.com/fossasof
 
 **Never touched:** `config.php`, `admin/config.php`, `.htaccess`, `robots.txt`, `php.ini`, your plugins and themes in `extension/`, `image/catalog/` and the image cache, uploads, downloads, logs, sessions, settings and everything in the database except the changes a new version needs. The `install/` folder is never copied back.
 
-Plugins and themes update on their own, from Extensions > Installer. See [extensions](extensions.md#update-an-extension).
+Plugins and themes update on their own, from Extensions > Installer. See [extensions](extensions.md#update-an-extension). Before an update to a new main version, such as 4.0, the page names the installed extensions that were not tested with it.
 
 ## Update
 

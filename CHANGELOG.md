@@ -4,6 +4,27 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.11.0: Extensions say which version they need
+
+Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.11.0) · [Changes since 3.10.1](https://github.com/fossasoft/f-commerce/compare/v3.10.1...v3.11.0)
+
+**An extension can say which f-commerce it is made for.** Extensions > Installer shows the newest version each one was tested with, and **Details** also the oldest one it needs.
+
+- A package that needs a newer f-commerce is not installed. The shop says which version it needs. This also counts for themes, language packs, GitHub, the command line and automatic updates.
+- Before an update to a new main version, such as 4.0, the shop names the extensions that were not tested with it.
+- Extensions that do not say anything keep working as before.
+
+All Fossasoft extensions were tested with this version and have a new release that says so. **Update these for a fix too:**
+
+- **Telegram Alerts 1.0.2:** pressing Confirm on an order no longer sends another message that it is paid.
+- **ACS Courier 1.2.1** and **ELTA Courier 1.0.2:** a new voucher also changes the status at the top of the order page.
+
+**After the update:** update your language pack and then your extensions in Extensions > Installer.
+
+### For developers
+
+- Add `"fcommerce": {"min": "3.6.0", "tested": "3.11.0"}` to `install.json`. [How it works](docs/extensions.md#compatibility)
+
 ## 3.10.1: Saving an order again
 
 Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.10.1) · [Changes since 3.10.0](https://github.com/fossasoft/f-commerce/compare/v3.10.0...v3.10.1)

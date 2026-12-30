@@ -60,7 +60,7 @@ Install a pack for each language. Visitors switch language with the flag menu in
 
 ## Updates
 
-A language pack updates the same way as an extension. After it is installed, **Extensions > Installer** shows **Check**. When a newer pack is out, **Update to x.y.z** appears. GitHub installs can also apply new releases automatically if you schedule `php fc package auto-update`. See [extensions](extensions.md#update-an-extension).
+A language pack updates the same way as an extension. After it is installed, **Extensions > Installer** shows **Check**. When a newer pack is out, **Update to x.y.z** appears. GitHub installs can also apply new releases automatically if you schedule `php fc package auto-update`. See [extensions](extensions.md#update-an-extension). From 3.11.0 a pack needs the f-commerce it was made for, so update the shop first.
 
 Core [updates](updates.md) never replace a pack. Update your packs after f-commerce: until then a new text shows in English.
 
