@@ -1214,6 +1214,7 @@
                     <thead>
                       <tr>
                         <th>{{ entry_image }}</th>
+                        <th class="w-50">{{ entry_image_alt }}</th>
                         <th>{{ entry_sort_order }}</th>
                         <th class="text-end">
                           {% if master_id %}
@@ -1236,6 +1237,14 @@
                               </div>
                             </div>
                           </td>
+                          <td>
+                            {% for language in languages %}
+                              <div class="input-group{% if not loop.last %} mb-2{% endif %}">
+                                <div class="input-group-text"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/></div>
+                                <input type="text" name="product_image[{{ image_row }}][alt][{{ language.language_id }}]" value="{{ product_image.alt[language.language_id] }}" maxlength="255" aria-label="{{ entry_image_alt }} ({{ language.name }})" placeholder="{{ entry_image_alt }}" class="form-control"/>
+                              </div>
+                            {% endfor %}
+                          </td>
                           <td><input type="text" name="product_image[{{ image_row }}][sort_order]" value="{{ product_image.sort_order }}" placeholder="{{ entry_sort_order }}" class="form-control"/></td>
                           <td class="text-end"><button type="button" onclick="$('#product-image-row-{{ image_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                         </tr>
@@ -1244,7 +1253,7 @@
                     </tbody>
                     <tfoot>
                       <tr>
-                        <td colspan="2"></td>
+                        <td colspan="3" class="form-text">{{ help_image_alt }}</td>
                         <td class="text-end"><button type="button" id="button-image" data-bs-toggle="tooltip" title="{{ button_image_add }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td>
                       </tr>
                     </tfoot>
@@ -1974,6 +1983,11 @@ $('#button-image').on('click', function() {
     html += '      <button type="button" data-fc-toggle="clear" data-fc-target="#input-product-image-' + image_row + '" data-fc-thumb="#thumb-image-' + image_row + '" class="btn btn-warning rounded-0"><i class="fa-regular fa-trash-can"></i> {{ button_clear|escape('js') }}</button>';
     html += '    </div>';
     html += '  </div></td>';
+    html += '  <td>';
+{% for language in languages %}
+    html += '    <div class="input-group{% if not loop.last %} mb-2{% endif %}"><div class="input-group-text"><img src="{{ language.image|escape('js') }}" alt="{{ language.name|escape('js') }}" title="{{ language.name|escape('js') }}"/></div><input type="text" name="product_image[' + image_row + '][alt][{{ language.language_id }}]" value="" maxlength="255" aria-label="{{ entry_image_alt|escape('js') }} ({{ language.name|escape('js') }})" placeholder="{{ entry_image_alt|escape('js') }}" class="form-control"/></div>';
+{% endfor %}
+    html += '  </td>';
     html += '  <td><input type="text" name="product_image[' + image_row + '][sort_order]" value="0" placeholder="{{ entry_sort_order|escape('js') }}" class="form-control"/></td>';
     html += '  <td class="text-end"><button type="button" onclick="$(\'#product-image-row-' + image_row + '\').remove();" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
     html += '</tr>';

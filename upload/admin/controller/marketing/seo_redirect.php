@@ -160,6 +160,10 @@ class SeoRedirect extends \Fcommerce\System\Engine\Controller {
 			$json['error'][$error] = $this->language->get('error_' . $error);
 		}
 
+		if (!$json && $post['status'] && $target !== '' && $this->model_marketing_seo->isCircle($source, $target, (int)$post['store_id'])) {
+			$json['error']['target'] = $this->language->get('error_circle');
+		}
+
 		if (!$json) {
 			$this->model_marketing_seo->setRedirect($source, $target, (int)$post['code'], (int)$post['store_id'], (bool)$post['status'], (int)$post['seo_redirect_id']);
 
@@ -247,6 +251,10 @@ class SeoRedirect extends \Fcommerce\System\Engine\Controller {
 				$code = (int)($row[2] ?? 301) ?: 301;
 
 				[$source, $target, $error] = $this->clean((string)$row[0], (string)($row[1] ?? ''), $code);
+
+				if (!$error && $target !== '' && $this->model_marketing_seo->isCircle($source, $target, (int)($this->request->get['store_id'] ?? 0))) {
+					$error = 'circle';
+				}
 
 				if ($error) {
 					$problems[] = sprintf($this->language->get('error_line'), $line, $this->language->get('error_' . $error));

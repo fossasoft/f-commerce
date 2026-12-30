@@ -38,7 +38,8 @@ $_['action_pre_action']  = [
 	'startup/api',
 	'startup/maintenance',
 	'startup/authorize',
-	'startup/seo'
+	'startup/seo',
+	'startup/markdown'
 ];
 
 // Action Events

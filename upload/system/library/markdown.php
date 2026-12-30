@@ -57,6 +57,57 @@ class Markdown {
 	}
 
 	/**
+	 * The text of a page: its own one, unless the shop wrote something in its place or after it
+	 *
+	 * @param array<string, string> $texts     ai_text and ai_mode, as the model design/seo_text gives them
+	 * @param string                $automatic
+	 *
+	 * @return string
+	 */
+	public static function body(array $texts, string $automatic): string {
+		$own = self::text((string)($texts['ai_text'] ?? ''));
+
+		if ($own === '') {
+			return $automatic;
+		}
+
+		return ($texts['ai_mode'] ?? '') == 'append' && $automatic !== '' ? $automatic . "\n\n" . $own : $own;
+	}
+
+	/**
+	 * What an assistant that asks for text/markdown gets: only when it prefers it to HTML, which no browser does
+	 *
+	 * @param string $accept the Accept header
+	 *
+	 * @return bool
+	 */
+	public static function preferred(string $accept): bool {
+		$weights = ['text/markdown' => 0.0, 'text/html' => null, 'text/*' => null, '*/*' => null];
+
+		foreach (explode(',', strtolower($accept)) as $part) {
+			$options = array_map('trim', explode(';', $part));
+			$type = array_shift($options);
+
+			if (!array_key_exists($type, $weights)) {
+				continue;
+			}
+
+			$weight = 1.0;
+
+			foreach ($options as $option) {
+				if (preg_match('/^q\s*=\s*([\d.]+)$/', $option, $match)) {
+					$weight = min(1.0, (float)$match[1]);
+				}
+			}
+
+			$weights[$type] = max((float)$weights[$type], $weight);
+		}
+
+		// The exact name counts before text/* and */*
+		return $weights['text/markdown'] > (float)($weights['text/html'] ?? $weights['text/*'] ?? $weights['*/*'] ?? 0);
+	}
+
+	/**
 	 * The address of a page's Markdown version: /product/red-shoes.md, and /index.md for the home page
 	 *
 	 * @param string $url  of the page, without HTML escaping

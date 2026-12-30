@@ -18,7 +18,7 @@
               {% if images %}
                 <div>
                   {% for image in images %}
-                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ image_alt }}" class="img-thumbnail"/></a>&nbsp;
+                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ image.alt }}" class="img-thumbnail"/></a>&nbsp;
                   {% endfor %}
                 </div>
               {% endif %}

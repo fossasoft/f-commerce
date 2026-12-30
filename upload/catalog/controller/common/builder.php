@@ -833,8 +833,11 @@ class Builder extends \Fcommerce\System\Engine\Controller {
 		$pictures = [];
 		$sizes = in_array($props['style'], ['grid'], true) ? '(max-width: 767px) 100vw, 33vw' : '(max-width: 767px) 100vw, 50vw';
 
+		// The main picture has the description of the product
+		$alts = array_diff_key(array_column($this->info['images'], 'alt', 'image'), [$this->info['product_info']['image'] => 1]);
+
 		foreach (array_unique(array_filter([$this->info['product_info']['image'], ...array_column($this->info['images'], 'image')])) as $file) {
-			$picture = $this->picture((string)$file, $this->info['image_alt'], '50 50', $sizes, 1600);
+			$picture = $this->picture((string)$file, $alts[$file] ?? $this->info['image_alt'], '50 50', $sizes, 1600);
 
 			if ($picture) {
 				$pictures[] = $picture + ['thumb' => $this->model_tool_image->resize($file, 160, 160)];

@@ -205,10 +205,10 @@ class Llms extends \Fcommerce\System\Engine\Controller {
 	 * @param string               $description
 	 * @param int                  $limit
 	 *
-	 * @return string the shop's own text for assistants, or the page's text
+	 * @return string the page's text, with the shop's own one for assistants in its place or after it
 	 */
 	private function body(string $type, array $item, string $description, int $limit): string {
-		return Markdown::text($this->model_design_seo_text->getTexts($type, (string)$item['id'])['ai_text']) ?: Seo::plain($description, $limit);
+		return Markdown::body($this->model_design_seo_text->getTexts($type, (string)$item['id']), Seo::plain($description, $limit));
 	}
 
 	/**

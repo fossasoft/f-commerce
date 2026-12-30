@@ -92,11 +92,12 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 				'seo_robots'               => ['type' => 'textarea', 'placeholder' => 'Disallow: /private']
 			],
 			'ai' => [
-				'seo_llms'       => ['type' => 'switch'],
-				'seo_llms_full'  => ['type' => 'switch'],
-				'seo_llms_intro' => ['type' => 'textarea'],
-				'seo_markdown'   => ['type' => 'switch'],
-				'seo_bots'       => ['type' => 'checkboxes', 'options' => $bots]
+				'seo_llms'            => ['type' => 'switch'],
+				'seo_llms_full'       => ['type' => 'switch'],
+				'seo_llms_intro'      => ['type' => 'textarea'],
+				'seo_markdown'        => ['type' => 'switch'],
+				'seo_markdown_accept' => ['type' => 'switch'],
+				'seo_bots'            => ['type' => 'checkboxes', 'options' => $bots]
 			],
 			'engine' => [
 				'seo_google'    => ['type' => 'text'],

@@ -35,8 +35,9 @@ class Currency extends \Fcommerce\System\Engine\Controller {
 			$this->session->data['currency'] = $code;
 		}
 
-		// Set a new currency cookie if the code does not match the current one
-		if (!isset($this->request->cookie['currency']) || $this->request->cookie['currency'] != $code) {
+		// Set a new currency cookie if the code does not match the current one. Not when the admin works with the shop from the
+		// inside (createStoreInstance()): that is no visitor, and the cookie would be the one of who is logged in there.
+		if ($this->request instanceof \Fcommerce\System\Library\Request && (!isset($this->request->cookie['currency']) || $this->request->cookie['currency'] != $code)) {
 			$option = [
 				'expires'  => time() + 60 * 60 * 24 * 30,
 				'path'     => $this->config->get('session_path'),

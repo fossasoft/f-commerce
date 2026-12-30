@@ -3,6 +3,8 @@
   <div class="page-header">
     <div class="container-fluid">
       <div class="float-end d-flex gap-2 flex-wrap">
+        <button type="button" id="button-overview" class="btn btn-light"><i class="fa-solid fa-table-cells"></i> {{ button_overview }}</button>
+        <button type="button" id="button-fill" class="btn btn-light"><i class="fa-solid fa-fill-drip"></i> {{ button_fill }}</button>
         <button type="button" id="button-generate" class="btn btn-light"><i class="fa-solid fa-link"></i> {{ button_generate }}</button>
         <button type="button" id="button-export" class="btn btn-light"><i class="fa-solid fa-file-export"></i> {{ button_export }}</button>
         <button type="button" id="button-import" class="btn btn-light"><i class="fa-solid fa-file-import"></i> {{ button_import }}</button>
@@ -99,6 +101,104 @@
     </div>
   </div>
 </div>
+<div id="modal-overview" class="modal" tabindex="-1" aria-labelledby="modal-overview-title" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 id="modal-overview-title" class="modal-title">{{ button_overview }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button></div>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+</div>
+<div id="modal-fill" class="modal" tabindex="-1" aria-labelledby="modal-fill-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-fullscreen-md-down modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 id="modal-fill-title" class="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ button_cancel }}"></button></div>
+      <div class="modal-body">
+        <div id="fill-error" class="alert alert-danger d-none" role="alert"></div>
+        <p class="text-muted">{{ help_fill }}</p>
+        <div class="mb-3">
+          <label for="fill-title" class="form-label">{{ entry_title }}</label>
+          <input type="text" id="fill-title" maxlength="255" class="form-control"/>
+        </div>
+        <div class="mb-3">
+          <label for="fill-description" class="form-label">{{ entry_description }}</label>
+          <input type="text" id="fill-description" maxlength="255" class="form-control"/>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="fill-variables">
+          {% for code, name in variable_names %}<button type="button" data-variable="{{ code }}" class="btn btn-sm btn-light">{{ name }}</button>{% endfor %}
+        </div>
+        <div id="fill-total" class="fw-medium mb-2" aria-live="polite"></div>
+        <div class="table-responsive"><table class="table table-bordered small mb-0"><thead><tr><th>{{ column_name }}</th><th>{{ column_title }}</th><th>{{ column_description }}</th></tr></thead><tbody id="fill-rows"></tbody></table></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="btn btn-primary" id="fill-save">{{ button_fill_now }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modal-markdown" class="modal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="modal-markdown-title" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header gap-2 flex-wrap">
+        <h5 id="modal-markdown-title" class="modal-title me-auto text-truncate"></h5>
+        <select id="markdown-language" aria-label="{{ entry_language }}" class="form-select form-select-sm w-auto"{% if languages|length < 2 %} hidden{% endif %}>{% for language in languages %}<option value="{{ language.language_id }}">{{ language.name }}</option>{% endfor %}</select>
+        <select id="markdown-store" aria-label="{{ entry_store }}" class="form-select form-select-sm w-auto"{% if stores|length < 2 %} hidden{% endif %}>{% for store in stores %}<option value="{{ store.store_id }}">{{ store.name }}</option>{% endfor %}</select>
+        <button type="button" class="btn-close ms-0" id="markdown-close" aria-label="{{ button_cancel }}"></button>
+      </div>
+      <div class="modal-body">
+        {% if not markdown_on %}<div class="alert alert-warning">{{ text_markdown_off }}</div>{% endif %}
+        <div id="markdown-error" class="alert alert-danger d-none" role="alert"></div>
+        <div id="markdown-changed" class="alert alert-warning d-none">{{ text_markdown_changed }}</div>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="mb-3" role="radiogroup" aria-labelledby="markdown-mode">
+              <div id="markdown-mode" class="form-label">{{ entry_mode }}</div>
+              <div class="form-check" id="markdown-inherit"><input type="radio" name="markdown_mode" value="inherit" id="markdown-mode-inherit" class="form-check-input"/> <label for="markdown-mode-inherit" class="form-check-label">{{ text_mode_inherit }}</label></div>
+              {% for code, name in modes %}
+                <div class="form-check"><input type="radio" name="markdown_mode" value="{{ code }}" id="markdown-mode-{{ code }}" class="form-check-input"/> <label for="markdown-mode-{{ code }}" class="form-check-label">{{ name }}</label></div>
+              {% endfor %}
+            </div>
+            <div id="markdown-own">
+              <div class="d-flex flex-wrap gap-1 mb-2" role="toolbar" aria-label="{{ entry_markdown }}">
+                <button type="button" data-mark="heading" title="{{ button_mark_heading }}" aria-label="{{ button_mark_heading }}" class="btn btn-light btn-sm"><i class="fa-solid fa-heading"></i></button>
+                <button type="button" data-mark="bold" title="{{ button_mark_bold }}" aria-label="{{ button_mark_bold }}" class="btn btn-light btn-sm"><i class="fa-solid fa-bold"></i></button>
+                <button type="button" data-mark="list" title="{{ button_mark_list }}" aria-label="{{ button_mark_list }}" class="btn btn-light btn-sm"><i class="fa-solid fa-list-ul"></i></button>
+                <button type="button" data-mark="link" title="{{ button_mark_link }}" aria-label="{{ button_mark_link }}" class="btn btn-light btn-sm"><i class="fa-solid fa-link"></i></button>
+                <button type="button" id="markdown-start" class="btn btn-light btn-sm ms-auto"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ button_start }}</button>
+              </div>
+              <label for="markdown-text" class="visually-hidden">{{ entry_markdown }}</label>
+              <textarea id="markdown-text" rows="16" maxlength="{{ markdown_max }}" spellcheck="true" class="form-control font-monospace small"></textarea>
+              <div class="d-flex justify-content-between gap-3 form-text"><span>{{ help_markdown }}</span> <span id="markdown-count" class="text-nowrap"></span></div>
+            </div>
+            <p id="markdown-automatic" class="text-muted">{{ help_automatic }}</p>
+          </div>
+          <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-medium">{{ text_markdown_preview }} <span id="markdown-busy" class="spinner-border spinner-border-sm text-muted ms-1 d-none" role="status" aria-label="{{ text_loading }}"></span></span>
+              <a href="#" id="markdown-view" target="_blank" rel="noopener" class="small">{{ text_markdown_live }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+            <div id="markdown-preview" tabindex="0" aria-label="{{ text_markdown_preview }}" class="markdown-preview"><div data-part="before"></div><div data-part="body"></div><div data-part="after"></div></div>
+            <div class="form-text"><i class="fa-solid fa-lock"></i> {{ help_locked }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" id="markdown-cancel">{{ button_cancel }}</button>
+        <button type="button" class="btn btn-primary" id="markdown-save">{{ button_save }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+.markdown-preview { height: 32rem; max-height: 65vh; overflow: auto; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.markdown-preview > div { padding: .5rem .75rem; }
+.markdown-preview > div:empty { display: none; }
+.markdown-preview [data-part=before], .markdown-preview [data-part=after] { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+.markdown-preview [data-part=body] { border-left: 3px solid var(--bs-primary); }
+#modal-overview th { white-space: normal; word-break: normal; overflow-wrap: normal; }
+#modal-overview td { white-space: nowrap; }
+</style>
 <script type="text/javascript"><!--
 (function() {
     var list = {{ list_url|json_encode }};
@@ -162,6 +262,170 @@
         modal.show();
     });
 
+    // The page as .md: what is written on the left shows on the right as assistants get it
+    var md = {id: '', automatic: '', saved: '', number: 0, timer: 0, request: null};
+
+    function mdMode() { return $('[name=markdown_mode]:checked').val() || 'generated'; }
+    function mdNow() { return JSON.stringify([mdMode(), $('#markdown-text').val()]); }
+    function mdLeave() { return md.saved === mdNow() || confirm({{ text_markdown_leave|json_encode }}); }
+    function mdData() { return {type: filter.find('[name=type]').val(), id: md.id, language_id: $('#markdown-language').val(), store_id: $('#markdown-store').val()}; }
+    function mdError(text) { $('#markdown-error').text(text || '').toggleClass('d-none', !text); }
+
+    function mdShow(page) {
+        var public = page && page.before !== undefined;
+
+        $('#markdown-preview [data-part]').each(function() { $(this).text(public ? page[$(this).attr('data-part')].replace(/\n+$/, '') : ''); });
+
+        if (!public) $('#markdown-preview [data-part=before]').text({{ text_markdown_hidden|json_encode }});
+
+        md.automatic = public ? page.automatic : '';
+        $('#markdown-start').prop('disabled', !md.automatic);
+    }
+
+    function mdFields() {
+        var own = ['replace', 'append'].indexOf(mdMode()) > -1;
+
+        $('#markdown-own').toggleClass('d-none', !own);
+        $('#markdown-automatic').toggleClass('d-none', own);
+        $('#markdown-count').text($('#markdown-text').val().length + ' / {{ markdown_max }}');
+    }
+
+    function mdAsk(url, data, method, done) {
+        var number = ++md.number;
+
+        if (md.request) md.request.abort();
+
+        $('#markdown-busy').removeClass('d-none');
+
+        md.request = $.ajax({url: url, type: method, data: data, dataType: 'json'}).done(function(json) {
+            // Only the answer to the last question counts
+            if (number !== md.number) return;
+
+            mdError(json['error']);
+
+            if (!json['error']) done(json);
+        }).fail(function(xhr, status) {
+            if (number === md.number && status != 'abort') mdError({{ error_connection|json_encode }});
+        }).always(function() {
+            if (number === md.number) $('#markdown-busy').addClass('d-none');
+        });
+    }
+
+    // Nothing can be typed that the answer of the server would throw away
+    function mdLock(on, all) {
+        $('#markdown-text').prop('readonly', on);
+        $('[name=markdown_mode], [data-mark]').prop('disabled', on);
+        $('#markdown-start').prop('disabled', on || !md.automatic);
+        $('#markdown-language, #markdown-store').prop('disabled', on && !!all);
+    }
+
+    function mdPreview() {
+        clearTimeout(md.timer);
+        mdFields();
+
+        md.timer = setTimeout(function() {
+            mdAsk({{ markdown_preview|json_encode }}, $.extend(mdData(), {mode: mdMode(), text: $('#markdown-text').val()}), 'post', function(json) { mdShow(json['page']); });
+        }, 350);
+    }
+
+    function mdLoad() {
+        clearTimeout(md.timer);
+        mdError('');
+        $('#markdown-save').prop('disabled', true);
+        mdLock(true);
+        $('#markdown-inherit').toggleClass('d-none', $('#markdown-store').val() == '0');
+
+        mdAsk({{ markdown|json_encode }}, mdData(), 'get', function(json) {
+            $('[name=markdown_mode][value=' + json['mode'] + ']').prop('checked', true);
+            $('#markdown-text').val(json['text']);
+            $('#markdown-changed').toggleClass('d-none', !json['changed']);
+            $('#markdown-view').attr('href', json['view']);
+            $('#markdown-save').prop('disabled', false);
+
+            md.saved = mdNow();
+            md.place = [$('#markdown-language').val(), $('#markdown-store').val()];
+
+            mdLock(false);
+            mdFields();
+            mdShow(json['page']);
+        });
+    }
+
+    function mdClose() { if (!md.saving && mdLeave()) bootstrap.Modal.getOrCreateInstance('#modal-markdown').hide(); }
+
+    $('#seo-page').on('click', '[data-markdown]', function() {
+        md.id = $(this).attr('data-markdown');
+
+        $('#modal-markdown-title').text($(this).attr('data-name'));
+        $('#markdown-language').val(filter.find('[name=language_id]').val());
+        $('#markdown-store').val(filter.find('[name=store_id]').val());
+        $('#markdown-text').val('');
+        $('#markdown-changed').addClass('d-none');
+        $('#markdown-preview [data-part]').text('');
+        md.automatic = '';
+        md.saved = mdNow();
+
+        bootstrap.Modal.getOrCreateInstance('#modal-markdown', {keyboard: false}).show();
+        mdLoad();
+    });
+
+    $('#markdown-language, #markdown-store').on('change', function() {
+        if (mdLeave()) {
+            mdLoad();
+        } else {
+            $('#markdown-language').val(md.place[0]);
+            $('#markdown-store').val(md.place[1]);
+        }
+    });
+
+    $('#markdown-close, #markdown-cancel').on('click', mdClose);
+    $('#modal-markdown').on('keydown', function(e) { if (e.key == 'Escape') mdClose(); });
+    $('[name=markdown_mode]').on('change', mdPreview);
+    $('#markdown-text').on('input', mdPreview);
+
+    $('#markdown-start').on('click', function() {
+        if ($('#markdown-text').val().trim() && !confirm({{ text_markdown_overwrite|json_encode }})) return;
+
+        $('#markdown-text').val(md.automatic).trigger('input').trigger('focus');
+    });
+
+    $('[data-mark]').on('click', function() {
+        var field = $('#markdown-text')[0], from = field.selectionStart, to = field.selectionEnd, text = field.value.substring(from, to), mark = $(this).attr('data-mark');
+
+        if (mark == 'bold') {
+            text = '**' + (text || {{ text_mark|json_encode }}) + '**';
+        } else if (mark == 'link') {
+            text = '[' + (text || {{ text_mark|json_encode }}) + '](https://)';
+        } else {
+            // Whole lines
+            from = field.value.lastIndexOf('\n', from - 1) + 1;
+            text = (field.value.substring(from, to) || {{ text_mark|json_encode }}).split('\n').map(function(line) { return (mark == 'list' ? '- ' : '## ') + line; }).join('\n');
+        }
+
+        field.focus();
+        field.setRangeText(text, from, to, 'select');
+
+        $(field).trigger('input');
+    });
+
+    $('#markdown-save').on('click', function() {
+        var button = $(this).button('loading'), data = $.extend(mdData(), {mode: mdMode(), text: $('#markdown-text').val()});
+
+        clearTimeout(md.timer);
+        md.saving = true;
+        mdLock(true, true);
+
+        $.post({{ markdown_save|json_encode }}, data, function(json) {
+            mdError(json['error']);
+
+            if (json['success']) {
+                bootstrap.Modal.getOrCreateInstance('#modal-markdown').hide();
+                message('success', json['success']);
+                load(last);
+            }
+        }, 'json').fail(function() { mdError({{ error_connection|json_encode }}); }).always(function() { md.saving = false; mdLock(false, true); button.button('reset'); });
+    });
+
     $('#form-seo').on('submit', function(e) {
         e.preventDefault();
 
@@ -183,6 +447,143 @@
                 load(last);
             }
         }, 'json');
+    });
+
+    $('#button-overview').on('click', function() {
+        var button = $(this).button('loading');
+
+        $('#modal-overview .modal-body').load({{ overview|json_encode }} + '&store_id=' + filter.find('[name=store_id]').val(), function() {
+            button.button('reset');
+            bootstrap.Modal.getOrCreateInstance('#modal-overview').show();
+        });
+    });
+
+    $('#modal-overview').on('click', '[data-overview]', function() {
+        filter.find('[name=type]').val($(this).attr('data-type'));
+        filter.find('[name=language_id]').val($(this).attr('data-language'));
+        filter.find('[name=issue]').val($(this).attr('data-overview'));
+        filter.find('[name=search]').val('');
+        bootstrap.Modal.getOrCreateInstance('#modal-overview').hide();
+        load();
+    });
+
+    // Empty titles and descriptions from a pattern
+    var variables = {{ variables|json_encode }}, fill = {timer: 0, number: 0, field: '#fill-title', data: null, busy: false};
+
+    function fillData() {
+        return {type: filter.find('[name=type]').val(), language_id: filter.find('[name=language_id]').val(), store_id: filter.find('[name=store_id]').val(), title: $('#fill-title').val(), description: $('#fill-description').val()};
+    }
+
+    function fillError(text) { $('#fill-error').text(text || '').toggleClass('d-none', !text); }
+
+    function fillPreview() {
+        var number = ++fill.number;
+
+        clearTimeout(fill.timer);
+
+        // Only what the preview shows can be saved
+        fill.data = null;
+        $('#fill-save').prop('disabled', true);
+
+        fill.timer = setTimeout(function() {
+            var data = fillData();
+
+            $.post({{ fill|json_encode }}, $.extend({save: 0}, data), function(json) {
+                if (number !== fill.number) return;
+
+                fillError(json['error']);
+
+                var rows = $('#fill-rows').empty();
+
+                $('#fill-total').text(json['total'] || '');
+                fill.data = !json['error'] && json['titles'] + json['descriptions'] ? data : null;
+                $('#fill-save').prop('disabled', !fill.data);
+
+                $.each(json['rows'] || [], function(i, row) {
+                    rows.append($('<tr></tr>').append($('<td></td>').text(row['name']), $('<td></td>').text(row['meta_title'] || '–').toggleClass('text-danger', row['long']), $('<td></td>').text(row['meta_description'] || '–')));
+                });
+            }, 'json').fail(function() { if (number === fill.number) fillError({{ error_connection|json_encode }}); });
+        }, 300);
+    }
+
+    $('#button-fill').on('click', function() {
+        var type = filter.find('[name=type]').val();
+
+        // Still writing: show how it goes
+        if (fill.busy) {
+            bootstrap.Modal.getOrCreateInstance('#modal-fill').show();
+
+            return;
+        }
+
+        if (!variables[type]) {
+            message('warning', {{ error_kind|json_encode }});
+
+            return;
+        }
+
+        $('#modal-fill-title').text({{ button_fill|json_encode }} + ': ' + filter.find('[name=type] option:selected').text() + {% if languages|length > 1 %}', ' + filter.find('[name=language_id] option:selected').text(){% else %}''{% endif %});
+        $('#fill-title').val(type == 'product' ? '{name} | {brand}' : '{name} | {shop}');
+        $('#fill-description').val(variables[type].indexOf('text') > -1 ? '{text|150}' : '');
+        $('#fill-variables [data-variable]').each(function() { $(this).toggleClass('d-none', variables[type].indexOf($(this).attr('data-variable')) < 0); });
+        $('#fill-rows').empty();
+        fillError('');
+        fillPreview();
+
+        bootstrap.Modal.getOrCreateInstance('#modal-fill').show();
+    });
+
+    $('#fill-title, #fill-description').on('input', fillPreview).on('focus', function() { fill.field = '#' + this.id; });
+
+    $('#fill-variables').on('click', '[data-variable]', function() {
+        var field = $(fill.field)[0];
+
+        field.setRangeText('{' + $(this).attr('data-variable') + '}', field.selectionStart, field.selectionEnd, 'end');
+        field.focus();
+        fillPreview();
+    });
+
+    $('#fill-save').on('click', function() {
+        var data = fill.data, titles = 0, descriptions = 0;
+
+        if (!data || fill.busy) return;
+
+        var button = $(this).button('loading'), fields = $('#fill-title, #fill-description, #fill-variables [data-variable]').prop('disabled', true);
+
+        fill.busy = true;
+
+        function end(error) {
+            fill.busy = false;
+            fields.prop('disabled', false);
+            button.button('reset');
+            fillError(error);
+        }
+
+        function next(after) {
+            $.post({{ fill|json_encode }}, $.extend({}, data, {save: 1, after: after}), function(json) {
+                if (json['error']) {
+                    end(json['error']);
+
+                    return;
+                }
+
+                titles += json['titles'];
+                descriptions += json['descriptions'];
+
+                if (json['next']) {
+                    next(json['next']);
+
+                    return;
+                }
+
+                end('');
+                bootstrap.Modal.getOrCreateInstance('#modal-fill').hide();
+                message('success', {{ text_filled|json_encode }}.replace('%s', titles).replace('%s', descriptions));
+                load(last);
+            }, 'json').fail(function() { end({{ error_connection|json_encode }}); });
+        }
+
+        next(0);
     });
 
     $('#button-generate').on('click', function() {

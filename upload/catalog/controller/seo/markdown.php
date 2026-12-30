@@ -20,10 +20,39 @@ class Markdown extends \Fcommerce\System\Engine\Controller {
 	 * @return ?\Fcommerce\System\Engine\Action
 	 */
 	public function index(): ?\Fcommerce\System\Engine\Action {
-		$route = (string)($this->request->get['of'] ?? '');
+		$page = $this->config->get('seo_markdown') && !$this->config->get('config_maintenance') ? $this->_render((string)($this->request->get['of'] ?? '')) : [];
 
-		if (!$this->config->get('seo_markdown') || $this->config->get('config_maintenance') || !in_array($route, Seo::INDEX)) {
+		if (!$page) {
 			return new \Fcommerce\System\Engine\Action('error/not_found');
+		}
+
+		// startup/markdown sends assistants here from the address of the page itself: that answer is theirs alone
+		$shared = !$this->customer->isLogged() && !$this->config->get('markdown_accept');
+
+		$this->response->addHeader('Content-Type: text/markdown; charset=utf-8');
+		$this->response->addHeader('Content-Language: ' . $this->config->get('config_language'));
+		$this->response->addHeader('Cache-Control: ' . ($shared ? 'public, max-age=3600' : 'private, no-store'));
+		$this->response->addHeader('Link: <' . $page['link'] . '>; rel="canonical"');
+		$this->response->addHeader('X-Robots-Tag: noindex');
+		$this->response->setOutput($page['before'] . ($page['body'] !== '' ? $page['body'] . "\n\n" : '') . $page['after']);
+
+		return null;
+	}
+
+	/**
+	 * Render
+	 *
+	 * The Markdown of a page in its parts. Marketing > SEO > Pages shows it too, with a text that is not saved yet. The name
+	 * starts with _ because it is no page of its own.
+	 *
+	 * @param string                     $route the page; its id comes from the request
+	 * @param array<string, string>|null $draft ai_text and ai_mode to use instead of the saved ones
+	 *
+	 * @return array{}|array{link: string, before: string, automatic: string, body: string, after: string} empty when the shop does not show the page
+	 */
+	public function _render(string $route, ?array $draft = null): array {
+		if (!in_array($route, Seo::INDEX) || $this->feature->blocks($route)) {
+			return [];
 		}
 
 		$this->load->language('seo/llms');
@@ -47,46 +76,36 @@ class Markdown extends \Fcommerce\System\Engine\Controller {
 		};
 
 		if (!$page) {
-			return new \Fcommerce\System\Engine\Action('error/not_found');
+			return [];
 		}
 
 		$page += ['args' => '', 'description' => '', 'facts' => [], 'text' => '', 'lists' => []];
 		$texts = $this->model_design_seo_text->getTexts($page['type'], (string)$page['id']);
 		$link = $this->link($route, $page['args']);
 
-		$text = '# ' . Library::line($texts['heading'] ?: $page['name']) . "\n\n";
+		$before = '# ' . Library::line($texts['heading'] ?: $page['name']) . "\n\n";
 
 		$description = Library::line($texts['meta_description'] ?: (string)$page['description']);
 
 		if ($description !== '') {
-			$text .= '> ' . $description . "\n\n";
+			$before .= '> ' . $description . "\n\n";
 		}
 
-		$text .= $this->model_design_markdown->getList([(string)$this->language->get('text_page') => $link] + $page['facts']) . "\n";
+		$before .= $this->model_design_markdown->getList([(string)$this->language->get('text_page') => $link] + $page['facts']) . "\n";
 
-		// The shop's own text for assistants goes in the place of the page's text
-		$body = $texts['ai_text'] !== '' ? Library::text($texts['ai_text']) : Library::html((string)$page['text'], (string)$this->config->get('config_url'));
+		$automatic = Library::html((string)$page['text'], (string)$this->config->get('config_url'));
 
-		if ($body !== '') {
-			$text .= $body . "\n\n";
-		}
+		$after = '';
 
 		foreach ($page['lists'] as $name => $list) {
 			if ($list !== '') {
-				$text .= '## ' . $name . "\n\n" . $list . "\n";
+				$after .= '## ' . $name . "\n\n" . $list . "\n";
 			}
 		}
 
-		$text .= "---\n\n" . Library::line((string)$this->config->get('config_name')) . ': ' . $this->config->get('config_url') . ($this->config->get('seo_llms') ? ', ' . $this->config->get('config_url') . 'llms.txt' : '') . "\n";
+		$after .= "---\n\n" . Library::line((string)$this->config->get('config_name')) . ': ' . $this->config->get('config_url') . ($this->config->get('seo_llms') ? ', ' . $this->config->get('config_url') . 'llms.txt' : '') . "\n";
 
-		$this->response->addHeader('Content-Type: text/markdown; charset=utf-8');
-		$this->response->addHeader('Content-Language: ' . $this->config->get('config_language'));
-		$this->response->addHeader('Cache-Control: ' . ($this->customer->isLogged() ? 'private, no-store' : 'public, max-age=3600'));
-		$this->response->addHeader('Link: <' . $link . '>; rel="canonical"');
-		$this->response->addHeader('X-Robots-Tag: noindex');
-		$this->response->setOutput($text);
-
-		return null;
+		return ['link' => $link, 'before' => $before, 'automatic' => $automatic, 'body' => Library::body($draft ?? $texts, $automatic), 'after' => $after];
 	}
 
 	/**
@@ -120,7 +139,8 @@ class Markdown extends \Fcommerce\System\Engine\Controller {
 
 		foreach ($this->model_catalog_product->getCodes($product_id) as $code) {
 			if ($code['status'] && (string)$code['value'] !== '') {
-				$facts[(string)$code['name']] = (string)$code['value'];
+				// Such as EAN or MPN; a product can have more than one
+				$facts[(string)$code['code']] = implode(', ', array_filter([$facts[(string)$code['code']] ?? '', (string)$code['value']], 'strlen'));
 			}
 		}
 

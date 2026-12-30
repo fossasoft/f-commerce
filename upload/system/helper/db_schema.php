@@ -8218,6 +8218,16 @@ function fc_db_schema() {
 			[
 				'name' => 'ai_text',
 				'type' => 'mediumtext'
+			],
+			[
+				'name'    => 'ai_mode',
+				'type'    => 'varchar(16)',
+				'default' => 'replace'
+			],
+			[
+				'name'    => 'ai_source',
+				'type'    => 'varchar(32)',
+				'default' => ''
 			]
 		],
 		'primary' => [
@@ -8228,6 +8238,83 @@ function fc_db_schema() {
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'seo_markdown',
+		'field' => [
+			[
+				'name' => 'store_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'key',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name' => 'value',
+				'type' => 'varchar(191)'
+			],
+			[
+				'name' => 'language_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'ai_text',
+				'type' => 'mediumtext'
+			],
+			[
+				'name'    => 'ai_mode',
+				'type'    => 'varchar(16)',
+				'default' => 'replace'
+			],
+			[
+				'name'    => 'ai_source',
+				'type'    => 'varchar(32)',
+				'default' => ''
+			]
+		],
+		'primary' => [
+			'store_id',
+			'key',
+			'value',
+			'language_id'
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'product_image_alt',
+		'field' => [
+			[
+				'name' => 'product_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'language_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'image',
+				'type' => 'varchar(255)'
+			],
+			[
+				'name'    => 'alt',
+				'type'    => 'varchar(255)',
+				'default' => ''
+			]
+		],
+		'primary' => [
+			'product_id',
+			'language_id',
+			'image'
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		// Front.jpg and front.jpg are two pictures
+		'collate' => 'utf8mb4_bin'
 	];
 
 	$tables[] = [

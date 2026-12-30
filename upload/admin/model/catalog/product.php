@@ -502,6 +502,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 		$this->model_catalog_product->deleteDownloads($product_id);
 		$this->model_catalog_product->deleteFilters($product_id);
 		$this->model_catalog_product->deleteImages($product_id);
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "product_image_alt` WHERE `product_id` = '" . (int)$product_id . "'");
 		$this->model_catalog_product->deleteLayouts($product_id);
 		$this->model_catalog_product->deleteOptions($product_id);
 		$this->model_catalog_product->deleteRelated($product_id);
@@ -2402,7 +2403,8 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 *
 	 * $product_data['product_image'] = [
 	 *     'image'      => 'product_image',
-	 *     'sort_order' => 0
+	 *     'sort_order' => 0,
+	 *     'alt'        => [1 => 'What the picture shows']
 	 * ];
 	 *
 	 * $this->load->model('catalog/product');
@@ -2411,6 +2413,17 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 */
 	public function addImage(int $product_id, array $data): void {
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "product_image` SET `product_id` = '" . (int)$product_id . "', `image` = '" . $this->db->escape($data['image']) . "', `sort_order` = '" . (int)$data['sort_order'] . "'");
+
+		// What the picture shows. It goes by the picture, because an import writes these rows again without it.
+		foreach ((array)($data['alt'] ?? []) as $language_id => $alt) {
+			$alt = mb_substr(trim((string)$alt), 0, 255, 'UTF-8');
+
+			if ($alt === '') {
+				$this->db->query("DELETE FROM `" . DB_PREFIX . "product_image_alt` WHERE `product_id` = '" . (int)$product_id . "' AND `language_id` = '" . (int)$language_id . "' AND `image` = '" . $this->db->escape($data['image']) . "'");
+			} elseif ((string)$data['image'] !== '') {
+				$this->db->query("REPLACE INTO `" . DB_PREFIX . "product_image_alt` SET `product_id` = '" . (int)$product_id . "', `language_id` = '" . (int)$language_id . "', `image` = '" . $this->db->escape($data['image']) . "', `alt` = '" . $this->db->escape($alt) . "'");
+			}
+		}
 	}
 
 	/**
@@ -2448,9 +2461,15 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $product_images = $this->model_catalog_product->getImages($product_id);
 	 */
 	public function getImages(int $product_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_image` WHERE `product_id` = '" . (int)$product_id . "' ORDER BY `sort_order` ASC");
+		$alts = [];
 
-		return $query->rows;
+		foreach ($this->db->query("SELECT * FROM `" . DB_PREFIX . "product_image_alt` WHERE `product_id` = '" . (int)$product_id . "'")->rows as $row) {
+			$alts[$row['image']][$row['language_id']] = $row['alt'];
+		}
+
+		$results = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_image` WHERE `product_id` = '" . (int)$product_id . "' ORDER BY `sort_order` ASC")->rows;
+
+		return array_map(static fn (array $result): array => $result + ['alt' => $alts[$result['image']] ?? []], $results);
 	}
 
 	/**

@@ -9,9 +9,9 @@ class Blog extends \Fcommerce\System\Engine\Controller {
 	/**
 	 * Index
 	 *
-	 * @return void
+	 * @return ?\Fcommerce\System\Engine\Action
 	 */
-	public function index(): void {
+	public function index(): ?\Fcommerce\System\Engine\Action {
 		$this->load->language('cms/blog');
 
 		if (isset($this->request->get['search'])) {
@@ -51,7 +51,7 @@ class Blog extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
@@ -230,6 +230,11 @@ class Blog extends \Fcommerce\System\Engine\Controller {
 
 		$article_total = $this->model_cms_article->getTotalArticles($filter_data);
 
+		// After the last page there is nothing for search engines to keep
+		if ($page > 1 && ($page - 1) * $limit >= $article_total) {
+			return new \Fcommerce\System\Engine\Action('error/not_found');
+		}
+
 		$data['pagination'] = $this->load->controller('common/pagination', [
 			'total' => $article_total,
 			'page'  => $page,
@@ -316,6 +321,8 @@ class Blog extends \Fcommerce\System\Engine\Controller {
 		$data['header'] = $this->load->controller('common/header');
 
 		$this->response->setOutput($this->load->view('cms/blog', $data));
+
+		return null;
 	}
 
 	/**

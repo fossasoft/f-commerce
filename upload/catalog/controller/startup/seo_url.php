@@ -98,7 +98,13 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 		$found = [];
 		$missing = false;
 
-		$parts = array_slice(array_values(array_filter(explode('/', $path), 'strlen')), 0, 10);
+		$parts = array_values(array_filter(explode('/', $path), 'strlen'));
+
+		// No page is this deep, and every part costs a look in the database
+		if (count($parts) > 10) {
+			$parts = array_slice($parts, 0, 1);
+			$missing = true;
+		}
 
 		for ($i = 0; $i < count($parts); $i++) {
 			$seo_url_info = [];
@@ -127,6 +133,11 @@ class SeoUrl extends \Fcommerce\System\Engine\Controller {
 		}
 
 		if ($missing) {
+			// The page that says so is in the language of the address
+			if (isset($found['language'])) {
+				$this->request->get['language'] = $found['language'];
+			}
+
 			$this->request->get['route'] = $this->config->get('action_error');
 
 			return null;

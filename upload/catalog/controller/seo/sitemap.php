@@ -54,7 +54,7 @@ class Sitemap extends \Fcommerce\System\Engine\Controller {
 		$type = (string)($this->request->get['type'] ?? '');
 		$page = (int)($this->request->get['page'] ?? 1);
 
-		if (!$this->config->get('seo_sitemap') || !in_array($type, self::TYPES) || $page < 1 || ($type != 'page' && !$this->config->get('seo_sitemap_' . $type))) {
+		if (!$this->config->get('seo_sitemap') || !in_array($type, self::TYPES) || $page < 1 || ($type == 'page' && $page > 1) || ($type != 'page' && !$this->config->get('seo_sitemap_' . $type))) {
 			return new \Fcommerce\System\Engine\Action('error/not_found');
 		}
 

@@ -44,5 +44,6 @@ $_['button_clear_all']     = 'Empty the list';
 $_['error_permission']     = 'Warning: You do not have permission to change redirects!';
 $_['error_source']         = 'Fill in the old address, such as /old-page!';
 $_['error_target']         = 'Fill in another address of this shop, or a full one with https://!';
+$_['error_circle']         = 'This goes round in circles: another redirect brings visitors back to the old address!';
 $_['error_file']           = 'Choose a CSV file!';
 $_['error_line']           = 'Line %s: %s';

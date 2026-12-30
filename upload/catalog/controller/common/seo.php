@@ -69,7 +69,7 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 			$filtered = false;
 
 			if ($this->config->get('seo_noindex_filter')) {
-				foreach (['filter', 'sort', 'order', 'limit', 'search', 'tag', 'author', 'price', 'brand', 'stock', 'sale'] as $name) {
+				foreach (Library::FILTERS as $name) {
 					$filtered = $filtered || !empty($this->request->get[$name]);
 				}
 			}
@@ -88,8 +88,8 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		// The same page in the shop's other languages
 		$data['alternates'] = $known && $index ? $this->alternates($route, $args . (!empty($this->request->get['page']) && (int)$this->request->get['page'] > 1 ? '&page=' . (int)$this->request->get['page'] : '')) : [];
 
-		// The same page as plain text, for AI assistants
-		$data['markdown'] = $known && $index && $this->config->get('seo_markdown') ? Markdown::link($this->link($route, $args), (string)$this->config->get('config_url')) : '';
+		// The same page as plain text, for AI assistants. It has the whole list, so the pages after the first one have none
+		$data['markdown'] = $known && $index && (int)($this->request->get['page'] ?? 1) < 2 && $this->config->get('seo_markdown') ? Markdown::link($this->link($route, $args), (string)$this->config->get('config_url')) : '';
 
 		// A page without a description of its own gets the start of its text
 		if ($known && !$this->document->getDescription() && !empty($page['description'])) {

@@ -328,6 +328,11 @@ class Manufacturer extends \Fcommerce\System\Engine\Controller {
 
 			$product_total = $this->model_catalog_product->getTotalProducts($filter_data);
 
+			// After the last page there is nothing for search engines to keep
+			if ($page > 1 && ($page - 1) * $limit >= $product_total) {
+				return new \Fcommerce\System\Engine\Action('error/not_found');
+			}
+
 			$data['pagination'] = $this->load->controller('common/pagination', [
 				'total' => $product_total,
 				'page'  => $page,

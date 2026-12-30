@@ -4,6 +4,40 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.9.0: Your own text for AI assistants
+
+Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.9.0) · [Changes since 3.8.0](https://github.com/fossasoft/f-commerce/compare/v3.8.0...v3.9.0)
+
+**Edit the .md version of any page, and see it while you write.** Marketing > SEO > Pages has a new button on each line. Your text is on the left, and on the right is the page as ChatGPT, Claude and others read it.
+
+- Keep the automatic text, write your own in its place, or add yours after it. Each language and each store can have its own.
+- Price, stock and delivery always come from the shop. You cannot change them by mistake.
+- When the text of the page changes later, the editor tells you to check yours.
+- **An assistant can ask for the text at the page's normal address**, with `Accept: text/markdown`. The new switch **Text on request** is in Marketing > SEO > Settings > AI assistants. It is on in new shops and off in shops that update.
+
+**Find and fill what search engines miss.**
+
+- **Overview** shows, for all kinds of page and all languages at once, how many have no title, no description, an address that another page has too, and so on.
+- **Fill empty titles** writes missing titles and descriptions from a pattern such as `{name} | {brand}`. It shows them first, and never changes what you have written.
+- Each additional picture of a product can have its own description, in each language. Product lists use the description of the main picture.
+
+**Fixed:**
+
+- A product, category or page that does not exist says "not found", and no longer opens the home page.
+- "Not found" is in the language of the address.
+- A page after the last one of a list, such as `?page=99`, says "not found". So does `sitemap-page-2.xml`, which repeated the first one.
+- A redirect that would send visitors round in circles is refused.
+- The .md version of a product shows the name of each code, such as EAN, and all of them.
+
+**After the update:** update your language pack. If your theme has its own product page, its pictures get their own descriptions with `image.alt`. [Guide](docs/seo.md#pages-as-text).
+
+### For developers
+
+- `getImages()` of the product models also gives `alt`. In the admin it is a list by language, and `addImage()` saves it.
+- `product/thumb` gives its template `image_alt`.
+- The table `seo_markdown` has the texts of other stores, and `seo_page_description` has the new columns `ai_mode` and `ai_source`.
+- `product/special` and `cms/blog` can return an action, as `product/category` does.
+
 ## 3.8.0: Empty categories stay out of search engines
 
 Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.8.0) · [Changes since 3.7.1](https://github.com/fossasoft/f-commerce/compare/v3.7.1...v3.8.0)

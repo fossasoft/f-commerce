@@ -62,8 +62,42 @@ class Seo extends \Fcommerce\System\Engine\Controller {
 		$wanted = rawurldecode((string)parse_url($link, PHP_URL_PATH)) ?: '/';
 
 		if ($current !== $wanted || (isset($_GET['route']) && !str_contains($link, 'route='))) {
+			// Nothing to move to: the page that says so, at the address that was asked for
+			if (!$this->exists($route)) {
+				$this->request->get['route'] = $this->config->get('action_error');
+
+				return;
+			}
+
 			$this->response->redirect($link, 301);
 		}
+	}
+
+	/**
+	 * @param string $route
+	 *
+	 * @return bool the shop shows this product, category and so on
+	 */
+	private function exists(string $route): bool {
+		[$model, $method, $key] = [
+			'product/product'           => ['catalog/product', 'getProduct', 'product_id'],
+			'product/category'          => ['catalog/category', 'getCategory', 'path'],
+			'product/manufacturer.info' => ['catalog/manufacturer', 'getManufacturer', 'manufacturer_id'],
+			'information/information'   => ['catalog/information', 'getInformation', 'information_id'],
+			'cms/blog.info'             => ['cms/article', 'getArticle', 'article_id'],
+			'cms/blog'                  => ['cms/topic', 'getTopic', 'topic_id']
+		][$route] ?? ['', '', ''];
+
+		// The blog itself has no topic
+		if (!$model || ($route == 'cms/blog' && empty($this->request->get['topic_id']))) {
+			return true;
+		}
+
+		$parts = explode('_', (string)($this->request->get[$key] ?? ''));
+
+		$this->load->model($model);
+
+		return (bool)$this->{'model_' . str_replace('/', '_', $model)}->{$method}((int)end($parts));
 	}
 
 	/**

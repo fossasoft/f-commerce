@@ -28,6 +28,10 @@ class Session {
 	 * @var array<mixed>
 	 */
 	public array $data = [];
+	/**
+	 * @var bool deleted, so there is nothing to write unless something new was put in it
+	 */
+	private bool $destroyed = false;
 
 	/**
 	 * @var array<string, mixed> cookie name and options, set by startFromCookie()
@@ -79,6 +83,7 @@ class Session {
 		}
 
 		$this->session_id = $session_id;
+		$this->destroyed = false;
 
 		$this->data = $this->adaptor->read($session_id);
 
@@ -153,6 +158,10 @@ class Session {
 	 * @return void
 	 */
 	public function close(): void {
+		if ($this->destroyed && !$this->data) {
+			return;
+		}
+
 		$this->adaptor->write($this->session_id, $this->data);
 	}
 
@@ -165,6 +174,7 @@ class Session {
 	 */
 	public function destroy(): void {
 		$this->data = [];
+		$this->destroyed = true;
 
 		$this->adaptor->destroy($this->session_id);
 	}

@@ -1,6 +1,7 @@
 <?php
 namespace Fcommerce\Admin\Controller\Marketing;
 
+use Fcommerce\System\Library\Markdown;
 use Fcommerce\System\Library\Seo as Library;
 
 /**
@@ -50,6 +51,26 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 
 		$data['list_url'] = $this->url->link('marketing/seo_page.list', $token, true);
 		$data['save'] = $this->url->link('marketing/seo_page.save', $token);
+		$data['markdown'] = $this->url->link('marketing/seo_page.markdown', $token, true);
+		$data['markdown_preview'] = $this->url->link('marketing/seo_page.preview', $token, true);
+		$data['markdown_save'] = $this->url->link('marketing/seo_page.saveMarkdown', $token, true);
+		$data['markdown_on'] = (bool)$this->config->get('seo_markdown');
+		$data['markdown_max'] = Library::TEXTS['ai_text'];
+		$data['modes'] = [];
+
+		foreach (Library::MODES as $mode) {
+			$data['modes'][$mode] = $this->language->get('text_mode_' . $mode);
+		}
+
+		$data['fill'] = $this->url->link('marketing/seo_page.fill', $token, true);
+		$data['overview'] = $this->url->link('marketing/seo_page.overview', $token, true);
+		$data['variables'] = \Fcommerce\Admin\Model\Marketing\Seo::VARIABLES;
+		$data['variable_names'] = [];
+
+		foreach ($data['variables']['product'] as $variable) {
+			$data['variable_names'][$variable] = $this->language->get('text_variable_' . $variable);
+		}
+
 		$data['generate'] = $this->url->link('marketing/seo_page.generate', $token, true);
 		$data['export'] = $this->url->link('marketing/seo_page.export', $token, true);
 		$data['import'] = $this->url->link('marketing/seo_page.import', $token, true);
@@ -197,6 +218,291 @@ class SeoPage extends \Fcommerce\System\Engine\Controller {
 		$value = $type == 'category' ? $this->model_marketing_seo->getPath((int)$id) : $id;
 
 		return $this->model_marketing_seo->isUsed($keyword, $key, $value, $store_id) ? (string)$this->language->get('error_used') : '';
+	}
+
+	/**
+	 * Markdown
+	 *
+	 * What the editor of a page's .md version starts with
+	 *
+	 * @return void
+	 */
+	public function markdown(): void {
+		$this->load->language('marketing/seo_page');
+		$this->load->model('marketing/seo');
+
+		$page = $this->page($this->request->get);
+
+		if (!$page) {
+			$this->json(['error' => $this->language->get('error_page')]);
+
+			return;
+		}
+
+		$saved = $this->model_marketing_seo->getMarkdown($page['type'], $page['id'], $page['language_id'], $page['store_id']);
+		$parts = $this->render($page);
+
+		$this->json([
+			'mode'    => $saved['mode'],
+			'text'    => html_entity_decode($saved['text'], ENT_QUOTES, 'UTF-8'),
+			// The page's own text is another one than when this was written
+			'changed' => $saved['source'] !== '' && $parts && $saved['source'] !== $parts['source'],
+			'page'    => $parts,
+			'view'    => Markdown::link(html_entity_decode($this->model_marketing_seo->getLink($page['type'], $page['id'], $page['language_id'], $page['store_id']), ENT_QUOTES, 'UTF-8'), $page['url'])
+		]);
+	}
+
+	/**
+	 * Preview
+	 *
+	 * The .md version with a text that is not saved
+	 *
+	 * @return void
+	 */
+	public function preview(): void {
+		$this->load->language('marketing/seo_page');
+		$this->load->model('marketing/seo');
+
+		$post = $this->request->post + ['mode' => '', 'text' => ''];
+		$page = $this->page($post);
+
+		if (!$page) {
+			$this->json(['error' => $this->language->get('error_page')]);
+
+			return;
+		}
+
+		// A store without its own text shows the one of the main store
+		$draft = $post['mode'] == 'inherit' ? $this->model_marketing_seo->getMarkdown($page['type'], $page['id'], $page['language_id']) : ['mode' => (string)$post['mode'], 'text' => (string)$post['text']];
+
+		$this->json(['page' => $this->render($page, ['ai_text' => in_array($draft['mode'], ['replace', 'append']) ? $draft['text'] : '', 'ai_mode' => $draft['mode']])]);
+	}
+
+	/**
+	 * Save Markdown
+	 *
+	 * @return void
+	 */
+	public function saveMarkdown(): void {
+		$this->load->language('marketing/seo_page');
+		$this->load->model('marketing/seo');
+
+		$json = [];
+		$post = $this->request->post + ['mode' => '', 'text' => ''];
+		$page = $this->page($post);
+
+		if (!$this->user->hasPermission('modify', 'marketing/seo_page')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!$page) {
+			$json['error'] = $this->language->get('error_page');
+		} elseif (!in_array($post['mode'], $page['store_id'] ? array_merge(['inherit'], Library::MODES) : Library::MODES)) {
+			$json['error'] = $this->language->get('error_mode');
+		} elseif (in_array($post['mode'], ['replace', 'append']) && trim((string)$post['text']) === '') {
+			$json['error'] = $this->language->get('error_text');
+		} elseif (mb_strlen(html_entity_decode((string)$post['text'], ENT_QUOTES, 'UTF-8'), 'UTF-8') > Library::TEXTS['ai_text']) {
+			$json['error'] = $this->language->get('error_text_long');
+		}
+
+		if (!$json) {
+			$this->model_marketing_seo->setMarkdown($page['type'], $page['id'], $page['language_id'], $page['store_id'], (string)$post['mode'], (string)$post['text'], (string)($this->render($page)['source'] ?? ''));
+
+			$json['success'] = $this->language->get('text_markdown_saved');
+		}
+
+		$this->json($json);
+	}
+
+	/**
+	 * @param array<string, mixed> $data type, id, language_id and store_id
+	 *
+	 * @return array{}|array{type: string, id: string, language_id: int, store_id: int, language: string, url: string} empty when there is no such page
+	 */
+	private function page(array $data): array {
+		$this->load->model('localisation/language');
+		$this->load->model('setting/store');
+
+		$type = (string)($data['type'] ?? '');
+		$id = (string)($data['id'] ?? '');
+		$store_id = (int)($data['store_id'] ?? 0);
+
+		$languages = array_column($this->model_localisation_language->getLanguages(), 'code', 'language_id');
+		$language_id = (int)($data['language_id'] ?? 0);
+		$store_info = $store_id ? $this->model_setting_store->getStore($store_id) : ['url' => HTTP_CATALOG];
+
+		if (!isset($languages[$language_id]) || !$store_info || !$this->model_marketing_seo->isPage($type, $id)) {
+			return [];
+		}
+
+		return ['type' => $type, 'id' => $id, 'language_id' => $language_id, 'store_id' => $store_id, 'language' => (string)$languages[$language_id], 'url' => (string)$store_info['url']];
+	}
+
+	/**
+	 * The .md version of a page, written by the shop itself
+	 *
+	 * @param array<string, mixed>       $page  from page()
+	 * @param array<string, string>|null $draft
+	 *
+	 * @return array<string, string> its parts, or empty when the shop does not show the page
+	 */
+	private function render(array $page, ?array $draft = null): array {
+		$routes = ['product' => 'product/product', 'category' => 'product/category', 'manufacturer' => 'product/manufacturer.info', 'information' => 'information/information', 'article' => 'cms/blog.info', 'topic' => 'cms/blog'];
+
+		$timezone = date_default_timezone_get();
+
+		$store = $this->model_setting_store->createStoreInstance($page['store_id'], $page['language']);
+
+		try {
+			// Links as the shop writes them. Not a visit, so no redirect takes part
+			$store->request->server['REQUEST_METHOD'] = 'POST';
+			$store->load->controller('startup/seo_url');
+
+			if ($page['type'] != 'route') {
+				$store->request->get[Library::PAGES[$page['type']]['key']] = $page['type'] == 'category' ? $this->model_marketing_seo->getPath((int)$page['id']) : $page['id'];
+			}
+
+			$parts = $store->load->controller('seo/markdown._render', $routes[$page['type']] ?? $page['id'], $draft);
+		} finally {
+			// Clean up, so we are not creating infinite sessions
+			$store->session->destroy();
+
+			date_default_timezone_set($timezone);
+		}
+
+		if (!is_array($parts) || !$parts) {
+			return [];
+		}
+
+		// Moving the shop to another address is no change of the text
+		$parts['source'] = md5(str_replace((string)$store->config->get('config_url'), '/', $parts['automatic']));
+
+		return $parts;
+	}
+
+	/**
+	 * Fill
+	 *
+	 * Writes the titles and descriptions that are empty from a pattern, or only shows what it would write
+	 *
+	 * @return void
+	 */
+	public function fill(): void {
+		$this->load->language('marketing/seo_page');
+		$this->load->model('marketing/seo');
+		$this->load->model('localisation/language');
+
+		$json = [];
+		$post = $this->request->post + ['type' => '', 'language_id' => 0, 'store_id' => 0, 'title' => '', 'description' => '', 'save' => 0, 'after' => 0];
+
+		$type = (string)$post['type'];
+		$save = (bool)$post['save'];
+
+		if ($save && !$this->user->hasPermission('modify', 'marketing/seo_page')) {
+			$json['error'] = $this->language->get('error_permission');
+		} elseif (!isset(\Fcommerce\Admin\Model\Marketing\Seo::VARIABLES[$type]) || !in_array((int)$post['language_id'], array_map('intval', array_column($this->model_localisation_language->getLanguages(), 'language_id')))) {
+			$json['error'] = $this->language->get('error_kind');
+		} else {
+			foreach (['title', 'description'] as $field) {
+				$post[$field] = html_entity_decode((string)$post[$field], ENT_QUOTES, 'UTF-8');
+
+				// Anything in braces that is not one of the words, or not "|" and how many letters, would stay in the title as it is
+				$rest = (string)preg_replace('/\{(' . implode('|', \Fcommerce\Admin\Model\Marketing\Seo::VARIABLES[$type]) . ')(\|\d{1,3})?\}/', '', $post[$field]);
+
+				if (preg_match('/\{[^{}]*\}?|\}/', $rest, $match)) {
+					$json['error'] = sprintf($this->language->get('error_variable'), $match[0]);
+				}
+			}
+		}
+
+		if (!$json) {
+			$json = ['rows' => [], 'titles' => 0, 'descriptions' => 0, 'next' => 0];
+
+			$after = (int)$post['after'];
+
+			// The preview goes on until it has some examples: the first pages may have nothing to put in the pattern
+			do {
+				$pages = $this->model_marketing_seo->getEmptyPages($type, (int)$post['language_id'], (int)$post['store_id'], $after, 200, trim($post['title']) !== '', trim($post['description']) !== '');
+
+				foreach ($pages as $page) {
+					$row = array_filter([
+						'meta_title'       => $page['no_title'] ? mb_substr(Library::pattern($post['title'], $page['values']), 0, 200, 'UTF-8') : '',
+						'meta_description' => $page['no_description'] ? Library::plain(htmlspecialchars(Library::pattern($post['description'], $page['values']), ENT_QUOTES, 'UTF-8'), \Fcommerce\Admin\Model\Marketing\Seo::DESCRIPTION_MAX) : ''
+					], 'strlen');
+
+					if (!$row) {
+						continue;
+					}
+
+					if ($save) {
+						$done = $this->model_marketing_seo->fillPage($type, (int)$page['id'], (int)$post['language_id'], array_map(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), $row));
+					} else {
+						$done = array_keys($row);
+
+						$json['rows'][] = ['name' => $page['values']['name'], 'long' => mb_strlen($row['meta_title'] ?? '', 'UTF-8') > \Fcommerce\Admin\Model\Marketing\Seo::TITLE_MAX] + $row;
+					}
+
+					$json['titles'] += (int)in_array('meta_title', $done);
+					$json['descriptions'] += (int)in_array('meta_description', $done);
+
+					if (count($json['rows']) == 8) {
+						break;
+					}
+				}
+
+				$after = count($pages) == 200 ? (int)end($pages)['id'] : 0;
+			} while (!$save && $after && count($json['rows']) < 8);
+
+			if ($save) {
+				$json['next'] = $after;
+
+				$this->cache->delete($type);
+			}
+
+			if (!$save) {
+				$issues = $this->model_marketing_seo->getIssues(['type' => $type, 'language_id' => (int)$post['language_id'], 'store_id' => (int)$post['store_id']]);
+
+				$json['total'] = sprintf($this->language->get('text_fill_total'), $issues['no_title'], $issues['no_description']);
+			}
+		}
+
+		$this->json($json);
+	}
+
+	/**
+	 * Overview
+	 *
+	 * How many pages of each kind and language have each problem
+	 *
+	 * @return void
+	 */
+	public function overview(): void {
+		$this->load->language('marketing/seo_page');
+		$this->load->model('marketing/seo');
+		$this->load->model('localisation/language');
+
+		$store_id = (int)($this->request->get['store_id'] ?? 0);
+
+		$data['issues'] = [];
+
+		foreach (\Fcommerce\Admin\Model\Marketing\Seo::ISSUES as $issue) {
+			$data['issues'][$issue] = $this->language->get('text_issue_' . $issue);
+		}
+
+		$data['languages'] = array_values($this->model_localisation_language->getLanguages());
+		$data['types'] = [];
+
+		foreach (self::TYPES as $type) {
+			$rows = [];
+
+			foreach ($data['languages'] as $language) {
+				$filter = ['type' => $type, 'language_id' => (int)$language['language_id'], 'store_id' => $store_id];
+
+				$rows[] = ['language_id' => $language['language_id'], 'name' => $language['name'], 'total' => $this->model_marketing_seo->getTotalPages($filter), 'issues' => $this->model_marketing_seo->getIssues($filter)];
+			}
+
+			$data['types'][$type] = ['name' => $this->language->get('text_type_' . $type), 'rows' => $rows];
+		}
+
+		$this->response->setOutput($this->load->view('marketing/seo_overview', $data));
 	}
 
 	/**

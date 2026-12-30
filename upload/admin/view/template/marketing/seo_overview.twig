@@ -1,0 +1,27 @@
+<div class="table-responsive">
+  <table class="table table-bordered table-hover align-middle">
+    <thead>
+      <tr>
+        <th>{{ entry_type }}</th>
+        {% if languages|length > 1 %}<th>{{ entry_language }}</th>{% endif %}
+        <th class="text-end">{{ column_pages }}</th>
+        {% for name in issues %}<th class="text-end">{{ name }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for code, type in types %}
+        {% for row in type.rows %}
+          <tr>
+            {% if loop.first %}<th scope="rowgroup" rowspan="{{ type.rows|length }}">{{ type.name }}</th>{% endif %}
+            {% if languages|length > 1 %}<td>{{ row.name }}</td>{% endif %}
+            <td class="text-end">{{ row.total }}</td>
+            {% for issue, name in issues %}
+              <td class="text-end">{% if row.issues[issue] %}<button type="button" data-overview="{{ issue }}" data-type="{{ code }}" data-language="{{ row.language_id }}" aria-label="{{ type.name }}, {{ row.name }}, {{ name }}: {{ row.issues[issue] }}" class="btn btn-sm {{ issue == 'noindex' ? 'btn-light' : 'btn-warning' }}">{{ row.issues[issue] }}</button>{% else %}<span class="text-muted">0</span>{% endif %}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="form-text">{{ help_overview }}</div>

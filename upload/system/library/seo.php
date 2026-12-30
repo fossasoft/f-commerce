@@ -67,6 +67,7 @@ class Seo {
 		'seo_llms_full'           => 1,
 		'seo_llms_intro'          => '',
 		'seo_markdown'            => 1,
+		'seo_markdown_accept'     => 1,
 		// Search engines
 		'seo_google'              => '',
 		'seo_bing'                => '',
@@ -121,6 +122,14 @@ class Seo {
 		'cms/blog',
 		'cms/blog.info'
 	];
+	/**
+	 * What a visitor can choose in a list. With one of these in its address, it is not the page itself any more.
+	 */
+	public const FILTERS = ['filter', 'sort', 'order', 'limit', 'search', 'tag', 'author', 'price', 'brand', 'stock', 'sale'];
+	/**
+	 * Where the text of a page's Markdown version can come from: the page itself, the shop's own text, or both
+	 */
+	public const MODES = ['generated', 'replace', 'append'];
 	/**
 	 * What a page can have next to its title and description, and the longest it may be
 	 */
@@ -205,6 +214,36 @@ class Seo {
 		}
 
 		return $text;
+	}
+
+	/**
+	 * A title or description made from a pattern: "{name} | {brand}" becomes "Fossa Mug | Fossa", and "Fossa Mug" for a product without a brand
+	 *
+	 * @param string                $pattern
+	 * @param array<string, string> $values  plain text by name; {text|80} takes up to 80 letters of it
+	 *
+	 * @return string empty when there was nothing to put in it
+	 */
+	public static function pattern(string $pattern, array $values): string {
+		$found = false;
+
+		$text = (string)preg_replace_callback('/\{(\w+)(?:\|(\d{1,3}))?\}/', static function (array $match) use ($values, &$found): string {
+			$value = trim($values[$match[1]] ?? '');
+
+			$found = $found || ($value !== '' && $match[1] != 'shop');
+
+			return isset($match[2]) ? self::plain(htmlspecialchars($value, ENT_QUOTES, 'UTF-8'), max(10, (int)$match[2])) : $value;
+		}, $pattern);
+
+		if (!$found) {
+			return '';
+		}
+
+		// What stood between a value and one that is missing goes too
+		$text = (string)preg_replace('/\s+/u', ' ', str_replace(['()', '( )'], '', $text));
+		$text = (string)preg_replace('/(?:(?:^|\s)[|\/,:·–—-]+)+(?=\s[|\/,:·–—-]+(?:\s|$))/u', '', $text);
+
+		return (string)preg_replace('/^[\s|\/,:·–—-]+|[\s|\/,:·–—-]+$/u', '', $text);
 	}
 
 	/**

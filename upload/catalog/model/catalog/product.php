@@ -767,7 +767,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	/**
 	 * Prefetch
 	 *
-	 * The addresses of a list of products with one query: every list links to its products
+	 * The addresses of a list of products with one query, and what their pictures show with another: every list needs both
 	 *
 	 * @param array<int, int|string> $product_ids
 	 *
@@ -776,6 +776,10 @@ class Product extends \Fcommerce\System\Engine\Model {
 	private function prefetch(array $product_ids): void {
 		if ($product_ids && $this->registry->has('seo_url')) {
 			$this->registry->get('seo_url')->prefetch('product_id', $product_ids);
+
+			$this->load->model('design/seo_text');
+
+			$this->model_design_seo_text->preload('product', $product_ids);
 		}
 	}
 
@@ -1319,7 +1323,7 @@ class Product extends \Fcommerce\System\Engine\Model {
 	 * $results = $this->model_catalog_product->getImages($product_id);
 	 */
 	public function getImages(int $product_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "product_image` WHERE `product_id` = '" . (int)$product_id . "' ORDER BY `sort_order` ASC");
+		$query = $this->db->query("SELECT `pi`.*, IFNULL(`pia`.`alt`, '') AS `alt` FROM `" . DB_PREFIX . "product_image` `pi` LEFT JOIN `" . DB_PREFIX . "product_image_alt` `pia` ON (`pia`.`product_id` = `pi`.`product_id` AND `pia`.`image` = `pi`.`image` AND `pia`.`language_id` = '" . (int)$this->config->get('config_language_id') . "') WHERE `pi`.`product_id` = '" . (int)$product_id . "' ORDER BY `pi`.`sort_order` ASC");
 
 		return $query->rows;
 	}

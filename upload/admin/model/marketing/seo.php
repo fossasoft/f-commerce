@@ -13,9 +13,33 @@ use Fcommerce\System\Library\Seo as Library;
  * @package Fcommerce\Admin\Model\Marketing
  */
 class Seo extends \Fcommerce\System\Engine\Model {
-	public const ISSUES = ['no_title', 'long_title', 'same_title', 'no_description', 'long_description', 'no_address', 'noindex'];
+	public const ISSUES = ['no_title', 'long_title', 'same_title', 'no_description', 'long_description', 'no_address', 'same_address', 'noindex'];
 	public const TITLE_MAX = 65;
 	public const DESCRIPTION_MAX = 165;
+	/**
+	 * What a pattern for titles and descriptions can have. No price: it would stay in the title when it changes in the shop.
+	 */
+	public const VARIABLES = [
+		'product'      => ['name', 'brand', 'model', 'category', 'text', 'shop'],
+		'category'     => ['name', 'text', 'shop'],
+		'manufacturer' => ['name', 'shop'],
+		'information'  => ['name', 'text', 'shop'],
+		'article'      => ['name', 'text', 'shop'],
+		'topic'        => ['name', 'text', 'shop']
+	];
+	/**
+	 * When a page of sql() has each of the ISSUES. The database has "&amp;" for "&", which is one letter.
+	 */
+	private const CONDITIONS = [
+		'no_title'         => "`x`.`meta_title` = ''",
+		'long_title'       => "CHAR_LENGTH(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`x`.`meta_title`, '&quot;', '-'), '&#039;', '-'), '&lt;', '-'), '&gt;', '-'), '&amp;', '-')) > " . self::TITLE_MAX,
+		'same_title'       => "`x`.`same` = 1",
+		'no_description'   => "`x`.`meta_description` = ''",
+		'long_description' => "CHAR_LENGTH(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`x`.`meta_description`, '&quot;', '-'), '&#039;', '-'), '&lt;', '-'), '&gt;', '-'), '&amp;', '-')) > " . self::DESCRIPTION_MAX,
+		'no_address'       => "`x`.`keyword` = ''",
+		'same_address'     => "`x`.`shared` = 1",
+		'noindex'          => "`x`.`noindex` = 1"
+	];
 	/**
 	 * Pages without an id
 	 */
@@ -43,11 +67,17 @@ class Seo extends \Fcommerce\System\Engine\Model {
 
 		$pages = [];
 
-		foreach (array_chunk($this->db->query("SELECT `x`.* " . $sql)->rows, 500) as $results) {
+		$columns = '';
+
+		foreach (self::CONDITIONS as $issue => $condition) {
+			$columns .= ", (" . $condition . ") AS `issue_" . $issue . "`";
+		}
+
+		foreach (array_chunk($this->db->query("SELECT `x`.*" . $columns . " " . $sql)->rows, 500) as $results) {
 			$texts = $this->getTexts((string)($data['type'] ?? 'product'), array_column($results, 'id'), (int)($data['language_id'] ?? $this->config->get('config_language_id')));
 
 			foreach ($results as $result) {
-				$pages[] = $result + $texts[$result['id']] + ['issues' => $this->issues($result)];
+				$pages[] = $result + $texts[$result['id']] + ['issues' => array_values(array_filter(self::ISSUES, static fn (string $issue): bool => (bool)$result['issue_' . $issue]))];
 			}
 		}
 
@@ -108,13 +138,19 @@ class Seo extends \Fcommerce\System\Engine\Model {
 	 * @return array<string, int>
 	 */
 	public function getIssues(array $data): array {
-		$issues = [];
+		$sql = $this->sql(['issue' => ''] + $data);
 
-		foreach (self::ISSUES as $issue) {
-			$issues[$issue] = $this->getTotalPages(['issue' => $issue] + $data);
+		if (!$sql) {
+			return array_fill_keys(self::ISSUES, 0);
 		}
 
-		return $issues;
+		$columns = [];
+
+		foreach (self::CONDITIONS as $issue => $condition) {
+			$columns[] = "SUM(" . $condition . ") AS `" . $issue . "`";
+		}
+
+		return array_map('intval', $this->db->query("SELECT " . implode(', ', $columns) . " " . $sql)->row);
 	}
 
 	/**
@@ -182,9 +218,9 @@ class Seo extends \Fcommerce\System\Engine\Model {
 		}
 
 		if (isset($data['noindex'])) {
-			$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_page` WHERE `key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($value) . "'");
+			$this->db->query("UPDATE `" . DB_PREFIX . "seo_page` SET `noindex` = '" . (int)(bool)$data['noindex'] . "' WHERE `key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($value) . "'");
 
-			if ($data['noindex']) {
+			if ($data['noindex'] && !$this->db->query("SELECT `seo_page_id` FROM `" . DB_PREFIX . "seo_page` WHERE `key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($value) . "' LIMIT 1")->num_rows) {
 				$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_page` SET `key` = '" . $this->db->escape($key) . "', `value` = '" . $this->db->escape($value) . "', `noindex` = '1', `image` = ''");
 			}
 		}
@@ -212,6 +248,17 @@ class Seo extends \Fcommerce\System\Engine\Model {
 		$set = [];
 
 		foreach ($texts as $name => $text) {
+			if ($name == 'ai_text') {
+				// The limit is for what somebody wrote, not for the &quot; of the database. A text that changes here is no longer the
+				// one that was compared with the page, and stays in its place or after it.
+				$own = html_entity_decode(trim((string)$text), ENT_QUOTES, 'UTF-8');
+				$own = $this->db->escape(mb_strlen($own, 'UTF-8') > Library::TEXTS[$name] ? htmlspecialchars(mb_substr($own, 0, Library::TEXTS[$name], 'UTF-8'), ENT_QUOTES, 'UTF-8') : trim((string)$text));
+
+				$set[] = "`ai_source` = IF(BINARY `ai_text` = BINARY '" . $own . "', `ai_source`, ''), `ai_mode` = IF('" . $own . "' = '', 'replace', `ai_mode`), `ai_text` = '" . $own . "'";
+
+				continue;
+			}
+
 			$set[] = "`" . $name . "` = '" . $this->db->escape(mb_substr(trim((string)$text), 0, Library::TEXTS[$name], 'UTF-8')) . "'";
 		}
 
@@ -227,6 +274,206 @@ class Seo extends \Fcommerce\System\Engine\Model {
 		}
 
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_page_description` SET `key` = '" . $this->db->escape($key) . "', `value` = '" . $this->db->escape($value) . "', `language_id` = '" . (int)$language_id . "', " . implode(', ', $set) . " ON DUPLICATE KEY UPDATE " . implode(', ', $set));
+	}
+
+	/**
+	 * Fill Page
+	 *
+	 * Writes a title and description only where there is none at this moment: what somebody wrote in the meantime stays
+	 *
+	 * @param string                $type        one of VARIABLES
+	 * @param int                   $id
+	 * @param int                   $language_id
+	 * @param array<string, string> $data        meta_title and meta_description, as the database has them
+	 *
+	 * @return array<int, string> the names of what was written
+	 */
+	public function fillPage(string $type, int $id, int $language_id, array $data): array {
+		$done = [];
+
+		foreach (['meta_title' => 255, 'meta_description' => 500] as $name => $length) {
+			$text = (string)($data[$name] ?? '');
+
+			if ($text === '' || !isset(self::VARIABLES[$type])) {
+				continue;
+			}
+
+			// Never half a "&amp;" at the end
+			$value = "'" . $this->db->escape((string)preg_replace('/&[a-z0-9#]*$/i', '', mb_substr($text, 0, $length, 'UTF-8'))) . "'";
+
+			if ($type == 'manufacturer') {
+				$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_page_description` SET `key` = 'manufacturer_id', `value` = '" . (int)$id . "', `language_id` = '" . (int)$language_id . "', `" . $name . "` = " . $value . " ON DUPLICATE KEY UPDATE `" . $name . "` = IF(`" . $name . "` = '', " . $value . ", `" . $name . "`)");
+			} else {
+				$this->db->query("UPDATE `" . DB_PREFIX . $type . "_description` SET `" . $name . "` = " . $value . " WHERE `" . Library::PAGES[$type]['id'] . "` = '" . (int)$id . "' AND `language_id` = '" . (int)$language_id . "' AND `" . $name . "` = ''");
+			}
+
+			if ($this->db->countAffected() > 0) {
+				$done[] = $name;
+			}
+		}
+
+		return $done;
+	}
+
+	/**
+	 * Get Empty Pages
+	 *
+	 * Pages without a title or a description, with what a pattern can write in them
+	 *
+	 * @param string $type
+	 * @param int    $language_id
+	 * @param int    $store_id
+	 * @param int    $after       only pages with a higher id
+	 * @param int    $limit
+	 * @param bool   $titles       ask for those without a title
+	 * @param bool   $descriptions and for those without a description
+	 *
+	 * @return array<int, array{id: int, no_title: bool, no_description: bool, values: array<string, string>}>
+	 */
+	public function getEmptyPages(string $type, int $language_id, int $store_id = 0, int $after = 0, int $limit = 200, bool $titles = true, bool $descriptions = true): array {
+		if (!isset(self::VARIABLES[$type])) {
+			return [];
+		}
+
+		$column = Library::PAGES[$type]['id'];
+
+		if ($type == 'manufacturer') {
+			$name = "`t`.`name`";
+			$join = "LEFT JOIN `" . DB_PREFIX . "seo_page_description` `d` ON (`d`.`key` = 'manufacturer_id' AND `d`.`value` = CONVERT(`t`.`manufacturer_id`, CHAR) COLLATE utf8mb4_unicode_ci";
+		} else {
+			$name = "`d`.`" . Library::PAGES[$type]['name'] . "`";
+			$join = "INNER JOIN `" . DB_PREFIX . $type . "_description` `d` ON (`d`.`" . $column . "` = `t`.`" . $column . "`";
+		}
+
+		$empty = implode(" OR ", array_filter([$titles ? "IFNULL(`d`.`meta_title`, '') = ''" : '', $descriptions ? "IFNULL(`d`.`meta_description`, '') = ''" : '']));
+
+		if (!$empty) {
+			return [];
+		}
+
+		$results = $this->db->query("SELECT `t`.`" . $column . "` AS `id`, " . $name . " AS `name`, `d`.`meta_title`, `d`.`meta_description` FROM `" . DB_PREFIX . $type . "` `t` " . $join . " AND `d`.`language_id` = '" . (int)$language_id . "') WHERE (" . $empty . ") AND `t`.`" . $column . "` > '" . (int)$after . "' ORDER BY `t`.`" . $column . "` ASC LIMIT " . max(1, $limit))->rows;
+
+		if (!$results) {
+			return [];
+		}
+
+		$ids = implode(',', array_map('intval', array_column($results, 'id')));
+		$texts = $type == 'manufacturer' ? [] : array_column($this->db->query("SELECT `" . Library::PAGES[$type]['id'] . "` AS `id`, `description` FROM `" . DB_PREFIX . $type . "_description` WHERE `" . Library::PAGES[$type]['id'] . "` IN (" . $ids . ") AND `language_id` = '" . (int)$language_id . "'")->rows, 'description', 'id');
+		$products = $categories = [];
+
+		if ($type == 'product') {
+			$products = array_column($this->db->query("SELECT `p`.`product_id`, `p`.`model`, `m`.`name` AS `brand` FROM `" . DB_PREFIX . "product` `p` LEFT JOIN `" . DB_PREFIX . "manufacturer` `m` ON (`m`.`manufacturer_id` = `p`.`manufacturer_id`) WHERE `p`.`product_id` IN (" . $ids . ")")->rows, null, 'product_id');
+
+			// The deepest category of each: the last row stays
+			$categories = array_column($this->db->query("SELECT `p2c`.`product_id`, `cd`.`name`, MAX(`cp`.`level`) AS `depth` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`cp`.`category_id` = `p2c`.`category_id`) INNER JOIN `" . DB_PREFIX . "category_description` `cd` ON (`cd`.`category_id` = `p2c`.`category_id` AND `cd`.`language_id` = '" . (int)$language_id . "') WHERE `p2c`.`product_id` IN (" . $ids . ") GROUP BY `p2c`.`product_id`, `p2c`.`category_id`, `cd`.`name` ORDER BY `depth` ASC, `p2c`.`category_id` DESC")->rows, 'name', 'product_id');
+		}
+
+		$shop = $store_id ? (string)($this->db->query("SELECT `name` FROM `" . DB_PREFIX . "store` WHERE `store_id` = '" . (int)$store_id . "'")->row['name'] ?? '') : (string)$this->config->get('config_name');
+
+		$pages = [];
+
+		foreach ($results as $result) {
+			$id = (int)$result['id'];
+
+			$pages[] = [
+				'id'             => $id,
+				'no_title'       => (string)$result['meta_title'] === '',
+				'no_description' => (string)$result['meta_description'] === '',
+				'values'         => array_intersect_key(array_map(static fn ($value): string => Library::plain((string)$value), [
+					'name'     => $result['name'],
+					'brand'    => $products[$id]['brand'] ?? '',
+					'model'    => $products[$id]['model'] ?? '',
+					'category' => $categories[$id] ?? '',
+					'text'     => $texts[$id] ?? '',
+					'shop'     => $shop
+				]), array_flip(self::VARIABLES[$type]))
+			];
+		}
+
+		return $pages;
+	}
+
+	/**
+	 * Get Markdown
+	 *
+	 * Where the text of a page's Markdown version comes from
+	 *
+	 * @param string $type
+	 * @param string $id
+	 * @param int    $language_id
+	 * @param int    $store_id
+	 *
+	 * @return array{mode: string, text: string, source: string} mode is one of Library::MODES, or inherit when a store has the text of the main one
+	 */
+	public function getMarkdown(string $type, string $id, int $language_id, int $store_id = 0): array {
+		$row = $this->db->query("SELECT * FROM `" . DB_PREFIX . ($store_id ? 'seo_markdown' : 'seo_page_description') . "` WHERE " . ($store_id ? "`store_id` = '" . (int)$store_id . "' AND " : "") . "`key` = '" . $this->db->escape(Library::PAGES[$type]['key'] ?? 'route') . "' AND `value` = '" . $this->db->escape($id) . "' AND `language_id` = '" . (int)$language_id . "'")->row;
+
+		if (!$row && $store_id) {
+			return ['mode' => 'inherit', 'text' => '', 'source' => ''];
+		}
+
+		$text = (string)($row['ai_text'] ?? '');
+
+		return ['mode' => $text === '' ? 'generated' : (string)$row['ai_mode'], 'text' => $text, 'source' => (string)($row['ai_source'] ?? '')];
+	}
+
+	/**
+	 * Set Markdown
+	 *
+	 * @param string $type
+	 * @param string $id
+	 * @param int    $language_id
+	 * @param int    $store_id
+	 * @param string $mode        one of Library::MODES, or inherit
+	 * @param string $text        what the shop wrote
+	 * @param string $source      the page's own text it was written for, as a hash
+	 *
+	 * @return void
+	 */
+	public function setMarkdown(string $type, string $id, int $language_id, int $store_id, string $mode, string $text, string $source): void {
+		$key = Library::PAGES[$type]['key'] ?? 'route';
+
+		if (!in_array($mode, ['replace', 'append'])) {
+			$text = '';
+		}
+
+		if (trim($text) === '') {
+			$source = '';
+		}
+
+		if (!$store_id) {
+			$this->setTexts($key, $id, $language_id, ['ai_text' => $text]);
+
+			$this->db->query("UPDATE `" . DB_PREFIX . "seo_page_description` SET `ai_mode` = '" . ($mode == 'append' ? 'append' : 'replace') . "', `ai_source` = '" . $this->db->escape($source) . "' WHERE `key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($id) . "' AND `language_id` = '" . (int)$language_id . "'");
+
+			return;
+		}
+
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_markdown` WHERE `store_id` = '" . (int)$store_id . "' AND `key` = '" . $this->db->escape($key) . "' AND `value` = '" . $this->db->escape($id) . "' AND `language_id` = '" . (int)$language_id . "'");
+
+		if ($mode != 'inherit') {
+			$this->db->query("INSERT INTO `" . DB_PREFIX . "seo_markdown` SET `store_id` = '" . (int)$store_id . "', `key` = '" . $this->db->escape($key) . "', `value` = '" . $this->db->escape($id) . "', `language_id` = '" . (int)$language_id . "', `ai_text` = '" . $this->db->escape(trim($text)) . "', `ai_mode` = '" . ($mode == 'append' ? 'append' : 'replace') . "', `ai_source` = '" . $this->db->escape($source) . "'");
+		}
+	}
+
+	/**
+	 * Is Page
+	 *
+	 * @param string $type
+	 * @param string $id
+	 *
+	 * @return bool there is such a page
+	 */
+	public function isPage(string $type, string $id): bool {
+		if ($type == 'route') {
+			return in_array($id, self::ROUTES);
+		}
+
+		if (!isset(Library::PAGES[$type]) || (string)(int)$id !== $id) {
+			return false;
+		}
+
+		return (bool)$this->db->query("SELECT 1 FROM `" . DB_PREFIX . $type . "` WHERE `" . Library::PAGES[$type]['id'] . "` = '" . (int)$id . "'")->num_rows;
 	}
 
 	/**
@@ -495,26 +742,6 @@ class Seo extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
-	 * @param array<string, mixed> $result
-	 *
-	 * @return array<int, string>
-	 */
-	private function issues(array $result): array {
-		$title = mb_strlen(html_entity_decode((string)$result['meta_title'], ENT_QUOTES, 'UTF-8'), 'UTF-8');
-		$description = mb_strlen(html_entity_decode((string)$result['meta_description'], ENT_QUOTES, 'UTF-8'), 'UTF-8');
-
-		return array_keys(array_filter([
-			'no_title'         => !$title,
-			'long_title'       => $title > self::TITLE_MAX,
-			'same_title'       => (bool)$result['same'],
-			'no_description'   => !$description,
-			'long_description' => $description > self::DESCRIPTION_MAX,
-			'no_address'       => (string)$result['keyword'] === '',
-			'noindex'          => (bool)$result['noindex']
-		]));
-	}
-
-	/**
 	 * @param array<string, mixed> $data
 	 *
 	 * @return string from FROM on
@@ -543,12 +770,12 @@ class Seo extends \Fcommerce\System\Engine\Model {
 
 			$value = $type == 'category' ? "(SELECT GROUP_CONCAT(`cp`.`path_id` ORDER BY `cp`.`level` SEPARATOR '_') FROM `" . DB_PREFIX . "category_path` `cp` WHERE `cp`.`category_id` = `t`.`category_id`)" : "`t`.`" . $column . "`";
 
-			$inner = "SELECT `t`.`" . $column . "` AS `id`, CONVERT(" . $value . ", CHAR) COLLATE utf8mb4_unicode_ci AS `value`, `d`.`" . $name . "` AS `name`, `d`.`meta_title`, `d`.`meta_description`, (`d`.`meta_title` != '' AND EXISTS (SELECT 1 FROM `" . DB_PREFIX . $type . "_description` `o` WHERE `o`.`meta_title` = `d`.`meta_title` AND `o`.`language_id` = `d`.`language_id` AND `o`.`" . $column . "` != `d`.`" . $column . "`)) AS `same` FROM `" . DB_PREFIX . $type . "` `t` INNER JOIN `" . DB_PREFIX . $type . "_description` `d` ON (`d`.`" . $column . "` = `t`.`" . $column . "` AND `d`.`language_id` = '" . $language_id . "')";
+			$inner = "SELECT `t`.`" . $column . "` AS `id`, CONVERT(" . $value . ", CHAR) COLLATE utf8mb4_unicode_ci AS `value`, `d`.`" . $name . "` AS `name`, `d`.`meta_title`, `d`.`meta_description`, (`o`.`meta_title` IS NOT NULL) AS `same` FROM `" . DB_PREFIX . $type . "` `t` INNER JOIN `" . DB_PREFIX . $type . "_description` `d` ON (`d`.`" . $column . "` = `t`.`" . $column . "` AND `d`.`language_id` = '" . $language_id . "') LEFT JOIN (SELECT `meta_title` FROM `" . DB_PREFIX . $type . "_description` WHERE `language_id` = '" . $language_id . "' AND `meta_title` != '' GROUP BY `meta_title` HAVING COUNT(*) > 1) `o` ON (`o`.`meta_title` = `d`.`meta_title`)";
 		} else {
 			return '';
 		}
 
-		$sql = "FROM (SELECT `i`.*, IF(`i`.`value` = 'common/home', '/', IFNULL((SELECT `su`.`keyword` FROM `" . DB_PREFIX . "seo_url` `su` WHERE `su`.`key` = '" . $key . "' AND `su`.`value` = `i`.`value` AND `su`.`store_id` = '" . $store_id . "' AND `su`.`language_id` = '" . $language_id . "' LIMIT 1), '')) AS `keyword`, EXISTS (SELECT 1 FROM `" . DB_PREFIX . "seo_page` `sp` WHERE `sp`.`key` = '" . $key . "' AND `sp`.`value` = `i`.`value` AND `sp`.`noindex` = '1') AS `noindex` FROM (" . $inner . ") `i`) `x`";
+		$sql = "FROM (SELECT `k`.*, (`k`.`keyword` != '' AND EXISTS (SELECT 1 FROM `" . DB_PREFIX . "seo_url` `so` WHERE `so`.`keyword` = `k`.`keyword` AND `so`.`store_id` = '" . $store_id . "' AND NOT (`so`.`key` = '" . $key . "' AND `so`.`value` = `k`.`value`))) AS `shared` FROM (SELECT `i`.*, IF(`i`.`value` = 'common/home', '/', IFNULL((SELECT `su`.`keyword` FROM `" . DB_PREFIX . "seo_url` `su` WHERE `su`.`key` = '" . $key . "' AND `su`.`value` = `i`.`value` AND `su`.`store_id` = '" . $store_id . "' AND `su`.`language_id` = '" . $language_id . "' LIMIT 1), '')) AS `keyword`, EXISTS (SELECT 1 FROM `" . DB_PREFIX . "seo_page` `sp` WHERE `sp`.`key` = '" . $key . "' AND `sp`.`value` = `i`.`value` AND `sp`.`noindex` = '1') AS `noindex` FROM (" . $inner . ") `i`) `k`) `x`";
 
 		$where = [];
 
@@ -562,18 +789,8 @@ class Seo extends \Fcommerce\System\Engine\Model {
 			$where[] = "`x`.`id` = '" . $this->db->escape((string)$data['id']) . "'";
 		}
 
-		$issues = [
-			'no_title'         => "`x`.`meta_title` = ''",
-			'long_title'       => "CHAR_LENGTH(`x`.`meta_title`) > " . self::TITLE_MAX,
-			'same_title'       => "`x`.`same` = 1",
-			'no_description'   => "`x`.`meta_description` = ''",
-			'long_description' => "CHAR_LENGTH(`x`.`meta_description`) > " . self::DESCRIPTION_MAX,
-			'no_address'       => "`x`.`keyword` = ''",
-			'noindex'          => "`x`.`noindex` = 1"
-		];
-
-		if (isset($issues[$data['issue'] ?? ''])) {
-			$where[] = $issues[$data['issue']];
+		if (isset(self::CONDITIONS[$data['issue'] ?? ''])) {
+			$where[] = self::CONDITIONS[$data['issue']];
 		}
 
 		return $sql . ($where ? " WHERE " . implode(" AND ", $where) : "");
@@ -682,6 +899,61 @@ class Seo extends \Fcommerce\System\Engine\Model {
 		}
 
 		return mb_substr($path . ($query !== '' ? '?' . $query : ''), 0, 700, 'UTF-8');
+	}
+
+	/**
+	 * Is Circle
+	 *
+	 * Follows the redirects from the new address on, the way a browser does
+	 *
+	 * @param string $source as cleanSource() gives it
+	 * @param string $target
+	 * @param int    $store_id
+	 *
+	 * @return bool it would come back to where it started
+	 */
+	public function isCircle(string $source, string $target, int $store_id = 0): bool {
+		$shop = $store_id ? (string)($this->db->query("SELECT `url` FROM `" . DB_PREFIX . "store` WHERE `store_id` = '" . (int)$store_id . "'")->row['url'] ?? '') : HTTP_CATALOG;
+		$base = rtrim((string)parse_url($shop, PHP_URL_PATH), '/') . '/';
+
+		$path = static fn (string $address): string => explode('?', $address, 2)[0];
+
+		// As the shop looks for a redirect: "/Old" and "/old" are the same address
+		$same = fn (string $one, string $two): bool => (bool)$this->db->query("SELECT ('" . $this->db->escape($one) . "' COLLATE utf8mb4_unicode_ci = '" . $this->db->escape($two) . "' COLLATE utf8mb4_unicode_ci) AS `same`")->row['same'];
+
+		for ($i = 0; $i < 20; $i++) {
+			if (preg_match('~^https?://~i', $target)) {
+				$place = (string)parse_url($target, PHP_URL_PATH) ?: '/';
+
+				// Another site, where nothing is known about what happens next
+				if (strcasecmp((string)parse_url($target, PHP_URL_HOST), (string)parse_url($shop, PHP_URL_HOST)) || !str_starts_with($place, $base)) {
+					return false;
+				}
+
+				$target = '/' . substr($place, strlen($base)) . (parse_url($target, PHP_URL_QUERY) ? '?' . parse_url($target, PHP_URL_QUERY) : '');
+			}
+
+			$target = $this->cleanSource($target);
+
+			if ($target === '') {
+				return false;
+			}
+
+			// "/old" also catches "/old?page=2"
+			if ($same($target, $source) || (!str_contains($source, '?') && $same($path($target), $source))) {
+				return true;
+			}
+
+			$next = $this->db->query("SELECT `target`, `code` FROM `" . DB_PREFIX . "seo_redirect` WHERE `source` IN ('" . $this->db->escape($target) . "', '" . $this->db->escape($path($target)) . "') AND `source` != '" . $this->db->escape($source) . "' AND `store_id` = '" . (int)$store_id . "' AND `status` = '1' ORDER BY LENGTH(`source`) DESC LIMIT 1")->row;
+
+			if (!$next || (int)$next['code'] == 410) {
+				return false;
+			}
+
+			$target = (string)$next['target'];
+		}
+
+		return true;
 	}
 
 	/**

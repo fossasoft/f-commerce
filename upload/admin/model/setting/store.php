@@ -99,6 +99,7 @@ class Store extends \Fcommerce\System\Engine\Model {
 	 */
 	public function deleteStore(int $store_id): void {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "store` WHERE `store_id` = '" . (int)$store_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_markdown` WHERE `store_id` = '" . (int)$store_id . "'");
 
 		// Category
 		$this->load->model('catalog/category');

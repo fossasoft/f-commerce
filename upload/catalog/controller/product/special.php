@@ -9,9 +9,9 @@ class Special extends \Fcommerce\System\Engine\Controller {
 	/**
 	 * Index
 	 *
-	 * @return void
+	 * @return ?\Fcommerce\System\Engine\Action
 	 */
-	public function index(): void {
+	public function index(): ?\Fcommerce\System\Engine\Action {
 		$this->load->language('product/special');
 
 		$this->load->model('catalog/listing');
@@ -245,6 +245,11 @@ class Special extends \Fcommerce\System\Engine\Controller {
 
 		$product_total = $this->model_catalog_product->getTotalSpecials($filter_data);
 
+		// After the last page there is nothing for search engines to keep
+		if ($page > 1 && ($page - 1) * $limit >= $product_total) {
+			return new \Fcommerce\System\Engine\Action('error/not_found');
+		}
+
 		$data['pagination'] = $this->load->controller('common/pagination', [
 			'total' => $product_total,
 			'page'  => $page,
@@ -286,5 +291,7 @@ class Special extends \Fcommerce\System\Engine\Controller {
 		$data['header'] = $this->load->controller('common/header');
 
 		$this->response->setOutput($this->load->view('product/special', $data));
+
+		return null;
 	}
 }

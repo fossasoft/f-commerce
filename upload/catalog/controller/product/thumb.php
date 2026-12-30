@@ -47,6 +47,15 @@ class Thumb extends \Fcommerce\System\Engine\Controller {
 		$data['thumb_size'] = fc_image_size((string)($data['thumb'] ?? ''));
 		$data['thumb_lazy'] = ++$shown > 2 || ($this->request->get['route'] ?? '') == 'product/product';
 
+		// Marketing > SEO > Pages: what the picture shows
+		$data['image_alt'] = (string)($data['name'] ?? '');
+
+		if (!empty($data['product_id'])) {
+			$this->load->model('design/seo_text');
+
+			$data['image_alt'] = $this->model_design_seo_text->getTexts('product', (string)(int)$data['product_id'])['image_alt'] ?: $data['image_alt'];
+		}
+
 		// Sale, new, free shipping...
 		$this->load->model('catalog/badge');
 

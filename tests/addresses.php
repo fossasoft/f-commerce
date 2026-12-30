@@ -26,7 +26,7 @@ $ends = static function (string $query): array {
 
 $page = [200, '/catalog/' . $word . '/address-test', true];
 check('a category opens at its address by its full path, by itself and under a wrong parent', [$ends('&path=' . $top . '_' . $child), $ends('&path=' . $child), $ends('&path=' . $other . '_' . $child)], [$page, $page, $page]);
-check('no category, or one that is gone, is "not found" and not the folder "catalog"', [array_slice($ends(''), 0, 2), array_slice($ends('&path='), 0, 2), array_slice($ends('&path=999999'), 0, 2)], [[404, '/'], [404, '/'], [404, '/']]);
+check('no category, or one that is gone, is "not found" and not the folder "catalog"', [array_slice($ends(''), 0, 2), array_slice($ends('&path='), 0, 2), array_slice($ends('&path=999999'), 0, 2)], [[404, '/index.php'], [404, '/index.php'], [404, '/index.php']]);
 
 setting('config_seo_url', $clean);
 sql('DELETE FROM fc_category WHERE category_id = ' . $child);

@@ -38,6 +38,25 @@ Each page can also have, in each language:
 
 They are in the same window, in the CSV file (`heading`, `image_alt`, `share_title`, `share_description`, `ai_text`), and in the **SEO** tab of each product, category, brand, information page, article and topic. Empty ones use the name, the title and the description. The home page is under **Other pages**.
 
+The picture description is for the main picture of a product, also in product lists. Its additional pictures have their own ones in the **Image** tab of the product. A picture without one uses the description of the main picture.
+
+### See what is missing
+
+**Overview** counts, for every kind of page and every language, the pages without a title, a description or an address, those with a long or repeated one, and those hidden from search engines. Press a number to see the pages.
+
+### Fill what is empty
+
+**Fill empty titles** writes the titles and descriptions that are missing, for the kind of page and the language in the list. Write a pattern and see the first results before anything is saved:
+
+| | |
+|---|---|
+| `{name}` | The name of the page |
+| `{brand}`, `{model}`, `{category}` | Of a product. The category is the deepest one it is in |
+| `{text}`, `{text\|80}` | The start of the page's text, up to 80 letters |
+| `{shop}` | The name of the shop |
+
+`{name} | {brand}` becomes `Fossa Mug | Fossa`, and `Fossa Mug` for a product without a brand. What you have written yourself never changes. There is no price, because it would stay in the title when it changes in the shop.
+
 ## Empty categories
 
 A category without products is a page with nothing on it, so search engines are asked to skip it (`noindex`). It is also left out of `sitemap.xml` and `llms.txt`. Visitors still see it in the menu and can open it.
@@ -57,6 +76,8 @@ https://shop.example/sale,/specials
 ```
 
 The third column is the kind: 301 (the default), 302, or 410 for a page that is gone. **Missing pages** lists the addresses that visitors asked for and did not find, with a button to make a redirect.
+
+A redirect that would send visitors round in circles, also through other ones, is refused.
 
 ## What each page has
 
@@ -104,7 +125,17 @@ Every page that search engines may keep also has a version in plain text ([Markd
 
 It has what an assistant needs and nothing else: price, availability, codes, options, attributes, delivery and returns, then the page's text. Categories, brands and offers list their products with prices. The page's head and `llms.txt` tell assistants about it. Search engines are told not to list it.
 
-To say it your own way, write a **Text for AI assistants** for the page. It takes the place of the page's text there and in `llms-full.txt`. Prices and stock still come from the shop, so they are never out of date.
+To say it your own way, press **Edit .md** next to the page in Marketing > SEO > Pages. You write on the left, and the right side shows the page as assistants will read it. The text can be:
+
+- the one of the page, which is automatic and changes with it
+- your own, in its place
+- the one of the page, followed by your own
+
+Each language can have its own, and so can each store: a store without one has the text of the main store. Only the marked part is yours. Prices, stock, delivery and lists still come from the shop, so they are never out of date. When the text of the page changes after you wrote yours, the editor says so.
+
+The text is also in `llms-full.txt`, and in the **SEO** tab and the CSV file as **Text for AI assistants**.
+
+With **Text on request** in Settings > AI assistants, an assistant that asks for `Accept: text/markdown` gets the text at the normal address of the page. Browsers and search engines never ask for it. The answer says `Vary: Accept`, so a cache in front of your shop must keep the two apart. If it cannot, leave the switch off. It is off in shops from before 3.9.0.
 
 Turn this off with **Pages as text** in Settings > AI assistants. The line at the top of Settings checks that your server lets the addresses through. If `index.md` does not work on a shop from before 2.11.0, take the new rules from `.htaccess.txt`, or [the nginx rules](install.md#after-you-install).
 
@@ -133,7 +164,7 @@ $texts = $this->model_design_seo_text->getTexts('product', (string)$product_id);
 // heading, image_alt, share_title, share_description, ai_text
 ```
 
-Templates get the heading as `heading_title` and the picture description as `image_alt`. `\Fcommerce\System\Library\Markdown::html($html, $base)` turns HTML into Markdown.
+Templates get the heading as `heading_title` and the picture description as `image_alt`. On the product page, each of the `images` has its own `alt`. `\Fcommerce\System\Library\Markdown::html($html, $base)` turns HTML into Markdown.
 
 A theme with its own copy of `common/header.twig` needs this line before `</head>`:
 
