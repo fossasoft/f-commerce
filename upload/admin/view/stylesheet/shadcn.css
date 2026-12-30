@@ -541,7 +541,7 @@ img[src*="/language/"][src$=".svg"],img[src*="/language/"][src$=".png"]{display:
 :root {
   --admin-canvas:#f5f5f5;
   --admin-toolbar:var(--card);
-  --admin-content-width:1280px;
+  --admin-content-width:none;
 }
 
 html:not([data-bs-theme=dark]) {
@@ -1196,6 +1196,17 @@ html:not([data-bs-theme=dark]) .bg-danger.badge {
 }
 .fc-order-columns input[type=color]::-webkit-color-swatch {
   border: 0;
+}
+
+/* The filters beside a list keep their size, and the list takes the rest */
+@media (min-width: 992px) {
+  #content .row > [id^=filter-].order-lg-last {
+    width: min(25%, 20rem);
+  }
+  #content .row > [id^=filter-].order-lg-last ~ [class*=col-lg-9] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 /* Admin extension management */

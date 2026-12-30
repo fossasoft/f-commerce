@@ -12,7 +12,7 @@ body{background:var(--admin-canvas,var(--background));font-size:.875rem;line-hei
 #container:has(>#column-left)>#content{grid-area:main}
 #footer{padding:1rem 1.25rem;border-top:1px solid var(--border);color:var(--muted-foreground);font-size:.8125rem}
 #container:has(>#column-left)>#footer{grid-area:foot}
-#content>.container-fluid,.page-header>.container-fluid{max-width:var(--admin-content-width,1280px);padding-inline:clamp(.75rem,2vw,1.5rem)}
+#content>.container-fluid,.page-header>.container-fluid{max-width:var(--admin-content-width,none);padding-inline:clamp(.75rem,2vw,1.5rem)}
 
 /* Header */
 #header .nav{display:flex;align-items:center;gap:.125rem;margin-inline-start:auto;flex-wrap:nowrap;flex-direction:row}

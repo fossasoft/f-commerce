@@ -14,7 +14,8 @@
           {% for code in layout.columns %}
             {% set col = columns[code] %}
             <th class="text-{{ col.align }}{% if col.priority %} d-none d-{{ col.priority }}-table-cell{% endif %}">
-              {% if col.link %}<a href="{{ _context[col.link] }}"{% if sort == col.sort %} class="{{ order|lower }}"{% endif %}>{{ col.label|e }}</a>{% else %}{{ col.label|e }}{% endif %}
+              {% set number = code == 'order_id' ? ' title="' ~ col.label|e ~ '" aria-label="' ~ col.label|e ~ '"' : '' %}
+              {% if col.link %}<a href="{{ _context[col.link] }}"{{ number }}{% if sort == col.sort %} class="{{ order|lower }}"{% endif %}>{{ number ? '#' : col.label|e }}</a>{% else %}<span{{ number }}>{{ number ? '#' : col.label|e }}</span>{% endif %}
             </th>
           {% endfor %}
           <th class="text-end">{{ column_action }}</th>

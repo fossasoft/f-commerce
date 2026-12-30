@@ -4,6 +4,13 @@ Every f-commerce release, newest first. Each version has a tag, a release with a
 
 Version numbers follow [semantic versioning](https://semver.org): a new middle number adds features, a new last number only fixes things.
 
+## 3.11.1: The admin uses the whole screen
+
+Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.11.1) · [Changes since 3.11.0](https://github.com/fossasoft/f-commerce/compare/v3.11.0...v3.11.1)
+
+- **The admin is as wide as your screen.** Before, pages stopped at 1280 pixels and wide lists, such as Sales > Orders, had to scroll sideways. The filters beside a list keep their size.
+- **Order numbers in tables have the short heading #**, on the dashboard, in Sales and in the customer's account. Point at it to see the full name.
+
 ## 3.11.0: Extensions say which version they need
 
 Released 30 December 2026. [Release](https://github.com/fossasoft/f-commerce/releases/tag/v3.11.0) · [Changes since 3.10.1](https://github.com/fossasoft/f-commerce/compare/v3.10.1...v3.11.0)
