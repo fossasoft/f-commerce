@@ -113,6 +113,7 @@ Each one lives in its own repository and updates from there. In the admin, open 
 | [**Google Analytics and Ads**](https://github.com/fossasoft/f-commerce-google) | GA4, Google Ads conversions and Tag Manager |
 | [**Meta Pixel**](https://github.com/fossasoft/f-commerce-meta) | Pixel and Conversions API |
 | [**TikTok Pixel**](https://github.com/fossasoft/f-commerce-tiktok) | Pixel and Events API |
+| [**Smart Search**](https://github.com/fossasoft/f-commerce-smart-search) | Finds products despite typos, Greeklish and word endings |
 | [**Telegram Alerts**](https://github.com/fossasoft/f-commerce-telegram) | Orders, low stock and messages in a chat |
 | [**Greek language pack**](https://github.com/fossasoft/f-commerce-greek) | The whole shop and admin in Greek |
 | [**French language pack**](https://github.com/fossasoft/f-commerce-french) | The whole shop and admin in French |
